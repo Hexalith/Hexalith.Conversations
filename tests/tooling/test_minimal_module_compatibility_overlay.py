@@ -173,21 +173,21 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
                     self.assertEqual("Package", dependency["target"], identity)
                     eventstore[identity] = dependency["version"]
         self.assertEqual(
-            {f"Hexalith.EventStore.{name}": "[5.6.0, )" for name in ("Aspire", "Client", "Contracts", "DomainService")},
+            {f"Hexalith.EventStore.{name}": "[5.7.1, )" for name in ("Aspire", "Client", "Contracts", "DomainService")},
             eventstore,
         )
 
     def test_catalog_drift_refuses_before_using_successor_locks(self):
         self.assert_catalog_refused(
             "direct-version",
-            "MinimalModule compatibility selection 5.6.0 differs from the direct pinned Builds catalog",
+            "MinimalModule compatibility selection 5.7.1 differs from the direct pinned Builds catalog",
             "0.0.0-review-drift",
         )
 
     def test_effective_catalog_override_refuses_before_restore(self):
         self.assert_catalog_refused(
             "effective-version",
-            "MinimalModule compatibility selection 5.6.0 differs from the effective Builds catalog",
+            "MinimalModule compatibility selection 5.7.1 differs from the effective Builds catalog",
             "0.0.0-review-drift",
         )
 
@@ -195,7 +195,7 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
         self.assert_catalog_refused(
             "missing-entry",
             "The direct pinned Builds catalog is missing EventStore package selection(s) Hexalith.EventStore.Contracts",
-            "MinimalModule compatibility expects 5.6.0",
+            "MinimalModule compatibility expects 5.7.1",
         )
 
     def assert_catalog_refused(self, mutation, *expected):

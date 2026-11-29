@@ -11,7 +11,7 @@ during SDK reference discovery. `RegisteredCommand.targets` converts the
 fixture's EventStore project references into centrally versioned package
 references during evaluation, before NuGet walks the graph. It removes the
 frozen inline package versions and keeps internal fixture project references.
-The overlay expects EventStore 5.6.0 and verifies the direct and effective
+The overlay expects EventStore 5.7.1 and verifies the direct and effective
 catalog selections before restore. The Release build
 compiles the AppHost, and the runner verifies the six original assertions and
 one registered-command assertion.
@@ -211,3 +211,12 @@ package and HTTP cache preserved all four lock hashes. The isolated Release
 test project and AppHost compiled with zero C# warnings or errors, and the
 seven compatibility assertions passed. The original fixture sources and
 original locks remain unchanged.
+
+## EventStore 5.7.1 qualification (2026-11-29)
+
+The overlay selects EventStore 5.7.1 from Builds v6.11.2 (`HexalithEventStoreVersion`).
+NuGet regenerated the four external successor locks in an isolated copy configured
+with only nuget.org and empty package and HTTP caches. A second independent empty
+cache passed `--locked-mode` without changing any lock hash. The isolated Release
+test project and AppHost built with zero warnings or errors, and all seven
+compatibility assertions passed. All 17 frozen fixture files remain unchanged.

@@ -131,10 +131,15 @@ public sealed class ConversationTenantIndexInitializerTest
         Index(harness, tenant).ShouldBeNull();
 
         failing.Fail = false;
-        (await DurableTenantAccessHarness.DeliverAsync(host, created)).ShouldBe(EventStoreDomainEventProcessingResult.Processed);
-        (await DurableTenantAccessHarness.DeliverAsync(host, member)).ShouldBe(EventStoreDomainEventProcessingResult.Processed);
+        (await DurableTenantAccessHarness.DeliverAsync(host, created)).ShouldBe(EventStoreDomainEventProcessingResult.RetryableInProgress);
+        harness.Record(tenant).ShouldBeNull("an ambiguous handler failure keeps the original attempt fenced");
+        Index(harness, tenant).ShouldBeNull();
+
+        using ServiceProvider restarted = harness.CreateHost(store: failing);
+        (await DurableTenantAccessHarness.DeliverAsync(restarted, created)).ShouldBe(EventStoreDomainEventProcessingResult.Processed);
+        (await DurableTenantAccessHarness.DeliverAsync(restarted, member)).ShouldBe(EventStoreDomainEventProcessingResult.Processed);
         Index(harness, tenant).ShouldNotBeNull().Lifecycle.ShouldBe(ConversationProjectionIndexLifecycle.Ready);
-        (await DurableTenantAccessHarness.Access(host).CheckAccessAsync(
+        (await DurableTenantAccessHarness.Access(restarted).CheckAccessAsync(
             ConversationTenantAccessRequirement.Read,
             new TenantId(tenant),
             Caller,

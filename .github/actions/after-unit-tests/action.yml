@@ -5,10 +5,10 @@ runs:
   steps:
     - name: Product package and mapping contracts
       shell: bash
-      run: python3 -m unittest discover -s tests/tooling -p test_package_contract.py
+      run: env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_package_contract.py
     - name: Fixture package graph and lock boundaries
       shell: bash
-      run: python3 -m unittest discover -s tests/tooling -p test_minimal_module_compatibility_overlay.py
+      run: env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_minimal_module_compatibility_overlay.py
     - name: Seven built minimal-module compatibility tests
       shell: bash
       run: python3 tests/compatibility/MinimalModule/run_compatibility.py

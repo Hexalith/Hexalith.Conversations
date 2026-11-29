@@ -71,8 +71,8 @@ def verify_records(records: list[dict]) -> None:
 def main() -> int:
     if not ASSEMBLY.is_file():
         raise ValueError("the root solution must build the compatibility fixture before this action")
-    command = ["dotnet", str(ASSEMBLY), "-automated", "sync", "-failSkips", "-noAutoReporters", "-reporter", "json"]
-    with subprocess.Popen(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+    with subprocess.Popen(["dotnet", "tests/fixtures/Hexalith.Conversations.MinimalModule/tests/Hexalith.Conversations.MinimalModule.Tests/bin/Release/net11.0/Hexalith.Conversations.MinimalModule.Tests.dll", "-automated", "sync", "-failSkips", "-noAutoReporters", "-reporter", "json"],
+                          cwd=".", text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, start_new_session=True) as process:
         try:
             output, errors = process.communicate(timeout=240)

@@ -21,10 +21,9 @@ def main() -> int:
     # reliably removes it; isolated consumer caches have their own cleanup.
     with tempfile.TemporaryDirectory(prefix="conversations-product-packages-", dir=ROOT) as temporary:
         packages = Path(temporary)
-        for command in ([sys.executable, "scripts/pack-release-packages.py", str(packages), version],
-                        [sys.executable, "scripts/validate-nuget-packages.py", str(packages), version],
-                        [sys.executable, "scripts/validate-consumer-package-references.py", str(packages)]):
-            subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "scripts/pack-release-packages.py", str(packages), version], cwd=".", check=True)
+        subprocess.run([sys.executable, "scripts/validate-nuget-packages.py", str(packages), version], cwd=".", check=True)
+        subprocess.run([sys.executable, "scripts/validate-consumer-package-references.py", str(packages)], cwd=".", check=True)
     return 0
 
 
