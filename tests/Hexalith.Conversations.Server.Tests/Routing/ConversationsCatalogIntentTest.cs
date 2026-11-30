@@ -52,6 +52,7 @@ public sealed class ConversationsCatalogIntentTest
             Set(retry, prefix + "metadata.causationId", JsonValue.Create("causation-retry"));
             if (retry["eventId"] is not null) retry["eventId"] = "generated-event-retry";
             if (payload is CreateConversation or CreateHumanConversation) { retry["conversationId"] = "conv:generated-allocation-retry"; retry["createdAt"] = Occurrence.AddMinutes(1); }
+            if (payload is AppendMessage) retry["postedAt"] = Occurrence.AddMinutes(1);
             if (payload is AddParticipant) retry["addedAt"] = Occurrence.AddMinutes(1);
             if (payload is ReassignConversationProject) retry["changedAt"] = Occurrence.AddMinutes(1);
             Intent(adapter, JsonSerializer.SerializeToUtf8Bytes(retry)).SemanticPayload.ShouldBe(original.SemanticPayload);

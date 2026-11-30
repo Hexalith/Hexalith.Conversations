@@ -9,6 +9,7 @@ using Hexalith.Conversations.Contracts.Projections;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Contracts.TrustStates;
 using Hexalith.Conversations.Contracts.Versioning;
+using Hexalith.Conversations.Events;
 using Hexalith.EventStore.Client.Gateway;
 using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Contracts.Queries;
@@ -153,6 +154,74 @@ public sealed class PilotApiTests
         requests.Count.ShouldBe(2);
         requests[0].IdempotencyKey.ShouldBe(requests[1].IdempotencyKey);
         requests[0].AggregateId.ShouldBe(requests[1].AggregateId);
+    }
+
+    /// <summary>Verifies caller control of the key and allocation after a confirmed pilot rejection.</summary>
+    /// <param name="create">Whether to submit a create instead of an append.</param>
+    /// <param name="successStatus">Expected status for a completed fresh attempt.</param>
+    [Theory]
+    [InlineData(true, 201)]
+    [InlineData(false, 202)]
+    public async Task ConfirmedPilotRejectionKeepsOriginalKeyUntilCallerStartsAFreshAttempt(bool create, int successStatus)
+    {
+        const string originalKey = "original-key";
+        const string freshKey = "fresh-key";
+        const string rejectedReceipt = "rejected-receipt";
+        const string acceptedReceipt = "accepted-receipt";
+        var gateway = Substitute.For<IEventStoreGatewayClient>();
+        var metadata = new F().CommandMetadata(F.Human) with { IdempotencyKey = originalKey };
+        var append = new AppendMessageCommand(metadata, F.Conversation, new("message-one"), F.Human, "message");
+        var submitted = new List<SubmitCommandRequest>();
+        var token = TestContext.Current.CancellationToken;
+        gateway.SubmitCommandAsync(Arg.Do<SubmitCommandRequest>(submitted.Add), Arg.Any<CancellationToken>())
+            .Returns(call => new SubmitCommandResponse(metadata.CorrelationId,
+                MessageId: call.Arg<SubmitCommandRequest>().IdempotencyKey == originalKey ? rejectedReceipt : acceptedReceipt));
+        gateway.GetCommandStatusAsync(rejectedReceipt, Arg.Any<CancellationToken>()).Returns(_ =>
+            new CommandStatusQueryResponse(metadata.CorrelationId, nameof(CommandStatus.Rejected), (int)CommandStatus.Rejected,
+                RejectionEventType: nameof(ConversationRejectedDomainEvent), MessageId: rejectedReceipt)
+            {
+                TenantId = submitted[0].Tenant,
+                Domain = submitted[0].Domain,
+                AggregateId = submitted[0].AggregateId,
+            });
+        gateway.GetCommandStatusAsync(acceptedReceipt, Arg.Any<CancellationToken>()).Returns(_ =>
+            new CommandStatusQueryResponse(metadata.CorrelationId, nameof(CommandStatus.Completed), (int)CommandStatus.Completed,
+                MessageId: acceptedReceipt)
+            {
+                TenantId = submitted[^1].Tenant,
+                Domain = submitted[^1].Domain,
+                AggregateId = submitted[^1].AggregateId,
+            });
+
+        var rejected = await SubmitAsync(metadata);
+        var replayed = await SubmitAsync(metadata);
+        var accepted = await SubmitAsync(metadata with { IdempotencyKey = freshKey });
+
+        foreach (IResult response in new[] { rejected, replayed })
+        {
+            Status(response).ShouldBe(400);
+            var error = Body<ConversationErrorResult>(response).Errors.ShouldHaveSingleItem();
+            error.Code.ShouldBe(ConversationErrorCode.CommandValidationFailed);
+            error.IsRetryable.ShouldBeFalse();
+        }
+
+        Status(accepted).ShouldBe(successStatus);
+        submitted.Select(request => request.IdempotencyKey).ShouldBe([originalKey, originalKey, freshKey]);
+        submitted[1].AggregateId.ShouldBe(submitted[0].AggregateId);
+        if (create)
+        {
+            submitted[2].AggregateId.ShouldNotBe(submitted[0].AggregateId);
+        }
+        else
+        {
+            submitted[2].AggregateId.ShouldBe(submitted[0].AggregateId);
+            var retriedAppend = submitted[2].Payload.Deserialize<AppendMessage>(JsonSerializerOptions.Web).ShouldNotBeNull();
+            retriedAppend.PublicCommand.MessageId.ShouldBe(append.MessageId);
+        }
+
+        Task<IResult> SubmitAsync(ConversationCommandMetadata attempt) => create
+            ? PilotCommands.CreateAsync(Caller(new CreateConversationCommand(attempt)), gateway, token)
+            : PilotCommands.AppendAsync(F.Conversation.Value, Caller(append with { Metadata = attempt }), gateway, token);
     }
 
     [Theory]
