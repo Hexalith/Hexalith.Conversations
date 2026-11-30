@@ -1,41 +1,83 @@
----
-overlay_version: 'epic-6-authority-2026-08-18-v14'
-architecture_version: 'conversations-architecture-2026-09-20-v22'
----
-
 # Epic 8 Context: Preserved UX Governance
 
 <!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
 
 ## Goal
 
-Give product and release owners a deterministic, candidate-bound account of every preserved Conversations UX obligation. The account must expose missing, duplicated, drifted, or silently activated obligations while keeping product UI work outside the current refactoring scope. Epic 8 is complete only when both stories have compatible accepted records and the full UX inventory remains `preserved-not-activated`.
+Give product and release owners a deterministic account of every preserved
+Conversations UX obligation, with enough evidence to detect missing coverage,
+drift, or unauthorized activation. Contributors can run responsive and
+accessibility browser tests concurrently and inspect each run's evidence while
+maintainers control updates to the reviewed baselines.
 
 ## Stories
 
 - Story 8.1: Generate the versioned UX disposition contract
 - Story 8.2: Enforce the 52-decision/28-acceptance zero-gap validator
+- Story 8.3: Isolate browser evidence from reviewed baselines
 
 ## Requirements & Constraints
 
-- Preserve exactly 52 decisions (`UX-DR1` through `UX-DR52`) and 28 acceptance IDs: eight safety, fifteen responsive, two accessibility, and one each for leakage, mobile, and performance. Each ID must appear once, in canonical source order, with explicit ownership and disposition.
-- Bind the canonical UX specification and requirement map by path, version, and current SHA-256. A changed or missing source invalidates the disposition; historical story mappings remain labeled provenance and cannot become current implementation owners.
-- Keep every row and the overall disposition at `preserved-not-activated`. UX accessibility and usability obligations remain traceability commitments pending separate release activation. The preservation contract neither proves that a feature shipped nor grants product UI implementation authority.
-- Reject absent, duplicate, or unknown IDs; missing owners or source hashes; source drift; JSON/Markdown divergence or order drift; activation; invalid current-story ownership; and production UI changes. Negative fixtures must demonstrate the specific blocker and restore source bytes exactly.
-- Require current, nonempty, passing conformance evidence with no skipped or not-run checks. Final records must bind the story candidate, predecessor record, frozen inventory, source and output digests, and scenario results; a generated rendering cannot replace authoritative JSON.
-- The implementation hold remains `ACTIVE`. Architecture V22 completes only the current-authority recovery route and does not authorize story execution, UI scope, sprint transition, or release. Entry requires the separate candidate-matched readiness and owner hold-lift controls.
+- The preservation inventory contains exactly 52 decisions and 28 acceptance
+  IDs. The acceptance IDs cover eight safety, fifteen responsive, two
+  accessibility, and one each for leakage, mobile, and performance. Each entry
+  has an explicit owner and disposition and appears once in canonical order.
+- Bind the canonical UX specification and requirement map by path, version, and
+  SHA-256. A changed or missing source invalidates the disposition. Historical
+  story mappings record provenance, and current ownership requires its own
+  valid story binding.
+- Record every row and the overall disposition as `preserved-not-activated`.
+  Preserve accepted source and evidence bytes. Activating preserved product
+  behavior requires a separate release decision.
+- Detect missing, duplicated, and unknown IDs, invalid ownership, missing
+  hashes, source drift, divergence between JSON and Markdown, ordering changes,
+  and unauthorized activation. Preservation fault cases verify their expected
+  diagnostics and restore the original fixture bytes.
+- Browser evidence has a distinct directory for every run under either the
+  default or caller-selected parent. Report the resulting path for CI
+  collection. A deliberate baseline update produces a diff for maintainers to
+  review.
+- Two simultaneous full Admin.Web test runs from a clean checkout must pass,
+  produce distinct evidence directories, and leave the tracked tree clean.
+  Keep viewport, accessibility, redaction, and failure-artifact assertions in
+  the test suite.
 
 ## Technical Decisions
 
-- The governing backlog authority is Epic V14. Architecture V22 is the last complete architecture marker; it supersedes V16's pending-recovery state while retaining earlier UX preservation decisions. Resolve current authority through the committed marker and candidate-bound resolver, not a historical frontmatter value or a sidecar filename.
-- The canonical disposition is one closed, versioned schema with authoritative JSON and digest-bound deterministic Markdown. Its rows carry identity, status, owner, rationale, source path and hash, evidence or control, historical mappings, compatibility, and disclosure safety. The schema, JSON, and Markdown are generated as one coherent bundle.
-- The 52/28 inventory comes from the canonical UX specification and requirement map. The later design and experience spines are draft preservation guidance; they do not expand the closed source inventory or activate a screen.
-- Story 8.1 and 8.2 use separate story candidates and generated final records. The second record must consume the first disposition and final-record digests. Existing UX sources, historical mappings, product code, accepted evidence, and the frozen planning prefix remain intact across rollback.
+- The canonical disposition uses one versioned schema. Authoritative JSON and
+  deterministic Markdown come from the same ordered inventory. Each row binds
+  its identity, status, owner, rationale, source path and hash, governing
+  evidence or control, provenance, compatibility, and disclosure requirements.
+- The canonical UX specification and requirement map define the closed
+  inventory. The later Design and Experience documents guide interpretation
+  of preserved behavior as draft materials.
+- Stories 8.1 and 8.2 recorded their accepted candidates and evidence with
+  generated final records. The Story 8.2 record consumes the accepted Story 8.1
+  disposition and record digests. The historical implementation hold and
+  authority recovery describe those earlier records.
+- Current browser test work follows the routine validation policy. Use focused
+  checks during implementation, then build the root solution and run each
+  maintained test project in the mapped configuration before completion.
+  Generated final records and historical evidence checks apply when the spec
+  requires them. [Current change validation](../../docs/runbooks/current-change-validation.md)
 
 ## UX & Interaction Patterns
 
-Preserve the intended trust-first investigation flow and safety rules as documented obligations: tenant-safe discovery, source-owned trust and command state, independently authorized evidence detail, redaction across visible and assistive surfaces, distinct denied/stale/degraded states, keyboard and screen-reader access, and safe responsive behavior. These patterns guide disposition and traceability now; visual and interaction delivery requires separate activation authority.
+The preserved operator flow starts with tenant scope and trust posture, then
+moves through evidence completeness, the timeline, and independently authorized
+evidence details. Desktop supports full investigation, tablet preserves trust
+and timeline as primary elements, and mobile prioritizes read-only triage.
+Visible output, accessibility output, clipboard content, and responsive
+duplicate surfaces all follow the same redaction and disclosure rules. Keyboard
+users and screen-reader users receive the same trust state, safe reason, and
+next action as pointer users. Retain the distinct denied, stale, and degraded
+states in the existing evidence coverage.
 
 ## Cross-Story Dependencies
 
-Epic 7, specifically Story 7.4, is the hard entry to Story 8.1. Story 8.2 requires Story 8.1's accepted, candidate-compatible disposition and final record. Superseded Story 6.4 supplies historical obligations only. Epic 14 later consumes Story 8.2's zero-gap UX evidence for the preservation manifest; Epic 15 revalidates it for release attestation.
+Story 7.4 supplied the hard entry for Story 8.1. Story 8.2 used the accepted,
+compatible Story 8.1 disposition and record. Superseded Story 6.4 supplied
+historical obligations. Story 8.3 is current test-maintenance work under the
+November sprint supplement. Epic 14 consumes the zero-gap evidence for
+preservation. Epic 15 requires the Story 8.3 exit alongside the other required
+epic exits before release revalidation.

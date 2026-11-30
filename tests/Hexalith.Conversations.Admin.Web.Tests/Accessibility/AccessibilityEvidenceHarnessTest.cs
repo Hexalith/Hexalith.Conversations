@@ -42,17 +42,7 @@ public sealed class AccessibilityEvidenceHarnessTest(
     [Fact]
     public async Task AccessibilityEvidenceHarnessShouldProveSafeAccessibleWorkspace()
     {
-        string repoRoot = RepositoryPaths.FindRoot();
-        string evidenceRoot = Path.Combine(
-            repoRoot,
-            "_bmad-output",
-            "implementation-artifacts",
-            "evidence",
-            "3-8b-accessibility-tree-keyboard-screen-reader-safety");
-        Directory.CreateDirectory(evidenceRoot);
-
-        // Refresh artifacts so a failed or partial run can never leave a stale green result.
-        DeleteStaleEvidence(evidenceRoot);
+        string evidenceRoot = BrowserEvidencePaths.CreateLaneDirectory("accessibility");
 
         BuyerAcceptanceInvestigationWorkspaceCatalog catalog = new();
         BuyerAcceptanceDemoSeedData seed = BuyerAcceptanceDemoFixtures.Create();
@@ -63,6 +53,7 @@ public sealed class AccessibilityEvidenceHarnessTest(
         List<FocusOrderRecord> focusTraces = [];
         int totalCommandButtons = 0;
         int forcedColorsRows = 0;
+        bool completed = false;
 
         bool ContainsSentinel(string haystack)
             => seed.PoisonSentinelValues.Any(s => haystack.Contains(s, StringComparison.OrdinalIgnoreCase));
@@ -172,11 +163,14 @@ public sealed class AccessibilityEvidenceHarnessTest(
             // were actually exercised, so the per-row checks above had something to assert on.
             totalCommandButtons.ShouldBeGreaterThan(0, "No command buttons were rendered across the matrix.");
             forcedColorsRows.ShouldBeGreaterThan(0, "No forced-colors / reduced-motion row was exercised.");
+            completed = true;
         }
         finally
         {
-            WriteEvidence(evidenceRoot, records, snapshots, focusTraces);
+            WriteEvidence(evidenceRoot, records, snapshots, focusTraces, completed);
         }
+
+        BrowserEvidencePaths.MarkPassed(evidenceRoot);
     }
 
     private static AccessibilityScenario[] BuildScenarios(BuyerAcceptanceInvestigationWorkspaceCatalog catalog)
@@ -314,31 +308,12 @@ public sealed class AccessibilityEvidenceHarnessTest(
             && timeline > eligibility;
     }
 
-    private static void DeleteStaleEvidence(string evidenceRoot)
-    {
-        foreach (string name in new[]
-                 {
-                     "accessibility-matrix.json",
-                     "aria-snapshots.json",
-                     "accessible-name-scan.json",
-                     "focus-order-trace.json",
-                     "fixture-matrix.json",
-                     "evidence-summary.md",
-                 })
-        {
-            string path = Path.Combine(evidenceRoot, name);
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-    }
-
     private static void WriteEvidence(
         string evidenceRoot,
         IReadOnlyList<AccessibilityEvidenceRecord> records,
         IReadOnlyList<AriaSnapshotRecord> snapshots,
-        IReadOnlyList<FocusOrderRecord> focusTraces)
+        IReadOnlyList<FocusOrderRecord> focusTraces,
+        bool completed)
     {
         JsonSerializerOptions options = new()
         {
@@ -396,6 +371,7 @@ public sealed class AccessibilityEvidenceHarnessTest(
             through a real headless Chromium against the rendered Admin Web host — not hard-coded
             and not DTO-only.
 
+            - Run completed: {Status(completed)}
             - Fixtures: {fixtureIds.Length}
             - Scenario rows: {records.Count}
             - Single document heading (one h1): {Status(singleHeading)}
@@ -415,7 +391,7 @@ public sealed class AccessibilityEvidenceHarnessTest(
             - `focus-order-trace.json` — keyboard Tab traversal trace per row.
             - `accessible-name-scan.json` — accessible name/description forbidden-sentinel scan.
             - `fixture-matrix.json` — distinct fixtures exercised.
-            - `manual-keyboard-screen-reader-notes.md` — keyboard-only walkthrough and
+            - The reviewed baseline's `manual-keyboard-screen-reader-notes.md` — keyboard-only walkthrough and
               accessibility-tree (screen-reader) reading transcript, plus the human Narrator/NVDA
               audible confirmation checklist.
 

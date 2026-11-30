@@ -118,6 +118,36 @@ HEXALITH_RUN_APPHOST_BOUNDARY_TESTS=true mapped "$package_result" dotnet "$appho
     -noLogo -failSkips
 ```
 
+### Admin Web browser evidence
+
+Each Admin Web test process writes its responsive and accessibility evidence
+under one `run-*` directory in `TestResults/shared-ci/browser-evidence`. Run
+the compiled test assembly with `-showLiveOutput` to see the absolute
+`Browser evidence: …` path in the console. The shared CI upload includes
+the default directory in `hexalith-ci-results`, including partial evidence
+from failed runs. Screenshot paths are relative to the responsive evidence
+directory.
+
+Set `HEXALITH_BROWSER_EVIDENCE_PARENT` to collect runs under another parent.
+CI callers using this override can collect its `run-*` children. Use the same
+parent for concurrent runs and give each runner its own test-report path if
+you enable reports.
+
+After both browser evidence tests pass, prepare a Git patch from the selected
+run. The command checks that both passing manifests identify the same run and
+verifies the files against their recorded digests. The patch covers generated
+files and screenshots and preserves the manual accessibility notes. Review
+the patch, then apply it from a clean baseline working tree.
+
+```bash
+mkdir -p TestResults
+python3 scripts/prepare-browser-baseline-update.py /path/to/run-directory > TestResults/browser-baseline.patch
+git apply --stat --allow-empty TestResults/browser-baseline.patch
+git apply --allow-empty TestResults/browser-baseline.patch
+git status --short -- _bmad-output/implementation-artifacts/evidence
+git diff -- _bmad-output/implementation-artifacts/evidence
+```
+
 ## Release package qualification
 
 Hexalith.CiCd took ownership of the release workflow in

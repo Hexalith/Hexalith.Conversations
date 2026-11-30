@@ -1756,3 +1756,9 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - Story 11.1 receipt binding needs a successor contract for candidate and predecessor digests. The prose-only check remains owner-accepted for Checkpoint A. The contained atomic writer already closes the output protection finding.
 - Story 11.2 receipt identity, path-dependent hashes and duplicate builds need a versioned fixture and measurement contract. The current compatibility lane and prior fixes cover fixture isolation, registered command and replay, file order, SDK binding, and the historical package profile.
 - Story 11.3 already has fixes for final native timestamps, selected-owner row recovery, null-label replay, and successful native metadata queries. The successor candidate-verifier route was waived. Native rebuild restart rediscovery is tracked under Story 6.4 and requires EventStore support.
+
+## Story 8.3 review follow-up
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-3-isolate-browser-evidence-from-reviewed-baselines.md`
+  summary: Have the test Admin Web host report an OS-assigned bound port.
+  evidence: The existing AdminWebHostFixture releases its chosen port before the child starts, so the health probe can reach a competing process during a bind race.
