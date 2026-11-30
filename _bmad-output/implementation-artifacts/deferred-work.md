@@ -1730,3 +1730,45 @@ subject: Packaged-client qualification
 reason: The original fixture left its Builds Tooling dependency unmapped.
 status: done 2026-11-30
 resolution: Already resolved by the Story 9.3 follow-up in 23c40a3f. Excluded from the seven implementations.
+
+## Epic 12 deferred-work batch (2026-11-30)
+
+Live projection dispatch recovery was the highest-priority eligible finding. The batch completed two items and exhausted the eligible findings from Epic 12. [Batch spec](spec-deferred-epic-12-follow-ups.md)
+
+The ledger now tracks 22 open follow-up groups. Two implementations and one previously resolved finding close three of the 25 groups counted at the Story 9.3 checkpoint.
+
+### Skipped findings
+
+- DW-9 remains open. Retention qualification requires access to an enrolled pilot with records written under the prior settings.
+- The Story 12.1 and 12.2 predecessor bindings already use the completed lifecycle artifacts and approved decision pairs. The owner retired the separate ADR check from CI and moved the runtime key assertions into the unit lane. The old Story 12.2 reconstruction test was retired.
+- The Story 12.2 bounded-detail and admission findings already have resolutions in the November 22 and 23 follow-ups above.
+- The Story 12.3 correctness proof was already regenerated from committed source `d89ed076f174583100447629d5b3a31fa3f6f44c`.
+- The ADR 0005 prose corrections require a new digest-bound revision and owner approval. Partitioning the tenant index requires a storage layout and migration decision.
+- Story 12.4 remains open. The paired v2 baseline and candidate observations are absent. Fixture compatibility, runner and environment identity, inventory binding and bootstrap checks belong to that qualification.
+
+### DW-11: Verify tenant index redelivery after an ambiguous failure
+
+origin: Story 12.3 verification and review, 2026-11-27
+location: tests/Hexalith.Conversations.Server.Tests/TenantAccess/ConversationTenantIndexInitializerTest.cs
+subject: Tenant index recovery
+reason: The older regression expected same-host redelivery to proceed after the index write raised an ambiguous failure.
+status: done 2026-11-30
+resolution: Already resolved by cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4. The test verifies the same-host fence and successful recovery after restart. Fresh mapped Debug and Release verification passed. Excluded from the implementation count.
+
+### DW-12: Verify dispatch ledger recovery through Dapr and Redis
+
+origin: Story 12.3 code review, 2026-11-27
+location: tests/Hexalith.Conversations.IntegrationTests/Epic16/Story16_3EvidenceTests.cs
+subject: Live projection dispatch recovery
+reason: The canonical live route and injected persistence failure were covered without reading the dispatch ledger through the same adapter.
+status: done 2026-11-30
+resolution: The live regression verifies authenticated failure and reconcile outcomes, pending and completed Dapr state, and the index and detail generation for the original dispatch. Commit 41ef78bbc798dc6b68a331d53730bde38a37c53a.
+
+### DW-13: Reject an exact-version package restored from the wrong feed
+
+origin: Story 12.3 code review, 2026-11-27
+location: tests/tooling/test_package_contract.py
+subject: Package qualification
+reason: The consumer tests had no negative case for a successfully restored candidate ID and version from a different source.
+status: done 2026-11-30
+resolution: Actual NuGet restores and source metadata prove the maintainer command rejects a package from the wrong feed before build in both consumers. Commit 100a2cac4bf3bc2449688de2cf5a47fc099889bd.
