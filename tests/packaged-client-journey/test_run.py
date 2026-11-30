@@ -6,8 +6,22 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from run import main, verify_host_configuration
+from run import main, verify_gateway_retention, verify_host_configuration
 from status_outage import describe_resource
+
+
+def project_gateway(environment, args=None):
+    return {"resourceType": "Project", "environment": environment,
+            "properties": {"project.launchCommand": "run", "resource.appArgs": args or []}}
+
+
+def platform_gateway(environment, launcher):
+    return {"resourceType": "Project", "environment": environment,
+            "properties": {"executable.path": "dotnet", "resource.appArgs": launcher}}
+
+
+PLATFORM_LAUNCHER = ["run", "--project", "/app/EventStore.csproj", "--configuration", "Debug",
+                     "--no-launch-profile", "-p:GeneratePackageOnBuild=false", "--no-build", "--no-restore"]
 
 
 class HostConfigurationTest(unittest.TestCase):
@@ -47,7 +61,7 @@ class HostConfigurationTest(unittest.TestCase):
         )
         for settings, domain, overrides, error in cases:
             with self.subTest(gateway=settings, error=error), patch("run.describe_resource", side_effect=[
-                {"environment": settings},
+                project_gateway(settings),
                 {"environment": {"DAPR_HTTP_PORT": "3505"} | domain},
                 {"environment": {"DAPR_HTTP_PORT": "3510"},
                  "urls": [{"url": "https://localhost:7480/"}, {"url": "https://localhost:7481/", "isInternal": True}]},
@@ -58,6 +72,75 @@ class HostConfigurationTest(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(RuntimeError, error):
                         verify_host_configuration(Path("apphost.cs"), inputs | overrides)
+
+    def test_gateway_retention_matches_argument_precedence_and_supported_switch_forms(self):
+        status = "EventStore:CommandStatus:TtlSeconds"
+        terminal = "EventStore:Idempotency:TerminalRetentionSeconds"
+        environment = {status.replace(":", "__"): "90000", terminal.replace(":", "__"): "90000"}
+        cases = (
+            ([f"--{status.upper()}=86400"], "retain command status"),
+            ([f"/{terminal}", "86400"], "terminal idempotency"),
+            ([f"/{status}=90001", f"--{terminal}", "90002"], None),
+            ([f"{status}=89999", f"--{status.lower()}", "90000"], None),
+            ([f"--{status}=90000", f"{status.lower()}=89999"], "retain command status"),
+            ([f"--{terminal}=90001", f"--{status}=90002"], "terminal idempotency"),
+            ([f"--{status}="], "retain command status"),
+            ([f"--{status}"], None),
+            (["--unrelated", f"--{status}=89999"], None),
+            ([f"-{status}=89999"], "unmapped short"),
+        )
+        for index, (args, error) in enumerate(cases):
+            resource = project_gateway(environment, args)
+            with self.subTest(case=index):
+                if error is None:
+                    verify_gateway_retention(resource)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, error):
+                        verify_gateway_retention(resource)
+
+    def test_gateway_retention_separates_platform_launcher_from_application_arguments(self):
+        environment = {"EventStore__CommandStatus__TtlSeconds": "90000",
+                       "EventStore__Idempotency__TerminalRetentionSeconds": "90000"}
+        status = "--EventStore:CommandStatus:TtlSeconds"
+        terminal = "--EventStore:Idempotency:TerminalRetentionSeconds"
+        cases = (
+            (PLATFORM_LAUNCHER, None),
+            (PLATFORM_LAUNCHER + ["--", status, "89999"], "retain command status"),
+            (PLATFORM_LAUNCHER + ["--", f"{terminal}=89999"], "terminal idempotency"),
+            (PLATFORM_LAUNCHER + ["--artifacts-path", "/app/build", "-p:UseAppHost=false",
+                                  "-p:PlatformEventStoreExtensionBindings=/app/bindings.props", "--",
+                                  f"{status}=90001", f"{terminal}=90001"], None),
+            (PLATFORM_LAUNCHER + [f"{status}=89999"], "unsupported dotnet launcher"),
+            (PLATFORM_LAUNCHER + ["--environment", "EventStore__CommandStatus__TtlSeconds=89999"],
+             "unsupported dotnet launcher"),
+            (PLATFORM_LAUNCHER + ["-p:RunArguments=unsafe"], "unsupported dotnet launcher"),
+            (PLATFORM_LAUNCHER + ["--project", "--", f"{status}=89999"], "incomplete dotnet launcher"),
+            ([arg for arg in PLATFORM_LAUNCHER if arg != "--no-launch-profile"], "disables launch profiles"),
+            (["exec", "EventStore.dll"], "reported Aspire launch"),
+        )
+        for index, (launcher, error) in enumerate(cases):
+            with self.subTest(case=index):
+                resource = platform_gateway(environment, launcher)
+                if error is None:
+                    verify_gateway_retention(resource)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, error):
+                        verify_gateway_retention(resource)
+
+    def test_gateway_retention_refuses_unavailable_application_arguments(self):
+        for properties in (None, {}, {"resource.appArgs": None}, {"resource.appArgs": [None]},
+                           {"resource.appArgs": "[]"}):
+            with self.subTest(properties=properties), self.assertRaisesRegex(RuntimeError, "visible Aspire"):
+                verify_gateway_retention({"environment": {}, "properties": properties})
+
+    def test_gateway_retention_normalizes_environment_keys_and_refuses_ambiguous_aliases(self):
+        environment = {"eventstore__commandstatus__ttlseconds": "90000",
+                       "EventStore:Idempotency:TerminalRetentionSeconds": "90000"}
+        resource = project_gateway(environment)
+        verify_gateway_retention(resource)
+        environment["EventStore:CommandStatus:TtlSeconds"] = "89999"
+        with self.assertRaisesRegex(RuntimeError, "ambiguous environment"):
+            verify_gateway_retention(resource)
 
     def test_describe_requires_the_named_running_resource(self):
         running = {"name": "conversations", "state": "Running", "environment": {}}
@@ -77,7 +160,7 @@ class HostConfigurationTest(unittest.TestCase):
 
 
 class JourneyRunnerTest(unittest.TestCase):
-    def test_full_run_rejects_short_status_ttl_before_starting_outage_fixture(self):
+    def test_full_run_rejects_command_line_ttl_override_before_starting_outage_fixture(self):
         version = "1.0.0"
         packages = ("Hexalith.Conversations.Client", "Hexalith.Conversations.Contracts")
         with tempfile.TemporaryDirectory() as temp:
@@ -99,8 +182,9 @@ class JourneyRunnerTest(unittest.TestCase):
 
             args = ["run.py", "--feed", str(feed), "--version", version,
                     "--apphost", str(apphost), "--fault-api-dll", str(api)]
-            gateway = {"environment": {"EventStore__CommandStatus__TtlSeconds": "89999",
-                                       "EventStore__Idempotency__TerminalRetentionSeconds": "90000"}}
+            gateway = platform_gateway({"EventStore__CommandStatus__TtlSeconds": "90000",
+                                        "EventStore__Idempotency__TerminalRetentionSeconds": "90000"},
+                                       PLATFORM_LAUNCHER + ["--", "--EventStore:CommandStatus:TtlSeconds=89999"])
             with (patch.object(sys, "argv", args), patch("run.subprocess.run", side_effect=dotnet) as build,
                   patch("run.describe_resource", return_value=gateway) as describe,
                   patch("run.interrupted_status") as outage):

@@ -3,7 +3,7 @@ import argparse
 from contextlib import nullcontext
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import shutil
 import subprocess
 import tempfile
@@ -12,6 +12,10 @@ import xml.etree.ElementTree as ET
 
 
 from status_outage import describe_resource, interrupted_status
+
+
+STATUS_TTL_KEY = "eventstore:commandstatus:ttlseconds"
+TERMINAL_RETENTION_KEY = "eventstore:idempotency:terminalretentionseconds"
 
 
 def public_origin(value):
@@ -34,15 +38,89 @@ def configured_seconds(value):
     return seconds if seconds <= 2_147_483_647 else None
 
 
-def verify_host_configuration(apphost, inputs):
-    gateway = describe_resource(apphost, "eventstore")["environment"]
-    ttl = configured_seconds(gateway.get("EventStore__CommandStatus__TtlSeconds", ""))
+def gateway_application_args(gateway):
+    # Aspire exposes the full launcher vector when Platform overrides the Project executable.
+    properties = gateway.get("properties")
+    args = properties.get("resource.appArgs") if isinstance(properties, dict) else None
+    if not isinstance(args, list) or any(not isinstance(arg, str) for arg in args):
+        raise RuntimeError("Cannot verify gateway retention without visible Aspire application arguments")
+
+    resource_type = gateway.get("resourceType")
+    executable = properties.get("executable.path")
+    if (resource_type in {"Project", "Executable"} and isinstance(executable, str)
+            and PureWindowsPath(executable).name.lower() in {"dotnet", "dotnet.exe"} and args[:1] == ["run"]):
+        launcher = iter(args[1:])
+        no_profile = False
+        application = []
+        for option in launcher:
+            if option == "--":
+                application = list(launcher)
+                break
+            if option == "--no-launch-profile":
+                no_profile = True
+            elif option in {"--project", "--configuration", "--artifacts-path"}:
+                value = next(launcher, "")
+                if not value or value.startswith("-"):
+                    raise RuntimeError("Cannot verify gateway retention with an incomplete dotnet launcher option")
+            elif option in {"--no-build", "--no-restore", "-p:GeneratePackageOnBuild=false", "-p:UseAppHost=false"}:
+                continue
+            elif option.startswith("-p:PlatformEventStoreExtensionBindings=") and not any(c in option for c in ";,"):
+                continue
+            else:
+                raise RuntimeError("Cannot verify gateway retention with an unsupported dotnet launcher option")
+        if not no_profile:
+            raise RuntimeError("Cannot verify gateway retention unless the dotnet launcher disables launch profiles")
+        return application
+
+    if resource_type == "Project" and properties.get("project.launchCommand") in {"run", "direct"}:
+        return args
+    raise RuntimeError("Cannot verify gateway retention for the reported Aspire launch")
+
+
+def verify_gateway_retention(gateway):
+    retention_keys = {STATUS_TTL_KEY, TERMINAL_RETENTION_KEY}
+    overrides = {}
+    remaining = iter(gateway_application_args(gateway))
+    for arg in remaining:
+        # Match the gateway's .NET command-line provider with no switch mappings.
+        option, separator, value = arg.partition("=")
+        if option.startswith("--"):
+            key = option[2:]
+        elif option.startswith("/"):
+            key = option[1:]
+        elif option.startswith("-"):
+            if separator:
+                raise RuntimeError("Cannot verify gateway retention with an unmapped short command-line option")
+            continue
+        elif separator:
+            key = option
+        else:
+            continue
+        if not separator:
+            value = next(remaining, None)
+        key = key.lower()
+        if value is not None and key in retention_keys:
+            overrides[key] = value
+
+    fallback = {}
+    for name, value in gateway["environment"].items():
+        key = name.replace("__", ":").lower()
+        if key in retention_keys and key not in overrides:
+            if key in fallback:
+                raise RuntimeError("Cannot verify gateway retention with ambiguous environment settings")
+            fallback[key] = value
+    settings = fallback | overrides
+    ttl = configured_seconds(settings.get(STATUS_TTL_KEY))
     if ttl is None or ttl < 90_000:
         raise RuntimeError("The qualification gateway must retain command status for at least 90000 seconds")
     # EventStore refuses to start when terminal idempotency retention, 86400 seconds by default, is below the status TTL.
-    retention = configured_seconds(gateway.get("EventStore__Idempotency__TerminalRetentionSeconds", ""))
+    retention = configured_seconds(settings.get(TERMINAL_RETENTION_KEY))
     if retention is None or retention < ttl:
         raise RuntimeError("The qualification gateway must retain terminal idempotency records at least as long as command status")
+
+
+def verify_host_configuration(apphost, inputs):
+    verify_gateway_retention(describe_resource(apphost, "eventstore"))
 
     domain = describe_resource(apphost, "conversations")["environment"]
     sidecar = public_origin(inputs["CONVERSATIONS_DOMAIN_DAPR_ORIGIN"])
