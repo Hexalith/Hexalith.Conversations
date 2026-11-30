@@ -1626,6 +1626,7 @@ The 20 groups below combine duplicate reports and related validation steps. They
 - source_spec: _bmad-output/implementation-artifacts/spec-11-4-restore-package-qualification-and-maintainer-commands.md
   summary: Isolate a retained package consumer workspace from build imports inherited from its ancestors.
   evidence: The existing explicit `--work-directory` accepts a descendant of the module root, where SDK evaluation inherits the root's mapped-build requirement. The default consumer workspace is outside the repository and passes independently.
+  resolution: Closed as [DW-14](#dw-14-isolate-package-consumer-workspace-imports).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
   summary: Prove that package qualification rejects an exact-version package restored from the wrong feed.
@@ -1736,3 +1737,22 @@ archived: 2026-11-30
 status: done 2026-11-30
 origin: Story 12.3 code review, 2026-11-27
 archived: 2026-11-30
+
+## Epic 11 deferred-work batch (2026-11-30)
+
+The Story 11.4 package workspace issue was the highest-priority eligible finding. Closing it exhausted the eligible Epic 11 work at one of seven requested items. The ledger now tracks 21 open follow-up groups. [Batch spec](spec-deferred-epic-11-follow-ups.md)
+
+### DW-14: Isolate package consumer workspace imports
+
+origin: Story 11.4 maintainer command follow-up
+location: scripts/validate-consumer-package-references.py
+subject: Package qualification
+status: done 2026-11-30
+resolution: Both consumers use workspace-local import files. The command clears inherited import-path overrides and disables automatic MSBuild response files during restore and build. The mapped Release build and full test suite passed. Commit `900ff5b6c39b4d7d3d71bf54d516fda7d8db6aab`.
+
+### Skipped findings
+
+- DW-9 still requires access to an enrolled pilot deployment with status records written under the previous retention settings.
+- Story 11.1 receipt binding needs a successor contract for candidate and predecessor digests. The prose-only check remains owner-accepted for Checkpoint A. The contained atomic writer already closes the output protection finding.
+- Story 11.2 receipt identity, path-dependent hashes and duplicate builds need a versioned fixture and measurement contract. The current compatibility lane and prior fixes cover fixture isolation, registered command and replay, file order, SDK binding, and the historical package profile.
+- Story 11.3 already has fixes for final native timestamps, selected-owner row recovery, null-label replay, and successful native metadata queries. The successor candidate-verifier route was waived. Native rebuild restart rediscovery is tracked under Story 6.4 and requires EventStore support.
