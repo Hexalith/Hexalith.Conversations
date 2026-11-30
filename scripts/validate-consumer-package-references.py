@@ -210,6 +210,7 @@ MAPPING_ENVIRONMENT = {
     "custombeforedirectorybuildprops", "customaftermicrosoftcommonprops",
     "custombeforedirectorybuildtargets", "customafterdirectorybuildtargets",
     "aftermicrosoftnetsdktargets", "hexalith_source_mapping_hash", "configuration",
+    "directorybuildpropspath", "directorybuildtargetspath", "directorypackagespropspath",
 }
 PACKAGE_CACHE_ENVIRONMENT = {
     "restorepackagespath", "restorefallbackfolders", "restoreadditionalprojectfallbackfolders",
@@ -266,6 +267,7 @@ def validate_consumer(
         [
             "restore",
             str(project),
+            "-noAutoResponse",
             "-p:Configuration=Release",
             "--configfile",
             str(config),
@@ -282,7 +284,7 @@ def validate_consumer(
     )
     verify_candidate_packages(project, packages, candidate_feed, version)
     run_dotnet(
-        ["build", str(project), "--no-restore", "--configuration", "Release", "-warnaserror"],
+        ["build", str(project), "--no-restore", "--configuration", "Release", "-warnaserror", "-noAutoResponse"],
         project.parent,
         environment,
     )
@@ -314,6 +316,9 @@ def main() -> int:
         work_directory.mkdir(parents=True)
 
     try:
+        # MSBuild and NuGet use the closest directory configuration files for both consumers.
+        for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
+            write_text(work_directory / name, "<Project />\n")
         config = write_nuget_config(work_directory, package_directory)
         environment = isolated_consumer_environment(os.environ.copy())
         environment["DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER"] = "1"

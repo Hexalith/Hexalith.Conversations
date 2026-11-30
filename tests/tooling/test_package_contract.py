@@ -287,14 +287,31 @@ class PackageContractTests(unittest.TestCase):
             cached_copy = ambient_packages / "hexalith.conversations/1.0.0/hexalith.conversations.1.0.0.nupkg"
             published_bytes = (published / "Hexalith.Conversations.1.0.0.nupkg").read_bytes()
             self.assertEqual(published_bytes, cached_copy.read_bytes())
+            for extension in ("props", "targets"):
+                (root / f"Directory.Build.{extension}").write_text(
+                    f'<Project><Target Name="RejectAncestorBuild{extension}" BeforeTargets="CollectPackageReferences">'
+                    f'<Error Text="Inherited Directory.Build.{extension}" /></Target></Project>',
+                    encoding="utf-8",
+                )
+            (root / "Directory.Packages.props").write_text(
+                '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>'
+                '</PropertyGroup></Project>',
+                encoding="utf-8",
+            )
+            (root / "Directory.Build.rsp").write_text(
+                f'-p:DirectoryBuildPropsPath="{root / "Directory.Build.props"}"\n',
+                encoding="utf-8",
+            )
             cache_paths = []
             restored_candidates = set()
             candidate_ids = {item.lower(): item for item in release_contract.EXACT_PACKAGE_IDS}
 
-            def restore_real_consumer(arguments, directory, environment):
+            def exercise_real_consumer(arguments, directory, environment):
+                if arguments[0] == "build":
+                    # Evaluate the build imports using the fixture package metadata.
+                    run_dotnet([*arguments, "-target:CollectPackageReferences"], directory, environment)
+                    return
                 if arguments[0] != "restore":
-                    # These feed fixtures contain metadata and placeholders. Real consumer code is
-                    # compiled and executed by validate-built-packages.py.
                     return
                 packages = Path(arguments[arguments.index("--packages") + 1])
                 http_cache = Path(environment["NUGET_HTTP_CACHE_PATH"])
@@ -324,11 +341,14 @@ class PackageContractTests(unittest.TestCase):
                     "RestoreAdditionalProjectFallbackFolders": str(ambient_packages),
                     "NUGET_FALLBACK_PACKAGES": str(ambient_packages), "NUGET_PACKAGES": str(ambient_packages),
                     "NUGET_HTTP_CACHE_PATH": str(ambient_packages),
+                    "DirectoryBuildPropsPath": str(root / "Directory.Build.props"),
+                    "directorybuildtargetspath": str(root / "Directory.Build.targets"),
+                    "DIRECTORYPACKAGESPROPSPATH": str(root / "Directory.Packages.props"),
                 }),
                 mock.patch.object(sys, "argv", ["validate-consumer-package-references.py", str(candidate), "--work-directory", str(work)]),
                 mock.patch.object(validate_consumer_packages, "catalog_versions", return_value=test_tools),
                 mock.patch.object(validate_consumer_packages, "write_nuget_config", side_effect=use_local_published_feed),
-                mock.patch.object(validate_consumer_packages, "run_dotnet", side_effect=restore_real_consumer),
+                mock.patch.object(validate_consumer_packages, "run_dotnet", side_effect=exercise_real_consumer),
             ):
                 self.assertEqual(0, validate_consumer_packages.main())
             self.assertEqual(2, len(cache_paths))
