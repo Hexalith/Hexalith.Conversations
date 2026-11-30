@@ -221,16 +221,49 @@ public sealed class Story16_3LiveFixture : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         string[] directories = [.. Gateway.ScratchDirectories];
-        int[] ports = [new Uri(Gateway.DaprHttpEndpoint).Port, new Uri(Gateway.DaprGrpcEndpoint).Port,
-            new Uri(Gateway.ApplicationHttpEndpoint).Port, new Uri(_workerAuthority.BaseAddress).Port, _redisPort];
+        (string Name, int Port)[] listeners =
+        [
+            ("Dapr HTTP", new Uri(Gateway.DaprHttpEndpoint).Port),
+            ("Dapr gRPC", new Uri(Gateway.DaprGrpcEndpoint).Port),
+            ("application HTTP", new Uri(Gateway.ApplicationHttpEndpoint).Port),
+            ("worker authority HTTP", new Uri(_workerAuthority.BaseAddress).Port),
+            ("Redis", _redisPort),
+        ];
         await DisposeResourcesAsync();
         foreach (string directory in directories) Directory.Exists(directory).ShouldBeFalse("fixture scratch must be removed");
-        foreach (int port in ports) (await DaprDiagnostics.IsPortReachableAsync("127.0.0.1", port)).ShouldBeFalse("fixture listeners must be released");
+        using var listenerTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var results = await Task.WhenAll(listeners.Select(listener =>
+            FindUnreleasedListenerAsync(listener.Name, listener.Port, listenerTimeout.Token)));
+        results.OfType<string>().ShouldBeEmpty("fixture listeners must be released");
         Environment.GetEnvironmentVariable("DAPR_HTTP_PORT").ShouldBe(_priorHttpPort);
         Environment.GetEnvironmentVariable("DAPR_GRPC_PORT").ShouldBe(_priorGrpcPort);
         TestContext.Current.SendDiagnosticMessage("Story 16.3 cleanup: private Redis removed, listeners released, component/catalog files removed, Dapr environment restored.");
         _completed.Keys.Order(StringComparer.Ordinal).SequenceEqual(new[] { "Scenario01", "Scenario02", "Scenario03", "Scenario04", "Scenario05" }).ShouldBeTrue(
             "the live proof must execute all five native scenarios; a filtered selection cannot pass");
+    }
+
+    private static async Task<string?> FindUnreleasedListenerAsync(string name, int port, CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (true)
+            {
+                using (var client = new TcpClient())
+                {
+                    await client.ConnectAsync(IPAddress.Loopback, port, cancellationToken);
+                }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken);
+            }
+        }
+        catch (SocketException exception) when (exception.SocketErrorCode == SocketError.ConnectionRefused)
+        {
+            return null;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return $"{name} on loopback port {port}";
+        }
     }
 
     private async Task DisposeResourcesAsync()

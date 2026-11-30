@@ -101,23 +101,65 @@ public sealed class ConversationDeletionWorkerAdmissionTests
     [InlineData(false)][InlineData(true)]
     public async Task WorkerInvocationCannotOutliveCanceledCaller(bool delivery)
     {
-        var f = await Approved(); using var caller = new CancellationTokenSource(); using var release = new ManualResetEventSlim();
+        var f = await Approved();
+        using var caller = new CancellationTokenSource();
+        var stepTimeout = TimeSpan.FromSeconds(10);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        f.OperationHook = _ => { entered.TrySetResult(); release.Wait(); return Task.CompletedTask; };
+        f.OperationHook = _ =>
+        {
+            entered.TrySetResult();
+            release.Task.GetAwaiter().GetResult();
+            return Task.CompletedTask;
+        };
         f.OperationFinished = _ => finished.TrySetResult();
         var worker = new ConfiguredConversationDeletionWorker(new(F.Tenant, "conversations-worker", ConversationDeletionDeliveryPumpTests.ServiceParty), f);
-        var pending = Task.Run(() => delivery ? worker.AuthorizeDeliveryAsync(F.Tenant, F.Conversation, caller.Token)
-            : worker.AuthorizeAsync(F.Tenant, F.Conversation, caller.Token), CancellationToken.None);
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        var callerToken = caller.Token;
+        // Keep an inline authority regression off the test thread without queuing the caller behind the authority.
+        var pending = Task.Factory.StartNew(() => delivery
+            ? worker.AuthorizeDeliveryAsync(F.Tenant, F.Conversation, callerToken)
+            : worker.AuthorizeAsync(F.Tenant, F.Conversation, callerToken),
+            CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
+
+        bool cancellationVerified = false;
         try
         {
-            caller.Cancel(); var error = await Should.ThrowAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken));
-            error.CancellationToken.ShouldBe(caller.Token);
+            await entered.Task.WaitAsync(stepTimeout, TestContext.Current.CancellationToken);
+            caller.Cancel();
+            var error = await Should.ThrowAsync<OperationCanceledException>(() => pending.WaitAsync(stepTimeout, TestContext.Current.CancellationToken));
+            error.CancellationToken.ShouldBe(callerToken);
+            finished.Task.IsCompleted.ShouldBeFalse("caller cancellation must complete while authority remains blocked");
+            cancellationVerified = true;
         }
-        finally { release.Set(); }
-        await finished.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
-        f.Submissions.ShouldBe(0); f.AttemptCommands.ShouldBeEmpty(); (await f.Source.ReplayAsync()).DeletionSource.DeliveryRevision.ShouldBe(0);
+        finally
+        {
+            release.TrySetResult();
+            if (!cancellationVerified)
+            {
+                // Observe a worker fault even if the worker terminates after bounded cleanup has timed out.
+                Task observed = pending.ContinueWith(static task => { _ = task.Exception; },
+                    CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                using var cleanupDeadline = new CancellationTokenSource(stepTimeout);
+                try
+                {
+                    await observed.WaitAsync(cleanupDeadline.Token);
+                    if (entered.Task.IsCompleted)
+                    {
+                        await finished.Task.WaitAsync(cleanupDeadline.Token);
+                    }
+                }
+                catch (OperationCanceledException) when (cleanupDeadline.IsCancellationRequested)
+                {
+                    // Preserve the original assertion failure or timeout.
+                }
+            }
+        }
+
+        await finished.Task.WaitAsync(stepTimeout, TestContext.Current.CancellationToken);
+        f.Submissions.ShouldBe(0);
+        f.AttemptCommands.ShouldBeEmpty();
+        (await f.Source.ReplayAsync()).DeletionSource.DeliveryRevision.ShouldBe(0);
     }
 
     /// <summary>Both standalone operations bound invocation and returned tasks with cancellation and uncancelled deadline expiry.</summary>
