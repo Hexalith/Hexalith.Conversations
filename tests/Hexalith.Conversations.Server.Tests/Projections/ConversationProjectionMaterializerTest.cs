@@ -100,6 +100,8 @@ public sealed class ConversationProjectionMaterializerTest
             TimeSpan.FromMinutes(5));
 
         result.Detail.Messages.Select(message => message.MessageId).ShouldBe([Message, second]);
+        result.Detail.EvidenceEntries.Where(entry => entry.Kind == "Message")
+            .Select(entry => entry.MessageId).ShouldBe([Message, second]);
         var evidence = result.Detail.EvidenceEntries.Single(entry => entry.MessageId == Message);
         evidence.VisibleText.ShouldBe("Latest");
         evidence.SafeSourcePosition.ShouldBe(5);
@@ -107,8 +109,9 @@ public sealed class ConversationProjectionMaterializerTest
         result.Detail.EvidenceEntries.Single(entry => entry.MessageId == second).SafeSourcePosition.ShouldBe(3);
     }
 
+    /// <summary>Evidence and timeline entries preserve source order across equal occurrence times.</summary>
     [Fact]
-    public void TiedAppendTimesKeepCommitOrderWhenMessageIdsSortTheOtherWay()
+    public void TiedEvidenceTimesKeepSourceOrderWhenEntryIdsSortTheOtherWay()
     {
         MessageId later = new("message-later");
         MessageId earlier = new("message-earlier");
@@ -118,13 +121,18 @@ public sealed class ConversationProjectionMaterializerTest
             [
                 Event(1, Created("event-create", 1)),
                 Event(2, first),
-                Event(3, second),
+                Event(3, FileAttached("event-file", 2) with { MessageId = later }),
+                Event(4, second),
             ],
             Generated,
             TimeSpan.FromMinutes(5));
 
         second.Metadata.CommittedAt.ShouldBe(first.Metadata.CommittedAt);
         result.Detail.Messages.Select(message => message.MessageId).ShouldBe([later, earlier]);
+        result.Detail.EvidenceEntries.Select(entry => entry.Kind)
+            .ShouldBe(["Message", "Attachment", "Freshness", "Message"]);
+        result.Detail.EvidenceEntries.Where(entry => entry.Kind == "Message")
+            .Select(entry => entry.MessageId).ShouldBe([later, earlier]);
     }
 
     [Fact]

@@ -612,8 +612,12 @@ public sealed class ConversationProjectionMaterializer
                 SafeSourcePosition: builder.SourcePositionForRedaction(redaction.Target.ToTargetKey()) ?? freshness.LastAppliedEventPosition));
         }
 
+        // An edited message cites its latest visible content but keeps its original append position in the order.
         return entries
             .OrderBy(entry => entry.OccurredAt)
+            .ThenBy(entry => entry is { Kind: "Message", MessageId: { } messageId }
+                ? builder.AppendPositionForMessage(messageId) ?? entry.SafeSourcePosition
+                : entry.SafeSourcePosition)
             .ThenBy(entry => entry.EntryId, StringComparer.Ordinal)
             .ToArray();
     }
@@ -1122,6 +1126,14 @@ public sealed class ConversationProjectionMaterializer
 
         public long? SourcePositionForFile(FileId fileId)
             => _filePositions.TryGetValue(fileId, out long position) ? position : null;
+
+        /// <summary>Gets the position where the message entered the timeline.</summary>
+        /// <param name="messageId">The message to locate.</param>
+        /// <returns>The original append position, when known.</returns>
+        public long? AppendPositionForMessage(MessageId messageId)
+            => _messages.TryGetValue(messageId, out var entry)
+                ? entry.AppendPosition
+                : null;
 
         public long? SourcePositionForMessage(MessageId messageId)
             => _messages.TryGetValue(messageId, out var entry)
