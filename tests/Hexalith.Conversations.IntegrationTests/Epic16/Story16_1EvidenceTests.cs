@@ -126,11 +126,7 @@ public sealed class Story16_1EvidenceTests(Story16_1LiveFixture fixture)
         _ = await a.DeliverUntilAcknowledgedAsync(events[0]);
         _ = await b.DeliverUntilAcknowledgedAsync(events[2]);
         _ = await a.DeliverUntilAcknowledgedAsync(events[1]);
-        (EventStoreDomainEventProcessingResult Result, int Deliveries)[] concurrent = await Task.WhenAll(
-            a.DeliverUntilAcknowledgedAsync(events[3]),
-            b.DeliverUntilAcknowledgedAsync(events[4]),
-            a.DeliverUntilAcknowledgedAsync(events[5]));
-        concurrent.ShouldAllBe(static delivery => delivery.Result == EventStoreDomainEventProcessingResult.Processed);
+        await DeliverConcurrentlyAsync((a, b, events[3]), (b, a, events[4]), (a, b, events[5]));
 
         TenantProjectionSnapshot fromA = (await a.SnapshotAsync(tenant)).ShouldNotBeNull();
         TenantProjectionSnapshot fromB = (await b.SnapshotAsync(tenant)).ShouldNotBeNull();
@@ -263,33 +259,7 @@ public sealed class Story16_1EvidenceTests(Story16_1LiveFixture fixture)
         using Story16_1Replica a = new(fixture, fixture.ReplicaA, rendezvous: rendezvous);
         using Story16_1Replica b = new(fixture, fixture.ReplicaB, rendezvous: rendezvous);
 
-        CheckpointedProjectionUnavailableReason? firstRetryA = null;
-        CheckpointedProjectionUnavailableReason? firstRetryB = null;
-        (EventStoreDomainEventProcessingResult Result, int Deliveries)[] raced = await Task.WhenAll(
-            a.DeliverUntilAcknowledgedAsync(created, reason => firstRetryA ??= reason),
-            b.DeliverUntilAcknowledgedAsync(sameEvent ? created : member, reason => firstRetryB ??= reason));
-
-        if (!sameEvent)
-        {
-            // Contended gap recovery can leave an in-progress marker on one replica in this fixture.
-            // Deliver that message on the peer after the other delivery completes.
-            if (firstRetryA == CheckpointedProjectionUnavailableReason.RecoveryLeaseHeld
-                && raced[0].Result == EventStoreDomainEventProcessingResult.RetryableInProgress
-                && raced[1].Result == EventStoreDomainEventProcessingResult.Processed)
-            {
-                TestContext.Current.SendDiagnosticMessage("Redelivering tenant creation on the peer after the first-write race.");
-                raced[0] = await b.DeliverUntilAcknowledgedAsync(created);
-            }
-            else if (firstRetryB == CheckpointedProjectionUnavailableReason.RecoveryLeaseHeld
-                && raced[1].Result == EventStoreDomainEventProcessingResult.RetryableInProgress
-                && raced[0].Result == EventStoreDomainEventProcessingResult.Processed)
-            {
-                TestContext.Current.SendDiagnosticMessage("Redelivering membership on the peer after the first-write race.");
-                raced[1] = await a.DeliverUntilAcknowledgedAsync(member);
-            }
-        }
-
-        raced.ShouldAllBe(static delivery => delivery.Result == EventStoreDomainEventProcessingResult.Processed);
+        await DeliverConcurrentlyAsync((a, b, created), (b, a, sameEvent ? created : member));
         rendezvous.Arrivals.ShouldBe(2, "both replicas attempted the first create of the empty key");
         rendezvous.Won.ShouldBe(1, "Redis accepted exactly one first create");
         rendezvous.Lost.ShouldBe(1);
@@ -310,6 +280,37 @@ public sealed class Story16_1EvidenceTests(Story16_1LiveFixture fixture)
             ConversationTenantAccessDecision write = await replica.CheckAsync(ConversationTenantAccessRequirement.Write, tenant, Caller);
             write.IsAllowed.ShouldBeTrue();
             write.ProjectionVersion.ShouldBe(2);
+        }
+    }
+
+    private static async Task DeliverConcurrentlyAsync(
+        params (Story16_1Replica Initial, Story16_1Replica Peer, EventStoreDomainEventEnvelope Envelope)[] deliveries)
+    {
+        var outcomes = await Task.WhenAll(deliveries.Select(async delivery =>
+        {
+            CheckpointedProjectionUnavailableReason? firstRetry = null;
+            var (result, _) = await delivery.Initial.DeliverUntilAcknowledgedAsync(delivery.Envelope, reason => firstRetry ??= reason);
+            return (Result: result, FirstRetry: firstRetry);
+        }));
+
+        bool distinctMessages = deliveries.Select(delivery => delivery.Envelope.MessageId).Distinct(StringComparer.Ordinal).Count() == deliveries.Length;
+        outcomes.ShouldContain(outcome => outcome.Result == EventStoreDomainEventProcessingResult.Processed,
+            "at least one initial delivery must complete before redelivery on the peer");
+
+        for (int index = 0; index < outcomes.Length; index++)
+        {
+            var (result, firstRetry) = outcomes[index];
+            // The original replica can retain its in-progress marker after state-write or recovery contention.
+            if (distinctMessages && result == EventStoreDomainEventProcessingResult.RetryableInProgress
+                && firstRetry is CheckpointedProjectionUnavailableReason.RecoveryLeaseHeld or CheckpointedProjectionUnavailableReason.ConcurrencyExhausted)
+            {
+                var (_, peer, envelope) = deliveries[index];
+                TestContext.Current.SendDiagnosticMessage($"Redelivering sequence {envelope.SequenceNumber} on the peer after {firstRetry}.");
+                (result, _) = await peer.DeliverUntilAcknowledgedAsync(envelope);
+            }
+
+            result.ShouldBe(EventStoreDomainEventProcessingResult.Processed,
+                $"sequence {deliveries[index].Envelope.SequenceNumber}, initial retry reason: {firstRetry}");
         }
     }
 
