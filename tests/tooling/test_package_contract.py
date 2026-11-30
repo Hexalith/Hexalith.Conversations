@@ -40,6 +40,8 @@ validate_consumer_packages = load_script_module("validate_consumer_packages", "v
 
 verify_published_symbols = load_script_module("verify_published_symbols", "verify-published-symbols.py")
 
+CONSUMER_TEST_TOOLS = ("Microsoft.NET.Test.Sdk", "xunit.v3", "xunit.runner.visualstudio")
+
 
 class PackageContractTests(unittest.TestCase):
     def test_exact_manifest_loads_and_unknown_inventory_is_rejected(self) -> None:
@@ -223,15 +225,31 @@ class PackageContractTests(unittest.TestCase):
                         self.assertEqual(f"[{version}]", reference.attrib["Version"], identity)
             self.assertCountEqual(release_contract.EXACT_PACKAGE_IDS, candidates)
 
+    @staticmethod
+    def write_fixture_package(feed: Path, identity: str, version: str, dependencies: str = "") -> None:
+        with zipfile.ZipFile(feed / f"{identity}.{version}.nupkg", "w") as archive:
+            archive.writestr(f"{identity}.nuspec", (
+                f"<package><metadata><id>{identity}</id><version>{version}</version>"
+                f"<authors>Hexalith</authors><description>{feed.name}</description>"
+                f"{dependencies}</metadata></package>"
+            ))
+            archive.writestr("lib/net11.0/_._", b"")
+
+    def config_with_local_published_feed(self, config: Path, published: Path) -> ElementTree.ElementTree:
+        document = ElementTree.parse(config)
+        published_source = document.find(".//packageSources/add[@key='nuget.org']")
+        self.assertEqual("https://api.nuget.org/v3/index.json", published_source.attrib["value"])
+        published_source.set("value", str(published))
+        del published_source.attrib["protocolVersion"]
+        return document
+
     def test_consumer_entry_point_restores_from_candidate_feed_into_two_empty_caches(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             candidate, published = root / "candidate", root / "published"
             version = "1.0.0"
             dependency = "Hexalith.Conversations.PublishedDependency"
-            test_tools = {name: version for name in (
-                "Microsoft.NET.Test.Sdk", "xunit.v3", "xunit.runner.visualstudio",
-            )}
+            test_tools = dict.fromkeys(CONSUMER_TEST_TOOLS, version)
             for feed, identities in (
                 (candidate, release_contract.EXACT_PACKAGE_IDS),
                 (published, (*release_contract.EXACT_PACKAGE_IDS, dependency, *test_tools)),
@@ -241,25 +259,15 @@ class PackageContractTests(unittest.TestCase):
                     dependencies = ""
                     if identity in release_contract.EXACT_PACKAGE_IDS:
                         dependencies = f'<dependencies><dependency id="{dependency}" version="[{version}]" /></dependencies>'
-                    with zipfile.ZipFile(feed / f"{identity}.{version}.nupkg", "w") as archive:
-                        archive.writestr(f"{identity}.nuspec", (
-                            f"<package><metadata><id>{identity}</id><version>{version}</version>"
-                            f"<authors>Hexalith</authors><description>{feed.name}</description>"
-                            f"{dependencies}</metadata></package>"
-                        ))
-                        archive.writestr("lib/net11.0/_._", b"")
+                    self.write_fixture_package(feed, identity, version, dependencies)
 
             write_config = validate_consumer_packages.write_nuget_config
 
             def use_local_published_feed(destination, packages):
                 config = write_config(destination, packages)
-                document = ElementTree.parse(config)
+                document = self.config_with_local_published_feed(config, published)
                 candidate_patterns = document.findall(".//packageSourceMapping/packageSource[@key='local-conversations']/package")
                 self.assertCountEqual(release_contract.EXACT_PACKAGE_IDS, [row.attrib["pattern"] for row in candidate_patterns])
-                published_source = document.find(".//packageSources/add[@key='nuget.org']")
-                self.assertEqual("https://api.nuget.org/v3/index.json", published_source.attrib["value"])
-                published_source.set("value", str(published))
-                del published_source.attrib["protocolVersion"]
                 document.write(config, encoding="utf-8", xml_declaration=True)
                 return config
 
@@ -327,6 +335,63 @@ class PackageContractTests(unittest.TestCase):
             self.assertEqual(4, len({path for pair in cache_paths for path in pair}))
             self.assertEqual(set(candidate_ids), restored_candidates)
             self.assertEqual(published_bytes, cached_copy.read_bytes())
+
+    def test_consumer_entry_point_rejects_an_exact_version_from_the_wrong_feed_before_build(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate, published = root / "candidate", root / "published"
+            version = "1.0.0"
+            test_tools = dict.fromkeys(CONSUMER_TEST_TOOLS, version)
+            cases = {
+                "Hexalith.Conversations": Path("public-consumer/PublicConsumer.csproj"),
+                "Hexalith.Conversations.Testing": Path("testing-consumer/TestingConsumer.csproj"),
+            }
+            candidate.mkdir()
+            published.mkdir()
+            for identity in release_contract.EXACT_PACKAGE_IDS:
+                self.write_fixture_package(candidate, identity, version)
+            for identity in (*cases, *test_tools):
+                self.write_fixture_package(published, identity, version)
+
+            write_config = validate_consumer_packages.write_nuget_config
+            run_dotnet = validate_consumer_packages.run_dotnet
+            for misplaced_identity, relative_project in cases.items():
+                with self.subTest(consumer=relative_project.name):
+                    work = root / relative_project.stem
+                    project = (work / relative_project).resolve()
+
+                    def route_one_package_to_published_feed(destination, packages):
+                        config = write_config(destination, packages)
+                        document = self.config_with_local_published_feed(config, published)
+                        mapping = document.find(".//packageSourceMapping/packageSource[@key='local-conversations']")
+                        mapping.remove(mapping.find(f"./package[@pattern='{misplaced_identity}']"))
+                        document.write(config, encoding="utf-8", xml_declaration=True)
+                        return config
+
+                    def restore_fixture_consumer(arguments, directory, environment):
+                        if arguments[0] == "restore":
+                            run_dotnet(arguments, directory, environment)
+                        else:
+                            # Only the preceding valid public consumer may reach its stubbed build and run.
+                            self.assertNotEqual(project.parent, directory, "consumer proceeded beyond provenance verification")
+                            self.assertEqual("public-consumer", directory.name)
+
+                    with (
+                        mock.patch.object(sys, "argv", ["validate-consumer-package-references.py", str(candidate), "--work-directory", str(work)]),
+                        mock.patch.object(validate_consumer_packages, "catalog_versions", return_value=test_tools),
+                        mock.patch.object(validate_consumer_packages, "write_nuget_config", side_effect=route_one_package_to_published_feed),
+                        mock.patch.object(validate_consumer_packages, "run_dotnet", side_effect=restore_fixture_consumer),
+                        self.assertRaises(ValueError) as failure,
+                    ):
+                        validate_consumer_packages.main()
+
+                    self.assertEqual(
+                        f"{project.name}: {misplaced_identity}/{version} did not come from the candidate feed",
+                        str(failure.exception),
+                    )
+                    packages = project.parent / ".nuget/packages"
+                    metadata = packages / misplaced_identity.lower() / version / ".nupkg.metadata"
+                    self.assertEqual(published.resolve(), Path(json.loads(metadata.read_bytes())["source"]).resolve())
 
     def test_unmapped_build_refuses_every_ambient_configuration(self) -> None:
         # Use the real consumer XML with an inert catalog bootstrap so absent nested
