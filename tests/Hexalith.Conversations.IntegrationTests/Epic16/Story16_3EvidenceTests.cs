@@ -6,6 +6,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 using Hexalith.Conversations.Commands;
@@ -79,7 +81,7 @@ public sealed class Story16_3EvidenceTests(Story16_3LiveFixture fixture)
         fixture.Complete(nameof(Scenario01));
     }
 
-    /// <summary>A controlled first failure leaves an observable pending marker and terminal scheduler row.</summary>
+    /// <summary>A failed live dispatch leaves a pending ledger that the original dispatch completes on recovery.</summary>
     [Fact]
     public async Task Scenario02()
     {
@@ -88,16 +90,50 @@ public sealed class Story16_3EvidenceTests(Story16_3LiveFixture fixture)
         work.PendingRoutes.ShouldBeEmpty();
         work.TerminalRoutes.ShouldBe(new[] { ConversationAsyncProjectionHandler.ConversationReadModelProjectionType });
         (await Scheduler.GetDueAsync(DateTimeOffset.UtcNow.AddDays(1), 100, Token)).ShouldNotContain(item => item.WorkId == work.WorkId);
+        string failedOutcome = $"{(int)ProjectionDispatchStatus.Failed}:{ProjectionDispatchReasonCodes.HandlerFailure}";
+        fixture.Wire.ShouldContain(observation => observation.Path == "/project/v2" && observation.Status == 200
+            && observation.ChannelAuthenticated && observation.WorkloadAuthenticated
+            && observation.Request.DispatchId == work.DispatchId && observation.Outcome == failedOutcome);
+        string digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(work.DispatchId)));
+        string ledgerKey = $"projection:conversations-dispatch:{digest}";
+        var pendingEntry = await fixture.Store.GetAsync<ConversationProjectionDispatchLedger>(
+            ConversationGatewayLiveFixture.StateStoreName, ledgerKey, Token);
+        var pending = pendingEntry.Value.ShouldNotBeNull();
+        pendingEntry.ETag.ShouldNotBeNullOrWhiteSpace();
+        pending.Status.ShouldBe(ConversationProjectionDispatchStatus.Pending);
+        pending.DispatchId.ShouldBe(work.DispatchId);
+        pending.TenantId.ShouldBe(new TenantId(identity.TenantId));
+        pending.ConversationId.ShouldBe(new ConversationId(identity.AggregateId));
+        pending.RequestFingerprint.ShouldNotBeNullOrWhiteSpace();
         var index = await fixture.Store.GetAsync<ConversationProjectionIndexReadModel>(
             ConversationGatewayLiveFixture.StateStoreName, Story16_3LiveFixture.IndexKey(Tenant), Token);
         index.Value.ShouldNotBeNull();
-        index.Value!.Dispatches[identity.AggregateId].IsPending.ShouldBeTrue();
+        var pendingReference = index.Value!.Dispatches[identity.AggregateId];
+        pendingReference.DispatchId.ShouldBe(work.DispatchId);
+        pendingReference.IsPending.ShouldBeTrue();
         var missingDetail = await fixture.Store.GetAsync<ConversationProjectedReadModels>(
             ConversationGatewayLiveFixture.StateStoreName, Story16_3LiveFixture.DetailKey(Tenant, identity.AggregateId), Token);
         missingDetail.Value.ShouldBeNull();
         fixture.FailureStore.Failures.ShouldBeGreaterThan(0);
         fixture.RefusedAuthorityRequests.ShouldBeGreaterThan(0, "the real SDK history worker must fail closed without an authority grant");
+        int beforeRecovery = fixture.Wire.Count;
         await RecoverAsync(identity, work);
+
+        string completedOutcome = $"{(int)ProjectionDispatchStatus.Completed}:";
+        fixture.Wire.Skip(beforeRecovery).ShouldContain(observation => observation.Path == "/project/v2/reconcile"
+            && observation.Status == 200 && observation.ChannelAuthenticated && observation.WorkloadAuthenticated
+            && observation.Request.DispatchId == work.DispatchId && observation.Outcome == completedOutcome);
+        var completedEntry = await fixture.Store.GetAsync<ConversationProjectionDispatchLedger>(
+            ConversationGatewayLiveFixture.StateStoreName, ledgerKey, Token);
+        completedEntry.ETag.ShouldNotBeNullOrWhiteSpace();
+        completedEntry.ETag.ShouldNotBe(pendingEntry.ETag);
+        completedEntry.Value.ShouldBe(pending with { Status = ConversationProjectionDispatchStatus.Completed });
+        var completedIndex = await fixture.Store.GetAsync<ConversationProjectionIndexReadModel>(
+            ConversationGatewayLiveFixture.StateStoreName, Story16_3LiveFixture.IndexKey(Tenant), Token);
+        completedIndex.Value.ShouldNotBeNull().Dispatches[identity.AggregateId].DispatchId.ShouldBe(work.DispatchId);
+        (await PersistedAsync(identity)).DispatchId.ShouldBe(work.DispatchId);
+        var detail = await WaitForCurrentDetailAsync(identity);
+        detail.Details!.Freshness.ProjectionGeneratedAt.ShouldBe(pending.ProjectionGeneratedAt);
         fixture.Complete(nameof(Scenario02));
     }
 
