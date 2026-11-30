@@ -140,7 +140,7 @@ Builds workspace CLI pinned in `.config/dotnet-tools.json`. Run
 Release qualification. Pass every entry in the generated
 `buildPreparation.environment` to each restore, build, and test command.
 The runbook includes the clean-checkout Debug commands and the Release
-prerequisites for `npm test`, which uses the locked Python tooling suite.
+prerequisites for running the locked Python tooling suite with `uv`.
 [Mapped validation commands](docs/runbooks/current-change-validation.md#mapped-build-and-tests)
 
 The scaffold smoke checks must not require Aspire runtime launch, Dapr sidecars, tenant seed data, production secrets, provider credentials, external cloud resources, or nested submodule initialization.

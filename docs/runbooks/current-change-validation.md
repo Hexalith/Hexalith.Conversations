@@ -44,8 +44,8 @@ against the shared Conventional Commit policy.
 ## Mapped build and tests
 
 From a fresh checkout, initialize the submodules declared at the repository
-root. Install the SDK selected by `global.json` and Python 3.11 or later. For
-the tooling suite, also install Node.js as required by `package.json` and `uv`.
+root. Install the SDK selected by `global.json`, Python 3.11 or later, and `uv`
+for the tooling suite.
 
 ```bash
 git submodule update --init
@@ -98,11 +98,11 @@ dotnet tool run hexalith-module -- prepare-build \
     --workspace "$TMPDIR/package-mapping" --output json > "$package_result"
 mapped "$package_result" dotnet restore Hexalith.Conversations.slnx -m:1
 mapped "$package_result" dotnet build Hexalith.Conversations.slnx --no-restore -m:1
-mapped "$package_result" npm test
+mapped "$package_result" uv run --frozen pytest
 ```
 
-`npm test` runs `uv run --frozen pytest`, using the `tests/tooling` discovery
-configured in `pyproject.toml`. Run each native test project under the same
+Pytest discovers the `tests/tooling` suite configured in `pyproject.toml`.
+Run each native test project under the same
 mapping with `dotnet test --project <project.csproj> --no-build --no-restore`.
 The integration lanes use Docker and Dapr. After the Release build, install
 Chromium for the Admin Web tests with
