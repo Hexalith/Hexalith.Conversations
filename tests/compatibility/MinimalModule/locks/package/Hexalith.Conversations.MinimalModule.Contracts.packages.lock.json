@@ -4,9 +4,9 @@
     "net11.0": {
       "Hexalith.EventStore.Contracts": {
         "type": "Direct",
-        "requested": "[5.7.1, )",
-        "resolved": "5.7.1",
-        "contentHash": "ZaLOgHnC3Q8j6mUDzXoiqh6kSUzq/X9ngx6gT7kKEQ3YCdNNl0vcwnHqYJ6eh7j95+9fq723Ca1CKxGZTpJH1g==",
+        "requested": "[5.8.0, )",
+        "resolved": "5.8.0",
+        "contentHash": "NrXdWOCCehKzT+AuLoBUNBIhCF7VPBWlZJPvZHI+GpEzZFc2MupLqTOCSgOpJWuBGhIjRtIiNJMnGEf94e5Yiw==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.4"
@@ -20,7 +20,7 @@
       },
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
-        "requested": "[3.0.4, )",
+        "requested": "[3.0.5, )",
         "resolved": "3.0.4",
         "contentHash": "EAadpDOxjxoaCfEFnMaLGj6bWE1Aa/dILE6KYDWosJopvqvU4RKY7WiyhHOArMelrDR4A8iwAkMLngvu7H0hqg==",
         "dependencies": {
