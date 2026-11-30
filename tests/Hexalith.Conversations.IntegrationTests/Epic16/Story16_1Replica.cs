@@ -77,8 +77,10 @@ internal sealed class Story16_1Replica : IDisposable
 
     /// <summary>Delivers until acknowledged, redelivering retryable failures as Dapr would.</summary>
     /// <param name="envelope">The envelope.</param>
+    /// <param name="onRetry">An optional observer for the reason a delivery is being retried.</param>
     /// <returns>The acknowledged processing result and the number of deliveries it took.</returns>
-    public async Task<(EventStoreDomainEventProcessingResult Result, int Deliveries)> DeliverUntilAcknowledgedAsync(EventStoreDomainEventEnvelope envelope)
+    public async Task<(EventStoreDomainEventProcessingResult Result, int Deliveries)> DeliverUntilAcknowledgedAsync(
+        EventStoreDomainEventEnvelope envelope, Action<CheckpointedProjectionUnavailableReason>? onRetry = null)
     {
         for (int delivery = 1; ; delivery++)
         {
@@ -86,8 +88,9 @@ internal sealed class Story16_1Replica : IDisposable
             {
                 return (await DeliverOnceAsync(envelope).ConfigureAwait(false), delivery);
             }
-            catch (CheckpointedProjectionUnavailableException) when (delivery < MaxDeliveries)
+            catch (CheckpointedProjectionUnavailableException exception) when (delivery < MaxDeliveries)
             {
+                onRetry?.Invoke(exception.Reason);
                 await Task.Delay(TimeSpan.FromMilliseconds(25 * delivery), TestContext.Current.CancellationToken).ConfigureAwait(false);
             }
         }
