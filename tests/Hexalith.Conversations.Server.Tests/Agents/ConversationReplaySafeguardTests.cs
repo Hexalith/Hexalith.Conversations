@@ -45,6 +45,95 @@ public sealed class ConversationReplaySafeguardTests
         JsonSerializer.Serialize(await f.ReplayAsync(), F.Options).ShouldBe(before);
     }
 
+    /// <summary>Requires a fresh Agent action to preserve its own occurrence after an older stamp is rejected.</summary>
+    [Fact]
+    public async Task NewAgentPostPreservesItsOccurrenceAfterAnOlderPostIsRejected()
+    {
+        F f = await PostedAsync();
+        AppendAgentMessage original = f.Posting;
+        DateTimeOffset staleOccurrence = original.PostedAt.AddTicks(-1);
+        var rejectedPost = new AppendAgentMessage(
+            original.PublicCommand with
+            {
+                Metadata = f.CommandMetadata(key: "older-post"),
+                MessageId = new MessageId("message-after-original"),
+                OperationTimestamp = staleOccurrence,
+            },
+            staleOccurrence,
+            "older-post-event");
+        ConversationState before = await f.ReplayAsync();
+
+        DomainResult rejected = ConversationAggregate.Handle(rejectedPost, before);
+
+        rejected.IsRejection.ShouldBeTrue();
+        rejected.Events.ShouldHaveSingleItem().ShouldBeOfType<ConversationRejectedDomainEvent>()
+            .ReasonCode.ShouldBe("agents-Invalid");
+        f.Persist(rejected);
+        ConversationState afterRejection = await f.ReplayAsync();
+        afterRejection.Messages.ShouldBe(before.Messages);
+        afterRejection.LastEventAt.ShouldBe(original.PostedAt);
+
+        DateTimeOffset newOccurrence = original.PostedAt.AddSeconds(1);
+        var newPost = new AppendAgentMessage(
+            rejectedPost.PublicCommand with
+            {
+                Metadata = f.CommandMetadata(key: "new-post"),
+                OperationTimestamp = newOccurrence,
+            },
+            newOccurrence,
+            "new-post-event");
+        DomainResult accepted = ConversationAggregate.Handle(newPost, afterRejection);
+        accepted.Events.ShouldHaveSingleItem().ShouldBeOfType<MessageAppendedDomainEvent>()
+            .Metadata.OccurredAt.ShouldBe(newOccurrence);
+        f.Persist(accepted);
+        ConversationState afterNewPost = await f.ReplayAsync();
+        afterNewPost.Messages.Single(message => message.MessageId == newPost.PublicCommand.MessageId)
+            .CreatedAt.ShouldBe(newOccurrence);
+
+        DomainResult replay = ConversationAggregate.Handle(original, afterNewPost);
+        replay.IsNoOp.ShouldBeTrue();
+        replay.Events.ShouldBeEmpty();
+    }
+
+    /// <summary>Requires a new governance action to carry its own occurrence and audit evidence.</summary>
+    [Fact]
+    public async Task NewRetentionActionPreservesItsOccurrenceAfterAnOlderActionIsRejected()
+    {
+        F f = await PostedAsync();
+        ConversationState before = await f.ReplayAsync();
+        DateTimeOffset lastOccurrence = f.Posting.PostedAt;
+        DateTimeOffset staleOccurrence = lastOccurrence.AddTicks(-1);
+        var rejectedChange = new SetConversationRetentionPolicy(
+            new(f.CommandMetadata(F.Human, "older-retention"), F.Conversation, "local-policy", "local-rationale", staleOccurrence),
+            new(new AuditEvidenceHandle("older-audit"), "local-policy", staleOccurrence),
+            "older-retention-event");
+
+        DomainResult rejected = ConversationAggregate.Handle(rejectedChange, before);
+
+        rejected.IsRejection.ShouldBeTrue();
+        rejected.Events.ShouldHaveSingleItem().ShouldBeOfType<ConversationRejectedDomainEvent>()
+            .ReasonCode.ShouldBe("retention_timestamp_not_monotonic");
+        f.Persist(rejected);
+        ConversationState afterRejection = await f.ReplayAsync();
+        afterRejection.ActiveRetentionPolicy.ShouldBeNull();
+        afterRejection.LastEventAt.ShouldBe(lastOccurrence);
+
+        DateTimeOffset newOccurrence = lastOccurrence.AddSeconds(1);
+        var newChange = new SetConversationRetentionPolicy(
+            new(f.CommandMetadata(F.Human, "new-retention"), F.Conversation, "local-policy", "local-rationale", newOccurrence),
+            new(new AuditEvidenceHandle("new-audit"), "local-policy", newOccurrence),
+            "new-retention-event");
+        DomainResult accepted = ConversationAggregate.Handle(newChange, afterRejection);
+        var changed = accepted.Events.ShouldHaveSingleItem().ShouldBeOfType<RetentionPolicySetDomainEvent>();
+        changed.Metadata.OccurredAt.ShouldBe(newOccurrence);
+        changed.AuditEvidence.ShouldBe(newChange.AuditEvidence);
+        f.Persist(accepted);
+        var active = (await f.ReplayAsync()).ActiveRetentionPolicy;
+        active.ShouldNotBeNull();
+        active.AppliedAt.ShouldBe(newOccurrence);
+        active.AuditEvidence.ShouldBe(newChange.AuditEvidence);
+    }
+
     /// <summary>Rejects every legacy mutation after approved deletion while preserving its source state.</summary>
     /// <param name="operation">The otherwise valid legacy mutation.</param>
     [Theory]

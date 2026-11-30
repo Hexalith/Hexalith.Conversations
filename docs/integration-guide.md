@@ -160,6 +160,14 @@ if (!created.IsSuccess)
 }
 ```
 
+### Recover a rejected caller-stamped action
+
+Agent posts and governance commands carry the caller's `OperationTimestamp`. A new action with an occurrence earlier than the latest conversation event is rejected. An Agent post returns `ConversationAgentsOutcome.Invalid`. A governance command returns `command_validation_failed`. Both outcomes also cover other validation failures.
+
+Serialize caller-stamped actions per conversation where the adopter controls submission. After a concurrency-related rejection, refresh the conversation through an authorized read with `Current` freshness and use `LastAppliedEventTimestamp` to check the observed order. A projection can still trail the write that caused the rejection, and another writer can advance the stream after the read.
+
+If the original outcome is uncertain, keep the original timestamp, request, and idempotency key. Retry that exact request when the outcome permits it, or reconcile it before submitting a new action. After confirming rejection, re-evaluate whether to perform the action now. Capture the new action's actual occurrence, obtain current audit evidence where required, and use a new idempotency key. If the original historical occurrence must be retained, preserve it and bring the case to the Conversations owner.
+
 ### Qualify a running pilot host
 
 Platform exposes the four v1 operations on the `conversations-api` resource. The domain applies tenant and Party authorization and maintains the timeline. Platform operators can find the issuer, tenant history and Party binding settings in the [pilot host configuration](../module/platform-handoff.md#pilot-api-source-composition). The pinned local source deployment passed the full installed-client journey with candidate Client and Contracts packages `2.1.1-story93.5`. Published service images require separate qualification.
