@@ -1637,9 +1637,9 @@ The 20 groups below combine duplicate reports and related validation steps. They
 
 ## Story 9.3 deferred-work batch (2026-11-30)
 
-The Story 9.3 family covers mutation timing and recovery, detail presentation, and packaged-client qualification. These batch IDs index existing review findings in priority order. Seven item commits passed the mapped Release build and all 11 maintained .NET test projects. The Python tooling, packaged-client runner, package consumers, and isolated minimal-module qualification also passed. [Batch spec](spec-deferred-story-9-3-follow-ups.md)
+The Story 9.3 family covers mutation timing and recovery, detail presentation, and packaged-client qualification. These batch IDs index existing review findings in priority order. The first seven item commits passed the mapped Release build and all 11 maintained .NET test projects. The Python tooling, packaged-client runner, package consumers, and isolated minimal-module qualification also passed. [Batch spec](spec-deferred-story-9-3-follow-ups.md)
 
-The ledger tracks 26 open follow-up groups. The count combines the 20 previously confirmed groups, two open entries in this batch, and four unresolved notes recorded after that inventory outside Story 9.3. The older review sections retain their original reports.
+The ledger tracks 25 open follow-up groups. The count combines the 20 previously confirmed groups, one open entry in this batch, and four unresolved notes recorded after that inventory outside Story 9.3. The older review sections retain their original reports.
 
 ### DW-1: Bound caller-stamped Agent and governance occurrences
 
@@ -1710,8 +1710,8 @@ origin: Story 9.3 remaining-patch review, 2026-11-25
 location: Story 9.3 remaining-patch review, CI run 45473981314
 subject: Packaged-client qualification
 reason: The ledger records two intermittent failures and passing reruns.
-status: open
-decision: 2026-11-30 keep open. Both reported tests passed in the full Release run. The intermittent causes remain unverified.
+status: done 2026-11-30
+resolution: The cancellation test isolates caller scheduling and releases the blocked authority on failure. The live fixture waits for named listeners to close and reports any port still reachable at its five-second deadline. Focused runs and the full Release build and test suite passed. Commit e59fa59462b417a6530612909af64e5e5a96eadd. [Verification](spec-dw-8-stabilize-story-9-3-qualification-tests.md)
 
 ### DW-9: Qualify a retention change on an existing pilot deployment
 
@@ -1720,7 +1720,7 @@ location: module/platform-handoff.md
 subject: Packaged-client qualification
 reason: Already-written status records retain their existing TTL after changing gateway configuration.
 status: open
-decision: 2026-11-30 keep open. Blocked on an enrolled pilot deployment with existing status records and authority to inspect their expiry.
+decision: 2026-11-30 keep open. Qualification requires an enrolled pilot deployment with records written before the retention change and authority to inspect their expiry and replay. The continuation had no such deployment or access.
 
 ### DW-10: Map the Builds dependency in the source enrollment fixture
 
