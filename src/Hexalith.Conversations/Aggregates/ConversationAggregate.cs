@@ -40,7 +40,7 @@ public sealed partial class ConversationAggregate : EventStoreAggregate<Conversa
     }
 
     /// <summary>Initializes the aggregate with the domain host clock.</summary>
-    /// <param name="clock">The clock used when executing pilot commands.</param>
+    /// <param name="clock">The clock used to assign and validate command occurrences.</param>
     public ConversationAggregate(TimeProvider clock)
         => _clock = clock ?? throw new ArgumentNullException(nameof(clock));
 
