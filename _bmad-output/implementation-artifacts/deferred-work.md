@@ -1634,3 +1634,99 @@ The 20 groups below combine duplicate reports and related validation steps. They
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
   summary: Verify dispatch-route ledger acquisition and completion through the live Dapr and Redis adapter.
   evidence: The live List and Open fault tests inject failures at the tenant-index and detail writes. The integration lane exercises the canonical route separately. A combined test would observe acquire and complete through the same live adapter.
+
+## Story 9.3 deferred-work batch (2026-11-30)
+
+The Story 9.3 family covers mutation timing and recovery, detail presentation, and packaged-client qualification. These batch IDs index existing review findings in priority order. Seven item commits passed the mapped Release build and all 11 maintained .NET test projects. The Python tooling, packaged-client runner, package consumers, and isolated minimal-module qualification also passed. [Batch spec](spec-deferred-story-9-3-follow-ups.md)
+
+The ledger tracks 26 open follow-up groups. The count combines the 20 previously confirmed groups, two open entries in this batch, and four unresolved notes recorded after that inventory outside Story 9.3. The older review sections retain their original reports.
+
+### DW-1: Bound caller-stamped Agent and governance occurrences
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: src/Hexalith.Conversations/Aggregates/ConversationAggregate.OccurrenceBounds.cs
+subject: Mutation timing and recovery
+reason: A future caller occurrence could advance the last event time beyond the domain clock.
+status: done 2026-11-30
+resolution: EventStore rejects new future occurrences and preserves exact no-op retries. Commit bf928f8e61764d0f9a034ab9cefeb1aa5ac6f523.
+
+### DW-2: Document recovery after a pilot API clock rejection
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: module/platform-handoff.md
+subject: Mutation timing and recovery
+reason: A corrected API clock cannot change the terminal result retained under the original key.
+status: done 2026-11-30
+resolution: The runbook explains evidence for a fresh attempt, and tests cover the old-key and new-key API outcomes. Commit 497ab2352f9ec3ea7be33e9a5c67a9127cefd79c.
+
+### DW-3: Document recovery after an earlier caller occurrence is rejected
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: docs/integration-guide.md
+subject: Mutation timing and recovery
+reason: The adopter guide omitted how to proceed after a concurrency-related timestamp rejection.
+status: done 2026-11-30
+resolution: The guide and replay tests cover fresh intent, historical occurrences, and exact retries. Commit 2ae7cad9695d541a1fd2f52e81c4b48dee8ba8dc.
+
+### DW-4: Order equal-time detail evidence by source position
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: src/Hexalith.Conversations.Server/Projections/ConversationProjectionMaterializer.cs
+subject: Detail presentation
+reason: Equal-time evidence used entry identifiers, which could reverse message append order.
+status: done 2026-11-30
+resolution: Materialization uses source order. Edited messages keep their append position for sorting and their edit position for citation. Commit b0e19682f4d54d70951c2c986bfea7ec318bc7cc.
+
+### DW-5: Verify effective gateway retention in the qualification runner
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: tests/packaged-client-journey/run.py
+subject: Packaged-client qualification
+reason: A gateway command line can override values shown in its Aspire environment.
+status: done 2026-11-30
+resolution: The runner derives effective retention from the reported launch and application arguments and rejects unverifiable settings. Commit f0672e3270de9244a5e472b5df06200887a8bbd5.
+
+### DW-6: Align the Builds CLI with the owned producer
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: .config/dotnet-tools.json
+subject: Packaged-client qualification
+reason: The pinned CLI and direct Builds release differed, producing HXW009.
+status: done 2026-11-30
+resolution: The exact 6.12.1 producer passed both source and package preparation. Commit 20927ca59ae9bd453a2979303beefb7bb69a3f2b.
+
+### DW-7: Run packaged-client helper tests in CI
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: .github/actions/after-unit-tests/action.yml
+subject: Packaged-client qualification
+reason: The packaged-client runner and outage tests previously ran only locally.
+status: done 2026-11-30
+resolution: The existing module action discovers and runs both test modules. Commit 3716047aafe7930ec0ea081571a92a0593512726.
+
+### DW-8: Investigate intermittent worker-cancellation and listener teardown failures
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: Story 9.3 remaining-patch review, CI run 45473981314
+subject: Packaged-client qualification
+reason: The ledger records two intermittent failures and passing reruns.
+status: open
+decision: 2026-11-30 keep open. Both reported tests passed in the full Release run. The intermittent causes remain unverified.
+
+### DW-9: Qualify a retention change on an existing pilot deployment
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: module/platform-handoff.md
+subject: Packaged-client qualification
+reason: Already-written status records retain their existing TTL after changing gateway configuration.
+status: open
+decision: 2026-11-30 keep open. Blocked on an enrolled pilot deployment with existing status records and authority to inspect their expiry.
+
+### DW-10: Map the Builds dependency in the source enrollment fixture
+
+origin: Story 9.3 remaining-patch review, 2026-11-25
+location: tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs
+subject: Packaged-client qualification
+reason: The original fixture left its Builds Tooling dependency unmapped.
+status: done 2026-11-30
+resolution: Already resolved by the Story 9.3 follow-up in 23c40a3f. Excluded from the seven implementations.
