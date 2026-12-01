@@ -1763,18 +1763,19 @@ resolution: Both consumers use workspace-local import files. The command clears 
   summary: Have the test Admin Web host report an OS-assigned bound port.
   evidence: The existing AdminWebHostFixture releases its chosen port before the child starts, so the health probe can reach a competing process during a bind race.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-4-ext-conv-ai-1-owner-qualification.md`
-  summary: Update PlatformEnrollmentMappingTest synthetic stub TargetFramework from net10.0 to net11.0 and cover DeletionConformance projects.
-  evidence: Pre-existing lines 12-23 and 252-269 of tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs still emit net10.0 for synthetic dependency stubs and omit tools/Hexalith.Conversations.DeletionConformance from Dependencies.
+## Story 5.4 enrollment fixture follow-up
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-4-ext-conv-ai-1-owner-qualification.md`
   summary: Update PlatformEnrollmentMappingTest synthetic stubs from net10.0 to net11.0 and cover remaining UseHexalithProjectReferences projects.
-  evidence: Verified in tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs:269 (emits net10.0 stub csproj) and lines 12-23/252-256 (omits AppHost, AppHost.Tests, and DeletionConformance). Pre-existing outside Story 9.3.
+  evidence: The Story 5.4 and 9.3 reviews found net10.0 synthetic stubs and missing enrollment coverage for AppHost, AppHost.Tests and DeletionConformance in tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs.
+
+## Story 9.3 review follow-up
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
   summary: Replace deprecated -xml and -p:NuGetAudit=false in ext-conv-ai-1-deletion-conformance-receiver.md and update stale net10.0 paths in active runbooks.
   evidence: Verified in docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md:135-143 (retains -xml and -p:NuGetAudit=false) and active docs tests/README.md, docs/runbooks/evidence-boundary-validation.md, docs/runbooks/story-final-record-generation.md referencing net10.0. Pre-existing outside Story 9.3.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
-  summary: Extend MSBuild ContainerBaseImage/TargetFramework alignment check in tests/tooling/test_package_contract.py to cover Server and DeletionConformance once Story 5.4 commits their 11.0-alpine base image updates.
-  evidence: Verified in HEAD (fb8e2008) that src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj and tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj still declare aspnet:10.0-alpine while Story 5.4's 11.0-alpine updates are uncommitted in the workspace. Story 9.3 guards Api.csproj independently.
+  summary: Extend the MSBuild container check to Server and DeletionConformance.
+  status: done
+  resolution: Commit a7a9fc99 updated both image pins. The follow-up test now evaluates the base registry, repository, framework tag and user for API, Server and DeletionConformance.

@@ -1,9 +1,10 @@
 import json
 import os
 from pathlib import Path
-import re
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -135,6 +136,17 @@ class HostConfigurationTest(unittest.TestCase):
             with self.subTest(properties=properties), self.assertRaisesRegex(RuntimeError, "visible Aspire"):
                 verify_gateway_retention({"environment": {}, "properties": properties})
 
+    def test_prebuilt_gateway_requires_both_flags_in_the_launcher(self):
+        environment = {"EventStore__CommandStatus__TtlSeconds": "90000",
+                       "EventStore__Idempotency__TerminalRetentionSeconds": "90000"}
+        verify_gateway_retention(platform_gateway(environment, PLATFORM_LAUNCHER), require_prebuilt=True)
+        for flag in ("--no-build", "--no-restore"):
+            launcher = [arg for arg in PLATFORM_LAUNCHER if arg != flag]
+            with self.subTest(flag=flag), self.assertRaisesRegex(RuntimeError, "must launch with --no-build and --no-restore"):
+                verify_gateway_retention(platform_gateway(environment, launcher + ["--", flag]), require_prebuilt=True)
+        with self.assertRaisesRegex(RuntimeError, "must report its Platform dotnet launcher"):
+            verify_gateway_retention(project_gateway(environment), require_prebuilt=True)
+
     def test_gateway_retention_normalizes_environment_keys_and_refuses_ambiguous_aliases(self):
         environment = {"eventstore__commandstatus__ttlseconds": "90000",
                        "EventStore:Idempotency:TerminalRetentionSeconds": "90000"}
@@ -162,7 +174,7 @@ class HostConfigurationTest(unittest.TestCase):
 
 
 class JourneyRunnerTest(unittest.TestCase):
-    def test_full_run_rejects_command_line_ttl_override_before_starting_outage_fixture(self):
+    def test_full_run_rejects_ineffective_gateway_settings_before_starting_outage_fixture(self):
         version = "1.0.0"
         packages = ("Hexalith.Conversations.Client", "Hexalith.Conversations.Contracts")
         with tempfile.TemporaryDirectory() as temp:
@@ -183,18 +195,27 @@ class JourneyRunnerTest(unittest.TestCase):
                     }}))
 
             args = ["run.py", "--feed", str(feed), "--version", version,
-                    "--apphost", str(apphost), "--fault-api-dll", str(api)]
-            gateway = platform_gateway({"EventStore__CommandStatus__TtlSeconds": "90000",
-                                        "EventStore__Idempotency__TerminalRetentionSeconds": "90000"},
-                                       PLATFORM_LAUNCHER + ["--", "--EventStore:CommandStatus:TtlSeconds=89999"])
-            with (patch.object(sys, "argv", args), patch("run.subprocess.run", side_effect=dotnet) as build,
-                  patch("run.describe_resource", return_value=gateway) as describe,
-                  patch("run.interrupted_status") as outage):
-                with self.assertRaisesRegex(RuntimeError, "retain command status"):
-                    main()
-                describe.assert_called_once_with(apphost.resolve(), "eventstore")
-                outage.assert_not_called()
-                self.assertEqual([call.args[0][1] for call in build.call_args_list], ["restore", "build"])
+                    "--apphost", str(apphost), "--fault-api-dll", str(api), "--require-prebuilt"]
+            status = "EventStore__CommandStatus__TtlSeconds"
+            terminal = "EventStore__Idempotency__TerminalRetentionSeconds"
+            environment = {status: "90000", terminal: "90000"}
+            cases = (
+                (platform_gateway(environment, PLATFORM_LAUNCHER + ["--", "--EventStore:CommandStatus:TtlSeconds=89999"]),
+                 "retain command status"),
+                (platform_gateway({status: "90000"}, PLATFORM_LAUNCHER), "retain terminal idempotency"),
+                (platform_gateway(environment, [arg for arg in PLATFORM_LAUNCHER if arg != "--no-build"]),
+                 "must launch with --no-build and --no-restore"),
+            )
+            for gateway, error in cases:
+                with (self.subTest(error=error), patch.object(sys, "argv", args),
+                      patch("run.subprocess.run", side_effect=dotnet) as build,
+                      patch("run.describe_resource", return_value=gateway) as describe,
+                      patch("run.interrupted_status") as outage):
+                    with self.assertRaisesRegex(RuntimeError, error):
+                        main()
+                    describe.assert_called_once_with(apphost.resolve(), "eventstore")
+                    outage.assert_not_called()
+                    self.assertEqual([call.args[0][1] for call in build.call_args_list], ["restore", "build"])
 
     def test_live_modes_require_their_matching_arguments(self):
         runner = str(Path(__file__).with_name("run.py"))
@@ -203,6 +224,7 @@ class JourneyRunnerTest(unittest.TestCase):
             ([], "Full qualification requires"),
             (["--fault-api-dll", "api"], "Full qualification requires"),
             (["--apphost", "app"], "Full qualification requires"),
+            (["--build-only", "--require-prebuilt"], "--require-prebuilt is only used for full qualification"),
             (["--build-only", "--apphost", "app"], "only used for full qualification"),
             (["--without-status-outage", "--fault-api-dll", "api"], "only used for full qualification"),
             (["--build-only", "--without-status-outage"], "not allowed with argument"),
@@ -213,7 +235,7 @@ class JourneyRunnerTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn(expected, result.stderr)
 
-    def test_apphost_template_matches_platform_directives_and_gateway_retention(self):
+    def test_apphost_template_matches_platform_directives(self):
         repo_root = Path(__file__).resolve().parents[2]
         template_text = Path(__file__).with_name("platform-apphost.cs.template").read_text(encoding="utf-8")
         platform_text = (repo_root / "references/Hexalith.Platform/apphost.cs").read_text(encoding="utf-8")
@@ -237,52 +259,29 @@ class JourneyRunnerTest(unittest.TestCase):
         self.assertEqual(platform_directives, template_directives)
         self.assertIn("#:package System.Security.Cryptography.Pkcs@11.0.0", template_directives)
 
-        # Strip // and /* */ comments while preserving double-quoted string literals.
-        token_pattern = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
-        uncommented = token_pattern.sub(lambda m: m.group(0) if m.group(0).startswith('"') else "", template_text)
-
-        eventstore_match = re.search(r'if\s*\(\s*service\.Name\s*==\s*"eventstore"\s*\)\s*(?:\{[^}]*\}|[^;]*;)', uncommented, re.DOTALL)
-        self.assertIsNotNone(eventstore_match, "missing if (service.Name == \"eventstore\") block")
-        eventstore_block = eventstore_match.group(0)
-        self.assertRegex(eventstore_block, r'\.WithEnvironment\(\s*"EventStore__CommandStatus__TtlSeconds"\s*,\s*"90000"\s*\)')
-        self.assertRegex(eventstore_block, r'\.WithEnvironment\(\s*"EventStore__Idempotency__TerminalRetentionSeconds"\s*,\s*"90000"\s*\)')
-        self.assertRegex(uncommented, r'UsePrebuiltProjects\s*=\s*builder\.Configuration\.GetValue<bool>\(\s*"Platform:UsePrebuiltProjects"\s*\)')
-
     def test_apphost_template_builds_in_release_with_nuget_audit(self):
         repo_root = Path(__file__).resolve().parents[2]
-        template_text = Path(__file__).with_name("platform-apphost.cs.template").read_text(encoding="utf-8")
-        composition_project = (
-            repo_root / "references/Hexalith.Platform/src/Hexalith.Platform.Composition/Hexalith.Platform.Composition.csproj"
-        ).resolve(strict=True)
-        builds_root = (repo_root / "references/Hexalith.Builds").resolve(strict=True)
-        relative_directive = "#:project src/Hexalith.Platform.Composition/Hexalith.Platform.Composition.csproj"
-        self.assertIn(relative_directive, template_text)
-
         with tempfile.TemporaryDirectory(prefix="apphost-template-audit-") as temp:
             work = Path(temp)
-            xdg_data = work / "xdg-data"
-            xdg_data.mkdir()
-            (work / "Directory.Build.props").write_text(
-                "<Project><PropertyGroup>"
-                "<TargetFramework>net11.0</TargetFramework>"
-                "<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>"
-                "<RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>"
-                "<WarningsNotAsErrors>$(WarningsNotAsErrors);CS0618;ASPIRE012</WarningsNotAsErrors>"
-                "</PropertyGroup></Project>\n",
-                encoding="utf-8",
-            )
-            (work / "Directory.Build.targets").write_text(
-                f'<Project><ItemGroup><ProjectReference Update="{composition_project}">'
-                "<IsAspireProjectResource>false</IsAspireProjectResource>"
-                "<ReferenceOutputAssembly>true</ReferenceOutputAssembly>"
-                "</ProjectReference></ItemGroup></Project>\n",
-                encoding="utf-8",
-            )
-            apphost = work / "apphost.cs"
-            apphost.write_text(
-                template_text.replace(relative_directive, f"#:project {composition_project}", 1),
-                encoding="utf-8",
-            )
+            platform = work / "Platform checkout"
+            for name, destination in (("Hexalith.Platform", platform), ("Hexalith.Builds", work / "Hexalith.Builds")):
+                # Exercise the checked-in imports and SDK/feed policy without reusing live build outputs.
+                pin = subprocess.check_output(
+                    ["git", "rev-parse", f"HEAD:references/{name}"], cwd=repo_root, text=True, timeout=15,
+                ).strip()
+                archive = work / f"{name}.tar"
+                subprocess.run(
+                    ["git", "archive", "--format=tar", "-o", str(archive), pin],
+                    cwd=repo_root / "references" / name, check=True, timeout=60,
+                )
+                with tarfile.open(archive) as snapshot:
+                    snapshot.extractall(destination, filter="data")
+                archive.unlink()
+
+            shutil.copyfile(Path(__file__).with_name("platform-apphost.cs.template"), platform / "apphost.cs")
+            scratch = work / "scratch"
+            scratch.mkdir()
+            artifacts = work / "artifacts"
             isolated_env = {
                 key: value
                 for key, value in os.environ.items()
@@ -293,24 +292,47 @@ class JourneyRunnerTest(unittest.TestCase):
                     "customafterdirectorybuildtargets",
                     "aftermicrosoftnetsdktargets",
                     "hexalith_source_mapping_hash",
+                    "hexalith_source_mapping_path",
                     "configuration",
-                    "ci",
                 }
             }
-            isolated_env["XDG_DATA_HOME"] = str(xdg_data)
+            isolated_env.update(XDG_DATA_HOME=str(scratch), TMPDIR=str(scratch), TMP=str(scratch), TEMP=str(scratch))
+            build = [
+                "dotnet", "build", "apphost.cs", "-c", "Release", "--artifacts-path", str(artifacts),
+                "-p:NuGetAudit=true", "-p:NuGetAuditMode=all", "-p:TreatWarningsAsErrors=true",
+            ]
+            if isolated_env.get("CI", "").lower() == "true":
+                tool_root = os.environ.get("HexalithBuildsPublishedToolRoot")
+                if tool_root is None:
+                    # Managed CI already restored and verified this exact tool from the repository manifest.
+                    tool_id = "hexalith.builds.module.cli"
+                    manifest = json.loads((repo_root / ".config/dotnet-tools.json").read_text(encoding="utf-8"))
+                    version = manifest["tools"][tool_id]["version"]
+                    package_cache = subprocess.check_output(
+                        ["dotnet", "nuget", "locals", "global-packages", "--list", "--force-english-output"],
+                        cwd=repo_root, env=isolated_env, text=True, timeout=30,
+                    ).strip()
+                    prefix = "global-packages: "
+                    self.assertTrue(package_cache.startswith(prefix), "Could not resolve the NuGet global package cache")
+                    tool_root = str(Path(package_cache.removeprefix(prefix)) / tool_id / version / "tools/net11.0/any")
+                self.assertTrue((Path(tool_root) / "Hexalith.Builds.Tooling.dll").is_file(),
+                                "CI must restore the pinned published Builds Tooling assembly")
+                isolated_env["HexalithBuildsPublishedToolRoot"] = tool_root
+                # Platform's raw assembly reference does not flow to the file app as a project reference would.
+                reference = work / "AppHostPublishedTooling.targets"
+                reference.write_text(
+                    "<Project>\n"
+                    "  <ItemGroup Condition=\"'$(MSBuildProjectName)' == 'apphost.cs'\">\n"
+                    "    <Reference Include=\"Hexalith.Builds.Tooling\"\n"
+                    "               HintPath=\"$(HexalithBuildsPublishedToolRoot)/Hexalith.Builds.Tooling.dll\" />\n"
+                    "  </ItemGroup>\n"
+                    "</Project>\n",
+                    encoding="utf-8",
+                )
+                build.append(f"-p:CustomAfterMicrosoftCommonTargets={reference}")
             result = subprocess.run(
-                [
-                    "dotnet",
-                    "build",
-                    str(apphost),
-                    "-c",
-                    "Release",
-                    "-p:NuGetAudit=true",
-                    "-p:NuGetAuditMode=all",
-                    "-p:TreatWarningsAsErrors=true",
-                    f"-p:HexalithBuildsRoot={builds_root}",
-                ],
-                cwd=work,
+                build,
+                cwd=platform,
                 env=isolated_env,
                 capture_output=True,
                 text=True,
@@ -320,7 +342,6 @@ class JourneyRunnerTest(unittest.TestCase):
             combined = result.stdout + result.stderr
             self.assertEqual(0, result.returncode, combined)
             self.assertNotIn("NU1903", combined)
-            assets_files = list(xdg_data.rglob("project.assets.json"))
-            self.assertEqual(1, len(assets_files), f"expected one project.assets.json, found {assets_files}")
-            libraries = json.loads(assets_files[0].read_text(encoding="utf-8"))["libraries"]
+            assets = artifacts / "obj" / "apphost.cs" / "project.assets.json"
+            libraries = json.loads(assets.read_text(encoding="utf-8"))["libraries"]
             self.assertIn("System.Security.Cryptography.Pkcs/11.0.0", libraries)

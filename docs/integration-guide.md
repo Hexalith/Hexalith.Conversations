@@ -187,12 +187,12 @@ Run the journey with .NET 11, Python 3, an isolated local deployment and a feed 
 
 ```bash
 python3 tests/packaged-client-journey/run.py --feed "$PACKAGE_FEED" --version "$PACKAGE_VERSION" \
-    --apphost "$PLATFORM_APPHOST" --fault-api-dll "$CONVERSATIONS_API_DLL"
+    --apphost "$PLATFORM_APPHOST" --fault-api-dll "$CONVERSATIONS_API_DLL" --require-prebuilt
 ```
 
 Set `PLATFORM_APPHOST` to the running local AppHost file and `CONVERSATIONS_API_DLL` to the built pilot API assembly. The full run checks the gateway's command-status TTL and terminal idempotency retention and the reader's exact Party binding in the running domain before trying the denied create. Keep the API and domain hosts' clocks synchronized. The domain assigns the committed occurrence for pilot creates and appends. The run installs exact packages into an empty cache, verifies each mutation and its replay, and checks changed intent and denied requests. It interrupts status confirmation for the accepted append, observes the durable message through the domain sidecar, then retries through the regular API. It allows 60 seconds for current list and detail and checks the hidden response bodies and durable timeline. [Pilot host configuration](../module/platform-handoff.md#pilot-api-source-composition)
 
-Use `--without-status-outage` in place of both AppHost arguments for an explicitly partial live run. Use `--build-only` to verify package installation and compilation. Each mode prints its own result after its checks finish.
+Use `--require-prebuilt` for the prebuilt source launch in the handoff. The runner checks both launcher flags on the running gateway. For an explicitly partial live run, pass `--without-status-outage` and omit the AppHost, fault API and prebuilt arguments. Use `--build-only` to verify package installation and compilation. Each mode prints its own result after its checks finish.
 
 Run `python3 -m unittest discover -s tests/packaged-client-journey -v` to check the runner’s argument validation, host settings checks and receipt matching without a pilot deployment.
 

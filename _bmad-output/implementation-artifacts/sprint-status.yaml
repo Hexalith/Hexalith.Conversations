@@ -1,5 +1,5 @@
 # generated: 2026-06-02
-# last_updated: 12-01-2026 12:41
+# last_updated: 12-01-2026 15:29
 # project: Conversations
 # project_key: NOKEY
 # tracking_system: file-system
@@ -114,7 +114,7 @@ development_status:
   epic-9: in-progress
   9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals: done
   9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution: done
-  9-3-prove-the-packaged-conversation-client-against-its-supported-host: review
+  9-3-prove-the-packaged-conversation-client-against-its-supported-host: done
   9-4-preserve-typed-client-errors-and-enforce-read-scope-consistently: backlog
   9-5-bind-discovery-compatibility-to-shipped-package-versions: backlog
   epic-9-retrospective: done

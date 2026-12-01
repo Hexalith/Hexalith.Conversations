@@ -38,7 +38,7 @@ def configured_seconds(value):
     return seconds if seconds <= 2_147_483_647 else None
 
 
-def gateway_application_args(gateway):
+def gateway_application_args(gateway, *, require_prebuilt=False):
     # Aspire exposes the full launcher vector when Platform overrides the Project executable.
     properties = gateway.get("properties")
     args = properties.get("resource.appArgs") if isinstance(properties, dict) else None
@@ -51,6 +51,7 @@ def gateway_application_args(gateway):
             and PureWindowsPath(executable).name.lower() in {"dotnet", "dotnet.exe"} and args[:1] == ["run"]):
         launcher = iter(args[1:])
         no_profile = False
+        prebuilt_options = set()
         application = []
         for option in launcher:
             if option == "--":
@@ -62,7 +63,9 @@ def gateway_application_args(gateway):
                 value = next(launcher, "")
                 if not value or value.startswith("-"):
                     raise RuntimeError("Cannot verify gateway retention with an incomplete dotnet launcher option")
-            elif option in {"--no-build", "--no-restore", "-p:GeneratePackageOnBuild=false", "-p:UseAppHost=false"}:
+            elif option in {"--no-build", "--no-restore"}:
+                prebuilt_options.add(option)
+            elif option in {"-p:GeneratePackageOnBuild=false", "-p:UseAppHost=false"}:
                 continue
             elif option.startswith("-p:PlatformEventStoreExtensionBindings=") and not any(c in option for c in ";,"):
                 continue
@@ -70,17 +73,21 @@ def gateway_application_args(gateway):
                 raise RuntimeError("Cannot verify gateway retention with an unsupported dotnet launcher option")
         if not no_profile:
             raise RuntimeError("Cannot verify gateway retention unless the dotnet launcher disables launch profiles")
+        if require_prebuilt and prebuilt_options != {"--no-build", "--no-restore"}:
+            raise RuntimeError("The prebuilt qualification gateway must launch with --no-build and --no-restore")
         return application
 
+    if require_prebuilt:
+        raise RuntimeError("The prebuilt qualification gateway must report its Platform dotnet launcher")
     if resource_type == "Project" and properties.get("project.launchCommand") in {"run", "direct"}:
         return args
     raise RuntimeError("Cannot verify gateway retention for the reported Aspire launch")
 
 
-def verify_gateway_retention(gateway):
+def verify_gateway_retention(gateway, *, require_prebuilt=False):
     retention_keys = {STATUS_TTL_KEY, TERMINAL_RETENTION_KEY}
     overrides = {}
-    remaining = iter(gateway_application_args(gateway))
+    remaining = iter(gateway_application_args(gateway, require_prebuilt=require_prebuilt))
     for arg in remaining:
         # Match the gateway's .NET command-line provider with no switch mappings.
         option, separator, value = arg.partition("=")
@@ -119,8 +126,8 @@ def verify_gateway_retention(gateway):
         raise RuntimeError("The qualification gateway must retain terminal idempotency records at least as long as command status")
 
 
-def verify_host_configuration(apphost, inputs):
-    verify_gateway_retention(describe_resource(apphost, "eventstore"))
+def verify_host_configuration(apphost, inputs, *, require_prebuilt=False):
+    verify_gateway_retention(describe_resource(apphost, "eventstore"), require_prebuilt=require_prebuilt)
 
     domain = describe_resource(apphost, "conversations")["environment"]
     sidecar = public_origin(inputs["CONVERSATIONS_DOMAIN_DAPR_ORIGIN"])
@@ -161,12 +168,15 @@ def main():
     mode.add_argument("--without-status-outage", action="store_true", help="Run partial live checks without the status interruption")
     parser.add_argument("--fault-api-dll", type=Path, help="Run a second copy of the real API with interrupted command status confirmation")
     parser.add_argument("--apphost", type=Path, help="Running local Platform AppHost for the status-interruption fixture")
+    parser.add_argument("--require-prebuilt", action="store_true", help="Verify the gateway launched without building or restoring")
     args = parser.parse_args()
     full = not (args.build_only or args.without_status_outage)
     if full and (args.apphost is None or args.fault_api_dll is None):
         parser.error("Full qualification requires --apphost and --fault-api-dll")
     if not full and (args.apphost is not None or args.fault_api_dll is not None):
         parser.error("--apphost and --fault-api-dll are only used for full qualification")
+    if not full and args.require_prebuilt:
+        parser.error("--require-prebuilt is only used for full qualification")
     owners = ["Hexalith.Conversations.Client", "Hexalith.Conversations.Contracts"]
     feed = args.feed.resolve(strict=True)
     for owner in owners:
@@ -212,7 +222,7 @@ def main():
         fixture = nullcontext()
         if full:
             apphost = args.apphost.resolve(strict=True)
-            api_settings = verify_host_configuration(apphost, env)
+            api_settings = verify_host_configuration(apphost, env, require_prebuilt=args.require_prebuilt)
             fixture = interrupted_status(api_settings, args.fault_api_dll.resolve(strict=True))
         env.pop("CONVERSATIONS_STATUS_FAILURE_ORIGIN", None)
         with fixture as origin:

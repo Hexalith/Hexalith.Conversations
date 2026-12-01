@@ -484,46 +484,46 @@ class PackageContractTests(unittest.TestCase):
                             f"external source edge is not Debug-only: {project}: {include}",
                         )
 
-    def test_pilot_api_container_base_image_matches_target_framework(self) -> None:
-        relative_project = "src/Hexalith.Conversations.Api/Hexalith.Conversations.Api.csproj"
-        result = subprocess.run(
-            [
-                "dotnet",
-                "msbuild",
-                str(ROOT / relative_project),
-                "-nologo",
-                "-target:ComputeContainerConfig",
-                "-getProperty:TargetFramework,TargetFrameworkVersion,EnableSdkContainerSupport,ContainerBaseImage,ContainerBaseTag,ContainerUser",
-            ],
-            cwd=ROOT,
-            check=False,
-            capture_output=True,
-            text=True,
+    def test_service_container_base_images_match_target_framework(self) -> None:
+        projects = (
+            ("src", "Hexalith.Conversations.Api"),
+            ("src", "Hexalith.Conversations.Server"),
+            ("tools", "Hexalith.Conversations.DeletionConformance"),
         )
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        properties = json.loads(result.stdout)["Properties"]
-        self.assertEqual("true", properties["EnableSdkContainerSupport"].strip().lower())
-        target_framework = properties["TargetFramework"].strip()
-        target_version = properties["TargetFrameworkVersion"].strip().lstrip("vV")
-        base_image = properties["ContainerBaseImage"].strip()
-        base_tag = properties["ContainerBaseTag"].strip()
-        container_user = properties["ContainerUser"].strip()
-
-        self.assertTrue(target_framework, f"missing TargetFramework for {relative_project}")
-        self.assertTrue(base_image, f"missing ContainerBaseImage for {relative_project}")
-        self.assertEqual("app", container_user, f"{relative_project}: expected ContainerUser=app")
-        version_parts = target_version.split(".")
-        self.assertGreaterEqual(len(version_parts), 2, f"unexpected TargetFrameworkVersion: {target_version!r}")
-        self.assertTrue(
-            version_parts[0].isdigit() and version_parts[1].isdigit(),
-            f"non-numeric TargetFrameworkVersion: {target_version!r}",
-        )
-        major_minor = f"{version_parts[0]}.{version_parts[1]}"
-        self.assertTrue(
-            base_tag == major_minor or base_tag.startswith(f"{major_minor}-"),
-            f"{relative_project}: ContainerBaseTag {base_tag!r} ({base_image!r}) does not match "
-            f"TargetFrameworkVersion {properties['TargetFrameworkVersion']!r} ({target_framework!r})",
-        )
+        for directory, name in projects:
+            with self.subTest(project=name):
+                result = subprocess.run(
+                    [
+                        "dotnet",
+                        "msbuild",
+                        str(ROOT / directory / name / f"{name}.csproj"),
+                        "-nologo",
+                        "-target:ComputeContainerConfig",
+                        "-getProperty:TargetFrameworkVersion,EnableSdkContainerSupport,"
+                        "ContainerBaseRegistry,ContainerBaseName,ContainerBaseTag,ContainerUser",
+                    ],
+                    cwd=ROOT,
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                properties = json.loads(result.stdout)["Properties"]
+                self.assertEqual("true", properties["EnableSdkContainerSupport"].strip().lower())
+                self.assertEqual("mcr.microsoft.com", properties["ContainerBaseRegistry"])
+                self.assertEqual("dotnet/aspnet", properties["ContainerBaseName"])
+                self.assertEqual("app", properties["ContainerUser"])
+                target_version = properties["TargetFrameworkVersion"].lstrip("vV")
+                version_parts = target_version.split(".")[:2]
+                self.assertEqual(2, len(version_parts), f"unexpected framework version {target_version!r}")
+                self.assertTrue(all(part.isdecimal() for part in version_parts), target_version)
+                major_minor = ".".join(version_parts)
+                base_tag = properties["ContainerBaseTag"]
+                self.assertTrue(
+                    base_tag == major_minor or base_tag.startswith(f"{major_minor}-"),
+                    f"container tag {base_tag!r} does not match framework version {target_version!r}",
+                )
 
 
 if __name__ == "__main__":

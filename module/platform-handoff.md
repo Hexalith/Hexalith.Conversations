@@ -647,16 +647,45 @@ dotnet pack src/Hexalith.Conversations.Client -c Release -p:Version="$PACKAGE_VE
 python3 tests/packaged-client-journey/run.py --feed "$PACKAGE_FEED" --version "$PACKAGE_VERSION" --build-only
 ```
 
-The versioned `tests/packaged-client-journey/platform-apphost.cs.template` hosts the local qualification graph using the ordinary Platform composition API. For the source launch, set `HEXALITH_SOURCE_MAPPING_PATH` to `source-mapping/mapping.json` under the prepared source workspace. The source environment already includes `HEXALITH_SOURCE_MAPPING_HASH`. Export `CONVERSATIONS_SOURCE_ROOT` and `EVENTSTORE_SOURCE_ROOT` as the two reviewed checkout paths selected by that mapping. The AppHost verifies both roots, reads the Conversations manifest from its mapped checkout, and checks that it composes `conversations-api` before starting. Sequentially build the source-mapped `conversations` profile projects (`eventstore`, `tenants`, `tenants-api`, `memories`, `memories-domain-service`, `memories-access-telemetry-clock`, `memories-access-telemetry`, `conversations`, `conversations-api`) in Debug before setting `Platform__UsePrebuiltProjects=true` so concurrent `dotnet run` launches do not contend on shared intermediate files. [Platform AppHost source mapping](https://github.com/Hexalith/Hexalith.Platform/blob/3740f9494861f7b085a0f7fac511a7c463b61325/docs/platform-apphost-form.md)
+The versioned `tests/packaged-client-journey/platform-apphost.cs.template` hosts the local qualification graph using the ordinary Platform composition API. For the source launch, export `HEXALITH_SOURCE_MAPPING_PATH` as the absolute path to `source-mapping/mapping.json` under the prepared source workspace. The source environment already includes `HEXALITH_SOURCE_MAPPING_HASH`. Export `CONVERSATIONS_SOURCE_ROOT` and `EVENTSTORE_SOURCE_ROOT` as the two reviewed checkout paths selected by that mapping. The AppHost verifies both roots, reads the Conversations manifest from its mapped checkout, and checks that it composes `conversations-api` before starting. [Platform AppHost source mapping](https://github.com/Hexalith/Hexalith.Platform/blob/3740f9494861f7b085a0f7fac511a7c463b61325/docs/platform-apphost-form.md)
+
+Run this command with the source preparation result. It builds the nine projects in the pinned `conversations` profile sequentially in Debug so concurrent launches can reuse the outputs.
+
+```bash
+python3 - "$MAPPING_RESULT" <<'PY'
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+prepared = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+environment = os.environ | prepared["buildPreparation"]["environment"]
+mapping = json.loads(Path(os.environ["HEXALITH_SOURCE_MAPPING_PATH"]).read_text(encoding="utf-8"))
+roots = {entry["Identity"]: Path(entry["Path"]) for entry in mapping["Entries"] if entry["Origin"] == "source"}
+profile = {
+    "Hexalith.EventStore": ("Hexalith.EventStore",),
+    "Hexalith.Tenants": ("Hexalith.Tenants", "Hexalith.Tenants.Api"),
+    "Hexalith.Memories": ("Hexalith.Memories.Server", "Hexalith.Memories.DomainService",
+                          "Hexalith.Memories.AccessTelemetry.Clock", "Hexalith.Memories.AccessTelemetry"),
+    "Hexalith.Conversations": ("Hexalith.Conversations.Server", "Hexalith.Conversations.Api"),
+}
+for owner, projects in profile.items():
+    for name in projects:
+        project = roots[owner] / "src" / name / f"{name}.csproj"
+        subprocess.run(["dotnet", "build", str(project), "-c", "Debug", "-m:1",
+                        "-p:GeneratePackageOnBuild=false"], cwd=project.parent, env=environment, check=True)
+PY
+```
 
 Supply a protected flat JSON dictionary through `CONVERSATIONS_OPERATOR_BINDINGS` using the owner/server/configuration-key names in Platform's local profile. The ordinary source profile shares its human JWT settings across the gateway and API. An operator issuing the human tokens supplies the corresponding human signing and verification settings. For fresh Tenants startup, include `tenants/domain/Tenants:BootstrapGlobalAdminEnabled` and `tenants/domain/Tenants:BootstrapGlobalAdminUserId`. Set the domain history and Party settings described above. Set `CONVERSATIONS_WORKLOAD_ISSUER` to the HTTPS Keycloak realm. The template uses it as the domain's workload bearer authority and issuer when Platform resolves the declared service inputs. Set `CONVERSATIONS_OIDC_CA_BUNDLE` to the issuer's trusted CA bundle and `CONVERSATIONS_GATEWAY_OIDC_SECRET_FILE` and `CONVERSATIONS_TENANTS_OIDC_SECRET_FILE` to the protected credentials for the `eventstore` and `tenants` clients. Named accounts and issuer grants belong to the local operator.
 
-In the disposable Platform checkout, copy the qualification template to the file-based AppHost entry point.
+In the disposable Platform checkout, copy the qualification template to the file-based AppHost entry point and launch it with the source result and the [`mapped` shell helper](../docs/runbooks/current-change-validation.md#mapped-build-and-tests).
 
 ```bash
 export PLATFORM_APPHOST="$PLATFORM_ROOT/apphost.cs"
 cp "$CONVERSATIONS_SOURCE_ROOT/tests/packaged-client-journey/platform-apphost.cs.template" "$PLATFORM_APPHOST"
-Platform__UsePrebuiltProjects=true aspire start --isolated --apphost "$PLATFORM_APPHOST"
+Platform__UsePrebuiltProjects=true mapped "$MAPPING_RESULT" aspire start --isolated --apphost "$PLATFORM_APPHOST"
 ```
 
 If Aspire's 120-second startup deadline expires while Platform builds the routing catalog, rerun the launch with `ASPIRE_CLI_START_TIMEOUT=360`. Platform's own catalog build deadline still applies. [Aspire startup timeout](https://aspire.dev/reference/cli/commands/aspire-start/#configuring-the-startup-timeout)
@@ -666,10 +695,10 @@ For the fresh local verification lane, set `CONVERSATIONS_GATEWAY_ORIGIN` to the
 ```bash
 python3 tests/packaged-client-journey/provision.py
 python3 tests/packaged-client-journey/run.py --feed "$PACKAGE_FEED" --version "$PACKAGE_VERSION" \
-    --apphost "$PLATFORM_APPHOST" --fault-api-dll "$CONVERSATIONS_API_DLL"
+    --apphost "$PLATFORM_APPHOST" --fault-api-dll "$CONVERSATIONS_API_DLL" --require-prebuilt
 ```
 
-Full qualification checks the reader's exact tenant, principal and Party binding in the running domain's Aspire configuration and checks the reader's healthy durable membership before the denied create. Use the selected AppHost's public API URL and domain sidecar port for the journey. The runner launches a second copy of the API on loopback to interrupt the status read for the message ID in the gateway receipt. The consumer verifies the stored append before retrying it at the regular API and checks that the retry leaves one message. The CLI uses the local Aspire resource to discover the API's sidecar and human bearer configuration. `PLATFORM_APPHOST` names that running AppHost file and `CONVERSATIONS_API_DLL` is the built `Hexalith.Conversations.Api.dll`. To run partial live checks, use `--without-status-outage` in place of both arguments.
+Full qualification checks the effective retention in the running gateway and the reader's exact tenant, principal and Party binding in the running domain. With `--require-prebuilt`, it also checks that the gateway's launcher includes both `--no-build` and `--no-restore`. Use the selected AppHost's public API URL and domain sidecar port for the journey. The runner launches a second copy of the API on loopback to interrupt the status read for the message ID in the gateway receipt. The consumer verifies the reader's healthy durable membership before the denied create, observes the stored append before retrying it at the regular API, and checks that the retry leaves one message. `PLATFORM_APPHOST` names the running AppHost file and `CONVERSATIONS_API_DLL` is the built `Hexalith.Conversations.Api.dll`. For partial live checks, pass `--without-status-outage` and omit the AppHost, fault API and prebuilt arguments.
 
 For a fresh source deployment, use the Conversations story commit and the Platform and EventStore commits recorded in its root gitlinks. The following command prints both required owner revisions from the Conversations checkout.
 
