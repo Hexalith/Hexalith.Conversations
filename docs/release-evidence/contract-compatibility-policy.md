@@ -13,11 +13,13 @@ The active compatibility source is `ConversationContractCompatibility.Current`. 
 - Minimum supported projection schema version: `1`
 - Minimum supported published-event schema version: `1`
 - Compatibility status: `supported`
-- Contracts package: `Hexalith.Conversations.Contracts` `1.0.0`
-- .NET client package: `Hexalith.Conversations.Client` `1.0.0`
-- Deprecated package version currently represented by `ConversationContractCompatibility.Evaluate(...)`: `0.9.0`
+- Contracts package: `Hexalith.Conversations.Contracts` `2.3.0` (active default; `Current` resolves both package versions from the lockstep `Contracts` assembly's `AssemblyInformationalVersionAttribute` without `+metadata` when stamped with a supported stable `2.x` release, while keeping `AssemblyVersion` at `1.0.0.0`)
+- .NET client package: `Hexalith.Conversations.Client` `2.3.0` (active default; `Current` reports the lockstep version resolved from the `Contracts` assembly; inspect mixed installed `Contracts` and `Client` versions via `ContractsAssemblyMarker` and `ClientAssemblyMarker` and pass them to `ConversationContractCompatibility.Evaluate(...)`)
+- Supported stable package ranges for wire schema `v1` (evaluated independently per artifact using SemVer 2.0.0 ordering): `[2.0.0, 3.0.0)` for `Hexalith.Conversations.Contracts` and `[2.0.0, 3.0.0)` for `Hexalith.Conversations.Client`, explicitly classifying audited `2.1.0 / wire-v1` as `supported`
+- Deprecated stable package ranges for wire schema `v1` (the `net10.0` `1.x` line, evaluated independently per artifact): `[1.0.0, 2.0.0)` for `Hexalith.Conversations.Contracts` and `[1.0.0, 2.0.0)` for `Hexalith.Conversations.Client` (returning `deprecated` with remediation `upgrade-to-active-v1`)
+- Unsupported package versions for wire schema `v1`: `< 1.0.0` (including `0.9.0`), `>= 3.0.0`, and all pre-release versions (for example `2.0.0-alpha.1`, `2.2.4-story93.1`, `1.5.0-rc.1`). Build metadata (`+sha`) is ignored for SemVer 2.0.0 precedence.
 
-The v1 minimum supported schema and package versions can be tightened or extended only through an approved policy update or ADR. This policy does not reserve or announce unsupported future versions.
+The v1 minimum supported schema and package ranges are bound by the owner-approved Story 9.5 FR81 policy update (2026-12-01) and can be tightened or extended only through a subsequent approved policy update or ADR. This policy does not reserve or announce unsupported future versions.
 
 ## Policy Summary
 
@@ -51,9 +53,14 @@ Breaking changes are release-blocking unless a later named-waiver policy explici
 
 ## Deprecation and Minimum Version Rules
 
-The current active and minimum supported schema version is v1 for commands, projections, and published events. The current supported packages are `Hexalith.Conversations.Contracts` `1.0.0` and `Hexalith.Conversations.Client` `1.0.0`.
+The current active and minimum supported schema version is v1 for commands, projections, and published events. Under the owner-approved 2026-12-01 FR81 policy update, `ConversationContractCompatibility.Evaluate(...)` evaluates `ContractsPackageVersion` and `ClientPackageVersion` independently per wire schema (`v1`) using SemVer 2.0.0 ordering with severity precedence `Invalid > Unsupported > Deprecated > Supported`:
 
-Package version `0.9.0` is represented as deprecated by `ConversationContractCompatibility.Evaluate(...)`. Deprecated package inputs remain recognized, return the `deprecated` status, and guide adopters to upgrade to active v1. Unsupported versions are not silently accepted.
+- **Supported (`supported`):** stable releases `[2.0.0, 3.0.0)` for `Hexalith.Conversations.Contracts` and `[2.0.0, 3.0.0)` for `Hexalith.Conversations.Client`, explicitly classifying audited `2.1.0 / wire-v1` as `supported`.
+- **Deprecated (`deprecated`):** stable releases `[1.0.0, 2.0.0)` for `Hexalith.Conversations.Contracts` and `[1.0.0, 2.0.0)` for `Hexalith.Conversations.Client` (the `net10.0` `1.x` package line). Deprecated package inputs remain recognized, return `deprecated` with `Error == null`, and guide adopters to upgrade to active v1 via `upgrade-to-active-v1`.
+- **Unsupported (`unsupported`):** versions `< 1.0.0` (including `0.9.0`), versions `>= 3.0.0`, and all pre-release versions (such as `2.0.0-alpha.1`, `2.2.4-story93.1`, or `1.5.0-rc.1`). Unsupported versions are never silently accepted.
+- **Build metadata (`+sha`):** ignored for SemVer 2.0.0 precedence (`2.3.0+abc` evaluates identically to `2.3.0`; `1.6.0+abc` evaluates identically to `1.6.0`).
+
+`ConversationContractCompatibility.Current` resolves both `ContractsPackage.Version` and `ClientPackage.Version` from the lockstep `Hexalith.Conversations.Contracts` assembly's `AssemblyInformationalVersionAttribute` (stripped of `+metadata`) when stamped with a supported stable `v1` version (`[2.0.0, 3.0.0)`, no pre-release), falling back to `2.3.0` in unversioned (`1.0.0`) or non-supported builds while keeping `AssemblyVersion` at `1.0.0.0`. Consumers evaluating mixed installed `Contracts` and `Client` package versions should read `AssemblyInformationalVersionAttribute` from `ContractsAssemblyMarker` and `ClientAssemblyMarker` independently and pass both to `ConversationContractCompatibility.Evaluate(...)`.
 
 ## Unsupported Version Behavior
 

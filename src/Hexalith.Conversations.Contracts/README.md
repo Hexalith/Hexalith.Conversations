@@ -6,13 +6,37 @@
 
 The active v1 metadata is exposed by `ConversationContractCompatibility.Current`.
 
-- `commandContracts`, `projectionContracts`, and `eventContracts` identify the active and minimum supported schema versions.
-- `contractsPackage` identifies `Hexalith.Conversations.Contracts`.
-- `clientPackage` identifies the aligned `Hexalith.Conversations.Client` package.
+- `commandContracts`, `projectionContracts`, and `eventContracts` identify the active and minimum supported schema versions (`1`).
+- `contractsPackage` identifies `Hexalith.Conversations.Contracts`, resolved from `AssemblyInformationalVersionAttribute` (stripped of `+metadata`) when stamped with a supported stable `v1` version (`[2.0.0, 3.0.0)`) and falling back to `2.3.0` in unversioned or non-supported builds (`AssemblyVersion` remains `1.0.0.0`).
+- `clientPackage` identifies the aligned `Hexalith.Conversations.Client` package using the same active version resolution.
 - `status` uses the closed vocabulary `supported`, `deprecated`, `unsupported`, or `invalid`.
 - `remediations` contain bounded guidance codes and HTTPS documentation pointers.
 
-Use `ConversationContractCompatibility.Evaluate(...)` to evaluate adopter-supplied schema and package versions without leaking implementation details. Malformed schema versions, zero or negative schema versions, unsupported schema versions, and unsupported package versions return typed compatibility results.
+Use `ConversationContractCompatibility.Evaluate(...)` to evaluate adopter-supplied wire schema versions and installed package versions independently per artifact under SemVer 2.0.0 ordering (ignoring `+metadata` for precedence and applying severity precedence `Invalid > Unsupported > Deprecated > Supported`):
+
+- **Supported (`supported`):** wire schema `1` with stable `[2.0.0, 3.0.0)` `Contracts` and `Client` packages (including audited `2.1.0 / wire-v1`).
+- **Deprecated (`deprecated`):** stable `[1.0.0, 2.0.0)` (`net10.0` `1.x` line), returning `upgrade-to-active-v1`.
+- **Unsupported (`unsupported`):** `< 1.0.0` (including `0.9.0`), `>= 3.0.0`, all pre-release versions, and unknown wire schemas (such as `"2"`), returning `use-supported-v1-package`.
+- **Invalid (`invalid`):** malformed schema versions (zero, negative, non-integer) or malformed SemVer 2.0.0 package versions (such as leading-zero numeric segments).
+
+```csharp
+using System.Globalization;
+using System.Reflection;
+using Hexalith.Conversations.Contracts;
+using Hexalith.Conversations.Contracts.Versioning;
+
+ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
+string installedContractsVersion = typeof(ContractsAssemblyMarker).Assembly
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+    ?? active.ContractsPackage.Version;
+
+ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(
+    new ContractCompatibilityRequest(
+        CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        ContractsPackageVersion: installedContractsVersion));
+```
 
 Compatibility failures use the same `ConversationError` shape as runtime command and client failures. Unsupported or invalid schema/package inputs return `schema_version_unsupported` with `versioning`, `use-supported-version`, a safe message, and the package documentation pointer.
 

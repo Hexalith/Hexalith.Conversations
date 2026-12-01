@@ -138,15 +138,26 @@ public sealed partial class IntegrationGuideValidationTest
     {
         string guide = ReadRepositoryFile(FindRepositoryRoot(), "docs", "integration-guide.md");
         ContractCompatibilityMetadata metadata = ConversationContractCompatibility.Current;
+        string defaultVersion = ConversationContractCompatibility.DefaultActivePackageVersion;
 
         guide.ShouldContain(metadata.ContractsPackage.PackageId);
-        guide.ShouldContain(metadata.ContractsPackage.Version);
+        guide.ShouldContain(defaultVersion);
         guide.ShouldContain(metadata.ClientPackage.PackageId);
-        guide.ShouldContain(metadata.ClientPackage.Version);
         guide.ShouldContain(metadata.Status.Value);
         guide.ShouldContain(metadata.CommandContracts.ContractName);
         guide.ShouldContain(metadata.ProjectionContracts.ContractName);
         guide.ShouldContain(metadata.EventContracts.ContractName);
+
+        ContractCompatibilityResult currentEvaluation = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(
+                CommandSchemaVersion: metadata.CommandContracts.ActiveSchemaVersion.Value.ToString(),
+                ProjectionSchemaVersion: metadata.ProjectionContracts.ActiveSchemaVersion.Value.ToString(),
+                EventSchemaVersion: metadata.EventContracts.ActiveSchemaVersion.Value.ToString(),
+                ContractsPackageVersion: metadata.ContractsPackage.Version,
+                ClientPackageVersion: metadata.ClientPackage.Version));
+        currentEvaluation.Status.ShouldBe(ContractCompatibilityStatus.Supported);
+        currentEvaluation.Error.ShouldBeNull();
+        currentEvaluation.Remediations.ShouldBeEmpty();
 
         typeof(ConformanceRunResultV1).Name.ShouldBe("ConformanceRunResultV1");
         guide.ShouldContain(typeof(ConformanceRunResultV1).Name);
@@ -181,6 +192,9 @@ public sealed partial class IntegrationGuideValidationTest
         snippets.ShouldContain(nameof(ConversationClientContext.ToCommandMetadata));
         snippets.ShouldContain(nameof(ConversationClientContext.ToGetConversationQuery));
         snippets.ShouldContain(nameof(ConversationContractCompatibility.Evaluate));
+        snippets.ShouldContain(nameof(ContractsAssemblyMarker));
+        snippets.ShouldContain(nameof(ClientAssemblyMarker));
+        snippets.ShouldContain(nameof(AssemblyInformationalVersionAttribute));
         snippets.ShouldContain(nameof(ProjectionFreshnessV1.AllowsTrustBearingDecision));
         snippets.ShouldContain(nameof(ConversationCorePreconditionCatalog.All));
         snippets.ShouldContain(nameof(ConversationErrorCode.IdempotencyConflict));

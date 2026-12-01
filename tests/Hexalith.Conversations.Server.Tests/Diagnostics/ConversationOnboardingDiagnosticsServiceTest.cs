@@ -265,7 +265,7 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
 
         OnboardingDiagnosticRunResultV1 result = await service.RunAsync(
             Tenant, "caller-001", "correlation-001", Generated,
-            new ContractCompatibilityRequest(ContractsPackageVersion: "0.9.0"),
+            new ContractCompatibilityRequest(ContractsPackageVersion: "1.6.0"),
             cancellationToken: TestContext.Current.CancellationToken);
 
         OnboardingDiagnosticCheckResultV1 contract = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.ContractVersion);
@@ -277,6 +277,96 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
         contract.RemediationGuidanceCode.ShouldBe("upgrade-to-active-v1");
         schema.Status.ShouldBe(OnboardingDiagnosticStatus.Degraded);
         result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Degraded);
+        AssertContentSafe(result);
+    }
+
+    [Fact]
+    public async Task DeprecatedClientPackageVersionShouldDegradeWithoutBlocking()
+    {
+        ConversationOnboardingDiagnosticsService service = Service(NewBuilder().Ready());
+
+        OnboardingDiagnosticRunResultV1 result = await service.RunAsync(
+            Tenant, "caller-001", "correlation-001", Generated,
+            new ContractCompatibilityRequest(ClientPackageVersion: "1.6.0"),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        OnboardingDiagnosticCheckResultV1 contract = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.ContractVersion);
+        OnboardingDiagnosticCheckResultV1 schema = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.SchemaCompatibility);
+
+        contract.Status.ShouldBe(OnboardingDiagnosticStatus.Degraded);
+        contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
+        contract.RemediationGuidanceCode.ShouldBe("upgrade-to-active-v1");
+        schema.Status.ShouldBe(OnboardingDiagnosticStatus.Degraded);
+        result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Degraded);
+        AssertContentSafe(result);
+    }
+
+    [Theory]
+    [InlineData("0.9.0")]
+    [InlineData("3.0.0")]
+    [InlineData("2.2.4-story93.1")]
+    public async Task UnsupportedContractVersionShouldBlockSchemaAndContractChecks(string contractsPackageVersion)
+    {
+        ConversationOnboardingDiagnosticsService service = Service(NewBuilder().Ready());
+
+        OnboardingDiagnosticRunResultV1 result = await service.RunAsync(
+            Tenant, "caller-001", "correlation-001", Generated,
+            new ContractCompatibilityRequest(ContractsPackageVersion: contractsPackageVersion),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        OnboardingDiagnosticCheckResultV1 contract = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.ContractVersion);
+        OnboardingDiagnosticCheckResultV1 schema = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.SchemaCompatibility);
+
+        contract.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
+        schema.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        AssertContentSafe(result);
+    }
+
+    [Theory]
+    [InlineData("0.9.0")]
+    [InlineData("3.0.0")]
+    [InlineData("2.2.4-story93.1")]
+    public async Task UnsupportedClientPackageVersionShouldBlockSchemaAndContractChecks(string clientPackageVersion)
+    {
+        ConversationOnboardingDiagnosticsService service = Service(NewBuilder().Ready());
+
+        OnboardingDiagnosticRunResultV1 result = await service.RunAsync(
+            Tenant, "caller-001", "correlation-001", Generated,
+            new ContractCompatibilityRequest(ClientPackageVersion: clientPackageVersion),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        OnboardingDiagnosticCheckResultV1 contract = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.ContractVersion);
+        OnboardingDiagnosticCheckResultV1 schema = result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.SchemaCompatibility);
+
+        contract.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
+        schema.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        AssertContentSafe(result);
+    }
+
+    [Fact]
+    public async Task Audited210ContractVersionShouldBeReady()
+    {
+        ConversationOnboardingDiagnosticsService service = Service(NewBuilder().Ready());
+
+        OnboardingDiagnosticRunResultV1 result = await service.RunAsync(
+            Tenant, "caller-001", "correlation-001", Generated,
+            new ContractCompatibilityRequest(
+                CommandSchemaVersion: "1",
+                ProjectionSchemaVersion: "1",
+                EventSchemaVersion: "1",
+                ContractsPackageVersion: "2.1.0",
+                ClientPackageVersion: "2.1.0"),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.ContractVersion).Status
+            .ShouldBe(OnboardingDiagnosticStatus.Ready);
+        result.Checks.Single(c => c.Check == OnboardingDiagnosticCheck.SchemaCompatibility).Status
+            .ShouldBe(OnboardingDiagnosticStatus.Ready);
+        result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Ready);
         AssertContentSafe(result);
     }
 

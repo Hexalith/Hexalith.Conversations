@@ -203,7 +203,7 @@ public sealed class PlatformEnrollmentMappingTest
     }
 
     /// <summary>Packs the actual Contracts inventory in mapped Debug source mode.</summary>
-    internal static async Task<string> PackSourceInventoryAsync(string repositoryRoot, string packageOutput)
+    internal static async Task<string> PackSourceInventoryAsync(string repositoryRoot, string packageOutput, string packageVersion)
     {
         string workspace = Path.Combine(packageOutput, "mapping");
         string commons = MappedRoot("Commons");
@@ -218,7 +218,7 @@ public sealed class PlatformEnrollmentMappingTest
         CompositionProcessResult version = await RunAsync("msbuild", commonsProject, "-getProperty:PackageVersion");
         version.ExitCode.ShouldBe(0, version.Output + version.ErrorOutput);
         CompositionProcessResult pack = await RunAsync("pack", Project(repositoryRoot, "src/Hexalith.Conversations.Contracts"), "-c", "Debug", "-o", packageOutput,
-            "-p:GeneratePackageOnBuild=false");
+            "-p:GeneratePackageOnBuild=false", $"-p:Version={packageVersion}");
         pack.ExitCode.ShouldBe(0, pack.Output + pack.ErrorOutput);
         return version.Output.Trim();
     }

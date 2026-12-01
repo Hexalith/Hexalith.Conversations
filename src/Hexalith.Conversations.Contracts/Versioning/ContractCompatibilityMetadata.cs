@@ -4,6 +4,7 @@
 // </copyright>
 
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
@@ -91,7 +92,7 @@ public sealed partial record ContractPackageVersionInfo(string PackageId, string
     internal static string EnsureSemanticVersion(string value, string parameterName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
-        if (!SemanticVersionRegex().IsMatch(value))
+        if (!ConversationContractCompatibility.TryParseSemanticVersion(value, out _))
         {
             throw new ArgumentException("Package version must be a semantic version.", parameterName);
         }
@@ -105,7 +106,10 @@ public sealed partial record ContractPackageVersionInfo(string PackageId, string
         return value;
     }
 
-    [GeneratedRegex(@"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z][0-9A-Za-z.-]*)?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(
+        @"\A(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*)\.(?<patch>0|[1-9][0-9]*)(?:-(?<prerelease>(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+(?<buildmetadata>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?\z",
+        RegexOptions.CultureInvariant,
+        1000)]
     internal static partial Regex SemanticVersionRegex();
 }
 
@@ -351,23 +355,29 @@ public sealed record ContractCompatibilityResult(
 /// </summary>
 public static class ConversationContractCompatibility
 {
-    private static readonly IReadOnlySet<string> DeprecatedPackageVersions = new HashSet<string>(StringComparer.Ordinal)
-    {
-        "0.9.0",
-    };
+    /// <summary>
+    /// The fallback active package version when the assembly is unversioned or outside the supported v1 range.
+    /// </summary>
+    internal const string DefaultActivePackageVersion = "2.3.0";
+
+    private const string ContractsPackageId = "Hexalith.Conversations.Contracts";
+    private const string ClientPackageId = "Hexalith.Conversations.Client";
+
+    private static readonly IReadOnlyDictionary<(int SchemaVersion, string PackageId), ArtifactCompatibilityPolicy> ArtifactPolicies =
+        new Dictionary<(int SchemaVersion, string PackageId), ArtifactCompatibilityPolicy>
+        {
+            [(SchemaVersion.Current.Value, ContractsPackageId)] = new(
+                SupportedStableRange: new(new(2, 0, 0, null), new(3, 0, 0, null)),
+                DeprecatedStableRange: new(new(1, 0, 0, null), new(2, 0, 0, null))),
+            [(SchemaVersion.Current.Value, ClientPackageId)] = new(
+                SupportedStableRange: new(new(2, 0, 0, null), new(3, 0, 0, null)),
+                DeprecatedStableRange: new(new(1, 0, 0, null), new(2, 0, 0, null))),
+        };
 
     /// <summary>
     /// Gets the active contract compatibility metadata.
     /// </summary>
-    public static ContractCompatibilityMetadata Current { get; } = new(
-        SchemaVersion.Current,
-        ContractCompatibilityStatus.Supported,
-        new ContractVersionInfo("commands", SchemaVersion.Current, SchemaVersion.Current),
-        new ContractVersionInfo("projections", SchemaVersion.Current, SchemaVersion.Current),
-        new ContractVersionInfo("events", SchemaVersion.Current, SchemaVersion.Current),
-        new ContractPackageVersionInfo("Hexalith.Conversations.Contracts", "1.0.0"),
-        new ContractPackageVersionInfo("Hexalith.Conversations.Client", "1.0.0"),
-        []);
+    public static ContractCompatibilityMetadata Current { get; } = CreateCurrentMetadata();
 
     /// <summary>
     /// Evaluates requested versions against the active v1 compatibility metadata.
@@ -385,8 +395,8 @@ public static class ConversationContractCompatibility
         EvaluateSchemaVersion(request.CommandSchemaVersion, "commandSchemaVersion", diagnostics, ref severity);
         EvaluateSchemaVersion(request.ProjectionSchemaVersion, "projectionSchemaVersion", diagnostics, ref severity);
         EvaluateSchemaVersion(request.EventSchemaVersion, "eventSchemaVersion", diagnostics, ref severity);
-        EvaluatePackageVersion(request.ContractsPackageVersion, Current.ContractsPackage.Version, "contractsPackageVersion", diagnostics, ref severity);
-        EvaluatePackageVersion(request.ClientPackageVersion, Current.ClientPackage.Version, "clientPackageVersion", diagnostics, ref severity);
+        EvaluatePackageVersion(request.ContractsPackageVersion, SchemaVersion.Current.Value, ContractsPackageId, "contractsPackageVersion", diagnostics, ref severity);
+        EvaluatePackageVersion(request.ClientPackageVersion, SchemaVersion.Current.Value, ClientPackageId, "clientPackageVersion", diagnostics, ref severity);
 
         ContractCompatibilityStatus status = StatusFor(severity);
         if (status != ContractCompatibilityStatus.Supported)
@@ -399,6 +409,79 @@ public static class ConversationContractCompatibility
             : null;
 
         return new ContractCompatibilityResult(SchemaVersion.Current, status, Current, remediations, error);
+    }
+
+    /// <summary>
+    /// Resolves the active package version from an assembly informational version string.
+    /// </summary>
+    /// <param name="informationalVersion">The raw assembly informational version.</param>
+    /// <param name="packageId">The package identifier whose v1 support range applies.</param>
+    /// <returns>The normalized stable version when supported; otherwise <see cref="DefaultActivePackageVersion"/>.</returns>
+    internal static string ResolveActivePackageVersion(
+        string? informationalVersion,
+        string packageId = ContractsPackageId)
+    {
+        if (!TryParseSemanticVersion(informationalVersion, out SemanticVersion parsed))
+        {
+            return DefaultActivePackageVersion;
+        }
+
+        return EvaluateArtifactVersion(SchemaVersion.Current.Value, packageId, parsed) == CompatibilitySeverity.Supported
+            ? parsed.NormalizedWithoutMetadata
+            : DefaultActivePackageVersion;
+    }
+
+    /// <summary>
+    /// Parses a strict SemVer 2.0.0 string, ignoring build metadata for precedence.
+    /// </summary>
+    /// <param name="value">The candidate semantic version string.</param>
+    /// <param name="version">When this method returns <see langword="true"/>, contains the parsed semantic version.</param>
+    /// <returns><see langword="true"/> when <paramref name="value"/> is a valid SemVer 2.0.0 string; otherwise <see langword="false"/>.</returns>
+    internal static bool TryParseSemanticVersion(string? value, out SemanticVersion version)
+    {
+        version = default;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        Match match = ContractPackageVersionInfo.SemanticVersionRegex().Match(value);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups["major"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int major)
+            || !int.TryParse(match.Groups["minor"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int minor)
+            || !int.TryParse(match.Groups["patch"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int patch))
+        {
+            return false;
+        }
+
+        Group preReleaseGroup = match.Groups["prerelease"];
+        string? preRelease = preReleaseGroup.Success ? preReleaseGroup.Value : null;
+        version = new SemanticVersion(major, minor, patch, preRelease);
+        return true;
+    }
+
+    private static ContractCompatibilityMetadata CreateCurrentMetadata()
+    {
+        string? informationalVersion = typeof(ConversationContractCompatibility)
+            .Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+        string contractsVersion = ResolveActivePackageVersion(informationalVersion, ContractsPackageId);
+        string clientVersion = ResolveActivePackageVersion(informationalVersion, ClientPackageId);
+
+        return new ContractCompatibilityMetadata(
+            SchemaVersion.Current,
+            ContractCompatibilityStatus.Supported,
+            new ContractVersionInfo("commands", SchemaVersion.Current, SchemaVersion.Current),
+            new ContractVersionInfo("projections", SchemaVersion.Current, SchemaVersion.Current),
+            new ContractVersionInfo("events", SchemaVersion.Current, SchemaVersion.Current),
+            new ContractPackageVersionInfo(ContractsPackageId, contractsVersion),
+            new ContractPackageVersionInfo(ClientPackageId, clientVersion),
+            []);
     }
 
     private static void EvaluateSchemaVersion(
@@ -428,7 +511,8 @@ public static class ConversationContractCompatibility
 
     private static void EvaluatePackageVersion(
         string? requested,
-        string activeVersion,
+        int schemaVersion,
+        string packageId,
         string fieldName,
         IDictionary<string, string> diagnostics,
         ref CompatibilitySeverity severity)
@@ -438,28 +522,36 @@ public static class ConversationContractCompatibility
             return;
         }
 
-        if (!ContractPackageVersionInfo.SemanticVersionRegex().IsMatch(requested))
+        if (!TryParseSemanticVersion(requested, out SemanticVersion parsed))
         {
             diagnostics[fieldName] = "invalid_semantic_version_required";
             RaiseSeverity(ref severity, CompatibilitySeverity.Invalid);
             return;
         }
 
-        if (requested == activeVersion)
+        CompatibilitySeverity artifactSeverity = EvaluateArtifactVersion(schemaVersion, packageId, parsed);
+        switch (artifactSeverity)
         {
-            return;
+            case CompatibilitySeverity.Supported:
+                return;
+            case CompatibilitySeverity.Deprecated:
+                diagnostics[fieldName] = "deprecated_package_version";
+                RaiseSeverity(ref severity, CompatibilitySeverity.Deprecated);
+                return;
+            default:
+                diagnostics[fieldName] = "unsupported_package_version";
+                RaiseSeverity(ref severity, CompatibilitySeverity.Unsupported);
+                return;
         }
-
-        if (DeprecatedPackageVersions.Contains(requested))
-        {
-            diagnostics[fieldName] = "deprecated_package_version";
-            RaiseSeverity(ref severity, CompatibilitySeverity.Deprecated);
-            return;
-        }
-
-        diagnostics[fieldName] = "unsupported_package_version";
-        RaiseSeverity(ref severity, CompatibilitySeverity.Unsupported);
     }
+
+    private static CompatibilitySeverity EvaluateArtifactVersion(
+        int schemaVersion,
+        string packageId,
+        SemanticVersion version)
+        => ArtifactPolicies.TryGetValue((schemaVersion, packageId), out ArtifactCompatibilityPolicy policy)
+            ? policy.Evaluate(version)
+            : CompatibilitySeverity.Unsupported;
 
     private static ConversationError CreateVersioningError(
         IReadOnlyDictionary<string, string> diagnostics,
@@ -527,5 +619,87 @@ public static class ConversationContractCompatibility
         Deprecated = 1,
         Unsupported = 2,
         Invalid = 3,
+    }
+
+    private readonly record struct PackageVersionRange(
+        SemanticVersion InclusiveMin,
+        SemanticVersion ExclusiveMax)
+    {
+        public bool ContainsStable(SemanticVersion version)
+            => !version.IsPreRelease
+                && version.CompareTo(InclusiveMin) >= 0
+                && version.CompareTo(ExclusiveMax) < 0;
+    }
+
+    private readonly record struct ArtifactCompatibilityPolicy(
+        PackageVersionRange SupportedStableRange,
+        PackageVersionRange DeprecatedStableRange)
+    {
+        public CompatibilitySeverity Evaluate(SemanticVersion version)
+        {
+            if (SupportedStableRange.ContainsStable(version))
+            {
+                return CompatibilitySeverity.Supported;
+            }
+
+            if (DeprecatedStableRange.ContainsStable(version))
+            {
+                return CompatibilitySeverity.Deprecated;
+            }
+
+            return CompatibilitySeverity.Unsupported;
+        }
+    }
+
+    /// <summary>
+    /// Represents a parsed SemVer 2.0.0 version without build metadata.
+    /// </summary>
+    /// <param name="Major">The major version component.</param>
+    /// <param name="Minor">The minor version component.</param>
+    /// <param name="Patch">The patch version component.</param>
+    /// <param name="PreRelease">The optional dot-separated pre-release suffix.</param>
+    internal readonly record struct SemanticVersion(int Major, int Minor, int Patch, string? PreRelease)
+        : IComparable<SemanticVersion>
+    {
+        /// <summary>
+        /// Gets a value indicating whether this version carries a pre-release label.
+        /// </summary>
+        public bool IsPreRelease => PreRelease is not null;
+
+        /// <summary>
+        /// Gets the normalized semantic version string without build metadata.
+        /// </summary>
+        public string NormalizedWithoutMetadata => PreRelease is null
+            ? string.Create(CultureInfo.InvariantCulture, $"{Major}.{Minor}.{Patch}")
+            : string.Create(CultureInfo.InvariantCulture, $"{Major}.{Minor}.{Patch}-{PreRelease}");
+
+        /// <inheritdoc />
+        public int CompareTo(SemanticVersion other)
+        {
+            int majorComparison = Major.CompareTo(other.Major);
+            if (majorComparison != 0)
+            {
+                return majorComparison;
+            }
+
+            int minorComparison = Minor.CompareTo(other.Minor);
+            if (minorComparison != 0)
+            {
+                return minorComparison;
+            }
+
+            int patchComparison = Patch.CompareTo(other.Patch);
+            if (patchComparison != 0)
+            {
+                return patchComparison;
+            }
+
+            if (IsPreRelease == other.IsPreRelease)
+            {
+                return 0;
+            }
+
+            return IsPreRelease ? -1 : 1;
+        }
     }
 }

@@ -3,9 +3,12 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
+using System.Reflection;
 
 using Hexalith.Conversations.Client;
+using Hexalith.Conversations.Contracts;
 using Hexalith.Conversations.Contracts.Commands;
 using Hexalith.Conversations.Contracts.Diagnostics;
 using Hexalith.Conversations.Contracts.Errors;
@@ -89,11 +92,28 @@ public sealed class IntegrationGuideWorkflowExampleTest
         client.LastQuery.ShouldBe(query);
 
         ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
+        string contractsPackageVersion = typeof(ContractsAssemblyMarker).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? active.ContractsPackage.Version;
+        string clientPackageVersion = typeof(ClientAssemblyMarker).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? active.ClientPackage.Version;
+
+        ContractCompatibilityResult installedCompatibility = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(
+                CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+                ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+                EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+                ContractsPackageVersion: contractsPackageVersion,
+                ClientPackageVersion: clientPackageVersion));
+        ContractCompatibilityStatus expectedInstalledStatus = ExpectedStatusFor(contractsPackageVersion, clientPackageVersion);
+        installedCompatibility.Status.ShouldBe(expectedInstalledStatus);
+
         ContractCompatibilityResult compatibility = ConversationContractCompatibility.Evaluate(
             new ContractCompatibilityRequest(
-                CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(),
-                ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(),
-                EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(),
+                CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+                ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+                EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
                 ContractsPackageVersion: active.ContractsPackage.Version,
                 ClientPackageVersion: active.ClientPackage.Version));
 
@@ -116,6 +136,32 @@ public sealed class IntegrationGuideWorkflowExampleTest
         conflict.Error!.Errors.Single().IsRetryable.ShouldBeFalse();
         unknown.Error!.Errors.Single().IsRetryable.ShouldBeTrue();
         stale.Error!.Errors.Single().Category.ShouldBe(ConversationErrorCategory.Freshness);
+    }
+
+    private static ContractCompatibilityStatus ExpectedStatusFor(string contractsVersion, string clientVersion)
+    {
+        static int Rank(string version)
+        {
+            if (!ConversationContractCompatibility.TryParseSemanticVersion(version, out ConversationContractCompatibility.SemanticVersion parsed))
+            {
+                return 3;
+            }
+
+            if (parsed.IsPreRelease || parsed.Major is < 1 or >= 3)
+            {
+                return 2;
+            }
+
+            return parsed.Major == 1 ? 1 : 0;
+        }
+
+        return Math.Max(Rank(contractsVersion), Rank(clientVersion)) switch
+        {
+            0 => ContractCompatibilityStatus.Supported,
+            1 => ContractCompatibilityStatus.Deprecated,
+            2 => ContractCompatibilityStatus.Unsupported,
+            _ => ContractCompatibilityStatus.Invalid,
+        };
     }
 
     private static ConversationClientResult<ConversationCreatedResult> Failure(ConversationErrorCode code)

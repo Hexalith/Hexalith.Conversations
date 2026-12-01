@@ -30,7 +30,7 @@ Governance behavior is fail-closed where audit pairing, retention, redaction, or
 
 Caller metadata is optional provenance attached to `CreateConversationCommand`, `AppendMessageCommand`, and `UpdateConversationMetadataCommand`. `CallerMetadata` is provenance only; it never becomes tenant identity, authorization truth, governance trust, or idempotency authority. The approved fields, bounds, and reject policy are in [Caller Metadata (Provenance Only)](../src/Hexalith.Conversations.Contracts/README.md#caller-metadata-provenance-only).
 
-Compatibility discovery is exposed through `ConversationContractCompatibility.Current` and `ConversationContractCompatibility.Evaluate(...)`. Current v1 metadata is `supported` for command contracts, projection contracts, and event contracts with `Hexalith.Conversations.Contracts` version `1.0.0` and `Hexalith.Conversations.Client` version `1.0.0`. The FR81 compatibility, deprecation, unsupported-version, and release-evidence classification rules are published in the [Contract Compatibility and Deprecation Policy](release-evidence/contract-compatibility-policy.md).
+Compatibility discovery is exposed through `ConversationContractCompatibility.Current` and `ConversationContractCompatibility.Evaluate(...)`. Current v1 metadata is `supported` for command contracts, projection contracts, and event contracts, resolving `Hexalith.Conversations.Contracts` and `Hexalith.Conversations.Client` from the stamped package version (default `2.3.0`, with `AssemblyVersion` kept at `1.0.0.0`). Wire schema `v1` supports stable `[2.0.0, 3.0.0)` packages (including audited `2.1.0 / wire-v1`), marks stable `[1.0.0, 2.0.0)` `net10.0` packages as `deprecated`, and rejects `< 1.0.0`, `>= 3.0.0`, and pre-release versions as `unsupported`. The FR81 compatibility, deprecation, unsupported-version, and release-evidence classification rules are published in the [Contract Compatibility and Deprecation Policy](release-evidence/contract-compatibility-policy.md).
 
 CORE preconditions are exposed through `ConversationCorePreconditionCatalog.All`. They cover projection freshness, audit availability, supported schema versions, contract compatibility, participant identity validation, idempotency behavior, projection health, and required configuration. The canonical table is [CORE Preconditions and Onboarding Diagnostics](../src/Hexalith.Conversations.Contracts/README.md#core-preconditions-and-onboarding-diagnostics).
 
@@ -199,18 +199,31 @@ Run `python3 -m unittest discover -s tests/packaged-client-journey -v` to check 
 ### Discover Compatibility
 
 ```csharp
+using System.Globalization;
+using System.Reflection;
+using Hexalith.Conversations.Client;
+using Hexalith.Conversations.Contracts;
 using Hexalith.Conversations.Contracts.Versioning;
 
 ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
 
+string contractsPackageVersion = typeof(ContractsAssemblyMarker).Assembly
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+    ?? active.ContractsPackage.Version;
+string clientPackageVersion = typeof(ClientAssemblyMarker).Assembly
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+    ?? active.ClientPackage.Version;
+
 ContractCompatibilityResult compatibility = ConversationContractCompatibility.Evaluate(
     new ContractCompatibilityRequest(
-        CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(),
-        ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(),
-        EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(),
-        ContractsPackageVersion: active.ContractsPackage.Version,
-        ClientPackageVersion: active.ClientPackage.Version));
+        CommandSchemaVersion: active.CommandContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        ProjectionSchemaVersion: active.ProjectionContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        EventSchemaVersion: active.EventContracts.ActiveSchemaVersion.Value.ToString(CultureInfo.InvariantCulture),
+        ContractsPackageVersion: contractsPackageVersion,
+        ClientPackageVersion: clientPackageVersion));
 ```
+
+Installed stable `2.x` packages (`[2.0.0, 3.0.0)`, including `2.1.0` and `2.3.0`, with `+metadata` ignored per SemVer 2.0.0) evaluate as `supported`. Installed `1.x` packages (`[1.0.0, 2.0.0)`) evaluate as `deprecated` with `upgrade-to-active-v1`, while `< 1.0.0`, `>= 3.0.0`, pre-release packages, and unknown wire schemas evaluate as `unsupported`.
 
 ### Inspect CORE Preconditions
 

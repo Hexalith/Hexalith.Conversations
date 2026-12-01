@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Reflection;
 using System.Text.Json;
 
+using Hexalith.Conversations.Client;
 using Hexalith.Conversations.Contracts.Errors;
 using Hexalith.Conversations.Contracts.Versioning;
 
@@ -25,6 +27,11 @@ public sealed class ContractCompatibilityMetadataTest
     public void CurrentCompatibilityMetadataShouldExposeSupportedPackageAndContractVersions()
     {
         ContractCompatibilityMetadata metadata = ConversationContractCompatibility.Current;
+        string? informationalVersion = typeof(ConversationContractCompatibility)
+            .Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+        string expectedVersion = ConversationContractCompatibility.ResolveActivePackageVersion(informationalVersion);
 
         metadata.SchemaVersion.ShouldBe(SchemaVersion.Current);
         metadata.Status.ShouldBe(ContractCompatibilityStatus.Supported);
@@ -36,9 +43,39 @@ public sealed class ContractCompatibilityMetadataTest
         metadata.EventContracts.ActiveSchemaVersion.ShouldBe(SchemaVersion.Current);
         metadata.ContractsPackage.PackageId.ShouldBe("Hexalith.Conversations.Contracts");
         metadata.ClientPackage.PackageId.ShouldBe("Hexalith.Conversations.Client");
-        metadata.ContractsPackage.Version.ShouldBe("1.0.0");
-        metadata.ClientPackage.Version.ShouldBe("1.0.0");
+        metadata.ContractsPackage.Version.ShouldBe(expectedVersion);
+        metadata.ClientPackage.Version.ShouldBe(expectedVersion);
         metadata.Remediations.ShouldBeEmpty();
+        typeof(ConversationContractCompatibility).Assembly.GetName().Version.ShouldBe(new Version(1, 0, 0, 0));
+        typeof(ClientAssemblyMarker).Assembly.GetName().Version.ShouldBe(new Version(1, 0, 0, 0));
+    }
+
+    [Theory]
+    [InlineData("2.0.0", "2.0.0")]
+    [InlineData("2.1.0", "2.1.0")]
+    [InlineData("2.1.0+abc123", "2.1.0")]
+    [InlineData("2.3.0+sha.456", "2.3.0")]
+    [InlineData("2.99.99+build.1", "2.99.99")]
+    [InlineData(null, "2.3.0")]
+    [InlineData("", "2.3.0")]
+    [InlineData("1.0.0", "2.3.0")]
+    [InlineData("1.0.0+localsha", "2.3.0")]
+    [InlineData("1.6.0", "2.3.0")]
+    [InlineData("1.6.0+abc", "2.3.0")]
+    [InlineData("0.9.0", "2.3.0")]
+    [InlineData("3.0.0", "2.3.0")]
+    [InlineData("2.0.0-alpha.1", "2.3.0")]
+    [InlineData("2.2.4-story93.1+sha", "2.3.0")]
+    [InlineData("02.0.0", "2.3.0")]
+    [InlineData("latest", "2.3.0")]
+    public void ResolveActivePackageVersionShouldUseSupportedStampedVersionOrFallback(
+        string? informationalVersion,
+        string expected)
+    {
+        ConversationContractCompatibility.ResolveActivePackageVersion(informationalVersion)
+            .ShouldBe(expected);
+        ConversationContractCompatibility.ResolveActivePackageVersion(informationalVersion, "Hexalith.Conversations.Client")
+            .ShouldBe(expected);
     }
 
     [Fact]
@@ -148,62 +185,207 @@ public sealed class ContractCompatibilityMetadataTest
     [Fact]
     public void CurrentVersionsShouldEvaluateAsSupported()
     {
+        ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
         ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
             CommandSchemaVersion: "1",
             ProjectionSchemaVersion: "1",
             EventSchemaVersion: "1",
-            ContractsPackageVersion: "1.0.0",
-            ClientPackageVersion: "1.0.0"));
+            ContractsPackageVersion: active.ContractsPackage.Version,
+            ClientPackageVersion: active.ClientPackage.Version));
 
         result.Status.ShouldBe(ContractCompatibilityStatus.Supported);
         result.Error.ShouldBeNull();
         result.Remediations.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("2.0.0")]
+    [InlineData("2.1.0")]
+    [InlineData("2.3.0")]
+    [InlineData("2.99.99")]
+    [InlineData("2.3.0+abc")]
+    [InlineData("2.1.0+build.001")]
+    public void SupportedStableV1PackageBoundsShouldEvaluateAsSupported(string packageVersion)
+    {
+        ContractCompatibilityResult both = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            CommandSchemaVersion: "1",
+            ProjectionSchemaVersion: "1",
+            EventSchemaVersion: "1",
+            ContractsPackageVersion: packageVersion,
+            ClientPackageVersion: packageVersion));
+        ContractCompatibilityResult contractsOnly = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            ContractsPackageVersion: packageVersion));
+        ContractCompatibilityResult clientOnly = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            ClientPackageVersion: packageVersion));
+
+        foreach (ContractCompatibilityResult result in new[] { both, contractsOnly, clientOnly })
+        {
+            result.Status.ShouldBe(ContractCompatibilityStatus.Supported);
+            result.Error.ShouldBeNull();
+            result.Remediations.ShouldBeEmpty();
+        }
+    }
+
     [Fact]
-    public void DeprecatedPackageVersionsShouldReturnSafeRemediation()
+    public void Audited210WireV1ShouldEvaluateAsSupported()
     {
         ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
-            ContractsPackageVersion: "0.9.0",
-            ClientPackageVersion: "0.9.0"));
+            CommandSchemaVersion: "1",
+            ProjectionSchemaVersion: "1",
+            EventSchemaVersion: "1",
+            ContractsPackageVersion: "2.1.0",
+            ClientPackageVersion: "2.1.0"));
 
-        result.Status.ShouldBe(ContractCompatibilityStatus.Deprecated);
+        result.Status.ShouldBe(ContractCompatibilityStatus.Supported);
         result.Error.ShouldBeNull();
-        result.Remediations.Select(r => r.GuidanceCode).ShouldContain("upgrade-to-active-v1");
-        result.Remediations.All(r => r.DocumentationUri.IsAbsoluteUri).ShouldBeTrue();
+        result.Remediations.ShouldBeEmpty();
     }
 
-    [Fact]
-    public void UnsupportedSchemaVersionsShouldReturnTypedCompatibilityResult()
+    [Theory]
+    [InlineData("1.0.0")]
+    [InlineData("1.6.0")]
+    [InlineData("1.99.99")]
+    [InlineData("1.6.0+abc")]
+    public void DeprecatedPackageVersionsShouldReturnSafeRemediation(string packageVersion)
     {
-        ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
-            CommandSchemaVersion: "2"));
+        ContractCompatibilityResult both = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            CommandSchemaVersion: "1",
+            ProjectionSchemaVersion: "1",
+            EventSchemaVersion: "1",
+            ContractsPackageVersion: packageVersion,
+            ClientPackageVersion: packageVersion));
+        ContractCompatibilityResult contractsOnly = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            ContractsPackageVersion: packageVersion));
+        ContractCompatibilityResult clientOnly = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            ClientPackageVersion: packageVersion));
+
+        foreach (ContractCompatibilityResult result in new[] { both, contractsOnly, clientOnly })
+        {
+            result.Status.ShouldBe(ContractCompatibilityStatus.Deprecated);
+            result.Error.ShouldBeNull();
+            result.Remediations.Select(r => r.GuidanceCode).ShouldContain("upgrade-to-active-v1");
+            result.Remediations.All(r => r.DocumentationUri.IsAbsoluteUri).ShouldBeTrue();
+        }
+    }
+
+    [Theory]
+    [InlineData("command")]
+    [InlineData("projection")]
+    [InlineData("event")]
+    public void UnsupportedSchemaVersionsShouldReturnTypedCompatibilityResult(string surface)
+    {
+        ContractCompatibilityRequest request = surface switch
+        {
+            "command" => new ContractCompatibilityRequest(
+                CommandSchemaVersion: "2",
+                ContractsPackageVersion: "2.3.0",
+                ClientPackageVersion: "2.3.0"),
+            "projection" => new ContractCompatibilityRequest(
+                ProjectionSchemaVersion: "2",
+                ContractsPackageVersion: "2.3.0",
+                ClientPackageVersion: "2.3.0"),
+            _ => new ContractCompatibilityRequest(
+                EventSchemaVersion: "2",
+                ContractsPackageVersion: "2.3.0",
+                ClientPackageVersion: "2.3.0"),
+        };
+        string expectedField = surface + "SchemaVersion";
+
+        ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(request);
 
         result.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
         result.Error.ShouldNotBeNull();
         result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         result.Error.Category.ShouldBe(ConversationErrorCategory.Versioning);
+        result.Error.ClientAction.ShouldBe(ConversationErrorClientAction.UseSupportedVersion);
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
-        result.Error.SafeFieldDiagnostics.Keys.ShouldContain("commandSchemaVersion");
+        result.Error.SafeFieldDiagnostics.Keys.ShouldBe([expectedField]);
+        result.Error.SafeFieldDiagnostics[expectedField].ShouldBe("unsupported_schema_version");
+        result.Error.SafeFieldDiagnostics.Values.ShouldNotContain("2");
         result.Error.DeveloperGuidance.ShouldBe("Use the active v1 contracts package and client package.");
+        result.Remediations.Select(r => r.GuidanceCode).ShouldContain("use-supported-v1-package");
+    }
+
+    [Theory]
+    [InlineData("0.9.0")]
+    [InlineData("0.99.99")]
+    [InlineData("3.0.0")]
+    [InlineData("3.1.0")]
+    [InlineData("2.0.0-alpha.1")]
+    [InlineData("2.2.4-story93.1")]
+    [InlineData("2.3.1-preview.1")]
+    [InlineData("1.5.0-rc.1")]
+    [InlineData("2.3.0-rc.1+sha")]
+    public void UnsupportedAndPreReleasePackageVersionsShouldReturnTypedCompatibilityResult(string packageVersion)
+    {
+        ContractCompatibilityResult both = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
+            CommandSchemaVersion: "1",
+            ProjectionSchemaVersion: "1",
+            EventSchemaVersion: "1",
+            ContractsPackageVersion: packageVersion,
+            ClientPackageVersion: packageVersion));
+
+        both.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
+        both.Error.ShouldNotBeNull();
+        both.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
+        both.Error.Category.ShouldBe(ConversationErrorCategory.Versioning);
+        both.Error.ClientAction.ShouldBe(ConversationErrorClientAction.UseSupportedVersion);
+        both.Error.SafeFieldDiagnostics.ShouldNotBeNull();
+        both.Error.SafeFieldDiagnostics.Keys.ShouldContain("contractsPackageVersion");
+        both.Error.SafeFieldDiagnostics.Keys.ShouldContain("clientPackageVersion");
+        both.Error.SafeFieldDiagnostics["contractsPackageVersion"].ShouldBe("unsupported_package_version");
+        both.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("unsupported_package_version");
+        both.Error.SafeFieldDiagnostics.Values.ShouldNotContain(packageVersion);
+        both.Remediations.Select(r => r.GuidanceCode).ShouldContain("use-supported-v1-package");
+
+        ContractCompatibilityResult contractsOnly = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: packageVersion));
+        contractsOnly.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
+        contractsOnly.Error!.SafeFieldDiagnostics!.Keys.ShouldBe(["contractsPackageVersion"]);
+
+        ContractCompatibilityResult clientOnly = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ClientPackageVersion: packageVersion));
+        clientOnly.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
+        clientOnly.Error!.SafeFieldDiagnostics!.Keys.ShouldBe(["clientPackageVersion"]);
     }
 
     [Fact]
-    public void UnsupportedPackageVersionsShouldReturnTypedCompatibilityResult()
+    public void MixedSeverityInputsShouldSelectHighestSeverityAndReportFailingFieldsOnly()
     {
-        ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
-            ContractsPackageVersion: "2.0.0",
-            ClientPackageVersion: "2.0.0"));
+        ContractCompatibilityResult deprecated = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: "2.3.0", ClientPackageVersion: "1.6.0"));
+        deprecated.Status.ShouldBe(ContractCompatibilityStatus.Deprecated);
+        deprecated.Error.ShouldBeNull();
+        deprecated.Remediations.Select(r => r.GuidanceCode).ShouldContain("upgrade-to-active-v1");
 
-        result.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
-        result.Error.ShouldNotBeNull();
-        result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
-        result.Error.Category.ShouldBe(ConversationErrorCategory.Versioning);
-        result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
-        result.Error.SafeFieldDiagnostics.Keys.ShouldContain("contractsPackageVersion");
-        result.Error.SafeFieldDiagnostics.Keys.ShouldContain("clientPackageVersion");
-        result.Error.SafeFieldDiagnostics.Values.ShouldNotContain("2.0.0");
-        result.Remediations.Select(r => r.GuidanceCode).ShouldContain("use-supported-v1-package");
+        ContractCompatibilityResult unsupported = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: "2.3.0", ClientPackageVersion: "3.0.0"));
+        unsupported.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
+        unsupported.Error.ShouldNotBeNull();
+        unsupported.Error.SafeFieldDiagnostics!.Keys.ShouldBe(["clientPackageVersion"]);
+        unsupported.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("unsupported_package_version");
+
+        ContractCompatibilityResult unsupportedOverDeprecated = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: "1.6.0", ClientPackageVersion: "3.0.0"));
+        unsupportedOverDeprecated.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
+        unsupportedOverDeprecated.Error.ShouldNotBeNull();
+        unsupportedOverDeprecated.Error.SafeFieldDiagnostics!["contractsPackageVersion"].ShouldBe("deprecated_package_version");
+        unsupportedOverDeprecated.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("unsupported_package_version");
+
+        ContractCompatibilityResult invalid = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: "2.3.0", ClientPackageVersion: "latest"));
+        invalid.Status.ShouldBe(ContractCompatibilityStatus.Invalid);
+        invalid.Error.ShouldNotBeNull();
+        invalid.Error.SafeFieldDiagnostics!.Keys.ShouldBe(["clientPackageVersion"]);
+        invalid.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("invalid_semantic_version_required");
+
+        ContractCompatibilityResult invalidOverUnsupported = ConversationContractCompatibility.Evaluate(
+            new ContractCompatibilityRequest(ContractsPackageVersion: "3.0.0", ClientPackageVersion: "02.0.0"));
+        invalidOverUnsupported.Status.ShouldBe(ContractCompatibilityStatus.Invalid);
+        invalidOverUnsupported.Error.ShouldNotBeNull();
+        invalidOverUnsupported.Error.SafeFieldDiagnostics!["contractsPackageVersion"].ShouldBe("unsupported_package_version");
+        invalidOverUnsupported.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("invalid_semantic_version_required");
+        invalidOverUnsupported.Remediations.Select(r => r.GuidanceCode).ShouldContain("send-semantic-package-version");
     }
 
     [Theory]
@@ -222,6 +404,7 @@ public sealed class ContractCompatibilityMetadataTest
         result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
         result.Error.SafeFieldDiagnostics.Keys.ShouldContain("eventSchemaVersion");
+        result.Error.SafeFieldDiagnostics["eventSchemaVersion"].ShouldBe("invalid_positive_integer_required");
         result.Error.SafeFieldDiagnostics.Values.ShouldNotContain(requestedVersion);
         result.Remediations.Select(r => r.GuidanceCode).ShouldContain("send-positive-integer-schema-version");
     }
@@ -231,6 +414,14 @@ public sealed class ContractCompatibilityMetadataTest
     [InlineData("1")]
     [InlineData("1.0")]
     [InlineData("latest")]
+    [InlineData("02.0.0")]
+    [InlineData("2.01.0")]
+    [InlineData("2.0.01")]
+    [InlineData("2.0.0-01")]
+    [InlineData("2.0.0-alpha.")]
+    [InlineData("2.0.0+")]
+    [InlineData("2.0.0-")]
+    [InlineData("2.0.0\n")]
     public void MalformedPackageVersionsShouldReturnInvalidCompatibilityResult(string requestedVersion)
     {
         ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
@@ -241,10 +432,28 @@ public sealed class ContractCompatibilityMetadataTest
         result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
         result.Error.SafeFieldDiagnostics.Keys.ShouldContain("contractsPackageVersion");
+        result.Error.SafeFieldDiagnostics["contractsPackageVersion"].ShouldBe("invalid_semantic_version_required");
         result.Error.SafeFieldDiagnostics.Values.ShouldNotContain(requestedVersion);
         result.Remediations.ShouldNotBeEmpty();
         result.Remediations.Select(r => r.GuidanceCode).ShouldContain("send-semantic-package-version");
         result.Remediations.All(r => r.DocumentationUri.IsAbsoluteUri).ShouldBeTrue();
+
+        Should.Throw<ArgumentException>(() => new ContractPackageVersionInfo("Hexalith.Conversations.Contracts", requestedVersion));
+    }
+
+    [Fact]
+    public void SemanticVersionParserShouldFollowSemVer200PrecedenceAndMetadataRules()
+    {
+        ConversationContractCompatibility.TryParseSemanticVersion("2.3.0+abc", out var withMeta).ShouldBeTrue();
+        ConversationContractCompatibility.TryParseSemanticVersion("2.3.0", out var plain).ShouldBeTrue();
+        withMeta.ShouldBe(plain);
+        withMeta.NormalizedWithoutMetadata.ShouldBe("2.3.0");
+
+        ConversationContractCompatibility.TryParseSemanticVersion("2.3.0-rc.1+sha", out var preRelease).ShouldBeTrue();
+        preRelease.IsPreRelease.ShouldBeTrue();
+        preRelease.CompareTo(plain).ShouldBeLessThan(0);
+
+        new ContractPackageVersionInfo("Hexalith.Conversations.Contracts", "2.3.0-rc.1+sha").Version.ShouldBe("2.3.0-rc.1+sha");
     }
 
     [Fact]
@@ -297,7 +506,7 @@ public sealed class ContractCompatibilityMetadataTest
     {
         ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
             CommandSchemaVersion: "2",
-            ContractsPackageVersion: "2.0.0"));
+            ContractsPackageVersion: "3.0.0"));
 
         string json = JsonSerializer.Serialize(result, Options);
 

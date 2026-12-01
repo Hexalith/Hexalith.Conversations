@@ -5,7 +5,11 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Compression;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Xml.Linq;
 
 using Hexalith.Conversations.Contracts.Versioning;
@@ -120,7 +124,8 @@ public sealed class ContractPackageInventoryTest
 
         try
         {
-            string sourceDependencyVersion = await RunDotNetPackAsync(repositoryRoot, packageOutput);
+            string expectedPackageVersion = ConversationContractCompatibility.Current.ContractsPackage.Version;
+            string sourceDependencyVersion = await RunDotNetPackAsync(repositoryRoot, packageOutput, expectedPackageVersion);
 
             string packagePath = Directory.GetFiles(packageOutput, "Hexalith.Conversations.Contracts.*.nupkg").Single();
             using ZipArchive package = ZipFile.OpenRead(packagePath);
@@ -138,13 +143,33 @@ public sealed class ContractPackageInventoryTest
                 }
             }
 
+            ZipArchiveEntry assemblyEntry = package.GetEntry("lib/net11.0/Hexalith.Conversations.Contracts.dll")!;
+            string extractedDll = Path.Combine(packageOutput, "Hexalith.Conversations.Contracts.dll");
+            assemblyEntry.ExtractToFile(extractedDll, overwrite: true);
+            AssemblyName.GetAssemblyName(extractedDll).Version.ShouldBe(new Version(1, 0, 0, 0));
+            string? informationalVersion = ReadAssemblyInformationalVersion(extractedDll);
+            informationalVersion.ShouldNotBeNullOrWhiteSpace();
+            (informationalVersion == expectedPackageVersion
+                || informationalVersion.StartsWith(expectedPackageVersion + "+", StringComparison.Ordinal))
+                .ShouldBeTrue($"Packed DLL informational version '{informationalVersion}' must match '{expectedPackageVersion}'.");
+
             ZipArchiveEntry nuspecEntry = package.Entries.Single(e => e.FullName.EndsWith(".nuspec", StringComparison.Ordinal));
             using Stream nuspecStream = nuspecEntry.Open();
             XDocument nuspec = XDocument.Load(nuspecStream);
 
             XElement metadata = nuspec.Descendants().Single(e => e.Name.LocalName == "metadata");
             metadata.Elements().Single(e => e.Name.LocalName == "id").Value.ShouldBe(ConversationContractCompatibility.Current.ContractsPackage.PackageId);
-            metadata.Elements().Single(e => e.Name.LocalName == "version").Value.ShouldBe(ConversationContractCompatibility.Current.ContractsPackage.Version);
+            string packedVersion = metadata.Elements().Single(e => e.Name.LocalName == "version").Value;
+            packedVersion.ShouldBe(expectedPackageVersion);
+            ContractCompatibilityResult packedCompatibility = ConversationContractCompatibility.Evaluate(
+                new ContractCompatibilityRequest(
+                    CommandSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                    ProjectionSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                    EventSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                    ContractsPackageVersion: packedVersion));
+            packedCompatibility.Status.ShouldBe(ContractCompatibilityStatus.Supported);
+            packedCompatibility.Error.ShouldBeNull();
+            packedCompatibility.Remediations.ShouldBeEmpty();
             metadata.Elements().Single(e => e.Name.LocalName == "description").Value.ShouldNotBeNullOrWhiteSpace();
             metadata.Elements().Single(e => e.Name.LocalName == "license").Attribute("type")?.Value.ShouldBe("expression");
             metadata.Descendants().Single(e => e.Name.LocalName == "repository").Attribute("type")?.Value.ShouldBe("git");
@@ -171,16 +196,31 @@ public sealed class ContractPackageInventoryTest
         }
     }
 
-    private static async Task<string> RunDotNetPackAsync(string repositoryRoot, string packageOutput)
+    private static async Task<string> RunDotNetPackAsync(string repositoryRoot, string packageOutput, string packageVersion)
     {
 #if CONVERSATIONS_SOURCE_MAPPING_TESTS
-        return await PlatformEnrollmentMappingTest.PackSourceInventoryAsync(repositoryRoot, packageOutput);
+        return await PlatformEnrollmentMappingTest.PackSourceInventoryAsync(repositoryRoot, packageOutput, packageVersion);
 #else
         // The package/Release runner must already supply the tool-selected imports and published packages.
         string projectPath = Path.Combine(repositoryRoot, "src", "Hexalith.Conversations.Contracts", "Hexalith.Conversations.Contracts.csproj");
+        string artifactsPath = Path.Combine(packageOutput, "pack-artifacts");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await RunDotNetAsync(repositoryRoot,
-            ["pack", projectPath, "-c", "Release", "-o", packageOutput, "--disable-build-servers", "-p:GeneratePackageOnBuild=false"],
+            [
+                "pack",
+                projectPath,
+                "-c",
+                "Release",
+                "-o",
+                packageOutput,
+                "-noAutoResponse",
+                "--disable-build-servers",
+                "-p:UseArtifactsOutput=true",
+                $"-p:ArtifactsPath={artifactsPath}",
+                "-p:GeneratePackageOnBuild=false",
+                $"-p:Version={packageVersion}",
+                $"-p:PackageVersion={packageVersion}",
+            ],
             cancellationToken);
         string selectedVersion = (await RunDotNetAsync(repositoryRoot,
             ["msbuild", projectPath, "-nologo", "-nr:false", "-getProperty:HexalithCommonsVersion"],
@@ -188,6 +228,40 @@ public sealed class ContractPackageInventoryTest
         selectedVersion.ShouldNotBeNullOrWhiteSpace("the package/Release project must resolve its version from the selected catalog");
         return selectedVersion;
 #endif
+    }
+
+    private static string? ReadAssemblyInformationalVersion(string assemblyPath)
+    {
+        using FileStream stream = File.OpenRead(assemblyPath);
+        using PEReader peReader = new(stream);
+        MetadataReader reader = peReader.GetMetadataReader();
+        foreach (CustomAttributeHandle handle in reader.GetAssemblyDefinition().GetCustomAttributes())
+        {
+            CustomAttribute attribute = reader.GetCustomAttribute(handle);
+            if (attribute.Constructor.Kind != HandleKind.MemberReference)
+            {
+                continue;
+            }
+
+            MemberReference ctor = reader.GetMemberReference((MemberReferenceHandle)attribute.Constructor);
+            if (ctor.Parent.Kind != HandleKind.TypeReference)
+            {
+                continue;
+            }
+
+            TypeReference typeRef = reader.GetTypeReference((TypeReferenceHandle)ctor.Parent);
+            if (reader.StringComparer.Equals(typeRef.Namespace, "System.Reflection")
+                && reader.StringComparer.Equals(typeRef.Name, nameof(AssemblyInformationalVersionAttribute)))
+            {
+                BlobReader valueReader = reader.GetBlobReader(attribute.Value);
+                if (valueReader.ReadUInt16() == 1)
+                {
+                    return valueReader.ReadSerializedString();
+                }
+            }
+        }
+
+        return null;
     }
 
 #if !CONVERSATIONS_SOURCE_MAPPING_TESTS

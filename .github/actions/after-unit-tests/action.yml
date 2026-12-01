@@ -15,6 +15,12 @@ runs:
     - name: Seven built minimal-module compatibility tests
       shell: bash
       run: python3 tests/compatibility/MinimalModule/run_compatibility.py
+    - name: Package compatibility discovery script tests
+      shell: bash
+      run: env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_package_compatibility_discovery.py
     - name: Five package payloads, symbols and isolated public/testing consumers
       shell: bash
       run: python3 scripts/validate-built-packages.py
+    - name: Isolated installed-package compatibility discovery matrix
+      shell: bash
+      run: python3 scripts/validate-package-compatibility-discovery.py
