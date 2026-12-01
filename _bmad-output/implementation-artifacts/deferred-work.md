@@ -1774,3 +1774,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
   summary: Replace deprecated -xml and -p:NuGetAudit=false in ext-conv-ai-1-deletion-conformance-receiver.md and update stale net10.0 paths in active runbooks.
   evidence: Verified in docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md:135-143 (retains -xml and -p:NuGetAudit=false) and active docs tests/README.md, docs/runbooks/evidence-boundary-validation.md, docs/runbooks/story-final-record-generation.md referencing net10.0. Pre-existing outside Story 9.3.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+  summary: Extend MSBuild ContainerBaseImage/TargetFramework alignment check in tests/tooling/test_package_contract.py to cover Server and DeletionConformance once Story 5.4 commits their 11.0-alpine base image updates.
+  evidence: Verified in HEAD (fb8e2008) that src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj and tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj still declare aspnet:10.0-alpine while Story 5.4's 11.0-alpine updates are uncommitted in the workspace. Story 9.3 guards Api.csproj independently.
