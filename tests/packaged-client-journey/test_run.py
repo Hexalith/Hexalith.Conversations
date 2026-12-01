@@ -1,5 +1,7 @@
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -210,3 +212,115 @@ class JourneyRunnerTest(unittest.TestCase):
                 result = subprocess.run(base + options, capture_output=True, text=True, timeout=10)
                 self.assertEqual(result.returncode, 2)
                 self.assertIn(expected, result.stderr)
+
+    def test_apphost_template_matches_platform_directives_and_gateway_retention(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        template_text = Path(__file__).with_name("platform-apphost.cs.template").read_text(encoding="utf-8")
+        platform_text = (repo_root / "references/Hexalith.Platform/apphost.cs").read_text(encoding="utf-8")
+
+        def active_header_directives(source):
+            lines = source.splitlines()
+            first_using = next(
+                (i for i, line in enumerate(lines) if line.lstrip().startswith("using ")),
+                len(lines),
+            )
+            after_using = [line.strip() for line in lines[first_using:] if line.lstrip().startswith("#:")]
+            self.assertEqual([], after_using, "file-based AppHost directives must precede using directives")
+            return [
+                line.strip()
+                for line in lines[:first_using]
+                if line.lstrip().startswith(("#:sdk ", "#:property ", "#:package "))
+            ]
+
+        template_directives = active_header_directives(template_text)
+        platform_directives = active_header_directives(platform_text)
+        self.assertEqual(platform_directives, template_directives)
+        self.assertIn("#:package System.Security.Cryptography.Pkcs@11.0.0", template_directives)
+
+        # Strip // and /* */ comments while preserving double-quoted string literals.
+        token_pattern = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
+        uncommented = token_pattern.sub(lambda m: m.group(0) if m.group(0).startswith('"') else "", template_text)
+
+        eventstore_match = re.search(r'if\s*\(\s*service\.Name\s*==\s*"eventstore"\s*\)\s*(?:\{[^}]*\}|[^;]*;)', uncommented, re.DOTALL)
+        self.assertIsNotNone(eventstore_match, "missing if (service.Name == \"eventstore\") block")
+        eventstore_block = eventstore_match.group(0)
+        self.assertRegex(eventstore_block, r'\.WithEnvironment\(\s*"EventStore__CommandStatus__TtlSeconds"\s*,\s*"90000"\s*\)')
+        self.assertRegex(eventstore_block, r'\.WithEnvironment\(\s*"EventStore__Idempotency__TerminalRetentionSeconds"\s*,\s*"90000"\s*\)')
+        self.assertRegex(uncommented, r'UsePrebuiltProjects\s*=\s*builder\.Configuration\.GetValue<bool>\(\s*"Platform:UsePrebuiltProjects"\s*\)')
+
+    def test_apphost_template_builds_in_release_with_nuget_audit(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        template_text = Path(__file__).with_name("platform-apphost.cs.template").read_text(encoding="utf-8")
+        composition_project = (
+            repo_root / "references/Hexalith.Platform/src/Hexalith.Platform.Composition/Hexalith.Platform.Composition.csproj"
+        ).resolve(strict=True)
+        builds_root = (repo_root / "references/Hexalith.Builds").resolve(strict=True)
+        relative_directive = "#:project src/Hexalith.Platform.Composition/Hexalith.Platform.Composition.csproj"
+        self.assertIn(relative_directive, template_text)
+
+        with tempfile.TemporaryDirectory(prefix="apphost-template-audit-") as temp:
+            work = Path(temp)
+            xdg_data = work / "xdg-data"
+            xdg_data.mkdir()
+            (work / "Directory.Build.props").write_text(
+                "<Project><PropertyGroup>"
+                "<TargetFramework>net11.0</TargetFramework>"
+                "<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>"
+                "<RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>"
+                "<WarningsNotAsErrors>$(WarningsNotAsErrors);CS0618;ASPIRE012</WarningsNotAsErrors>"
+                "</PropertyGroup></Project>\n",
+                encoding="utf-8",
+            )
+            (work / "Directory.Build.targets").write_text(
+                f'<Project><ItemGroup><ProjectReference Update="{composition_project}">'
+                "<IsAspireProjectResource>false</IsAspireProjectResource>"
+                "<ReferenceOutputAssembly>true</ReferenceOutputAssembly>"
+                "</ProjectReference></ItemGroup></Project>\n",
+                encoding="utf-8",
+            )
+            apphost = work / "apphost.cs"
+            apphost.write_text(
+                template_text.replace(relative_directive, f"#:project {composition_project}", 1),
+                encoding="utf-8",
+            )
+            isolated_env = {
+                key: value
+                for key, value in os.environ.items()
+                if key.lower() not in {
+                    "custombeforedirectorybuildprops",
+                    "customaftermicrosoftcommonprops",
+                    "custombeforedirectorybuildtargets",
+                    "customafterdirectorybuildtargets",
+                    "aftermicrosoftnetsdktargets",
+                    "hexalith_source_mapping_hash",
+                    "configuration",
+                    "ci",
+                }
+            }
+            isolated_env["XDG_DATA_HOME"] = str(xdg_data)
+            result = subprocess.run(
+                [
+                    "dotnet",
+                    "build",
+                    str(apphost),
+                    "-c",
+                    "Release",
+                    "-p:NuGetAudit=true",
+                    "-p:NuGetAuditMode=all",
+                    "-p:TreatWarningsAsErrors=true",
+                    f"-p:HexalithBuildsRoot={builds_root}",
+                ],
+                cwd=work,
+                env=isolated_env,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            combined = result.stdout + result.stderr
+            self.assertEqual(0, result.returncode, combined)
+            self.assertNotIn("NU1903", combined)
+            assets_files = list(xdg_data.rglob("project.assets.json"))
+            self.assertEqual(1, len(assets_files), f"expected one project.assets.json, found {assets_files}")
+            libraries = json.loads(assets_files[0].read_text(encoding="utf-8"))["libraries"]
+            self.assertIn("System.Security.Cryptography.Pkcs/11.0.0", libraries)

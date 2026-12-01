@@ -11,7 +11,9 @@
 #:package Microsoft.Extensions.Hosting@11.0.0
 #:package Microsoft.Extensions.Http@11.0.0
 #:package System.Text.Json@11.0.0
+#:package System.Security.Cryptography.Pkcs@11.0.0
 #:project src/Hexalith.Platform.Composition/Hexalith.Platform.Composition.csproj
+// System.Security.Cryptography.Pkcs@11.0.0 overrides transitive 8.0.1 (NU1903) while CPM is disabled.
 using Aspire.Hosting;
 using Microsoft.Extensions.Configuration;
 using Aspire.Hosting.ApplicationModel;

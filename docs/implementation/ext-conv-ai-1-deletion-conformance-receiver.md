@@ -133,7 +133,7 @@ and checks the producer mapping before building.
 
 ```bash
 dotnet build tests/Hexalith.Conversations.DeletionConformance.Tests/Hexalith.Conversations.DeletionConformance.Tests.csproj -c Debug -p:NuGetAudit=false
-dotnet tests/Hexalith.Conversations.DeletionConformance.Tests/bin/Debug/net10.0/Hexalith.Conversations.DeletionConformance.Tests.dll -xml /tmp/deletion-conformance-tests.xml
+dotnet tests/Hexalith.Conversations.DeletionConformance.Tests/bin/Debug/net11.0/Hexalith.Conversations.DeletionConformance.Tests.dll -result-xml /tmp/deletion-conformance-tests.xml
 ```
 
 After independently accepted installation inputs exist, prepare a separately

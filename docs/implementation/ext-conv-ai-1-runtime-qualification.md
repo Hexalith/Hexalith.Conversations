@@ -316,3 +316,56 @@ the known Live-manifest path. `application-deployment-input-map.json` in the
 bundle records the scoped no-match search, exact configuration keys and
 owner-return JSON pointers separately from missing compiled production
 providers; no placeholder application configuration was manufactured.
+
+## Owner qualification continuation — 2026-12-01
+
+Both frontmatter context files were loaded before this continuation; historical
+sections above (including the earlier `aspnet:10.0-alpine` note) remain
+unamended.
+
+- **Container base image & Local verifier alignment:**
+  - Updated `<ContainerBaseImage>` to `mcr.microsoft.com/dotnet/aspnet:11.0-alpine`
+    in `src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj`
+    and `tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj`
+    to match the `net11.0` target framework (verified by
+    `PackageContractTests.test_container_base_image_matches_target_framework` in
+    `tests/tooling/test_package_contract.py`), and aligned the receiver build
+    handoff command (`net11.0` and `-result-xml`).
+  - Added `"Hexalith.EventStore.Testing"` to
+    `PlatformEnrollmentMappingTest.Dependencies["tests/Hexalith.Conversations.Contracts.Tests"]`
+    to match `Hexalith.Conversations.Contracts.Tests.csproj` (from commit
+    `4348230b`), restoring green Local verification.
+- **Verified Local-only status:**
+  - Mapped source/Debug `pwsh -NoProfile -File eng/verify-ext-conv-ai-1.ps1 -Mode Local`
+    passed all 7 required Local six-seam lanes (37/37) and all five suites
+    (2,779/2,779 total: `Contracts.Tests` 649, `Tests` 189, `Server.Tests` 1,830,
+    `Client.Tests` 76, `DeletionConformance.Tests` 35; 0 failed, 0 skipped,
+    `LiveReady: false`). The `DeletionConformance` source/Debug restore graph
+    contains 53 libraries and zero `Hexalith.Agents` references (source closure
+    only, not installed receiver proof).
+- **Unchanged unmet external prerequisites:**
+  - The committed Agents register (`../agents` at
+    `6a7485ee8a2340b7f0b2e37679033ce59fbf97c7`) still leaves `EXT-PROTECTION-1`
+    `Uncommitted` (`TBD`) and pins `EXT-CONV-AI-1` to
+    `87e8b4a6ec3224b20a560b0e83de857805925572` (`2026-10-08`) without
+    `RuntimeQualificationBinding`.
+  - Platform `owner-decisions.json` keeps `installationAuthorized: false`,
+    `qualificationAuthorized: false`, `dependencyAvailable: false`, and `D2`–`D9`
+    null. Read-only cluster inspection of `~/.kube/hexalith-production`
+    (`https://192.168.1.30:6443`) found no Conversations, Parties, conformance
+    receiver, or Agents workloads, and
+    `/home/administrator/hexalith-conversations-evidence/ext-conv-ai-1/live-manifest.json`
+    is absent.
+  - Mandatory compiled production providers (`IConversationAgentAuthority`,
+    `IConversationDeletionApprovalVerifier`,
+    `ISourcePublicationAuthorityInstallationEvidence` plus EventStore gateway
+    composition of `SourcePublicationAuthority`, and a production binding-capable
+    lookup `JwtWorkloadAssertionIssuer`) remain absent.
+  - The verbatim accepted owner command exited `1` at its target comparison
+    before invoking Live; direct `eng/verify-ext-conv-ai-1.ps1 -Mode Live`
+    refused with `LIVE_MANIFEST_MISSING`, zero HTTP calls, and zero attempt
+    reservations. A detached `NotSubmitted` blocked replacement packet is
+    retained at `/tmp/ext-conv-ai-1-delivery-20261201/` with missing installed
+    bindings/hashes null. Installation, replacement acceptance, and persisted
+    C1–C4 qualification remain open, and Story 8.3 / Level 5 / `Available`
+    remain gated.

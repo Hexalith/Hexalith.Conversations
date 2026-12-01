@@ -2,7 +2,7 @@
 title: 'Prove the packaged Conversations client against its supported host'
 type: 'feature'
 created: '2026-11-22'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: 'a252b7f6cc7f758a7d10bdc745caade0c77cabe1'
 review_loop_iteration: 1
@@ -212,6 +212,23 @@ The review covered the uncommitted changes for the two open patches.
 | Edge 3, forward skew beyond the window is not retryable | Low, rejected. A retry is stamped by the same skewed clock, so a retryable response would only repeat. The strict check was also terminal. |
 | Edge 5, runner ignores case or colon variants of gateway keys | Low, rejected. The runner reads the keys this repository's template sets. |
 
+### December 1, 2026 review of current pinned-source alignment
+
+| Review finding | Verdict and disposition |
+| --- | --- |
+| Blind 1, unrelated Story 5.4 / `net11.0` changes mixed into diff | Low, rejected. The five Story 5.4 files in the working tree are concurrent workspace edits outside Story 9.3 and must be preserved untouched; Story 9.3 presentation scopes strictly to Story 9.3 files. |
+| Blind 2, `Hexalith.Conversations.Api.csproj` missing `<ContainerBaseImage>` and `<ContainerUser>` | Medium, patch. Verified via `dotnet msbuild` that both properties evaluate empty on the pilot API project while `Server` and `DeletionConformance` pin `mcr.microsoft.com/dotnet/aspnet:11.0-alpine` and `app`. |
+| Blind 3, `module/platform-handoff.md:650` names "the nine source-mapped services" without identifying them or showing `Platform__UsePrebuiltProjects=true` in the launch snippet | Medium, patch. Clarify the prebuilt source-mapped service set and include `Platform__UsePrebuiltProjects=true` in the launch snippet. |
+| Blind 4, `tests/packaged-client-journey/test_run.py:214-218` uses brittle substring checks, omits Platform drift and `UsePrebuiltProjects` guards | Medium, patch. Grouped with Edge 1, Edge 2, and Verification 1 into structural/header-parity plus real `dotnet restore`/`build` template verification. |
+| Blind 5, `tests/packaged-client-journey/platform-apphost.cs.template:14` omits rationale for `Pkcs@11.0.0` | Low, patch. Add a concise rationale comment explaining the `NU1903` transitive audit override where file-based AppHost syntax allows. |
+| Blind 6, `PlatformEnrollmentMappingTest.cs:269` emits `net10.0` stubs and omits other `UseHexalithProjectReferences` projects | Low, defer. Pre-existing test gap belonging to concurrent Story 5.4 work, not caused by Story 9.3. |
+| Blind 7, `ext-conv-ai-1-deletion-conformance-receiver.md:135-143` retains `-xml` and `-p:NuGetAudit=false` and other active docs hardcode `net10.0` | Low, defer. Pre-existing / concurrent Story 5.4 doc issues outside Story 9.3. |
+| Blind 8, `architecture.md:3368` and `docs/integration-guide.md:173` cite `2.2.4-story93.1` without date or (in `architecture.md`) qualified revision pins | Low, patch. Record date `2026-12-01` and qualified Platform/EventStore pins in `architecture.md` and date `2026-12-01` in `docs/integration-guide.md` (preserving adopter-facing wording). |
+| Edge 1, `test_run.py:216` passes if `Pkcs` directive is commented out or suffixed | Medium, patch. Grouped with Edge 2, Blind 4, and Verification 1. |
+| Edge 2, `test_run.py:217-218` passes if retention `WithEnvironment` calls are commented out or off `eventstore` | Medium, patch. Grouped with Edge 1, Blind 4, and Verification 1. |
+| Verification 1, broken-verification gap: `platform-apphost.cs.template` checked only by source-text substrings | Medium, patch. Pre-verified gap; grouped with Edge 1, Edge 2, and Blind 4 to run real `dotnet restore`/`build` under NuGet audit plus scoped structural assertions. |
+| Verification 2, regression gap: `ContainerBaseImage` alignment with `net11.0` has no automated verification | Medium, patch. Pre-verified gap; grouped with Blind 2 to evaluate `ContainerBaseImage` and `ContainerUser` across `EnableSdkContainerSupport=true` projects via MSBuild in `tests/tooling/test_package_contract.py`. |
+
 ## Verification
 
 Use producer-mapped builds and focused aggregate, admission, host and Platform tests. The isolated consumer must resolve the candidate client from a local NuGet feed. Observe the genuine command and projection paths and read persisted state independently. Report environment or package qualification failures separately from assertions that executed.
@@ -276,3 +293,12 @@ Use producer-mapped builds and focused aggregate, admission, host and Platform t
 - Aspire's default 120-second launch deadline canceled a running catalog build. `ASPIRE_CLI_START_TIMEOUT=360 aspire start --isolated --apphost "$PLATFORM_APPHOST" --non-interactive` returned success in 169 seconds with Platform's catalog deadline in effect. The four pilot resources reached Healthy and all seven catalog receivers committed. Strong reads verified the bootstrapped administrator and both tenant memberships before the installed client ran.
 - The full `python3 tests/packaged-client-journey/run.py` invocation passed against Platform `66b64388c78ceba7b744a1092abc221b75d2bb8d` and EventStore `a7b325d73e1875b82185b8e84934b840bb530c94` with Client and Contracts `2.1.1-story93.5`. Create and append retries preserved their receipts. Current detail and list agreed within 60 seconds, and the strong timeline read found exactly one message with the submitted ID, author and text. The runner verified the exact hidden responses, anonymous authentication, missing-key and denied writes, and changed-intent conflicts. During the status interruption it observed the typed HTTP 503, read the committed message before retrying, and confirmed a single stored message after replay.
 - This run verified the three hosted acceptance criteria on the pinned local source deployment. The separate late receipt-status renewal fix requires a released EventStore pin containing `d0c677f16b980e28141f5b1cc0856672062a53a3`. Published images and production rollout remain unverified.
+
+### Current pinned-source qualification (2026-12-01)
+
+- `tests/packaged-client-journey/platform-apphost.cs.template` now pins `#:package System.Security.Cryptography.Pkcs@11.0.0`, matching Platform `v2.14.0` (`3740f9494861f7b085a0f7fac511a7c463b61325`) so the file-based AppHost passes NuGet auditing (`NU1903` with `TreatWarningsAsErrors`) without central package management. `tests/packaged-client-journey/test_run.py` guards that directive alongside the 90,000-second gateway retention settings.
+- The pinned EventStore submodule (`37b6df55d9f140cb3594d781e4f773eb1f8fb8a8`, `v5.8.0-5-g37b6df55d`) now includes the released late receipt-status renewal fix (`d0c677f16b980e28141f5b1cc0856672062a53a3`, released in EventStore `v5.6.0`–`v5.8.0`). The pinned Builds CLI (`6.12.1+dd4b4864`) matches `references/Hexalith.Builds`.
+- Candidate Client and Contracts packages `2.2.4-story93.1` restored into an empty NuGet cache and compiled with zero warnings and errors. Their SHA-256 digests were `6deba07e103f11e67c737cd1540e44389ca41ae00ab1867ed269805fc929222a` (Client) and `c02cb8fa73f81153745f2878d8aaee9b7c4dc4ff5fd7e6ba0271f392a65af3e9` (Contracts).
+- All nine source-mapped service projects built in Debug, the disposable HTTPS Keycloak 26.6.4 issuer with Platform's `platform-workload-binding.jar` issued workload grants and the `tenants:read` history token, the isolated Platform AppHost (`v2.14.0`, `Platform__UsePrebuiltProjects=true`) reached Healthy on all four pilot resources with all seven routing catalog receipts committed, and strong reads verified the bootstrapped global administrator and both Tenants memberships. The full `python3 tests/packaged-client-journey/run.py --feed ... --version 2.2.4-story93.1 --apphost ... --fault-api-dll ...` qualification passed, including interrupted status confirmation and durable timeline verification.
+- The mapped Release (`--mode package`) build of `Hexalith.Conversations.slnx` succeeded with zero warnings and errors. All 11 maintained .NET test projects passed individually with zero failures and zero skips (3,311 total: Domain 189, Contracts 639, Client 76, Server 1,830, Portable Conformance 308, Conformance 91, DeletionConformance 35, TestSupport 44, Admin.Web 14, AppHost 26 with `HEXALITH_RUN_APPHOST_BOUNDARY_TESTS=true`, IntegrationTests 59). `uv run --frozen pytest` passed 28 tests, `python3 -m unittest discover -s tests/packaged-client-journey -v` passed 10 tests, and `scripts/validate-built-packages.py` validated all five package/symbol pairs and both package-only consumers.
+- Unverified deployment boundaries remain published service container images, live production identity rollout, and existing-deployment retention reconfiguration (tracked in `deferred-work.md` DW-9).

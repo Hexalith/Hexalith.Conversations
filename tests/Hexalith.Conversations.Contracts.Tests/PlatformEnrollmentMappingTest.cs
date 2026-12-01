@@ -16,7 +16,7 @@ public sealed class PlatformEnrollmentMappingTest
         ["src/Hexalith.Conversations.Client"] = ["Hexalith.Commons.Http", "Hexalith.EventStore.Contracts"],
         ["src/Hexalith.Conversations"] = ["Hexalith.EventStore.Client", "Hexalith.EventStore.Contracts"],
         ["src/Hexalith.Conversations.Server"] = ["Hexalith.Commons.Diagnostics", "Hexalith.Commons.Publication", "Hexalith.Commons.Serialization", "Hexalith.Commons.TenantAccess", "Hexalith.EventStore.Client", "Hexalith.EventStore.Contracts", "Hexalith.EventStore.DomainService", "Hexalith.Tenants.Client", "Hexalith.Tenants.Contracts"],
-        ["tests/Hexalith.Conversations.Contracts.Tests"] = ["Hexalith.Builds.Tooling", "Hexalith.Commons.Serialization"],
+        ["tests/Hexalith.Conversations.Contracts.Tests"] = ["Hexalith.Builds.Tooling", "Hexalith.Commons.Serialization", "Hexalith.EventStore.Testing"],
         ["tests/Hexalith.Conversations.Tests"] = ["Hexalith.EventStore.Client", "Hexalith.EventStore.Contracts"],
         ["tests/Hexalith.Conversations.Server.Tests"] = ["Hexalith.Commons.ServiceDefaults", "Hexalith.EventStore.Client", "Hexalith.EventStore.Contracts", "Hexalith.EventStore.Testing", "Hexalith.Tenants.Client", "Hexalith.Tenants.Contracts"],
         ["tests/Hexalith.Conversations.IntegrationTests"] = ["Hexalith.EventStore.Client", "Hexalith.EventStore.Server", "Hexalith.EventStore.Testing", "Hexalith.EventStore.Testing.Integration"],

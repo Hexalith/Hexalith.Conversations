@@ -5,6 +5,8 @@
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
     <ContainerRepository>conversations-api</ContainerRepository>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-alpine</ContainerBaseImage>
+    <ContainerUser>app</ContainerUser>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Hexalith.Conversations.Server.Tests" />

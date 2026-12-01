@@ -80,6 +80,7 @@ The Live manifest and installed authority, enrollment, host transport, receiver 
 
 - 2026-10-25: Recorded the committed source checkpoint, fresh component verification and remaining installed-input blockers; clarified acceptance-before-qualification ordering without changing the frozen scope.
 - 2026-10-29: Rechecked current committed dependency gates, repaired Local verification to inherit the producer mapping, and retained fresh component and refusal evidence. Installation and persisted C1–C4 qualification remain incomplete.
+- 2026-12-01: Rechecked external Platform/Parties/EventStore/cluster prerequisites (still unmet), repaired `PlatformEnrollmentMappingTest` and `net11.0` container base image drift so `eng/verify-ext-conv-ai-1.ps1 -Mode Local` passes end-to-end (2,779/2,779), and emitted a detached `NotSubmitted` blocked replacement packet. Installation and persisted C1–C4 qualification remain open.
 
 ## Review Triage Log
 
@@ -105,6 +106,21 @@ Component review on 2026-10-22 covers the current source diff, not completion of
 | Package API inspection: native reader constructor | high / patch | The pinned 3.126.1 NuGet API has no source-only `(gateway, clock, bool)` overload. Use its four-argument native-proof constructor with explicit null timeout; retain native proof requirements. |
 | Runner execution: timestamp parsing | high / patch | PowerShell's default JSON date conversion made valid manifest UTC bounds fail text validation. Keep JSON timestamps as strings with PowerShell 7.5 `DateKind String`; the actual-runner positive case now reaches all lanes. |
 | Edge follow-up: equivalent UTC representations | medium / patch | Literal comparisons rejected equivalent `Z` and `+00:00` bounds after effects. Validate increasing explicit UTC input before reservation and compare parsed zero-offset response bounds. Positive, invalid-input zero-effects and changed-response-window cases pass. |
+
+### 2026-12-01 Review Triage
+
+Evidence-boundary historical verification is `not-applicable` under the current-change runbook. All three review layers ran (Blind Hunter: 7 findings, Edge Case Hunter: 0 findings, Verification Gap: 1 pre-verified finding); zero layers skipped.
+
+| Finding | Verdict / route | Evidence and disposition |
+| --- | --- | --- |
+| Blind 1: ephemeral `/tmp/` evidence paths | medium / patch | Earlier continuations persisted detached evidence under `/home/administrator/hexalith-conversations-evidence/ext-conv-ai-1/`. Copied verified packet, receipts, and `SHA256SUMS` to `/home/administrator/hexalith-conversations-evidence/ext-conv-ai-1/delivery-20261201-fb8e200/`. |
+| Blind 2: incomplete summary of `owner-decisions.json` authorization | low / patch | `owner-decisions.json` still retains narrow `extConvAi1InstallationAuthorization` (`2026-10-29T18:20:00Z`) alongside top-level `installationAuthorized: false`. Recorded both in the detached packet and spec continuation so owners are not asked to reapprove additive installation. |
+| Blind 3: no container-build/config verification for `aspnet:11.0-alpine` | medium / patch | Grouped with Verification Gap 1. Added automated `ComputeContainerConfig` MSBuild check in `tests/tooling/test_package_contract.py` verifying `ContainerBaseTag` (`11.0-alpine`) matches `TargetFrameworkVersion` (`v11.0`) for both container projects with zero network calls. |
+| Blind 4: companion `ext-conv-ai-1-runtime-qualification.md` out of sync | medium / patch | Line 229 recorded historical `aspnet:10.0-alpine`. Appended `## Owner qualification continuation — 2026-12-01` reflecting `aspnet:11.0-alpine`, Local verifier repair, and unchanged external blockers without altering historical text. |
+| Blind 5: `PlatformEnrollmentMappingTest.cs` `net10.0` stub TFM and omitted `DeletionConformance` | medium / defer | Pre-existing in `PlatformEnrollmentMappingTest.cs` lines 12–23 and 252–269 before this diff. Deferred to `_bmad-output/implementation-artifacts/deferred-work.md`. |
+| Blind 6: deprecated `-xml` switch on edited receiver doc line 136 | low / patch | Direct fix on line we edited in `docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md`: replaced `-xml` with `-result-xml`. |
+| Blind 7: missing `tests/tooling` / `check.py` record and six-seam overlap note | medium / patch | Ran `uv run --frozen pytest tests/tooling/test_package_contract.py -v` (15 passed, 4 subtests passed) and `python3 references/Hexalith.Builds/check.py` (refused uncommitted tree as expected), and clarified that the 37 six-seam cases are a subset of the 1,830 `Server.Tests` cases. |
+| Verification Gap 1: no automated verification of Server/DeletionConformance `ContainerBaseImage` alignment | medium / patch | Pre-verified gap. Added `PackageContractTests.test_container_base_image_matches_target_framework` in `tests/tooling/test_package_contract.py` evaluating `ComputeContainerConfig` for both projects; verified green (15 passed, 4 subtests passed). |
 
 All source patches above are applied. Verification-gap follow-up confirmed CI/Local enrollment, actual-runner guards and retained-target lookup. Edge follow-up confirmed method, journal and UTC-window fixes with no unresolved defect in those fixes. The pre-existing absent host transport remains required delivery work; it is not waived or counted as installed.
 
@@ -253,3 +269,24 @@ the known Live-manifest path. `application-deployment-input-map.json` in the
 bundle records the scoped no-match search, exact configuration keys and
 owner-return JSON pointers separately from missing compiled production
 providers; no placeholder application configuration was manufactured.
+
+### Prerequisite recheck & Local/container alignment — 2026-12-01
+
+Both frontmatter context files were loaded before this continuation. Observed
+`HEAD` is `fb8e2008772acb7a0fa4c94faf6f52ef5f8b9746` with concurrent unrelated
+Story 9.3 working-tree edits preserved untouched.
+
+- **External prerequisites remain unmet:**
+  - Agents register (`../agents` at `6a7485ee8a2340b7f0b2e37679033ce59fbf97c7`) still leaves `EXT-PROTECTION-1` `Uncommitted` (`TBD`) and keeps `EXT-CONV-AI-1` `Committed` at `87e8b4a6ec3224b20a560b0e83de857805925572` (`2026-10-08`) without `RuntimeQualificationBinding`.
+  - Sibling Platform (`spec-5-4-complete-ext-host-1.md`, `spec-5-4-ext-secrets-1-completion.md`) and Parties (`spec-ext-parties-1-live-qualification.md`) qualification specs created on `2026-12-01` remain `draft`; Platform `owner-decisions.json` keeps top-level `installationAuthorized: false`, `qualificationAuthorized: false`, `dependencyAvailable: false`, and `D2`–`D9` null, while retaining narrow `extConvAi1InstallationAuthorization` (`2026-10-29T18:20:00Z`) for additive isolated Conversations/Parties/DeletionConformance installation (which excludes independent approval authority, `EXT-PROTECTION-1`, register edits, replacement acceptance, and C1–C4).
+  - Read-only cluster inspection of `~/.kube/hexalith-production` (`https://192.168.1.30:6443`) found no Conversations, Parties, deletion-conformance receiver, or Agents workloads; `/home/administrator/hexalith-conversations-evidence/ext-conv-ai-1/live-manifest.json` is absent.
+  - Compiled production `IConversationAgentAuthority`, `IConversationDeletionApprovalVerifier`, `ISourcePublicationAuthorityInstallationEvidence` (plus EventStore gateway composition of `SourcePublicationAuthority`), and a production binding-capable lookup `JwtWorkloadAssertionIssuer` remain absent.
+- **Conversations-owned `net11.0` & Local verifier repairs applied:**
+  - Added `"Hexalith.EventStore.Testing"` to `Dependencies["tests/Hexalith.Conversations.Contracts.Tests"]` in `tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs` (matching `Hexalith.Conversations.Contracts.Tests.csproj` added in `4348230b`), restoring green Local verification.
+  - Updated `<ContainerBaseImage>` from `mcr.microsoft.com/dotnet/aspnet:10.0-alpine` to `mcr.microsoft.com/dotnet/aspnet:11.0-alpine` in `src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj` and `tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj`, added automated `ComputeContainerConfig` base-image/TFM alignment coverage (`PackageContractTests.test_container_base_image_matches_target_framework`) in `tests/tooling/test_package_contract.py`, updated line 136 (`net11.0` and `-result-xml`) in `docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md`, and appended the `2026-12-01` continuation to `docs/implementation/ext-conv-ai-1-runtime-qualification.md`.
+- **Fresh verification (`2026-12-01`):**
+  - Mapped source/Debug `pwsh -NoProfile -File eng/verify-ext-conv-ai-1.ps1 -Mode Local -ArtifactsPath /tmp/ext-conv-ai-1-local-20261201` (mapping hash `5ee1d00cbe65a8dce658beaa751127e1c1ab1dd883e324d834f3eee4883a9861`) exited `0`: all 7 required Local six-seam lanes (`ConversationAgentSixSeamTests`: 37/37, a repeated subset of `Server.Tests`, not additional tests) and all 5 suites passed (`Contracts.Tests` 649, `Tests` 189, `Server.Tests` 1,830, `Client.Tests` 76, `DeletionConformance.Tests` 35; total **2,779/2,779**, 0 failed, 0 skipped, 0 errors; `LiveReady: false`).
+  - `uv run --frozen pytest tests/tooling/test_package_contract.py -v` exited `0`: **15 passed, 4 subtests passed** (including `test_container_base_image_matches_target_framework` validating `ComputeContainerConfig` on both `Server` and `DeletionConformance`). `python3 references/Hexalith.Builds/check.py` requires a clean committed tree and cannot pass until changes (including concurrent Story 9.3 edits) are committed.
+  - `DeletionConformance` source/Debug `project.assets.json` contains 53 libraries and 0 `Hexalith.Agents` references (source closure observation only, not installed receiver proof).
+  - Verbatim accepted Agents register command exited `1` at the `HEAD` commit check before invoking Live; direct `eng/verify-ext-conv-ai-1.ps1 -Mode Live` exited non-zero with `LIVE_MANIFEST_MISSING`, zero HTTP calls, and zero attempt reservations.
+  - Durable detached `NotSubmitted` replacement acceptance packet, copied Local/Live-refusal receipts, and verified `SHA256SUMS` retained at `/home/administrator/hexalith-conversations-evidence/ext-conv-ai-1/delivery-20261201-fb8e200/` (`packetComplete: false`, `dependencyAvailable: false`, `cleanSuccessorCommit: null`, `targetIntegrationDate: null`, all installed bindings/hashes null). Tasks 2 and 5 remain unchecked `[ ]`, spec remains `in-progress`, and Story 8.3 / Level 5 / `Available` remain gated.

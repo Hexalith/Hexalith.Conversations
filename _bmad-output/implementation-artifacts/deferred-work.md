@@ -1762,3 +1762,15 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-3-isolate-browser-evidence-from-reviewed-baselines.md`
   summary: Have the test Admin Web host report an OS-assigned bound port.
   evidence: The existing AdminWebHostFixture releases its chosen port before the child starts, so the health probe can reach a competing process during a bind race.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-4-ext-conv-ai-1-owner-qualification.md`
+  summary: Update PlatformEnrollmentMappingTest synthetic stub TargetFramework from net10.0 to net11.0 and cover DeletionConformance projects.
+  evidence: Pre-existing lines 12-23 and 252-269 of tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs still emit net10.0 for synthetic dependency stubs and omit tools/Hexalith.Conversations.DeletionConformance from Dependencies.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+  summary: Update PlatformEnrollmentMappingTest synthetic stubs from net10.0 to net11.0 and cover remaining UseHexalithProjectReferences projects.
+  evidence: Verified in tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs:269 (emits net10.0 stub csproj) and lines 12-23/252-256 (omits AppHost, AppHost.Tests, and DeletionConformance). Pre-existing outside Story 9.3.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+  summary: Replace deprecated -xml and -p:NuGetAudit=false in ext-conv-ai-1-deletion-conformance-receiver.md and update stale net10.0 paths in active runbooks.
+  evidence: Verified in docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md:135-143 (retains -xml and -p:NuGetAudit=false) and active docs tests/README.md, docs/runbooks/evidence-boundary-validation.md, docs/runbooks/story-final-record-generation.md referencing net10.0. Pre-existing outside Story 9.3.
