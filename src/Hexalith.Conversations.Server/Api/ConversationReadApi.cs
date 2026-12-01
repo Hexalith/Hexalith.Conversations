@@ -66,9 +66,6 @@ public static class ConversationReadApi
             return HiddenDetail();
         }
 
-        // The typed client carries scope assertions. They must agree with the authenticated
-        // actor, never turn a service principal or a caller-supplied header into authority.
-        if (!ScopeHeadersMatch(context, tenantId!, callerPrincipalId!)) return HiddenDetail();
         if (!TryGetDetailModes(context.Request.Query, out bool nativeMembershipOnly, out bool advisoryMetadataOnly))
         {
             return UnavailableDetail();
@@ -448,7 +445,7 @@ public static class ConversationReadApi
         return new ConversationPageRequest(pageSize, TryGet(query, "cursor", out string? cursor) ? cursor : null);
     }
 
-    internal static bool ScopeHeadersMatch(HttpContext context, TenantId tenant, string principal)
+    private static bool ScopeHeadersMatch(HttpContext context, TenantId tenant, string principal)
         => HeaderMatches(context, "X-Tenant-Id", tenant.Value) && HeaderMatches(context, "X-Caller-Principal-Id", principal);
 
     internal static bool HeaderMatches(HttpContext context, string name, string? expected)
@@ -482,15 +479,24 @@ public static class ConversationReadApi
             return false;
         }
 
+        TenantId resolvedTenantId;
         try
         {
-            tenantId = new TenantId(tenantClaim);
+            resolvedTenantId = new TenantId(tenantClaim);
         }
         catch (ArgumentException)
         {
             return false;
         }
 
+        // The typed client carries optional scope assertions. They must agree with the authenticated
+        // actor, never turn a service principal or a caller-supplied header into authority.
+        if (!ScopeHeadersMatch(context, resolvedTenantId, callerClaim))
+        {
+            return false;
+        }
+
+        tenantId = resolvedTenantId;
         callerPrincipalId = callerClaim;
         return true;
     }

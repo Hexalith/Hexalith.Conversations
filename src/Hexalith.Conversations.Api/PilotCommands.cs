@@ -56,7 +56,7 @@ internal static class PilotCommands
         subject = string.Empty;
         if (metadata is null) return Failure(correlation, 400, ConversationErrorCode.CommandValidationFailed);
         if (!ConversationReadApi.TryGetTenantCaller(context, out var tenant, out var principal, out _)
-            || tenant != metadata.TenantId || !ConversationReadApi.ScopeHeadersMatch(context, tenant!, principal!)
+            || tenant != metadata.TenantId
             || !ConversationReadApi.HeaderMatches(context, "X-Actor-Party-Id", metadata.ActorPartyId.Value))
             return Failure(correlation, 403, ConversationErrorCode.TenantContextMismatch);
         subject = principal!;

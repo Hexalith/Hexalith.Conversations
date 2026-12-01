@@ -15,8 +15,10 @@ using System.Text.Json.Serialization;
 using Hexalith.Conversations.Contracts.Commands;
 using Hexalith.Conversations.Contracts.Errors;
 using Hexalith.Conversations.Contracts.Identifiers;
+using Hexalith.Conversations.Contracts.Projections;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Contracts.Results;
+using Hexalith.Conversations.Contracts.TrustStates;
 using Hexalith.Conversations.Contracts.Versioning;
 
 namespace Hexalith.Conversations.Client;
@@ -70,7 +72,11 @@ public sealed class ConversationClient : IConversationClient
 
         HttpRequestMessage request = CreateJsonRequest(HttpMethod.Post, "api/v1/conversations", command);
         AddCommandHeaders(request, metadata);
-        return SendAsync<ConversationCreatedResult>(request, metadata.CorrelationId, cancellationToken);
+        return SendAsync(
+            request,
+            metadata.CorrelationId,
+            cancellationToken,
+            (body, status) => ReadCommandResult<ConversationCreatedResult>(body, status, ConversationCommandType.CreateConversationCommand));
     }
 
     /// <inheritdoc />
@@ -89,7 +95,11 @@ public sealed class ConversationClient : IConversationClient
         string route = $"api/v1/conversations/{Uri.EscapeDataString(command.ConversationId.Value)}/messages";
         HttpRequestMessage request = CreateJsonRequest(HttpMethod.Post, route, command);
         AddCommandHeaders(request, metadata);
-        return SendAsync<ConversationCommandAcceptedResult>(request, metadata.CorrelationId, cancellationToken);
+        return SendAsync(
+            request,
+            metadata.CorrelationId,
+            cancellationToken,
+            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(body, status, ConversationCommandType.AppendMessageCommand));
     }
 
     /// <inheritdoc />
@@ -108,7 +118,11 @@ public sealed class ConversationClient : IConversationClient
         string route = $"api/v1/conversations/{Uri.EscapeDataString(command.ConversationId.Value)}/project";
         HttpRequestMessage request = CreateJsonRequest(HttpMethod.Post, route, command);
         AddCommandHeaders(request, metadata);
-        return SendAsync<ConversationCommandAcceptedResult>(request, metadata.CorrelationId, cancellationToken);
+        return SendAsync(
+            request,
+            metadata.CorrelationId,
+            cancellationToken,
+            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(body, status, ConversationCommandType.ReassignConversationProjectCommand));
     }
 
     /// <inheritdoc />
@@ -125,10 +139,16 @@ public sealed class ConversationClient : IConversationClient
         AddHeader(request, TenantIdHeaderName, query.TenantId.Value);
         AddHeader(request, CallerPrincipalIdHeaderName, query.CallerPrincipalId);
         return query.NativeMembershipOnly || query.AdvisoryMetadataOnly
-            ? SendAsync<ConversationDetailResult>(request, query.CorrelationId, cancellationToken,
-                validateResponse: (result, status) => BoundedConversationDetailResponse.Accept(query, result, status))
-            : SendAsync<ConversationDetailResult>(request, query.CorrelationId, cancellationToken,
-                readWireResult: ReadFullConversationDetail);
+            ? SendAsync(
+                request,
+                query.CorrelationId,
+                cancellationToken,
+                (body, status) => ReadBoundedConversationDetail(query, body, status))
+            : SendAsync(
+                request,
+                query.CorrelationId,
+                cancellationToken,
+                (body, status) => ReadFullConversationDetail(query, body, status));
     }
 
     /// <inheritdoc />
@@ -141,7 +161,11 @@ public sealed class ConversationClient : IConversationClient
         AddHeader(request, CorrelationIdHeaderName, query.CorrelationId);
         AddHeader(request, TenantIdHeaderName, query.TenantId.Value);
         AddHeader(request, CallerPrincipalIdHeaderName, query.CallerPrincipalId);
-        return SendAsync<ConversationListResult>(request, query.CorrelationId, cancellationToken);
+        return SendAsync(
+            request,
+            query.CorrelationId,
+            cancellationToken,
+            (body, status) => ReadListResult(query, body, status));
     }
 
     private static ConversationCommandMetadata RequireMetadata(ConversationCommandMetadata? metadata)
@@ -231,8 +255,7 @@ public sealed class ConversationClient : IConversationClient
         HttpRequestMessage request,
         string correlationId,
         CancellationToken cancellationToken,
-        Func<T, HttpStatusCode, T?>? validateResponse = null,
-        Func<JsonElement, T?>? readWireResult = null)
+        Func<JsonElement, HttpStatusCode, (T? Value, bool MatchedShape, bool BoundedRejected)> readWireResult)
         where T : class
     {
         try
@@ -241,41 +264,34 @@ public sealed class ConversationClient : IConversationClient
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 .ConfigureAwait(false);
 
-            bool inspectReadFailure = !response.IsSuccessStatusCode && IsReadResult<T>();
-            JsonElement body = inspectReadFailure || readWireResult is not null
-                ? await TryReadBodyAsync<JsonElement>(response, cancellationToken).ConfigureAwait(false)
-                : default;
-            T? value = readWireResult is not null
-                ? readWireResult(body)
-                : response.IsSuccessStatusCode
-                    ? await TryReadBodyAsync<T>(response, cancellationToken).ConfigureAwait(false)
-                    : TryDeserialize<T>(body);
-            bool rejected = false;
-            if (value is not null)
-            {
-                value = validateResponse is null ? value : validateResponse(value, response.StatusCode);
-                if (value is not null)
-                {
-                    return ConversationClientResult<T>.Success(value, response.StatusCode);
-                }
+            JsonElement body = await TryReadBodyAsync<JsonElement>(response, cancellationToken).ConfigureAwait(false);
+            ConversationErrorResult? error = TryReadErrorResult(body);
+            (T? value, bool matchedShape, bool boundedRejected) = readWireResult(body, response.StatusCode);
 
-                rejected = true;
-            }
-
-            if (response.IsSuccessStatusCode || rejected)
+            if (matchedShape && error is not null)
             {
                 return ConversationClientResult<T>.Failure(
-                    FallbackError(
-                        ConversationErrorCode.CommandValidationFailed,
-                        correlationId,
-                        "The response body did not match the supported Conversations contract."),
+                    response.IsSuccessStatusCode
+                        ? ContractMismatchError(correlationId)
+                        : FallbackForStatus(response.StatusCode, correlationId),
                     response.StatusCode);
             }
 
-            ConversationErrorResult? error = inspectReadFailure
-                ? TryDeserialize<ConversationErrorResult>(body)
-                : await TryReadBodyAsync<ConversationErrorResult>(response, cancellationToken).ConfigureAwait(false);
-            return ConversationClientResult<T>.Failure(error ?? FallbackForStatus(response.StatusCode, correlationId), response.StatusCode);
+            if (value is not null)
+            {
+                return ConversationClientResult<T>.Success(value, response.StatusCode);
+            }
+
+            if (response.IsSuccessStatusCode || boundedRejected)
+            {
+                return ConversationClientResult<T>.Failure(
+                    ContractMismatchError(correlationId),
+                    response.StatusCode);
+            }
+
+            return ConversationClientResult<T>.Failure(
+                error ?? FallbackForStatus(response.StatusCode, correlationId),
+                response.StatusCode);
         }
         catch (Exception ex) when (IsUnknownOutcomeException(ex, cancellationToken))
         {
@@ -283,21 +299,281 @@ public sealed class ConversationClient : IConversationClient
         }
     }
 
-    private static ConversationDetailResult? ReadFullConversationDetail(JsonElement body)
+    private static (T? Value, bool MatchedShape, bool BoundedRejected) ReadCommandResult<T>(
+        JsonElement body,
+        HttpStatusCode statusCode,
+        ConversationCommandType expectedCommandType)
+        where T : class
     {
-        ConversationDetailResult? result = TryDeserialize<ConversationDetailResult>(body);
-        if (result?.Details is null)
+        if (HasDuplicateProperties(body))
         {
-            return result;
+            return (null, false, false);
         }
 
-        // The typed details normalize missing and null collections to empty lists.
-        JsonElement details = ReadUniqueProperty(body, nameof(ConversationDetailResult.Details));
-        return result.ReadPurpose is null
-            && ReadUniqueProperty(details, nameof(ConversationDetailsV1.Messages)).ValueKind == JsonValueKind.Array
-            ? result
-            : null;
+        JsonElement visibility = ReadUniqueProperty(body, nameof(ConversationCreatedResult.Visibility));
+        if (visibility.ValueKind != JsonValueKind.Object
+            || HasDuplicateProperties(visibility)
+            || ReadUniqueProperty(visibility, nameof(ReadModelVisibility.State)).ValueKind != JsonValueKind.String)
+        {
+            return (null, false, false);
+        }
+
+        T? result = TryDeserialize<T>(body);
+        bool hasValidVisibility = result switch
+        {
+            ConversationCreatedResult created => created.Visibility?.State is not null,
+            ConversationCommandAcceptedResult accepted => accepted.Visibility?.State is not null,
+            _ => false,
+        };
+        if (!hasValidVisibility)
+        {
+            return (null, false, false);
+        }
+
+        bool valid = IsSuccessStatusCode(statusCode)
+            && result switch
+            {
+                ConversationCreatedResult created => created.SchemaVersion == SchemaVersion.Current
+                    && created.CommandType == expectedCommandType,
+                ConversationCommandAcceptedResult accepted => accepted.SchemaVersion == SchemaVersion.Current
+                    && accepted.CommandType == expectedCommandType,
+                _ => false,
+            };
+        return valid ? (result, true, false) : (null, true, false);
     }
+
+    private static (ConversationDetailResult? Value, bool MatchedShape, bool BoundedRejected) ReadFullConversationDetail(
+        GetConversationQuery query,
+        JsonElement body,
+        HttpStatusCode statusCode)
+    {
+        if (HasDuplicateProperties(body))
+        {
+            return (null, false, false);
+        }
+
+        JsonElement details = ReadUniqueProperty(body, nameof(ConversationDetailResult.Details));
+        if (details.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null)
+            || (details.ValueKind == JsonValueKind.Object && HasDuplicateProperties(details)))
+        {
+            return (null, false, false);
+        }
+
+        ConversationDetailResult? result = TryDeserialize<ConversationDetailResult>(body);
+        if (result is null)
+        {
+            return (null, false, false);
+        }
+
+        if (result.SchemaVersion != SchemaVersion.Current || result.ReadPurpose is not null)
+        {
+            return (null, true, false);
+        }
+
+        if (result.Details is { } detail)
+        {
+            // The typed details normalize missing and null collections to empty lists.
+            bool validVisible = details.ValueKind == JsonValueKind.Object
+                && statusCode == HttpStatusCode.OK
+                && result.FreshnessState != ProjectionTrustState.Unavailable
+                && result.FreshnessState != ProjectionTrustState.Forbidden
+                && detail.SchemaVersion == SchemaVersion.Current
+                && detail.Freshness.ProjectionContractSchemaVersion == SchemaVersion.Current
+                && detail.Freshness.FreshnessState == result.FreshnessState
+                && detail.Freshness.ReasonCode == result.ReasonCode
+                && detail.TenantId == query.TenantId
+                && detail.ConversationId == query.ConversationId
+                && !string.IsNullOrWhiteSpace(detail.LifecycleState)
+                && ReadUniqueProperty(details, nameof(ConversationDetailsV1.Messages)).ValueKind == JsonValueKind.Array;
+            return validVisible ? (result, true, false) : (null, true, false);
+        }
+
+        bool validContentFree = details.ValueKind == JsonValueKind.Null
+            && ((statusCode == HttpStatusCode.ServiceUnavailable
+                    && result.FreshnessState == ProjectionTrustState.Unavailable
+                    && result.ReasonCode == ProjectionFreshnessReasonCode.Unavailable)
+                || (statusCode == HttpStatusCode.NotFound
+                    && ((result.FreshnessState == ProjectionTrustState.Forbidden
+                            && result.ReasonCode == ProjectionFreshnessReasonCode.Forbidden)
+                        || (result.FreshnessState == ProjectionTrustState.Rebuilding
+                            && (result.ReasonCode == ProjectionFreshnessReasonCode.Rebuilding
+                                || result.ReasonCode == ProjectionFreshnessReasonCode.MixedGeneration
+                                || result.ReasonCode == ProjectionFreshnessReasonCode.GapDetected
+                                || result.ReasonCode == ProjectionFreshnessReasonCode.OutOfOrderEvent)))));
+        return validContentFree ? (result, true, false) : (null, true, false);
+    }
+
+    private static (ConversationDetailResult? Value, bool MatchedShape, bool BoundedRejected) ReadBoundedConversationDetail(
+        GetConversationQuery query,
+        JsonElement body,
+        HttpStatusCode statusCode)
+    {
+        if (HasDuplicateProperties(body))
+        {
+            return (null, false, false);
+        }
+
+        JsonElement details = ReadUniqueProperty(body, nameof(ConversationDetailResult.Details));
+        if (details.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null)
+            || (details.ValueKind == JsonValueKind.Object && HasDuplicateProperties(details)))
+        {
+            return (null, false, false);
+        }
+
+        ConversationDetailResult? result = TryDeserialize<ConversationDetailResult>(body);
+        if (result is null)
+        {
+            return (null, false, false);
+        }
+
+        ConversationDetailResult? accepted = BoundedConversationDetailResponse.Accept(query, result, statusCode);
+        return accepted is not null
+            ? (accepted, true, false)
+            : (null, true, result.Details is not null);
+    }
+
+    private static (ConversationListResult? Value, bool MatchedShape, bool BoundedRejected) ReadListResult(
+        ListConversationsQuery query,
+        JsonElement body,
+        HttpStatusCode statusCode)
+    {
+        if (HasDuplicateProperties(body))
+        {
+            return (null, false, false);
+        }
+
+        JsonElement conversations = ReadUniqueProperty(body, nameof(ConversationListResult.Conversations));
+        JsonElement page = ReadUniqueProperty(body, nameof(ConversationListResult.Page));
+        if (conversations.ValueKind != JsonValueKind.Array
+            || page.ValueKind != JsonValueKind.Object
+            || HasDuplicateProperties(page)
+            || ReadUniqueProperty(page, nameof(ConversationPageMetadata.ReturnedCount)).ValueKind != JsonValueKind.Number)
+        {
+            return (null, false, false);
+        }
+
+        foreach (JsonElement item in conversations.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object || HasDuplicateProperties(item))
+            {
+                return (null, false, false);
+            }
+        }
+
+        ConversationListResult? result = TryDeserialize<ConversationListResult>(body);
+        if (result is null)
+        {
+            return (null, false, false);
+        }
+
+        if (result.SchemaVersion != SchemaVersion.Current
+            || result.Page.ReturnedCount != result.Conversations.Count)
+        {
+            return (null, true, false);
+        }
+
+        foreach (ConversationSummaryV1 summary in result.Conversations)
+        {
+            if (summary.SchemaVersion != SchemaVersion.Current
+                || summary.Freshness.ProjectionContractSchemaVersion != SchemaVersion.Current
+                || summary.TenantId != query.TenantId
+                || string.IsNullOrWhiteSpace(summary.LifecycleState))
+            {
+                return (null, true, false);
+            }
+        }
+
+        bool validStatus = statusCode switch
+        {
+            HttpStatusCode.ServiceUnavailable => result.FreshnessState == ProjectionTrustState.Unavailable
+                && result.ReasonCode == ProjectionFreshnessReasonCode.Unavailable
+                && result.Conversations.Count == 0
+                && result.Page.ContinuationCursor is null,
+            HttpStatusCode.OK when result.FreshnessState == ProjectionTrustState.Forbidden =>
+                result.ReasonCode == ProjectionFreshnessReasonCode.Forbidden
+                && result.Conversations.Count == 0
+                && result.Page.ContinuationCursor is null,
+            HttpStatusCode.OK => result.FreshnessState != ProjectionTrustState.Unavailable,
+            _ => false,
+        };
+        return validStatus ? (result, true, false) : (null, true, false);
+    }
+
+    private static ConversationErrorResult? TryReadErrorResult(JsonElement body)
+    {
+        if (HasDuplicateProperties(body))
+        {
+            return null;
+        }
+
+        JsonElement errors = ReadUniqueProperty(body, nameof(ConversationErrorResult.Errors));
+        if (errors.ValueKind != JsonValueKind.Array || errors.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        foreach (JsonElement item in errors.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object
+                || HasDuplicateProperties(item)
+                || ReadUniqueProperty(item, nameof(ConversationError.SchemaVersion)).ValueKind != JsonValueKind.Number
+                || ReadUniqueProperty(item, nameof(ConversationError.Code)).ValueKind != JsonValueKind.String
+                || ReadUniqueProperty(item, nameof(ConversationError.Category)).ValueKind != JsonValueKind.String
+                || ReadUniqueProperty(item, nameof(ConversationError.IsRetryable)).ValueKind is not (JsonValueKind.True or JsonValueKind.False)
+                || ReadUniqueProperty(item, nameof(ConversationError.CorrelationId)).ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+        }
+
+        ConversationErrorResult? result = TryDeserialize<ConversationErrorResult>(body);
+        if (result is null || result.Errors.Count != errors.GetArrayLength())
+        {
+            return null;
+        }
+
+        foreach (ConversationError error in result.Errors)
+        {
+            if (error is null
+                || error.SchemaVersion != SchemaVersion.Current
+                || error.Code is null
+                || error.Category is null
+                || ConversationError.SafeCorrelationId(error.CorrelationId) is null)
+            {
+                return null;
+            }
+        }
+
+        return result;
+    }
+
+    private static bool HasDuplicateProperties(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            if (!names.Add(property.Name))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ConversationErrorResult ContractMismatchError(string correlationId)
+        => FallbackError(
+            ConversationErrorCode.CommandValidationFailed,
+            correlationId,
+            "The response body did not match the supported Conversations contract.");
+
+    private static bool IsSuccessStatusCode(HttpStatusCode statusCode)
+        => (int)statusCode is >= 200 and <= 299;
 
     private static JsonElement ReadUniqueProperty(JsonElement value, string name)
     {
@@ -404,10 +680,6 @@ public sealed class ConversationClient : IConversationClient
     private static bool IsUnknownOutcomeException(Exception exception, CancellationToken cancellationToken)
         => !cancellationToken.IsCancellationRequested
             && exception is HttpRequestException or TaskCanceledException or TimeoutException or IOException;
-
-    private static bool IsReadResult<T>()
-        => typeof(T) == typeof(ConversationDetailResult)
-            || typeof(T) == typeof(ConversationListResult);
 
     /// <inheritdoc />
     public Task<ConversationAgentCommandResult> AddParticipantAsync(AddParticipantCommand request, CancellationToken cancellationToken = default)

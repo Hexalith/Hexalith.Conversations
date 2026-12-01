@@ -396,6 +396,181 @@ public sealed class PilotApiTests
         gateway.ReceivedCalls().ShouldBeEmpty();
     }
 
+    public static IEnumerable<object[]> PilotReadScopeHeaderCases()
+    {
+        string[] routes = ["detail", "list"];
+        string[] scenarios =
+        [
+            "omitted",
+            "matching",
+            "matching-tenant-only",
+            "matching-caller-only",
+            "mismatched-tenant",
+            "mismatched-caller",
+            "mismatched-tenant-only",
+            "mismatched-caller-only",
+            "empty-tenant",
+            "whitespace-caller",
+            "case-mismatched-tenant",
+            "case-mismatched-caller",
+            "comma-joined-tenant",
+            "comma-joined-caller",
+            "repeated-identical-tenant",
+            "repeated-differing-tenant",
+            "repeated-identical-caller",
+            "repeated-differing-caller",
+        ];
+
+        foreach (string route in routes)
+        {
+            foreach (string scenario in scenarios)
+            {
+                yield return [route, scenario];
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PilotReadScopeHeaderCases))]
+    public async Task PilotReadsShouldEnforceOptionalScopeHeadersBeforeGatewayDispatch(string route, string scenario)
+    {
+        var context = Caller();
+        ApplyScopeHeaders(context, scenario);
+        var gateway = Substitute.For<IEventStoreGatewayClient>();
+        var freshness = new ProjectionFreshnessV1(SchemaVersion.Current, "pos:0000000001", 1, F.At, F.At, TimeSpan.Zero,
+            false, ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current);
+        var details = new ConversationDetailsV1(SchemaVersion.Current, F.Tenant, F.Conversation, freshness, "Open", "Secret Label");
+        var visibleDetail = ConversationDetailResult.Visible(SchemaVersion.Current, details, "Ready.");
+        gateway.SubmitQueryAsync<ConversationDetailResult>(Arg.Any<SubmitQueryRequest>(), null, Arg.Any<CancellationToken>())
+            .Returns(new EventStoreQueryResult<ConversationDetailResult>("correlation", visibleDetail, false, null));
+        var listPayload = JsonSerializer.SerializeToElement(
+            new ConversationListResult(SchemaVersion.Current, ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current,
+                [new ConversationSummaryV1(SchemaVersion.Current, F.Tenant, F.Conversation, freshness, "Open", Label: "Secret Label")],
+                new ConversationPageMetadata(1), "Ready."),
+            JsonSerializerOptions.Web);
+        gateway.SubmitQueryAsync<JsonElement>(Arg.Any<SubmitQueryRequest>(), null, Arg.Any<CancellationToken>())
+            .Returns(new EventStoreQueryResult<JsonElement>("correlation", listPayload, false, null));
+
+        IResult response = route == "detail"
+            ? await PilotQueries.DetailAsync(F.Conversation.Value, context, gateway, TestContext.Current.CancellationToken)
+            : await PilotQueries.ListAsync(context, gateway, TestContext.Current.CancellationToken);
+
+        bool allowed = scenario is "omitted" or "matching" or "matching-tenant-only" or "matching-caller-only";
+        if (allowed)
+        {
+            Status(response).ShouldBe(200);
+            gateway.ReceivedCalls().ShouldNotBeEmpty();
+            if (route == "detail")
+            {
+                Body<ConversationDetailResult>(response).Details.ShouldNotBeNull().ConversationId.ShouldBe(F.Conversation);
+            }
+            else
+            {
+                Body<ConversationListResult>(response).Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(F.Conversation);
+            }
+
+            return;
+        }
+
+        gateway.ReceivedCalls().ShouldBeEmpty();
+        string serialized = JsonSerializer.Serialize(((IValueHttpResult)response).Value, JsonSerializerOptions.Web);
+        serialized.ShouldNotContain(F.Tenant.Value, Case.Insensitive);
+        serialized.ShouldNotContain(F.Conversation.Value, Case.Insensitive);
+        serialized.ShouldNotContain("Secret Label", Case.Insensitive);
+        if (route == "detail")
+        {
+            Status(response).ShouldBe(404);
+            Body<ConversationDetailResult>(response).ShouldBe(ConversationDetailResult.Hidden(SchemaVersion.Current));
+        }
+        else
+        {
+            Status(response).ShouldBe(200);
+            var actual = Body<ConversationListResult>(response);
+            var expected = ConversationListResult.Hidden(SchemaVersion.Current);
+            actual.SchemaVersion.ShouldBe(expected.SchemaVersion);
+            actual.FreshnessState.ShouldBe(expected.FreshnessState);
+            actual.ReasonCode.ShouldBe(expected.ReasonCode);
+            actual.Conversations.ShouldBeEmpty();
+            actual.Page.ShouldBe(expected.Page);
+            actual.SafeNextAction.ShouldBe(expected.SafeNextAction);
+        }
+    }
+
+    private static void ApplyScopeHeaders(DefaultHttpContext context, string scenario)
+    {
+        switch (scenario)
+        {
+            case "omitted":
+                break;
+            case "matching":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "matching-tenant-only":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                break;
+            case "matching-caller-only":
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "mismatched-tenant":
+                context.Request.Headers["X-Tenant-Id"] = "other-tenant";
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "mismatched-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-other";
+                break;
+            case "mismatched-tenant-only":
+                context.Request.Headers["X-Tenant-Id"] = "other-tenant";
+                break;
+            case "mismatched-caller-only":
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-other";
+                break;
+            case "empty-tenant":
+                context.Request.Headers["X-Tenant-Id"] = string.Empty;
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "whitespace-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = "   ";
+                break;
+            case "case-mismatched-tenant":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value.ToUpperInvariant();
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "case-mismatched-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = "SUBJECT-ONE";
+                break;
+            case "comma-joined-tenant":
+                context.Request.Headers["X-Tenant-Id"] = $"{F.Tenant.Value}, {F.Tenant.Value}";
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "comma-joined-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one, subject-one";
+                break;
+            case "repeated-identical-tenant":
+                context.Request.Headers["X-Tenant-Id"] = new Microsoft.Extensions.Primitives.StringValues([F.Tenant.Value, F.Tenant.Value]);
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "repeated-differing-tenant":
+                context.Request.Headers["X-Tenant-Id"] = new Microsoft.Extensions.Primitives.StringValues([F.Tenant.Value, "other-tenant"]);
+                context.Request.Headers["X-Caller-Principal-Id"] = "subject-one";
+                break;
+            case "repeated-identical-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = new Microsoft.Extensions.Primitives.StringValues(["subject-one", "subject-one"]);
+                break;
+            case "repeated-differing-caller":
+                context.Request.Headers["X-Tenant-Id"] = F.Tenant.Value;
+                context.Request.Headers["X-Caller-Principal-Id"] = new Microsoft.Extensions.Primitives.StringValues(["subject-one", "subject-other"]);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(scenario));
+        }
+    }
+
     [Fact]
     public async Task AppendAllocatesOccurrenceAndRetainsSubmittedTimeAsIntent()
     {

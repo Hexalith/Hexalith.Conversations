@@ -514,6 +514,790 @@ public sealed class ConversationClientTest
         result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem().ShouldBe(error);
     }
 
+    [Theory]
+    [InlineData("create")]
+    [InlineData("append")]
+    [InlineData("append-replay")]
+    [InlineData("reassign")]
+    [InlineData("detail-full")]
+    [InlineData("detail-native")]
+    [InlineData("detail-advisory")]
+    [InlineData("list")]
+    public async Task AllOperationsShouldSucceedOverNonSeekableResponses(string operation)
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationClient client = CreateClient(handler);
+        CancellationToken ct = TestContext.Current.CancellationToken;
+
+        switch (operation)
+        {
+            case "create":
+                {
+                    ConversationCreatedResult expected = CreatedResult("idem-create-001");
+                    handler.EnqueueNonSeekableJson(HttpStatusCode.Created, expected);
+                    var result = await client.CreateConversationAsync(CreateCommand(), ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(HttpStatusCode.Created);
+                    result.Value.ShouldBe(expected);
+                    break;
+                }
+
+            case "append":
+            case "append-replay":
+                {
+                    HttpStatusCode status = operation == "append" ? HttpStatusCode.Accepted : HttpStatusCode.OK;
+                    ConversationCommandAcceptedResult expected = AcceptedResult(ConversationCommandType.AppendMessageCommand, "idem-append-001");
+                    handler.EnqueueNonSeekableJson(status, expected);
+                    var result = await client.AppendMessageAsync(AppendCommand(), ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(status);
+                    result.Value.ShouldBe(expected);
+                    break;
+                }
+
+            case "reassign":
+                {
+                    ConversationCommandAcceptedResult expected = AcceptedResult(ConversationCommandType.ReassignConversationProjectCommand, "idem-project-001");
+                    handler.EnqueueNonSeekableJson(HttpStatusCode.Accepted, expected);
+                    var result = await client.ReassignConversationProjectAsync(ProjectCommand(), ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+                    result.Value.ShouldBe(expected);
+                    break;
+                }
+
+            case "detail-full":
+                {
+                    ConversationDetailResult expected = ConversationDetailResult.Visible(
+                        SchemaVersion.Current,
+                        Details(ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current, isStale: false),
+                        "Timeline is current.");
+                    handler.EnqueueNonSeekableJson(HttpStatusCode.OK, expected);
+                    var result = await client.GetConversationAsync(Query(), ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(HttpStatusCode.OK);
+                    result.Value.ShouldNotBeNull().Details.ShouldNotBeNull().ConversationId.ShouldBe(Conversation);
+                    break;
+                }
+
+            case "detail-native":
+            case "detail-advisory":
+                {
+                    bool advisory = operation == "detail-advisory";
+                    string purpose = advisory ? ConversationResolutionScoringLabel.SupportedPurpose : GetConversationQuery.NativeMembershipPurpose;
+                    ConversationDetailResult expected = ConversationDetailResult.Visible(
+                        SchemaVersion.Current,
+                        BoundedDetails(advisory),
+                        advisory ? "Classified advisory evidence is available." : "Native membership evidence is available.")
+                        with { ReadPurpose = purpose };
+                    handler.EnqueueNonSeekableJson(HttpStatusCode.OK, expected);
+                    var result = await client.GetConversationAsync(
+                        Query() with { NativeMembershipOnly = !advisory, AdvisoryMetadataOnly = advisory }, ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(HttpStatusCode.OK);
+                    result.Value.ShouldNotBeNull().ReadPurpose.ShouldBe(purpose);
+                    break;
+                }
+
+            case "list":
+                {
+                    ConversationListResult expected = ListResult(continuationCursor: "next-cursor-001");
+                    handler.EnqueueNonSeekableJson(HttpStatusCode.OK, expected);
+                    var result = await client.ListConversationsAsync(ListQuery(), ct);
+                    result.IsSuccess.ShouldBeTrue();
+                    result.StatusCode.ShouldBe(HttpStatusCode.OK);
+                    result.Value.ShouldNotBeNull().Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(Conversation);
+                    result.Value.Page.ShouldBe(expected.Page);
+                    break;
+                }
+        }
+    }
+
+    [Theory]
+    [InlineData("detail-full")]
+    [InlineData("detail-native")]
+    [InlineData("detail-advisory")]
+    [InlineData("list")]
+    public async Task ReadOperationsShouldPreserve503UnavailableDtoOverNonSeekableResponses(string operation)
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationClient client = CreateClient(handler);
+        CancellationToken ct = TestContext.Current.CancellationToken;
+
+        if (operation == "list")
+        {
+            ConversationListResult unavailable = ConversationListResult.Unavailable(SchemaVersion.Current);
+            handler.EnqueueNonSeekableJson(HttpStatusCode.ServiceUnavailable, unavailable);
+
+            var result = await client.ListConversationsAsync(ListQuery(), ct);
+
+            result.IsSuccess.ShouldBeTrue();
+            result.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+            result.Error.ShouldBeNull();
+            result.Value.ShouldNotBeNull().FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+            result.Value.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Unavailable);
+            result.Value.Conversations.ShouldBeEmpty();
+            return;
+        }
+
+        ConversationDetailResult unavailableDetail = ConversationDetailResult.Unavailable(SchemaVersion.Current);
+        handler.EnqueueNonSeekableJson(HttpStatusCode.ServiceUnavailable, unavailableDetail);
+        GetConversationQuery query = operation switch
+        {
+            "detail-native" => Query() with { NativeMembershipOnly = true },
+            "detail-advisory" => Query() with { AdvisoryMetadataOnly = true },
+            _ => Query(),
+        };
+
+        var detailResult = await client.GetConversationAsync(query, ct);
+
+        detailResult.IsSuccess.ShouldBeTrue();
+        detailResult.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        detailResult.Error.ShouldBeNull();
+        detailResult.Value.ShouldBe(unavailableDetail);
+    }
+
+    [Theory]
+    [InlineData("create", HttpStatusCode.BadRequest, "idempotency_key_missing")]
+    [InlineData("create", HttpStatusCode.Forbidden, "tenant_context_mismatch")]
+    [InlineData("create", HttpStatusCode.Conflict, "idempotency_conflict")]
+    [InlineData("create", HttpStatusCode.ServiceUnavailable, "participant_validation_unavailable")]
+    [InlineData("append", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("reassign", HttpStatusCode.ServiceUnavailable, "participant_validation_unavailable")]
+    [InlineData("detail-full", HttpStatusCode.ServiceUnavailable, "participant_validation_unavailable")]
+    [InlineData("detail-native", HttpStatusCode.ServiceUnavailable, "tenant_projection_stale")]
+    [InlineData("detail-advisory", HttpStatusCode.ServiceUnavailable, "participant_validation_unavailable")]
+    [InlineData("list", HttpStatusCode.ServiceUnavailable, "participant_validation_unavailable")]
+    [InlineData("list", HttpStatusCode.Forbidden, "tenant_isolation_violation")]
+    public async Task AllOperationsShouldPreserveStructuredErrorsOverNonSeekableResponses(
+        string operation,
+        HttpStatusCode status,
+        string codeValue)
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationError expected = ConversationErrorCatalog.CreateError(
+            ConversationErrorCode.Parse(codeValue),
+            "wire-correlation-999");
+        handler.EnqueueNonSeekableJson(status, new ConversationErrorResult([expected]));
+        ConversationClient client = CreateClient(handler);
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(client, operation);
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(expected.Code);
+        actual.Category.ShouldBe(expected.Category);
+        actual.IsRetryable.ShouldBe(expected.IsRetryable);
+        actual.ClientAction.ShouldBe(expected.ClientAction);
+        actual.SafeMessage.ShouldBe(expected.SafeMessage);
+        actual.CorrelationId.ShouldBe("wire-correlation-999");
+    }
+
+    [Theory]
+    [InlineData("create", HttpStatusCode.Created)]
+    [InlineData("create", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("append", HttpStatusCode.Accepted)]
+    [InlineData("append", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("reassign", HttpStatusCode.Accepted)]
+    [InlineData("reassign", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("detail-full", HttpStatusCode.OK)]
+    [InlineData("detail-full", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("detail-native", HttpStatusCode.OK)]
+    [InlineData("detail-native", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("detail-advisory", HttpStatusCode.OK)]
+    [InlineData("detail-advisory", HttpStatusCode.ServiceUnavailable)]
+    [InlineData("list", HttpStatusCode.OK)]
+    [InlineData("list", HttpStatusCode.ServiceUnavailable)]
+    public async Task AmbiguousBodiesMatchingBothPayloadAndErrorsShouldUseSafeFallback(
+        string operation,
+        HttpStatusCode status)
+    {
+        using FakeHttpMessageHandler handler = new();
+        JsonObject payload = BuildValidPayloadNode(operation, status);
+        ConversationError wireError = ConversationErrorCatalog.CreateError(
+            ConversationErrorCode.ParticipantValidationUnavailable,
+            "wire-error-corr");
+        payload["errors"] = JsonSerializer.SerializeToNode(new[] { wireError }, JsonOptions);
+        handler.EnqueueNonSeekableString(status, payload.ToJsonString());
+        ConversationClient client = CreateClient(handler);
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            client,
+            operation,
+            correlationId: "store-private");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(status == HttpStatusCode.ServiceUnavailable
+            ? ConversationErrorCode.IdempotencyOutcomeUnknown
+            : ConversationErrorCode.CommandValidationFailed);
+        actual.CorrelationId.ShouldNotBe("wire-error-corr");
+        actual.CorrelationId.ShouldNotBe("store-private");
+    }
+
+    [Theory]
+    [InlineData("empty", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("empty", HttpStatusCode.BadRequest, "command_validation_failed")]
+    [InlineData("bad-json", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("empty-errors", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("missing-code", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("missing-category", HttpStatusCode.Conflict, "idempotency_conflict")]
+    [InlineData("missing-schema-version", HttpStatusCode.Forbidden, "tenant_isolation_violation")]
+    [InlineData("missing-is-retryable", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("string-is-retryable", HttpStatusCode.BadRequest, "command_validation_failed")]
+    [InlineData("duplicate-errors", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    public async Task MalformedErrorResponsesShouldFallBackSafelyOverNonSeekableStreams(
+        string variant,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string wireJson = variant switch
+        {
+            "empty" => string.Empty,
+            "bad-json" => "{invalid",
+            "empty-errors" => """{"errors":[]}""",
+            "missing-code" => """{"errors":[{"schemaVersion":1,"category":"validation","isRetryable":true,"correlationId":"wire-corr"}]}""",
+            "missing-category" => """{"errors":[{"schemaVersion":1,"code":"idempotency_conflict","isRetryable":false,"correlationId":"wire-corr"}]}""",
+            "missing-schema-version" => """{"errors":[{"code":"tenant_isolation_violation","category":"authorization","isRetryable":false,"correlationId":"wire-corr"}]}""",
+            "missing-is-retryable" => """{"errors":[{"schemaVersion":1,"code":"participant_validation_unavailable","category":"validation","correlationId":"wire-corr"}]}""",
+            "string-is-retryable" => """{"errors":[{"schemaVersion":1,"code":"idempotency_key_missing","category":"validation","isRetryable":"false","correlationId":"wire-corr"}]}""",
+            "duplicate-errors" => """{"errors":[{"schemaVersion":1,"code":"participant_validation_unavailable","category":"validation","isRetryable":true,"correlationId":"wire-corr"}],"Errors":[]}""",
+            _ => throw new ArgumentOutOfRangeException(nameof(variant)),
+        };
+        handler.EnqueueNonSeekableString(status, wireJson);
+        ConversationClient client = CreateClient(handler);
+
+        var result = await client.AppendMessageAsync(
+            AppendCommand() with { Metadata = Metadata("idem-append-001", correlationId: "store-private") },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldNotBe("wire-corr");
+        actual.CorrelationId.ShouldNotBe("store-private");
+    }
+
+    [Theory]
+    [InlineData("missing-conversations", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("null-conversations", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("duplicate-conversations", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("mismatched-returned-count", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("missing-returned-count", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("unavailable-on-200", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("current-on-503", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("hidden-on-404", HttpStatusCode.NotFound, "aggregate_not_found")]
+    [InlineData("detail-sent-to-list-200", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("detail-sent-to-list-503", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    public async Task MalformedOrCrossShapeListBodiesShouldFailSafelyOverNonSeekableStreams(
+        string variant,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string body = variant switch
+        {
+            "missing-conversations" => """{"schemaVersion":1,"freshnessState":"Current","reasonCode":"current","page":{"returnedCount":0},"safeNextAction":"Ready."}""",
+            "null-conversations" => """{"schemaVersion":1,"freshnessState":"Current","reasonCode":"current","conversations":null,"page":{"returnedCount":0},"safeNextAction":"Ready."}""",
+            "duplicate-conversations" => """{"schemaVersion":1,"freshnessState":"Current","reasonCode":"current","conversations":[],"Conversations":[],"page":{"returnedCount":0},"safeNextAction":"Ready."}""",
+            "mismatched-returned-count" => """{"schemaVersion":1,"freshnessState":"Current","reasonCode":"current","conversations":[],"page":{"returnedCount":1},"safeNextAction":"Ready."}""",
+            "missing-returned-count" => """{"schemaVersion":1,"freshnessState":"Current","reasonCode":"current","conversations":[],"page":{},"safeNextAction":"Ready."}""",
+            "unavailable-on-200" => JsonSerializer.Serialize(ConversationListResult.Unavailable(SchemaVersion.Current), JsonOptions),
+            "current-on-503" => JsonSerializer.Serialize(ListResult(), JsonOptions),
+            "hidden-on-404" => JsonSerializer.Serialize(ConversationListResult.Hidden(SchemaVersion.Current), JsonOptions),
+            "detail-sent-to-list-200" => JsonSerializer.Serialize(ConversationDetailResult.Visible(SchemaVersion.Current, Details(ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current, false), "Ready."), JsonOptions),
+            "detail-sent-to-list-503" => JsonSerializer.Serialize(ConversationDetailResult.Unavailable(SchemaVersion.Current), JsonOptions),
+            _ => throw new ArgumentOutOfRangeException(nameof(variant)),
+        };
+        handler.EnqueueNonSeekableString(status, body);
+
+        var result = await CreateClient(handler).ListConversationsAsync(ListQuery(), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem().Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+    }
+
+    [Theory]
+    [InlineData("list-sent-to-detail-200", false, HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list-sent-to-detail-503", false, HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("list-sent-to-bounded-detail-200", true, HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list-sent-to-bounded-detail-503", true, HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("unavailable-on-200", false, HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("hidden-on-200", false, HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("visible-on-503", false, HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("hidden-on-500", false, HttpStatusCode.InternalServerError, "idempotency_outcome_unknown")]
+    [InlineData("duplicate-details", false, HttpStatusCode.NotFound, "aggregate_not_found")]
+    public async Task MalformedOrCrossShapeDetailBodiesShouldFailSafelyOverNonSeekableStreams(
+        string variant,
+        bool bounded,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string body = variant switch
+        {
+            "list-sent-to-detail-200" or "list-sent-to-bounded-detail-200" => JsonSerializer.Serialize(ListResult(), JsonOptions),
+            "list-sent-to-detail-503" or "list-sent-to-bounded-detail-503" => JsonSerializer.Serialize(ConversationListResult.Unavailable(SchemaVersion.Current), JsonOptions),
+            "unavailable-on-200" => JsonSerializer.Serialize(ConversationDetailResult.Unavailable(SchemaVersion.Current), JsonOptions),
+            "hidden-on-200" or "hidden-on-500" => JsonSerializer.Serialize(ConversationDetailResult.Hidden(SchemaVersion.Current), JsonOptions),
+            "visible-on-503" => JsonSerializer.Serialize(ConversationDetailResult.Visible(SchemaVersion.Current, Details(ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current, false), "Ready."), JsonOptions),
+            "duplicate-details" => """{"schemaVersion":1,"freshnessState":"Forbidden","reasonCode":"forbidden","details":null,"Details":null,"safeNextAction":"Not available."}""",
+            _ => throw new ArgumentOutOfRangeException(nameof(variant)),
+        };
+        handler.EnqueueNonSeekableString(status, body);
+        GetConversationQuery query = bounded ? Query() with { NativeMembershipOnly = true } : Query();
+
+        var result = await CreateClient(handler).GetConversationAsync(query, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem().Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+    }
+
+    [Theory]
+    [InlineData("create", "missing-visibility")]
+    [InlineData("create", "missing-visibility-state")]
+    [InlineData("append", "missing-visibility")]
+    [InlineData("append", "missing-visibility-state")]
+    [InlineData("reassign", "missing-visibility")]
+    [InlineData("reassign", "empty")]
+    public async Task CommandResponsesMissingVisibilityOrBodyShouldFailValidationOverNonSeekableStreams(
+        string operation,
+        string variant)
+    {
+        using FakeHttpMessageHandler handler = new();
+        HttpStatusCode status = operation == "create" ? HttpStatusCode.Created : HttpStatusCode.Accepted;
+        string body;
+        if (variant == "empty")
+        {
+            body = string.Empty;
+        }
+        else
+        {
+            JsonObject node = BuildValidPayloadNode(operation, status);
+            if (variant == "missing-visibility")
+            {
+                node.Remove("visibility").ShouldBeTrue();
+            }
+            else
+            {
+                node["visibility"] = new JsonObject { ["guidance"] = "Read model is catching up." };
+            }
+
+            body = node.ToJsonString();
+        }
+
+        handler.EnqueueNonSeekableString(status, body);
+        ConversationClient client = CreateClient(handler);
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(client, operation);
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        error.ShouldNotBeNull().Errors.ShouldHaveSingleItem().Code.ShouldBe(ConversationErrorCode.CommandValidationFailed);
+    }
+
+    [Theory]
+    [InlineData("create", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("append", HttpStatusCode.Conflict, "idempotency_conflict")]
+    [InlineData("reassign", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    public async Task Non2xxCommandPayloadWithoutErrorsShouldUseStatusFallbackAndPreserveSafeCorrelation(
+        string operation,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        JsonObject payload = BuildValidPayloadNode(operation, HttpStatusCode.Accepted);
+        handler.EnqueueNonSeekableString(status, payload.ToJsonString());
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("detail-full")]
+    [InlineData("list")]
+    public async Task DualShapeWithNonMatchingStatusShouldFallBackInsteadOfReturningWireError(string operation)
+    {
+        using FakeHttpMessageHandler handler = new();
+        JsonObject payload = BuildValidPayloadNode(operation, HttpStatusCode.OK);
+        ConversationError wireError = ConversationErrorCatalog.CreateError(
+            ConversationErrorCode.ParticipantValidationUnavailable,
+            "wire-error-corr");
+        payload["errors"] = JsonSerializer.SerializeToNode(new[] { wireError }, JsonOptions);
+        handler.EnqueueNonSeekableString(HttpStatusCode.ServiceUnavailable, payload.ToJsonString());
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.IdempotencyOutcomeUnknown);
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("create", "AppendMessageCommand")]
+    [InlineData("append", "ReassignConversationProjectCommand")]
+    [InlineData("reassign", "AppendMessageCommand")]
+    public async Task CrossOperationCommandTypeShouldFailValidationOverNonSeekableStreams(
+        string operation,
+        string wrongCommandType)
+    {
+        using FakeHttpMessageHandler handler = new();
+        HttpStatusCode status = operation == "create" ? HttpStatusCode.Created : HttpStatusCode.Accepted;
+        JsonObject payload = BuildValidPayloadNode(operation, status);
+        payload["commandType"] = wrongCommandType;
+        handler.EnqueueNonSeekableString(status, payload.ToJsonString());
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.CommandValidationFailed);
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("create", "outer", HttpStatusCode.Created, "command_validation_failed")]
+    [InlineData("append", "outer", HttpStatusCode.Accepted, "command_validation_failed")]
+    [InlineData("reassign", "outer", HttpStatusCode.Accepted, "command_validation_failed")]
+    [InlineData("detail-full", "outer", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("detail-full", "details", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("detail-full", "freshness", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "outer", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "summary", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "summary-freshness", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("append", "error", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    public async Task UnsupportedSchemaVersionShouldBeRejectedOverNonSeekableStreams(
+        string operation,
+        string target,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string wireJson;
+        if (target == "error")
+        {
+            wireJson = """{"errors":[{"schemaVersion":2,"code":"participant_validation_unavailable","category":"validation","isRetryable":true,"correlationId":"wire-corr"}]}""";
+        }
+        else
+        {
+            JsonObject payload = BuildValidPayloadNode(operation, status);
+            switch (target)
+            {
+                case "outer":
+                    payload["schemaVersion"] = 2;
+                    break;
+                case "details":
+                    payload["details"]!.AsObject()["schemaVersion"] = 2;
+                    break;
+                case "freshness":
+                    payload["details"]!.AsObject()["freshness"]!.AsObject()["projectionContractSchemaVersion"] = 2;
+                    break;
+                case "summary":
+                    payload["conversations"]!.AsArray()[0]!.AsObject()["schemaVersion"] = 2;
+                    break;
+                case "summary-freshness":
+                    payload["conversations"]!.AsArray()[0]!.AsObject()["freshness"]!.AsObject()["projectionContractSchemaVersion"] = 2;
+                    break;
+            }
+
+            wireJson = payload.ToJsonString();
+        }
+
+        handler.EnqueueNonSeekableString(status, wireJson);
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("Forbidden", "forbidden")]
+    [InlineData("Rebuilding", "rebuilding")]
+    [InlineData("Rebuilding", "gap_detected")]
+    public async Task FullDetailShouldAcceptValidContentFree404OutcomesOverNonSeekableStreams(
+        string stateValue,
+        string reasonValue)
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationDetailResult expected = new(
+            SchemaVersion.Current,
+            ProjectionTrustState.Parse(stateValue),
+            ProjectionFreshnessReasonCode.Parse(reasonValue),
+            null,
+            "Not available.");
+        handler.EnqueueNonSeekableJson(HttpStatusCode.NotFound, expected);
+
+        var result = await CreateClient(handler).GetConversationAsync(Query(), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        result.Value.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("404-forbidden-wrong-reason", HttpStatusCode.NotFound, "aggregate_not_found")]
+    [InlineData("404-rebuilding-wrong-reason", HttpStatusCode.NotFound, "aggregate_not_found")]
+    [InlineData("503-unavailable-wrong-reason", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("visible-mismatched-freshness", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("duplicate-read-purpose", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("whitespace-lifecycle", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("null-lifecycle", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("wrong-tenant", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("wrong-conversation", HttpStatusCode.OK, "command_validation_failed")]
+    public async Task FullDetailShouldRejectInconsistentReasonDuplicateKeysLifecycleAndScope(
+        string variant,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string body;
+        if (variant is "404-forbidden-wrong-reason" or "404-rebuilding-wrong-reason" or "503-unavailable-wrong-reason")
+        {
+            ConversationDetailResult dto = variant switch
+            {
+                "404-forbidden-wrong-reason" => new(SchemaVersion.Current, ProjectionTrustState.Forbidden, ProjectionFreshnessReasonCode.Current, null, "Hidden."),
+                "404-rebuilding-wrong-reason" => new(SchemaVersion.Current, ProjectionTrustState.Rebuilding, ProjectionFreshnessReasonCode.Current, null, "Rebuilding."),
+                _ => new(SchemaVersion.Current, ProjectionTrustState.Unavailable, ProjectionFreshnessReasonCode.MetadataContradictory, null, "Unavailable."),
+            };
+            body = JsonSerializer.Serialize(dto, JsonOptions);
+        }
+        else if (variant == "duplicate-read-purpose")
+        {
+            JsonObject payload = BuildValidPayloadNode("detail-full", HttpStatusCode.OK);
+            string baseJson = payload.ToJsonString();
+            body = baseJson[..^1] + ",\"readPurpose\":\"native-membership\",\"ReadPurpose\":null}";
+        }
+        else
+        {
+            JsonObject payload = BuildValidPayloadNode("detail-full", HttpStatusCode.OK);
+            switch (variant)
+            {
+                case "visible-mismatched-freshness":
+                    payload["freshnessState"] = "Stale";
+                    payload["reasonCode"] = "stale_threshold_exceeded";
+                    break;
+                case "whitespace-lifecycle":
+                    payload["details"]!.AsObject()["lifecycleState"] = "   ";
+                    break;
+                case "null-lifecycle":
+                    payload["details"]!.AsObject()["lifecycleState"] = null;
+                    break;
+                case "wrong-tenant":
+                    payload["details"]!.AsObject()["tenantId"] = "tenant:tenant-other";
+                    break;
+                case "wrong-conversation":
+                    payload["details"]!.AsObject()["conversationId"] = "conv:conversation-other";
+                    break;
+            }
+
+            body = payload.ToJsonString();
+        }
+
+        handler.EnqueueNonSeekableString(status, body);
+
+        var result = await CreateClient(handler).GetConversationAsync(Query("corr-safe-123"), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("503-unavailable-with-rows", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("503-unavailable-with-cursor", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("503-unavailable-wrong-reason", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("200-forbidden-with-rows", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("200-forbidden-with-cursor", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("200-forbidden-wrong-reason", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("200-summary-whitespace-lifecycle", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("200-summary-wrong-tenant", HttpStatusCode.OK, "command_validation_failed")]
+    public async Task ListShouldRejectInvalidUnavailableForbiddenLifecycleAndScopeResponses(
+        string variant,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        JsonObject payload = variant.StartsWith("503-", StringComparison.Ordinal) || variant.StartsWith("200-forbidden", StringComparison.Ordinal)
+            ? JsonSerializer.SerializeToNode(
+                variant.StartsWith("503-", StringComparison.Ordinal)
+                    ? ConversationListResult.Unavailable(SchemaVersion.Current)
+                    : ConversationListResult.Hidden(SchemaVersion.Current),
+                JsonOptions)!.AsObject()
+            : BuildValidPayloadNode("list", HttpStatusCode.OK);
+
+        switch (variant)
+        {
+            case "503-unavailable-with-rows":
+            case "200-forbidden-with-rows":
+                payload["conversations"] = BuildValidPayloadNode("list", HttpStatusCode.OK)["conversations"]!.DeepClone();
+                payload["page"] = new JsonObject { ["returnedCount"] = 1 };
+                break;
+            case "503-unavailable-with-cursor":
+            case "200-forbidden-with-cursor":
+                payload["page"] = new JsonObject { ["returnedCount"] = 0, ["continuationCursor"] = "cursor-leak" };
+                break;
+            case "503-unavailable-wrong-reason":
+                payload["reasonCode"] = "metadata_contradictory";
+                break;
+            case "200-forbidden-wrong-reason":
+                payload["reasonCode"] = "current";
+                break;
+            case "200-summary-whitespace-lifecycle":
+                payload["conversations"]!.AsArray()[0]!.AsObject()["lifecycleState"] = "  ";
+                break;
+            case "200-summary-wrong-tenant":
+                payload["conversations"]!.AsArray()[0]!.AsObject()["tenantId"] = "tenant:tenant-other";
+                break;
+        }
+
+        handler.EnqueueNonSeekableString(status, payload.ToJsonString());
+
+        var result = await CreateClient(handler).ListConversationsAsync(ListQuery("corr-safe-123"), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "Unavailable", "current", "idempotency_outcome_unknown", true)]
+    [InlineData(HttpStatusCode.NotFound, "Forbidden", "current", "aggregate_not_found", false)]
+    public async Task MalformedNon2xxContentFreeBoundedDetailShouldUseStatusFallback(
+        HttpStatusCode status,
+        string stateValue,
+        string reasonValue,
+        string expectedCode,
+        bool expectedRetryable)
+    {
+        using FakeHttpMessageHandler handler = new();
+        handler.EnqueueNonSeekableJson(
+            status,
+            new ConversationDetailResult(
+                SchemaVersion.Current,
+                ProjectionTrustState.Parse(stateValue),
+                ProjectionFreshnessReasonCode.Parse(reasonValue),
+                null,
+                "Owner supplied guidance."));
+
+        var result = await CreateClient(handler).GetConversationAsync(
+            Query("corr-safe-123") with { NativeMembershipOnly = true },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(status);
+        result.Value.ShouldBeNull();
+        ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.IsRetryable.ShouldBe(expectedRetryable);
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Fact]
+    public async Task WireErrorWithControlCharactersInCorrelationIdShouldFallBackSafely()
+    {
+        using FakeHttpMessageHandler handler = new();
+        handler.EnqueueNonSeekableString(
+            HttpStatusCode.ServiceUnavailable,
+            """{"errors":[{"schemaVersion":1,"code":"participant_validation_unavailable","category":"validation","isRetryable":true,"correlationId":"corr-\n-001"}]}""");
+
+        var result = await CreateClient(handler).AppendMessageAsync(
+            AppendCommand() with { Metadata = Metadata("idem-append-001", correlationId: "corr-safe-123") },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.IdempotencyOutcomeUnknown);
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task MultiErrorArraysShouldPreserveAllValidErrorsAndRejectPartiallyMalformedArrays(bool allValid)
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationError first = ConversationErrorCatalog.CreateError(
+            ConversationErrorCode.CommandValidationFailed,
+            "wire-multi-1");
+        ConversationError second = ConversationErrorCatalog.CreateError(
+            ConversationErrorCode.IdempotencyKeyMissing,
+            "wire-multi-2");
+        string wireJson;
+        if (allValid)
+        {
+            wireJson = JsonSerializer.Serialize(new ConversationErrorResult([first, second]), JsonOptions);
+        }
+        else
+        {
+            JsonObject envelope = JsonSerializer.SerializeToNode(new ConversationErrorResult([first, second]), JsonOptions)!.AsObject();
+            envelope["errors"]!.AsArray()[1]!.AsObject().Remove("isRetryable").ShouldBeTrue();
+            wireJson = envelope.ToJsonString();
+        }
+
+        handler.EnqueueNonSeekableString(HttpStatusCode.BadRequest, wireJson);
+
+        var result = await CreateClient(handler).AppendMessageAsync(
+            AppendCommand() with { Metadata = Metadata("idem-append-001", correlationId: "corr-safe-123") },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        if (allValid)
+        {
+            result.Error.ShouldNotBeNull().Errors.Count.ShouldBe(2);
+            result.Error.Errors[0].Code.ShouldBe(first.Code);
+            result.Error.Errors[0].CorrelationId.ShouldBe("wire-multi-1");
+            result.Error.Errors[1].Code.ShouldBe(second.Code);
+            result.Error.Errors[1].CorrelationId.ShouldBe("wire-multi-2");
+        }
+        else
+        {
+            ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+            actual.Code.ShouldBe(ConversationErrorCode.CommandValidationFailed);
+            actual.CorrelationId.ShouldBe("corr-safe-123");
+        }
+    }
+
     [Fact]
     public async Task TimeoutRetryShouldPreserveCallerIdempotencyMetadata()
     {
@@ -754,17 +1538,113 @@ public sealed class ConversationClientTest
                 new ProjectId("project-002")),
             ExpectedCurrentProjectId: new ProjectId("project-001"));
 
-    private static ConversationCommandMetadata Metadata(string idempotencyKey, SchemaVersion? schemaVersion = null)
+    private static ConversationCommandMetadata Metadata(
+        string idempotencyKey,
+        SchemaVersion? schemaVersion = null,
+        string correlationId = "corr-001")
         => new(
             schemaVersion ?? SchemaVersion.Current,
             Tenant,
             Actor,
-            "corr-001",
+            correlationId,
             "cause-001",
             idempotencyKey);
 
-    private static GetConversationQuery Query()
-        => new(SchemaVersion.Current, Tenant, "caller-001", "corr-001", Conversation);
+    private static GetConversationQuery Query(string correlationId = "corr-001")
+        => new(SchemaVersion.Current, Tenant, "caller-001", correlationId, Conversation);
+
+    private static ListConversationsQuery ListQuery(string correlationId = "corr-001")
+        => new(SchemaVersion.Current, Tenant, "caller-001", correlationId);
+
+    private static async Task<(bool IsSuccess, HttpStatusCode? StatusCode, ConversationErrorResult? Error)> InvokeOperationAsync(
+        ConversationClient client,
+        string operation,
+        string correlationId = "corr-001")
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        switch (operation)
+        {
+            case "create":
+                {
+                    var result = await client.CreateConversationAsync(
+                        CreateCommand() with { Metadata = Metadata("idem-create-001", correlationId: correlationId) },
+                        ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "append":
+                {
+                    var result = await client.AppendMessageAsync(
+                        AppendCommand() with { Metadata = Metadata("idem-append-001", correlationId: correlationId) },
+                        ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "reassign":
+                {
+                    var result = await client.ReassignConversationProjectAsync(
+                        ProjectCommand() with { Metadata = Metadata("idem-project-001", correlationId: correlationId) },
+                        ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "detail-full":
+                {
+                    var result = await client.GetConversationAsync(Query(correlationId), ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "detail-native":
+                {
+                    var result = await client.GetConversationAsync(Query(correlationId) with { NativeMembershipOnly = true }, ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "detail-advisory":
+                {
+                    var result = await client.GetConversationAsync(Query(correlationId) with { AdvisoryMetadataOnly = true }, ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            case "list":
+                {
+                    var result = await client.ListConversationsAsync(ListQuery(correlationId), ct);
+                    return (result.IsSuccess, result.StatusCode, result.Error);
+                }
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+    }
+
+    private static JsonObject BuildValidPayloadNode(string operation, HttpStatusCode status)
+    {
+        object payload = (operation, status) switch
+        {
+            ("create", _) => CreatedResult("idem-create-001"),
+            ("append", _) => AcceptedResult(ConversationCommandType.AppendMessageCommand, "idem-append-001"),
+            ("reassign", _) => AcceptedResult(ConversationCommandType.ReassignConversationProjectCommand, "idem-project-001"),
+            ("detail-full", HttpStatusCode.ServiceUnavailable) => ConversationDetailResult.Unavailable(SchemaVersion.Current),
+            ("detail-full", _) => ConversationDetailResult.Visible(
+                SchemaVersion.Current,
+                Details(ProjectionTrustState.Current, ProjectionFreshnessReasonCode.Current, isStale: false),
+                "Timeline is current."),
+            ("detail-native", HttpStatusCode.ServiceUnavailable) => ConversationDetailResult.Unavailable(SchemaVersion.Current),
+            ("detail-native", _) => ConversationDetailResult.Visible(
+                SchemaVersion.Current,
+                BoundedDetails(advisory: false),
+                "Native membership evidence is available.") with { ReadPurpose = GetConversationQuery.NativeMembershipPurpose },
+            ("detail-advisory", HttpStatusCode.ServiceUnavailable) => ConversationDetailResult.Unavailable(SchemaVersion.Current),
+            ("detail-advisory", _) => ConversationDetailResult.Visible(
+                SchemaVersion.Current,
+                BoundedDetails(advisory: true),
+                "Classified advisory evidence is available.") with { ReadPurpose = ConversationResolutionScoringLabel.SupportedPurpose },
+            ("list", HttpStatusCode.ServiceUnavailable) => ConversationListResult.Unavailable(SchemaVersion.Current),
+            ("list", _) => ListResult(),
+            _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+        };
+        return JsonSerializer.SerializeToNode(payload, JsonOptions).ShouldNotBeNull().AsObject();
+    }
 
     private static ConversationListResult ListResult(string? continuationCursor = null)
         => new(
@@ -899,13 +1779,13 @@ public sealed class ConversationClientTest
             });
 
         public void EnqueueNonSeekableJson<T>(HttpStatusCode statusCode, T body)
-        {
-            string json = JsonSerializer.Serialize(body, JsonOptions);
-            _responses.Enqueue(new HttpResponseMessage(statusCode)
+            => EnqueueNonSeekableString(statusCode, JsonSerializer.Serialize(body, JsonOptions));
+
+        public void EnqueueNonSeekableString(HttpStatusCode statusCode, string body)
+            => _responses.Enqueue(new HttpResponseMessage(statusCode)
             {
-                Content = new StreamContent(new NonSeekableMemoryStream(Encoding.UTF8.GetBytes(json))),
+                Content = new StreamContent(new NonSeekableMemoryStream(Encoding.UTF8.GetBytes(body))),
             });
-        }
 
         public void EnqueueUnreadableBody(HttpStatusCode statusCode)
             => _responses.Enqueue(new HttpResponseMessage(statusCode)

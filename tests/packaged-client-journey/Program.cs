@@ -36,6 +36,24 @@ static HttpClient Transport(Uri origin, string? bearer = null, WireErrors? error
 }
 static T Success<T>(ConversationClientResult<T> result, string operation) where T : class =>
     result.Value ?? throw new InvalidOperationException($"{operation} failed (HTTP {(int?)result.StatusCode}, {result.Error?.Errors.FirstOrDefault()?.Code}).");
+static void VerifyTypedError<T>(
+    ConversationClientResult<T> result,
+    HttpStatusCode status,
+    ConversationErrorCode code,
+    ConversationErrorCategory category,
+    string correlation,
+    bool retryable,
+    ConversationErrorClientAction clientAction,
+    string step) where T : class
+{
+    var error = result.Error?.Errors.FirstOrDefault();
+    Check(result.StatusCode == status && !result.IsSuccess && result.Value is null
+        && result.Error?.Errors.Count == 1 && error is not null
+        && error.SchemaVersion == SchemaVersion.Current && !string.IsNullOrWhiteSpace(error.SafeMessage)
+        && error.Code == code && error.Category == category && error.CorrelationId == correlation
+        && error.IsRetryable == retryable && error.ClientAction == clientAction,
+        $"{step} (HTTP {(int?)result.StatusCode}, {error?.Code}, {error?.Category}, retryable={error?.IsRetryable}, action={error?.ClientAction}, correlation={error?.CorrelationId})");
+}
 static string Segment(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
 var origin = Origin("CONVERSATIONS_ORIGIN");
@@ -77,7 +95,8 @@ async Task<ConversationId> VerifyCreate(CreateConversationCommand command, strin
 var id = await VerifyCreate(create, "create receipt");
 Check(await VerifyCreate(create, "create retry receipt") == id, "create retry identity");
 var createConflict = await client.CreateConversationAsync(create with { Label = $"Changed {run}" }, token);
-Check(createConflict.StatusCode == HttpStatusCode.Conflict && !createConflict.IsSuccess, "create changed intent");
+VerifyTypedError(createConflict, HttpStatusCode.Conflict, ConversationErrorCode.IdempotencyConflict,
+    ConversationErrorCategory.Conflict, run, retryable: false, ConversationErrorClientAction.UseNewIdempotencyKey, "create changed intent");
 wire.Verify(HttpStatusCode.Conflict, ConversationErrorCode.IdempotencyConflict, run);
 var append = new AppendMessageCommand((context with { IdempotencyKey = $"append-{run}" }).ToCommandMetadata(),
     id, new MessageId(run), party, $"Ordinary message {run}", OperationTimestamp: DateTimeOffset.UtcNow.AddDays(7));
@@ -106,9 +125,8 @@ var missingKeyAppend = append with
     Metadata = (context with { IdempotencyKey = null }).ToCommandMetadata(),
 };
 var missing = await client.AppendMessageAsync(missingKeyAppend, token);
-Check(missing.StatusCode == HttpStatusCode.BadRequest && !missing.IsSuccess
-    && missing.Error?.Errors.Any(error => error.Code == ConversationErrorCode.IdempotencyKeyMissing && error.CorrelationId == run
-        && !error.IsRetryable && error.ClientAction == ConversationErrorClientAction.ProvideIdempotencyKey) == true, "typed missing key");
+VerifyTypedError(missing, HttpStatusCode.BadRequest, ConversationErrorCode.IdempotencyKeyMissing,
+    ConversationErrorCategory.Validation, run, retryable: false, ConversationErrorClientAction.ProvideIdempotencyKey, "typed missing key");
 wire.Verify(HttpStatusCode.BadRequest, ConversationErrorCode.IdempotencyKeyMissing, run);
 var foreignAppend = append with
 {
@@ -116,7 +134,8 @@ var foreignAppend = append with
     Metadata = (context with { IdempotencyKey = $"foreign-{run}" }).ToCommandMetadata(),
 };
 var denied = await new ConversationClient(foreignHttp).AppendMessageAsync(foreignAppend, token);
-Check(denied.StatusCode == HttpStatusCode.Forbidden && !denied.IsSuccess, "foreign write");
+VerifyTypedError(denied, HttpStatusCode.Forbidden, ConversationErrorCode.TenantContextMismatch,
+    ConversationErrorCategory.Authorization, run, retryable: false, ConversationErrorClientAction.AlignContext, "foreign write");
 otherWire.Verify(HttpStatusCode.Forbidden, ConversationErrorCode.TenantContextMismatch, run);
 
 if (Environment.GetEnvironmentVariable("CONVERSATIONS_STATUS_FAILURE_ORIGIN") is not null)
@@ -135,7 +154,8 @@ if (Environment.GetEnvironmentVariable("CONVERSATIONS_STATUS_FAILURE_ORIGIN") is
     var interruptedWire = new WireErrors();
     using var interrupted = Transport(interruption, bearer, interruptedWire);
     var outcome = await new ConversationClient(interrupted).AppendMessageAsync(outageAppend, token);
-    Check(outcome.StatusCode == HttpStatusCode.ServiceUnavailable && !outcome.IsSuccess, $"unconfirmed append (HTTP {(int?)outcome.StatusCode}, {outcome.Error?.Errors.FirstOrDefault()?.Code})");
+    VerifyTypedError(outcome, HttpStatusCode.ServiceUnavailable, ConversationErrorCode.IdempotencyOutcomeUnknown,
+        ConversationErrorCategory.Uncertainty, run, retryable: true, ConversationErrorClientAction.RetrySameRequest, "unconfirmed append");
     interruptedWire.Verify(HttpStatusCode.ServiceUnavailable, ConversationErrorCode.IdempotencyOutcomeUnknown, run);
     using var commitDeadline = CancellationTokenSource.CreateLinkedTokenSource(token);
     commitDeadline.CancelAfter(TimeSpan.FromSeconds(60));
@@ -149,7 +169,8 @@ if (Environment.GetEnvironmentVariable("CONVERSATIONS_STATUS_FAILURE_ORIGIN") is
 await VerifyAppend(append, "append receipt");
 await VerifyAppend(append, "append retry receipt");
 var conflict = await client.AppendMessageAsync(append with { Text = $"Changed {run}" }, token);
-Check(conflict.StatusCode == HttpStatusCode.Conflict && conflict.Error?.Errors.Any(e => e.Code == ConversationErrorCode.IdempotencyConflict) == true, "changed intent");
+VerifyTypedError(conflict, HttpStatusCode.Conflict, ConversationErrorCode.IdempotencyConflict,
+    ConversationErrorCategory.Conflict, run, retryable: false, ConversationErrorClientAction.UseNewIdempotencyKey, "changed intent");
 wire.Verify(HttpStatusCode.Conflict, ConversationErrorCode.IdempotencyConflict, run);
 var readerContext = new ConversationClientContext(otherTenant, new PartyId(Required("CONVERSATIONS_OTHER_PARTY")), otherSubject, run,
     IdempotencyKey: $"reader-create-{run}");
@@ -165,7 +186,8 @@ using (var checkpoint = await state.GetAsync($"v1.0/state/{store}/{checkpointKey
 }
 var readerCreate = new CreateConversationCommand(readerContext.ToCommandMetadata(), business, Label: $"Reader {run}");
 var readerDenied = await new ConversationClient(foreignHttp).CreateConversationAsync(readerCreate, token);
-Check(readerDenied.StatusCode == HttpStatusCode.Forbidden && !readerDenied.IsSuccess, "tenant reader mutation");
+VerifyTypedError(readerDenied, HttpStatusCode.Forbidden, ConversationErrorCode.TenantIsolationViolation,
+    ConversationErrorCategory.Authorization, run, retryable: false, ConversationErrorClientAction.CheckAccess, "tenant reader mutation");
 otherWire.Verify(HttpStatusCode.Forbidden, ConversationErrorCode.TenantIsolationViolation, run);
 
 var filter = new ConversationListFilterV1(BusinessReference: business);
@@ -223,21 +245,51 @@ var detailPath = $"{route}/{Uri.EscapeDataString(id.Value)}";
 using (var response = await anonymous.GetAsync(detailPath, token))
     Check(response.StatusCode == HttpStatusCode.Unauthorized, "unauthenticated detail");
 var json = JsonSerializerOptions.Web;
-async Task Hidden(HttpClient transport, string tenantHeader, string principalHeader, string path, HttpStatusCode status, JsonNode? expected)
+async Task HiddenHeaders(HttpClient transport, IEnumerable<string> tenantHeaders, IEnumerable<string> principalHeaders, string path, HttpStatusCode status, JsonNode? expected)
 {
     using var request = new HttpRequestMessage(HttpMethod.Get, path);
-    request.Headers.Add("X-Tenant-Id", tenantHeader);
-    request.Headers.Add("X-Caller-Principal-Id", principalHeader);
+    foreach (var tenantHeader in tenantHeaders) request.Headers.Add("X-Tenant-Id", tenantHeader);
+    foreach (var principalHeader in principalHeaders) request.Headers.Add("X-Caller-Principal-Id", principalHeader);
     using var response = await transport.SendAsync(request, token);
     var body = await response.Content.ReadAsStringAsync(token);
     Check(response.StatusCode == status && JsonNode.DeepEquals(JsonNode.Parse(body), expected), "exact hidden response");
 }
+Task Hidden(HttpClient transport, string tenantHeader, string principalHeader, string path, HttpStatusCode status, JsonNode? expected)
+    => HiddenHeaders(transport, [tenantHeader], [principalHeader], path, status, expected);
 var hiddenDetail = JsonSerializer.SerializeToNode(ConversationDetailResult.Hidden(SchemaVersion.Current), json);
 var hiddenList = JsonSerializer.SerializeToNode(ConversationListResult.Hidden(SchemaVersion.Current), json);
+using (var omittedDetailResponse = await http.GetAsync(detailPath, token))
+{
+    Check(omittedDetailResponse.StatusCode == HttpStatusCode.OK, "omitted scope headers detail status");
+    var omittedDetail = JsonSerializer.Deserialize<ConversationDetailResult>(
+        await omittedDetailResponse.Content.ReadAsStringAsync(token), json);
+    Check(omittedDetail?.Details is { } projected && projected.TenantId == tenant && projected.ConversationId == id,
+        "omitted scope headers detail body");
+}
+var filteredListPath = $"{route}?businessSystem={Uri.EscapeDataString(business.System)}&businessValue={Uri.EscapeDataString(business.Value)}";
+using (var omittedListResponse = await http.GetAsync(filteredListPath, token))
+{
+    Check(omittedListResponse.StatusCode == HttpStatusCode.OK, "omitted scope headers list status");
+    var omittedList = JsonSerializer.Deserialize<ConversationListResult>(
+        await omittedListResponse.Content.ReadAsStringAsync(token), json);
+    Check(omittedList?.Conversations.Any(row => row.ConversationId == id && row.TenantId == tenant) == true,
+        "omitted scope headers list body");
+}
 foreach (var (transport, scope, caller) in new[] { (http, tenant.Value, otherSubject), (foreignHttp, tenant.Value, otherSubject) })
 {
     await Hidden(transport, scope, caller, detailPath, HttpStatusCode.NotFound, hiddenDetail);
     await Hidden(transport, scope, caller, route, HttpStatusCode.OK, hiddenList);
+}
+foreach (var (tenantHeaders, principalHeaders) in new (string[], string[])[]
+{
+    ([tenant.Value, tenant.Value], [subject]),
+    ([tenant.Value, otherTenant.Value], [subject]),
+    ([tenant.Value], [subject, subject]),
+    ([tenant.Value], [subject, otherSubject]),
+})
+{
+    await HiddenHeaders(http, tenantHeaders, principalHeaders, detailPath, HttpStatusCode.NotFound, hiddenDetail);
+    await HiddenHeaders(http, tenantHeaders, principalHeaders, route, HttpStatusCode.OK, hiddenList);
 }
 await Hidden(foreignHttp, otherTenant.Value, otherSubject, detailPath, HttpStatusCode.NotFound, hiddenDetail);
 var foreignList = Success(await new ConversationClient(foreignHttp).ListConversationsAsync(List(otherTenant, otherSubject), token), "other tenant list");

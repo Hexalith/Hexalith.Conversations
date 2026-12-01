@@ -11,8 +11,7 @@ internal static class PilotQueries
 {
     internal static async Task<IResult> DetailAsync(string conversationId, HttpContext context, IEventStoreGatewayClient gateway, CancellationToken token)
     {
-        if (!ConversationReadApi.TryGetTenantCaller(context, out var tenant, out var subject, out _)
-            || !ConversationReadApi.ScopeHeadersMatch(context, tenant!, subject!))
+        if (!ConversationReadApi.TryGetTenantCaller(context, out var tenant, out _, out _))
             return ConversationReadApi.HiddenDetail();
         try
         {
@@ -48,8 +47,7 @@ internal static class PilotQueries
 
     internal static async Task<IResult> ListAsync(HttpContext context, IEventStoreGatewayClient gateway, CancellationToken token)
     {
-        if (!ConversationReadApi.TryGetTenantCaller(context, out var tenant, out var subject, out _)
-            || !ConversationReadApi.ScopeHeadersMatch(context, tenant!, subject!))
+        if (!ConversationReadApi.TryGetTenantCaller(context, out var tenant, out _, out _))
             return ConversationReadApi.HiddenList();
         ConversationListFilterV1 filter;
         ConversationPageRequest page;

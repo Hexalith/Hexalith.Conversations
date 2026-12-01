@@ -773,6 +773,261 @@ public sealed class ConversationReadApiTest
         store.ListReads.ShouldBe(1);
     }
 
+    public static IEnumerable<object[]> AllReadRoutesScopeHeaderCases()
+    {
+        string[] routes = ["detail", "citation", "temporal", "audit", "list"];
+        string[] headerScenarios =
+        [
+            "omitted",
+            "matching",
+            "matching-tenant-only",
+            "matching-caller-only",
+            "mismatched-tenant",
+            "mismatched-caller",
+            "mismatched-tenant-only",
+            "mismatched-caller-only",
+            "empty-tenant",
+            "whitespace-caller",
+            "case-mismatched-tenant",
+            "case-mismatched-caller",
+            "comma-joined-tenant",
+            "comma-joined-caller",
+            "repeated-identical-tenant",
+            "repeated-differing-tenant",
+            "repeated-identical-caller",
+            "repeated-differing-caller",
+        ];
+
+        foreach (string route in routes)
+        {
+            foreach (string scenario in headerScenarios)
+            {
+                yield return [route, scenario];
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllReadRoutesScopeHeaderCases))]
+    public async Task AllReadRoutesShouldEnforceOptionalScopeHeadersConsistentlyBeforeReading(
+        string route,
+        string scenario)
+    {
+        FakeTenantAccessService access = AllowedAccess();
+        FakeProjectionReadStore store = new()
+        {
+            Models = route == "audit"
+                ? ProjectedModelsWithAuditRecord(Tenant, Conversation)
+                : ProjectedModels(Tenant, Conversation),
+            Summaries = [Summary(Tenant, Conversation, Business, Project, Folder, Participant)],
+        };
+        using WebApplication app = BuildApp(access, store);
+
+        Dictionary<string, StringValues>? headers = BuildScopeHeaderScenario(scenario);
+        bool allowed = scenario is "omitted" or "matching" or "matching-tenant-only" or "matching-caller-only";
+
+        (string routePattern, IReadOnlyDictionary<string, object?>? routeValues, string? queryString) = route switch
+        {
+            "detail" => (
+                "/api/v1/conversations/{conversationId}",
+                new Dictionary<string, object?> { ["conversationId"] = Conversation.Value },
+                null),
+            "citation" => (
+                "/api/v1/conversations/{conversationId}/citations/{evidenceEntryId}",
+                new Dictionary<string, object?>
+                {
+                    ["conversationId"] = Conversation.Value,
+                    ["evidenceEntryId"] = "message:message-001",
+                },
+                null),
+            "temporal" => (
+                "/api/v1/conversations/{conversationId}/temporal",
+                new Dictionary<string, object?> { ["conversationId"] = Conversation.Value },
+                "?cursor=temporal:v1:pos:0000000001:projection:1"),
+            "audit" => (
+                "/api/v1/conversations/{conversationId}/audit-records/{auditEvidenceHandle}",
+                new Dictionary<string, object?>
+                {
+                    ["conversationId"] = Conversation.Value,
+                    ["auditEvidenceHandle"] = "audit-evidence-001",
+                },
+                null),
+            "list" => (
+                "/api/v1/conversations/",
+                null,
+                null),
+            _ => throw new ArgumentOutOfRangeException(nameof(route)),
+        };
+
+        ApiResponse response = await InvokeAsync(
+            app,
+            routePattern,
+            routeValues: routeValues,
+            queryString: queryString,
+            user: AuthenticatedUser(),
+            headers: headers);
+
+        if (allowed)
+        {
+            access.Calls.ShouldBeGreaterThan(0);
+            if (route == "list")
+            {
+                response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+                store.ListReads.ShouldBe(1);
+                var list = JsonSerializer.Deserialize<ConversationListResult>(response.Body, JsonSerializerOptions.Web).ShouldNotBeNull();
+                list.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(Conversation);
+            }
+            else if (route == "temporal")
+            {
+                response.StatusCode.ShouldBe(StatusCodes.Status503ServiceUnavailable);
+                store.DetailReads.ShouldBe(1);
+            }
+            else
+            {
+                response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+                store.DetailReads.ShouldBe(1);
+            }
+
+            return;
+        }
+
+        access.Calls.ShouldBe(0);
+        store.DetailReads.ShouldBe(0);
+        store.ListReads.ShouldBe(0);
+        response.Body.ShouldNotContain(Tenant.Value, Case.Insensitive);
+        response.Body.ShouldNotContain(OtherTenant.Value, Case.Insensitive);
+        response.Body.ShouldNotContain(Conversation.Value, Case.Insensitive);
+        response.Body.ShouldNotContain("Case 123", Case.Insensitive);
+        response.Body.ShouldNotContain("Hello from the adopter.", Case.Insensitive);
+        response.Body.ShouldNotContain("audit-evidence-001", Case.Insensitive);
+        response.Body.ShouldNotContain("retention-policy-standard", Case.Insensitive);
+        response.Body.ShouldNotContain("message-001", Case.Insensitive);
+
+        switch (route)
+        {
+            case "detail":
+                response.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+                JsonSerializer.Deserialize<ConversationDetailResult>(response.Body, JsonSerializerOptions.Web)
+                    .ShouldBe(ConversationDetailResult.Hidden(SchemaVersion.Current));
+                break;
+            case "citation":
+                response.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+                JsonSerializer.Deserialize<ConversationCitationResult>(response.Body, JsonSerializerOptions.Web)
+                    .ShouldBe(ConversationCitationResult.Hidden(SchemaVersion.Current));
+                break;
+            case "temporal":
+                response.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+                JsonSerializer.Deserialize<ConversationTemporalDetailResult>(response.Body, JsonSerializerOptions.Web)
+                    .ShouldBe(ConversationTemporalDetailResult.Hidden(SchemaVersion.Current));
+                break;
+            case "audit":
+                response.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+                JsonSerializer.Deserialize<ConversationAuditRecordResult>(response.Body, JsonSerializerOptions.Web)
+                    .ShouldBe(ConversationAuditRecordResult.Hidden(SchemaVersion.Current));
+                break;
+            case "list":
+                response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+                ConversationListResult hiddenList = JsonSerializer.Deserialize<ConversationListResult>(response.Body, JsonSerializerOptions.Web)
+                    .ShouldNotBeNull();
+                ConversationListResult expectedHidden = ConversationListResult.Hidden(SchemaVersion.Current);
+                hiddenList.SchemaVersion.ShouldBe(expectedHidden.SchemaVersion);
+                hiddenList.FreshnessState.ShouldBe(expectedHidden.FreshnessState);
+                hiddenList.ReasonCode.ShouldBe(expectedHidden.ReasonCode);
+                hiddenList.Conversations.ShouldBeEmpty();
+                hiddenList.Page.ShouldBe(expectedHidden.Page);
+                hiddenList.SafeNextAction.ShouldBe(expectedHidden.SafeNextAction);
+                break;
+        }
+    }
+
+    private static Dictionary<string, StringValues>? BuildScopeHeaderScenario(string scenario)
+        => scenario switch
+        {
+            "omitted" => null,
+            "matching" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "matching-tenant-only" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+            },
+            "matching-caller-only" => new Dictionary<string, StringValues>
+            {
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "mismatched-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = OtherTenant.Value,
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "mismatched-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = "caller-other",
+            },
+            "mismatched-tenant-only" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = OtherTenant.Value,
+            },
+            "mismatched-caller-only" => new Dictionary<string, StringValues>
+            {
+                ["X-Caller-Principal-Id"] = "caller-other",
+            },
+            "empty-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = string.Empty,
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "whitespace-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = "   ",
+            },
+            "case-mismatched-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value.ToUpperInvariant(),
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "case-mismatched-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = "CALLER-001",
+            },
+            "comma-joined-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = $"{Tenant.Value}, {Tenant.Value}",
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "comma-joined-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = "caller-001, caller-001",
+            },
+            "repeated-identical-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = new StringValues([Tenant.Value, Tenant.Value]),
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "repeated-differing-tenant" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = new StringValues([Tenant.Value, OtherTenant.Value]),
+                ["X-Caller-Principal-Id"] = "caller-001",
+            },
+            "repeated-identical-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = new StringValues(["caller-001", "caller-001"]),
+            },
+            "repeated-differing-caller" => new Dictionary<string, StringValues>
+            {
+                ["X-Tenant-Id"] = Tenant.Value,
+                ["X-Caller-Principal-Id"] = new StringValues(["caller-001", "caller-other"]),
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
+        };
+
     private static WebApplication BuildApp(IConversationTenantAccessService access, IConversationProjectionReadStore store)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
