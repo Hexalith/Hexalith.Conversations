@@ -280,6 +280,8 @@ foreach (var (transport, scope, caller) in new[] { (http, tenant.Value, otherSub
     await Hidden(transport, scope, caller, detailPath, HttpStatusCode.NotFound, hiddenDetail);
     await Hidden(transport, scope, caller, route, HttpStatusCode.OK, hiddenList);
 }
+// Over HTTP/1.1, HttpClient folds multiple Headers.Add values into a single comma-joined field;
+// true multi-field header repetition (StringValues.Count > 1) is verified in-process by Server.Tests.
 foreach (var (tenantHeaders, principalHeaders) in new (string[], string[])[]
 {
     ([tenant.Value, tenant.Value], [subject]),

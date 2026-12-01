@@ -76,7 +76,12 @@ public sealed class ConversationClient : IConversationClient
             request,
             metadata.CorrelationId,
             cancellationToken,
-            (body, status) => ReadCommandResult<ConversationCreatedResult>(body, status, ConversationCommandType.CreateConversationCommand));
+            (body, status) => ReadCommandResult<ConversationCreatedResult>(
+                body,
+                status,
+                ConversationCommandType.CreateConversationCommand,
+                metadata,
+                expectedConversationId: null));
     }
 
     /// <inheritdoc />
@@ -99,7 +104,12 @@ public sealed class ConversationClient : IConversationClient
             request,
             metadata.CorrelationId,
             cancellationToken,
-            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(body, status, ConversationCommandType.AppendMessageCommand));
+            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(
+                body,
+                status,
+                ConversationCommandType.AppendMessageCommand,
+                metadata,
+                command.ConversationId));
     }
 
     /// <inheritdoc />
@@ -122,7 +132,12 @@ public sealed class ConversationClient : IConversationClient
             request,
             metadata.CorrelationId,
             cancellationToken,
-            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(body, status, ConversationCommandType.ReassignConversationProjectCommand));
+            (body, status) => ReadCommandResult<ConversationCommandAcceptedResult>(
+                body,
+                status,
+                ConversationCommandType.ReassignConversationProjectCommand,
+                metadata,
+                command.ConversationId));
     }
 
     /// <inheritdoc />
@@ -302,7 +317,9 @@ public sealed class ConversationClient : IConversationClient
     private static (T? Value, bool MatchedShape, bool BoundedRejected) ReadCommandResult<T>(
         JsonElement body,
         HttpStatusCode statusCode,
-        ConversationCommandType expectedCommandType)
+        ConversationCommandType expectedCommandType,
+        ConversationCommandMetadata metadata,
+        ConversationId? expectedConversationId)
         where T : class
     {
         if (HasDuplicateProperties(body))
@@ -334,9 +351,14 @@ public sealed class ConversationClient : IConversationClient
             && result switch
             {
                 ConversationCreatedResult created => created.SchemaVersion == SchemaVersion.Current
-                    && created.CommandType == expectedCommandType,
+                    && created.CommandType == expectedCommandType
+                    && created.TenantId == metadata.TenantId
+                    && string.Equals(created.IdempotencyKey, metadata.IdempotencyKey, StringComparison.Ordinal),
                 ConversationCommandAcceptedResult accepted => accepted.SchemaVersion == SchemaVersion.Current
-                    && accepted.CommandType == expectedCommandType,
+                    && accepted.CommandType == expectedCommandType
+                    && accepted.TenantId == metadata.TenantId
+                    && (expectedConversationId is null || accepted.ConversationId == expectedConversationId)
+                    && string.Equals(accepted.IdempotencyKey, metadata.IdempotencyKey, StringComparison.Ordinal),
                 _ => false,
             };
         return valid ? (result, true, false) : (null, true, false);

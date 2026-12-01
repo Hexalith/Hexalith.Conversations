@@ -496,6 +496,65 @@ public sealed class PilotApiTests
         }
     }
 
+    public static IEnumerable<object[]> PilotCommandScopeHeaderCases()
+    {
+        foreach (string route in new[] { "create", "append" })
+        {
+            foreach (object[] readCase in PilotReadScopeHeaderCases())
+            {
+                if ((string)readCase[0] == "detail")
+                {
+                    yield return [route, readCase[1]];
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PilotCommandScopeHeaderCases))]
+    public async Task PilotCommandsShouldEnforceOptionalScopeHeadersBeforeGatewayDispatch(string route, string scenario)
+    {
+        var gateway = Substitute.For<IEventStoreGatewayClient>();
+        SubmitCommandRequest? sent = null;
+        gateway.SubmitCommandAsync(Arg.Do<SubmitCommandRequest>(r => sent = r), Arg.Any<CancellationToken>())
+            .Returns(new SubmitCommandResponse("correlation", MessageId: "receipt-scope"));
+        gateway.GetCommandStatusAsync("receipt-scope", Arg.Any<CancellationToken>())
+            .Returns(_ => new CommandStatusQueryResponse("correlation", nameof(CommandStatus.Completed), (int)CommandStatus.Completed, MessageId: "receipt-scope")
+            {
+                Domain = sent!.Domain,
+                AggregateId = sent.AggregateId,
+                TenantId = sent.Tenant,
+            });
+
+        IResult response;
+        if (route == "create")
+        {
+            var command = new CreateConversationCommand(new F().CommandMetadata(F.Human));
+            var context = Caller(command);
+            ApplyScopeHeaders(context, scenario);
+            response = await PilotCommands.CreateAsync(context, gateway, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            var command = new AppendMessageCommand(new F().CommandMetadata(F.Human), F.Conversation, new("message-scope"), F.Human, "message");
+            var context = Caller(command);
+            ApplyScopeHeaders(context, scenario);
+            response = await PilotCommands.AppendAsync(F.Conversation.Value, context, gateway, TestContext.Current.CancellationToken);
+        }
+
+        bool allowed = scenario is "omitted" or "matching" or "matching-tenant-only" or "matching-caller-only";
+        if (allowed)
+        {
+            Status(response).ShouldBe(route == "create" ? 201 : 202);
+            gateway.ReceivedCalls().ShouldNotBeEmpty();
+            return;
+        }
+
+        Status(response).ShouldBe(403);
+        Body<ConversationErrorResult>(response).Errors.ShouldHaveSingleItem().Code.ShouldBe(ConversationErrorCode.TenantContextMismatch);
+        gateway.ReceivedCalls().ShouldBeEmpty();
+    }
+
     private static void ApplyScopeHeaders(DefaultHttpContext context, string scenario)
     {
         switch (scenario)

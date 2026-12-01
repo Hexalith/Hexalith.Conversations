@@ -68,6 +68,41 @@ context:
 - Given any v1 client call over a forward-only transport, when responses are decoded, then public `Contracts`/`Client` API snapshots and the 8-file client inventory remain unchanged and all I/O matrix contracts hold.
 - Given a full package-mapped Release build (`Hexalith.Conversations.slnx`), all 11 maintained `.NET` test projects (including `AppHost` boundary), `uv run --frozen pytest`, `tests/packaged-client-journey` unit tests, `validate-built-packages.py`, and `references/Hexalith.Builds/check.py`, when executed per `docs/runbooks/current-change-validation.md`, then every check passes with zero warnings, errors, failures, or skips.
 
+### Review Findings
+
+Code review 2026-12-01 of `9b1f4fc6..49549aad`. Layers: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor (none failed).
+
+- [x] [Review][Patch] Bind 2xx command receipts to the request scope (`TenantId`, `IdempotencyKey`, and `ConversationId` on append/reassign; exclude `CorrelationId` to preserve idempotent replay semantics) — resolved from decision [src/Hexalith.Conversations.Client/ConversationClient.cs:301] (blind-hunter+edge-case-hunter, medium)
+- [x] [Review][Patch] Pin pilot command scope-header enforcement now that `PilotCommands.Validate` relies only on `TryGetTenantCaller` — add a `PilotApiTests` theory reusing `ApplyScopeHeaders` for `CreateAsync`/`AppendAsync` (omitted, matching, mismatched, repeated identical, repeated differing) asserting 403 `tenant_context_mismatch` and zero gateway calls on rejection [tests/Hexalith.Conversations.Server.Tests/Api/PilotApiTests.cs:435] (blind-hunter+verification-gap, medium)
+- [x] [Review][Patch] Pin the `HasDuplicateProperties` guards on command, bounded-detail, list-item and error-item paths — existing duplicate cases duplicate properties already read through `ReadUniqueProperty`, so removing those guards leaves tests green; add case-variant duplicates of non-`ReadUniqueProperty` fields (e.g. command `conversationId`, list item `tenantId`, bounded `readPurpose`, error `clientAction`) [tests/Hexalith.Conversations.Client.Tests/ConversationClientTest.cs:1080] (verification-gap, medium)
+- [x] [Review][Patch] Pin the remaining visible full-detail freshness guards — add `visible-unavailable`, `visible-forbidden` and reason-only-mismatch cases; today only the `FreshnessState` equality guard is exercised (lines 378, 379, 383 unpinned) [tests/Hexalith.Conversations.Client.Tests/ConversationClientTest.cs:1080] (verification-gap, medium)
+- [x] [Review][Patch] Assert the exact `Value` for detail and list success and 503 `Unavailable` cases (matrix: "exact `Value` & `StatusCode`"); detail/list currently check only selected fields [tests/Hexalith.Conversations.Client.Tests/ConversationClientTest.cs:526] (acceptance-auditor, low)
+- [x] [Review][Patch] Label the packaged-journey "repeated header" cases as comma-joined — `HttpClient` folds repeated `Headers.Add` values into one `a, b` field, so the live host sees one mismatched value; true multi-field repeats are proven only in-process [tests/packaged-client-journey/Program.cs:283] (blind-hunter+acceptance-auditor, low)
+- [x] [Review][Defer] Trim volatile qualification pins and undefined terms from the epic context [_bmad-output/implementation-artifacts/epic-9-context.md] — deferred: epic context is a planning artifact outside this story's code; it embeds Platform `v2.14.0`/`3740f949`, EventStore `37b6df55`, candidate `2.2.4-story93.1` and the undefined "denominator-suite manifest membership" (blind-hunter, low)
+
+#### Rejected
+
+- Blind: spec `status: 'done'` / `review_loop_iteration: 0` disagree with sprint `review` — fix edits the spec under review (status is reset by this workflow's transition).
+- Blind: `check.py` / AC2 not proven before push — `false`: CI run 46691153055 (guard, build, unit stages) succeeded on `49549aad`.
+- Acceptance: `check.py` evidence missing for an already-pushed commit — `false`: same CI run 46691153055 succeeded.
+- Blind: packaged-journey typed-error assertions never ran live — `false`: every `VerifyTypedError` category/retryable/action matches its `ConversationErrorCatalog` descriptor; live two-tenant run is a documented post-review boundary.
+- Blind: Code Map says keep `ScopeHeadersMatch` internal; Spec Change Log empty — fix edits the spec under review.
+- Blind: `HumanGatewayBearerHandler` now throws on mismatched scope headers — `false`: all four pilot routes call `TryGetTenantCaller` and return 403/hidden before any gateway dispatch, so the throw is unreachable.
+- Verification (other): same `HumanGatewayBearerHandler` behaviour change — `false`, same refutation.
+- Blind: nested duplicate keys (`details.freshness`, `messages[*]`) not rejected — `low`: validated value is the returned value (no check bypass); recursive guard adds complexity for a shape no Conversations host emits.
+- Edge: same nested duplicate-key claim — `low`, same reason.
+- Blind: 200 list does not check reason/row freshness consistency or page size — `low`: server-bug-only shapes; fix adds guards.
+- Edge: 200 list contradictory `ReasonCode` accepted — `low`, same reason.
+- Edge: list rows exceeding requested `PageSize` accepted — `low`, same reason.
+- Blind: command success accepts any 2xx — `low`: hosts return only 201/202; fix adds a per-operation status guard.
+- Blind: ambiguity tests use an unsafe correlation and only assert `ShouldNotBe` — `low`: the shared `FallbackError` safe-correlation path is pinned by the detail/list non-matching-503 cases.
+- Blind: each body decoded several times — `low`: negligible cost on bounded payloads; restructuring adds complexity.
+- Edge: valid DTO plus empty/invalid `errors` member returns success — `false`: frozen matrix scopes ambiguity to "valid non-empty `errors`"; behaviour conforms.
+- Edge: content-free detail with omitted `details` key now falls back — `false`: hosts serialize with default `Results.Json` options (no `ConfigureHttpJsonOptions`), always emitting `details: null`.
+- Acceptance: spec `done` vs sprint `review` mismatch — fix edits the spec under review.
+- Acceptance: non-2xx malformed content-free bounded detail now uses `FallbackForStatus` — `false`: the Always constraint names visible-detail violations (still `command_validation_failed`); the matrix routes malformed non-2xx to `FallbackForStatus`.
+- Acceptance: `ScopeHeadersMatch` made private against the Code Map — `false`: no behavioural harm; commands still enforce headers through `TryGetTenantCaller`.
+
 ## Implementation Notes
 
 - Refactored `ConversationClient.SendAsync<T>` to read every HTTP response body once as `JsonElement` and validate operation-specific wire shapes, `ConversationErrorResult` items, and mutual ambiguity with private helpers only (preserving frozen CLR snapshots and the 8-file client inventory).

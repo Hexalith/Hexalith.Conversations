@@ -1779,3 +1779,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
   summary: Extend the MSBuild container check to Server and DeletionConformance.
   status: done
   resolution: Commit a7a9fc99 updated both image pins. The follow-up test now evaluates the base registry, repository, framework tag and user for API, Server and DeletionConformance.
+
+## Deferred from: code review of spec-9-4-preserve-typed-client-errors-and-enforce-read-scope-consistently.md (2026-12-01)
+
+- **Trim volatile qualification pins from `epic-9-context.md`.** The 9.4 rewrite embeds Platform `v2.14.0` `3740f949`, EventStore `37b6df55`, candidate `2.2.4-story93.1` and date `2026-12-01` in an epic-level context, replaces the concrete telemetry/conformance-status suite membership with the undefined term "denominator-suite manifest membership", and refers to an "explicit disposition" for deprecated/unsupported boundaries without naming who records it or where.

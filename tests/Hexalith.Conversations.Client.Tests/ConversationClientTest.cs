@@ -577,6 +577,7 @@ public sealed class ConversationClientTest
                     result.IsSuccess.ShouldBeTrue();
                     result.StatusCode.ShouldBe(HttpStatusCode.OK);
                     result.Value.ShouldNotBeNull().Details.ShouldNotBeNull().ConversationId.ShouldBe(Conversation);
+                    JsonSerializer.Serialize(result.Value, JsonOptions).ShouldBe(JsonSerializer.Serialize(expected, JsonOptions));
                     break;
                 }
 
@@ -596,6 +597,7 @@ public sealed class ConversationClientTest
                     result.IsSuccess.ShouldBeTrue();
                     result.StatusCode.ShouldBe(HttpStatusCode.OK);
                     result.Value.ShouldNotBeNull().ReadPurpose.ShouldBe(purpose);
+                    JsonSerializer.Serialize(result.Value, JsonOptions).ShouldBe(JsonSerializer.Serialize(expected, JsonOptions));
                     break;
                 }
 
@@ -608,6 +610,7 @@ public sealed class ConversationClientTest
                     result.StatusCode.ShouldBe(HttpStatusCode.OK);
                     result.Value.ShouldNotBeNull().Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(Conversation);
                     result.Value.Page.ShouldBe(expected.Page);
+                    JsonSerializer.Serialize(result.Value, JsonOptions).ShouldBe(JsonSerializer.Serialize(expected, JsonOptions));
                     break;
                 }
         }
@@ -637,6 +640,7 @@ public sealed class ConversationClientTest
             result.Value.ShouldNotBeNull().FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
             result.Value.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Unavailable);
             result.Value.Conversations.ShouldBeEmpty();
+            JsonSerializer.Serialize(result.Value, JsonOptions).ShouldBe(JsonSerializer.Serialize(unavailable, JsonOptions));
             return;
         }
 
@@ -1072,6 +1076,9 @@ public sealed class ConversationClientTest
     [InlineData("404-rebuilding-wrong-reason", HttpStatusCode.NotFound, "aggregate_not_found")]
     [InlineData("503-unavailable-wrong-reason", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
     [InlineData("visible-mismatched-freshness", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("visible-unavailable", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("visible-forbidden", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("visible-reason-only-mismatch", HttpStatusCode.OK, "command_validation_failed")]
     [InlineData("duplicate-read-purpose", HttpStatusCode.OK, "command_validation_failed")]
     [InlineData("whitespace-lifecycle", HttpStatusCode.OK, "command_validation_failed")]
     [InlineData("null-lifecycle", HttpStatusCode.OK, "command_validation_failed")]
@@ -1109,6 +1116,21 @@ public sealed class ConversationClientTest
                     payload["freshnessState"] = "Stale";
                     payload["reasonCode"] = "stale_threshold_exceeded";
                     break;
+                case "visible-unavailable":
+                    payload["freshnessState"] = "Unavailable";
+                    payload["reasonCode"] = "unavailable";
+                    payload["details"]!.AsObject()["freshness"]!.AsObject()["freshnessState"] = "Unavailable";
+                    payload["details"]!.AsObject()["freshness"]!.AsObject()["reasonCode"] = "unavailable";
+                    break;
+                case "visible-forbidden":
+                    payload["freshnessState"] = "Forbidden";
+                    payload["reasonCode"] = "forbidden";
+                    payload["details"]!.AsObject()["freshness"]!.AsObject()["freshnessState"] = "Forbidden";
+                    payload["details"]!.AsObject()["freshness"]!.AsObject()["reasonCode"] = "forbidden";
+                    break;
+                case "visible-reason-only-mismatch":
+                    payload["reasonCode"] = "stale_threshold_exceeded";
+                    break;
                 case "whitespace-lifecycle":
                     payload["details"]!.AsObject()["lifecycleState"] = "   ";
                     break;
@@ -1136,6 +1158,152 @@ public sealed class ConversationClientTest
         ConversationError actual = result.Error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
         actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
         actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Theory]
+    [InlineData("create", HttpStatusCode.Created, "wrong-tenant")]
+    [InlineData("create", HttpStatusCode.Created, "wrong-idempotency-key")]
+    [InlineData("append", HttpStatusCode.Accepted, "wrong-tenant")]
+    [InlineData("append", HttpStatusCode.Accepted, "wrong-conversation")]
+    [InlineData("append", HttpStatusCode.Accepted, "wrong-idempotency-key")]
+    [InlineData("reassign", HttpStatusCode.Accepted, "wrong-tenant")]
+    [InlineData("reassign", HttpStatusCode.Accepted, "wrong-conversation")]
+    [InlineData("reassign", HttpStatusCode.Accepted, "wrong-idempotency-key")]
+    public async Task CommandReceiptsShouldRejectMismatchedScopeOverNonSeekableStreams(
+        string operation,
+        HttpStatusCode status,
+        string mismatch)
+    {
+        using FakeHttpMessageHandler handler = new();
+        JsonObject payload = BuildValidPayloadNode(operation, status);
+        switch (mismatch)
+        {
+            case "wrong-tenant":
+                payload["tenantId"] = "tenant:tenant-other";
+                break;
+            case "wrong-conversation":
+                payload["conversationId"] = "conv:conversation-other";
+                break;
+            case "wrong-idempotency-key":
+                payload["idempotencyKey"] = "idem-other-999";
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(mismatch));
+        }
+
+        handler.EnqueueNonSeekableString(status, payload.ToJsonString());
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.CommandValidationFailed);
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    [Fact]
+    public async Task CommandReceiptReplayWithOriginalCorrelationIdShouldStillSucceed()
+    {
+        using FakeHttpMessageHandler handler = new();
+        ConversationCommandAcceptedResult replayed = new(
+            SchemaVersion.Current,
+            Tenant,
+            Conversation,
+            ConversationCommandType.AppendMessageCommand,
+            "corr-original-attempt",
+            "idem-append-001",
+            new ReadModelVisibility(ProjectionTrustState.Rebuilding, "Read model is catching up."));
+        handler.EnqueueNonSeekableJson(HttpStatusCode.OK, replayed);
+
+        var result = await CreateClient(handler).AppendMessageAsync(
+            AppendCommand() with { Metadata = Metadata("idem-append-001", correlationId: "corr-retry-attempt") },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.StatusCode.ShouldBe(HttpStatusCode.OK);
+        result.Value.ShouldBe(replayed);
+    }
+
+    [Theory]
+    [InlineData("create", "command-body", HttpStatusCode.Created, "command_validation_failed")]
+    [InlineData("create", "command-visibility", HttpStatusCode.Created, "command_validation_failed")]
+    [InlineData("detail-full", "full-detail-details", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("detail-native", "bounded-detail-body", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("detail-native", "bounded-detail-details", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "list-body", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "list-page", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("list", "list-item", HttpStatusCode.OK, "command_validation_failed")]
+    [InlineData("append", "error-body", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    [InlineData("append", "error-item", HttpStatusCode.ServiceUnavailable, "idempotency_outcome_unknown")]
+    public async Task ReadersShouldRejectDuplicateCaseVariantKeysAcrossAllPaths(
+        string operation,
+        string duplicateTarget,
+        HttpStatusCode status,
+        string expectedCode)
+    {
+        using FakeHttpMessageHandler handler = new();
+        string body = duplicateTarget switch
+        {
+            "command-body" => InjectDuplicateProperty(
+                BuildValidPayloadNode("create", HttpStatusCode.Created).ToJsonString(),
+                "\"conversationId\":\"conv:conversation-001\"",
+                "\"conversationId\":\"conv:conversation-001\",\"ConversationId\":\"conv:conversation-other\""),
+            "command-visibility" => InjectDuplicateProperty(
+                BuildValidPayloadNode("create", HttpStatusCode.Created).ToJsonString(),
+                "\"guidance\":\"Read model is catching up.\"",
+                "\"guidance\":\"Read model is catching up.\",\"Guidance\":\"Other\""),
+            "full-detail-details" => InjectDuplicateProperty(
+                BuildValidPayloadNode("detail-full", HttpStatusCode.OK).ToJsonString(),
+                "\"lifecycleState\":\"Open\"",
+                "\"lifecycleState\":\"Open\",\"LifecycleState\":\"Closed\""),
+            "bounded-detail-body" => InjectDuplicateProperty(
+                BuildValidPayloadNode("detail-native", HttpStatusCode.OK).ToJsonString(),
+                "\"readPurpose\":\"native-project-membership\"",
+                "\"readPurpose\":\"native-project-membership\",\"ReadPurpose\":\"native-project-membership\""),
+            "bounded-detail-details" => InjectDuplicateProperty(
+                BuildValidPayloadNode("detail-native", HttpStatusCode.OK).ToJsonString(),
+                "\"lifecycleState\":\"Open\"",
+                "\"lifecycleState\":\"Open\",\"LifecycleState\":\"Closed\""),
+            "list-body" => InjectDuplicateProperty(
+                BuildValidPayloadNode("list", HttpStatusCode.OK).ToJsonString(),
+                "\"safeNextAction\":",
+                "\"SafeNextAction\":\"Other\",\"safeNextAction\":"),
+            "list-page" => InjectDuplicateProperty(
+                BuildValidPayloadNode("list", HttpStatusCode.OK).ToJsonString(),
+                "\"returnedCount\":1",
+                "\"returnedCount\":1,\"continuationCursor\":null,\"ContinuationCursor\":\"cursor-other\""),
+            "list-item" => InjectDuplicateProperty(
+                BuildValidPayloadNode("list", HttpStatusCode.OK).ToJsonString(),
+                "\"tenantId\":\"tenant:tenant-001\"",
+                "\"tenantId\":\"tenant:tenant-001\",\"TenantId\":\"tenant:tenant-other\""),
+            "error-body" => """{"trace":"a","Trace":"b","errors":[{"schemaVersion":1,"code":"participant_validation_unavailable","category":"validation","isRetryable":true,"clientAction":"retry_later","safeMessage":"Retry.","correlationId":"wire-corr"}]}""",
+            "error-item" => """{"errors":[{"schemaVersion":1,"code":"participant_validation_unavailable","category":"validation","isRetryable":true,"clientAction":"retry_later","ClientAction":"check_access","safeMessage":"Retry.","correlationId":"wire-corr"}]}""",
+            _ => throw new ArgumentOutOfRangeException(nameof(duplicateTarget)),
+        };
+
+        handler.EnqueueNonSeekableString(status, body);
+
+        (bool isSuccess, HttpStatusCode? actualStatus, ConversationErrorResult? error) = await InvokeOperationAsync(
+            CreateClient(handler),
+            operation,
+            correlationId: "corr-safe-123");
+
+        isSuccess.ShouldBeFalse();
+        actualStatus.ShouldBe(status);
+        ConversationError actual = error.ShouldNotBeNull().Errors.ShouldHaveSingleItem();
+        actual.Code.ShouldBe(ConversationErrorCode.Parse(expectedCode));
+        actual.CorrelationId.ShouldBe("corr-safe-123");
+    }
+
+    private static string InjectDuplicateProperty(string json, string marker, string replacement)
+    {
+        int index = json.IndexOf(marker, StringComparison.Ordinal);
+        index.ShouldBeGreaterThanOrEqualTo(0);
+        return string.Concat(json.AsSpan(0, index), replacement, json.AsSpan(index + marker.Length));
     }
 
     [Theory]
