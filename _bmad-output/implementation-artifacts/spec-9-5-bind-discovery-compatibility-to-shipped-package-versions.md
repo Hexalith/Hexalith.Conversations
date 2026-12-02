@@ -2,7 +2,7 @@
 title: 'Bind discovery compatibility to shipped package versions'
 type: 'feature'
 created: '2026-12-01'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'f3d0f6cf5df12ff4b66c00d0a8be0f5b5bbb0177'
 review_loop_iteration: 1
@@ -120,6 +120,8 @@ context:
 - Reopened review verification (2026-12-02) covered all nine patches. The isolated Debug source pack stamped its DLL and project-reference versions at `2.3.0`. The unfiltered package-mapped Release suite passed 3,674 tests across 11 projects with zero skips, including the live AppHost case. All 12 isolated discovery cases across eight package versions, 33 tooling tests, 12 packaged-client journey tests, five package/symbol pairs and the shared Builds check passed. The Release build had zero warnings and errors. The shared check used a disposable commit containing the final source-only version probe. Mapping used the CI-pinned Builds CLI 6.12.4. The manifest CLI 6.12.1 returned `HXW009`. Focused source-mode Server diagnostics passed 41 tests. The full source-mode Contracts test build remained blocked by `NU1903` for `System.Security.Cryptography.Pkcs` 8.0.1 in the Builds Tooling dependency graph.
 
 - Approved binary-compatibility verification (2026-12-02). NuGet.org Client 2.1.0 completed a v1 create through the public SDK with candidate Contracts 2.3.0 and returned the expected typed result. All 13 clean installs across eight versions passed. Published Clients 2.1.0 and 2.3.0 also resolved the create signature against candidate Contracts 2.4.0.0. The Release build had zero warnings or errors. All 3,674 native tests, 34 tooling tests, 12 packaged-client journey tests, standard no-build package qualification and the shared Builds check passed. The source pack retained the independent Commons dependency version. The default source Contracts test restore still reports NU1903 for System.Security.Cryptography.Pkcs 8.0.1. An additional isolated run with the catalog’s 11.0.0 dependency and auditing enabled passed 93 focused source tests.
+
+Final review verification used a Release build stamped 2.4.0. All 3,675 tests across 11 projects passed with zero skips, including both frozen snapshot readers. All five package/symbol pairs passed standard no-build qualification. The published Client 2.1.0 sent the expected v1 JSON and received a typed result from the isolated transport with the actual candidate Contracts 2.4.0 package. The independent discovery matrix passed 13 clean installs across eight versions. All 35 tooling tests and 12 packaged-client journey tests passed. The Debug source checks passed 41 Server tests, 93 Contracts tests with the audited catalog dependency described above, and the source inventory collision case.
 
 ## Spec Change Log
 
