@@ -30,7 +30,7 @@ builder.AddEventStoreDomainService(
 // can resolve the ConversationQueryHandler, its tenant-access gate, and the protected list-cursor codec
 // (IQueryCursorCodec, Data Protection backed) the /query dispatch path constructs. The SDK assembly scan
 // discovers the adapter type itself; this registers its dependency graph.
-builder.Services.AddConversationTenantAccess(builder.Configuration);
+builder.Services.AddConversationTenantAccess(builder.Configuration, builder.Environment);
 builder.Services.AddScoped<ConversationPilotWriteAdmission>();
 builder.Services.AddConversationQueries(builder.Configuration);
 
@@ -40,7 +40,7 @@ builder.Services.AddConversationQueries(builder.Configuration);
 bool deletionRuntimeEnabled = builder.Configuration.GetValue<bool>(ConversationDeletionRuntimeOptions.EnabledKey);
 if (deletionRuntimeEnabled)
 {
-    builder.Services.AddConversationDeletionRuntimeHost(builder.Configuration);
+    builder.Services.AddConversationDeletionRuntimeHost(builder.Configuration, builder.Environment);
 }
 
 builder.Services.AddSingleton(new LegacyProjectionCatalogRegistration(

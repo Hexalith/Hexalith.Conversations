@@ -4,8 +4,10 @@
     <IsPublishable>true</IsPublishable>
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
+    <HexalithPublishContainer>true</HexalithPublishContainer>
     <ContainerRepository>conversations-api</ContainerRepository>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-alpine</ContainerBaseImage>
+    <ContainerRuntimeIdentifiers Condition="'$(ContainerRuntimeIdentifiers)' == ''">linux-musl-x64;linux-musl-arm64</ContainerRuntimeIdentifiers>
     <ContainerUser>app</ContainerUser>
   </PropertyGroup>
   <ItemGroup>

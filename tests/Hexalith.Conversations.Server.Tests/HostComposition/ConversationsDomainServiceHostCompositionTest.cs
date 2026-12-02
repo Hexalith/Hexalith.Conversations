@@ -179,10 +179,10 @@ public sealed class ConversationsDomainServiceHostCompositionTest
         string[] expected =
         [
             "builder.AddEventStoreDomainService(",
-            "builder.Services.AddConversationTenantAccess(builder.Configuration);",
+            "builder.Services.AddConversationTenantAccess(builder.Configuration, builder.Environment);",
             "builder.Services.AddScoped<ConversationPilotWriteAdmission>();",
             "builder.Services.AddConversationQueries(builder.Configuration);",
-            "builder.Services.AddConversationDeletionRuntimeHost(builder.Configuration);",
+            "builder.Services.AddConversationDeletionRuntimeHost(builder.Configuration, builder.Environment);",
             "builder.Services.AddSingleton(new LegacyProjectionCatalogRegistration(",
             "builder.Services.AddEventStoreDevelopmentDomainCatalog(builder.Configuration,",
             "app.Use(async (context, next) =>",

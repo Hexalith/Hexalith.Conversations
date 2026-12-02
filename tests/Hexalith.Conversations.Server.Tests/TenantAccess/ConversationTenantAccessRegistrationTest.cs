@@ -6,6 +6,7 @@
 using System.Text.Json;
 
 using Hexalith.Commons.UniqueIds;
+using Hexalith.Conversations.Server.Agents;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.TenantAccess;
 using Hexalith.EventStore.Client.Gateway;
@@ -20,6 +21,8 @@ using Hexalith.Tenants.Client.Projections;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace Hexalith.Conversations.Server.Tests.TenantAccess;
@@ -170,6 +173,91 @@ public sealed class ConversationTenantAccessRegistrationTest
         services.Single(static descriptor => descriptor.ServiceType == typeof(ConversationEventStoreGatewayRegistration))
             .ImplementationInstance.ShouldBeOfType<ConversationEventStoreGatewayRegistration>().BaseAddress.ShouldBe(new Uri(origin));
         services.Count(static descriptor => descriptor.ServiceType == typeof(IEventStoreGatewayClient)).ShouldBe(1);
+    }
+
+    /// <summary>Aspire's container-to-host HTTP alias is accepted only in Development.</summary>
+    /// <param name="origin">The Aspire Development gateway origin.</param>
+    [Theory]
+    [InlineData("http://aspire.dev.internal:5000")]
+    [InlineData("http://aspire.dev.internal:5000/")]
+    [InlineData("http://ASPIRE.DEV.INTERNAL:5000")]
+    public void AspireDevelopmentGatewayOriginIsAcceptedInDevelopment(string origin)
+    {
+        ServiceCollection services = new();
+        services.AddLogging();
+
+        services.AddConversationTenantAccess(
+            EnrolledConfiguration(ConversationTenantAccessServiceCollectionExtensions.GatewayBaseAddressKey, origin),
+            new StubHostEnvironment(Environments.Development));
+
+        services.Single(static descriptor => descriptor.ServiceType == typeof(ConversationEventStoreGatewayRegistration))
+            .ImplementationInstance.ShouldBeOfType<ConversationEventStoreGatewayRegistration>().BaseAddress.ShouldBe(new Uri(origin));
+        services.Count(static descriptor => descriptor.ServiceType == typeof(IEventStoreGatewayClient)).ShouldBe(1);
+    }
+
+    /// <summary>Aspire's container-to-host HTTP alias is refused outside Development and when no environment is provided.</summary>
+    /// <param name="environmentName">The non-Development environment name, or null when omitted.</param>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public void AspireDevelopmentGatewayOriginIsRefusedOutsideDevelopment(string? environmentName)
+    {
+        ServiceCollection services = new();
+        IHostEnvironment? environment = environmentName is null ? null : new StubHostEnvironment(environmentName);
+
+        Should.Throw<InvalidOperationException>(() => services.AddConversationTenantAccess(
+            EnrolledConfiguration(ConversationTenantAccessServiceCollectionExtensions.GatewayBaseAddressKey, "http://aspire.dev.internal:5000"),
+            environment))
+            .Message.ShouldContain(ConversationTenantAccessServiceCollectionExtensions.GatewayBaseAddressKey);
+    }
+
+    /// <summary>Non-exact Aspire host names, credentials, paths, queries, and fragments stay refused even in Development.</summary>
+    /// <param name="origin">The rejected origin.</param>
+    [Theory]
+    [InlineData("http://aspire.dev.internal.example:5000/")]
+    [InlineData("http://sub.aspire.dev.internal:5000/")]
+    [InlineData("http://user@aspire.dev.internal:5000/")]
+    [InlineData("http://aspire.dev.internal:5000/api/")]
+    [InlineData("http://aspire.dev.internal:5000/?x=1")]
+    [InlineData("http://aspire.dev.internal:5000/#frag")]
+    public void InvalidAspireDevelopmentGatewayOriginsStayRefusedInDevelopment(string origin)
+    {
+        ServiceCollection services = new();
+
+        Should.Throw<InvalidOperationException>(() => services.AddConversationTenantAccess(
+            EnrolledConfiguration(ConversationTenantAccessServiceCollectionExtensions.GatewayBaseAddressKey, origin),
+            new StubHostEnvironment(Environments.Development)))
+            .Message.ShouldContain(ConversationTenantAccessServiceCollectionExtensions.GatewayBaseAddressKey);
+    }
+
+    /// <summary>Dapr sidecar resolution accepts Aspire's container-to-host HTTP alias only in Development.</summary>
+    [Fact]
+    public void AspireDevelopmentSidecarEndpointIsAcceptedOnlyInDevelopment()
+    {
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["DAPR_HTTP_ENDPOINT"] = "http://aspire.dev.internal:3500",
+            })
+            .Build();
+
+        ConformanceConversationDeletionReceiver.TryResolveSidecar(configuration, out Uri? nonDev, allowAspireDevelopmentHost: false).ShouldBeFalse();
+        nonDev.ShouldBeNull();
+
+        ConformanceConversationDeletionReceiver.TryResolveSidecar(configuration, out Uri? dev, allowAspireDevelopmentHost: true).ShouldBeTrue();
+        dev.ShouldBe(new Uri("http://aspire.dev.internal:3500"));
+    }
+
+    private sealed class StubHostEnvironment(string environmentName) : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = environmentName;
+
+        public string ApplicationName { get; set; } = "Hexalith.Conversations.Server.Tests";
+
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 
     /// <summary>A host-supplied client is kept and still recorded, so a later composition never adds a second one.</summary>

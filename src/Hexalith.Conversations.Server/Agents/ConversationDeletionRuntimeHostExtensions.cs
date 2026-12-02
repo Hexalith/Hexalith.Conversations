@@ -42,6 +42,18 @@ public static class ConversationDeletionRuntimeHostExtensions
     /// <returns>The registrations.</returns>
     /// <exception cref="InvalidOperationException">The configuration is incomplete, or a mandatory provider is missing.</exception>
     public static IServiceCollection AddConversationDeletionRuntimeHost(this IServiceCollection services, IConfiguration configuration)
+        => services.AddConversationDeletionRuntimeHost(configuration, environment: null);
+
+    /// <summary>Binds and validates the opt-in configuration, registers the in-scope adapters, then composes the deletion runtime.</summary>
+    /// <param name="services">Host registrations, already holding any independently installed providers.</param>
+    /// <param name="configuration">The host configuration.</param>
+    /// <param name="environment">The optional host environment.</param>
+    /// <returns>The registrations.</returns>
+    /// <exception cref="InvalidOperationException">The configuration is incomplete, or a mandatory provider is missing.</exception>
+    public static IServiceCollection AddConversationDeletionRuntimeHost(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment? environment)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
@@ -50,9 +62,10 @@ public static class ConversationDeletionRuntimeHostExtensions
             throw new InvalidOperationException("The Conversation deletion runtime host is already composed.");
         }
 
+        bool allowAspireDevelopmentHost = ConversationEventStoreGatewayRegistration.AllowsAspireDevelopmentHost(environment);
         ConversationDeletionRuntimeOptions options = configuration.GetSection(ConversationDeletionRuntimeOptions.SectionName)
             .Get<ConversationDeletionRuntimeOptions>() ?? new();
-        var failures = options.Validate().Select(static key => ConversationDeletionRuntimeOptions.SectionName + ":" + key).ToList();
+        var failures = options.Validate(allowAspireDevelopmentHost).Select(static key => ConversationDeletionRuntimeOptions.SectionName + ":" + key).ToList();
         failures.AddRange(ConversationEventStoreGatewayRegistration.AuthorityFailures(configuration));
         IConfigurationSection worker = configuration.GetSection(ConversationEventStoreGatewayRegistration.AuthoritySection);
 
@@ -89,12 +102,12 @@ public static class ConversationDeletionRuntimeHostExtensions
             failures.Add("DAPR_API_TOKEN");
         }
 
-        if (!ConformanceConversationDeletionReceiver.TryResolveSidecar(configuration, out _))
+        if (!ConformanceConversationDeletionReceiver.TryResolveSidecar(configuration, out _, allowAspireDevelopmentHost))
         {
             failures.Add("DAPR_HTTP_ENDPOINT|DAPR_HTTP_PORT");
         }
 
-        if (failures.Count > 0 || !ConversationEventStoreGatewayRegistration.TryParse(options.GatewayBaseAddress, out Uri gateway))
+        if (failures.Count > 0 || !ConversationEventStoreGatewayRegistration.TryParse(options.GatewayBaseAddress, out Uri gateway, allowAspireDevelopmentHost))
         {
             throw new InvalidOperationException("The opt-in Conversation deletion runtime configuration is incomplete or invalid: "
                 + string.Join(", ", failures) + ".");

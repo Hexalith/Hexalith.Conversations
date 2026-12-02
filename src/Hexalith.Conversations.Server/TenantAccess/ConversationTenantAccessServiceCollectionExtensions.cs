@@ -13,6 +13,7 @@ using Hexalith.Tenants.Contracts.Events;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Hexalith.Conversations.Server.TenantAccess;
@@ -60,6 +61,27 @@ public static class ConversationTenantAccessServiceCollectionExtensions
     /// <param name="configuration">The enrolled host configuration.</param>
     /// <returns>The service collection.</returns>
     public static IServiceCollection AddConversationTenantAccess(this IServiceCollection services, IConfiguration configuration)
+        => services.AddConversationTenantAccess(configuration, environment: null);
+
+    /// <summary>
+    /// Registers the Tenants SDK consumer with required enrolled delivery inputs, the durable tenant projection over
+    /// the enrolled read-model state store, and the EventStore gateway client its history reads use.
+    /// </summary>
+    /// <remarks>
+    /// The gateway client is registered once on the worker authority transport (<c>EventStore:Authentication</c>);
+    /// the opt-in deletion runtime reuses that registration when it targets the same origin. A gateway client the host
+    /// registered itself is kept. Startup refuses when the gateway origin or the worker authority is missing.
+    /// When <paramref name="environment"/> is explicitly Development, Aspire's container-to-host HTTP alias
+    /// (<c>http://aspire.dev.internal:&lt;port&gt;</c>) is accepted alongside HTTPS and loopback HTTP.
+    /// </remarks>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">The enrolled host configuration.</param>
+    /// <param name="environment">The optional host environment.</param>
+    /// <returns>The service collection.</returns>
+    public static IServiceCollection AddConversationTenantAccess(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment? environment)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
@@ -81,7 +103,8 @@ public static class ConversationTenantAccessServiceCollectionExtensions
 
         // Older-delivery verification and gap recovery read authoritative Tenants history through the EventStore
         // gateway on the worker authority transport; without it a gapped tenant could never recover, so refuse.
-        if (!ConversationEventStoreGatewayRegistration.TryParse(configuration[GatewayBaseAddressKey], out Uri gateway))
+        bool allowAspireDevelopmentHost = ConversationEventStoreGatewayRegistration.AllowsAspireDevelopmentHost(environment);
+        if (!ConversationEventStoreGatewayRegistration.TryParse(configuration[GatewayBaseAddressKey], out Uri gateway, allowAspireDevelopmentHost))
         {
             throw new InvalidOperationException(
                 $"Enrollment requires '{GatewayBaseAddressKey}' (an HTTPS, or loopback HTTP, gateway origin).");

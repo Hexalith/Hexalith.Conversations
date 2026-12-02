@@ -87,6 +87,14 @@ public sealed class ConversationDeletionRuntimeOptions
     /// <summary>Lists invalid configuration keys without echoing any value.</summary>
     /// <returns>The invalid keys; empty when complete.</returns>
     public IReadOnlyList<string> Validate()
+        => Validate(allowAspireDevelopmentHost: false);
+
+    /// <summary>Lists invalid configuration keys without echoing any value.</summary>
+    /// <param name="allowAspireDevelopmentHost">
+    /// Whether to additionally accept plain HTTP on <c>aspire.dev.internal</c> for Development container-to-host transport.
+    /// </param>
+    /// <returns>The invalid keys; empty when complete.</returns>
+    internal IReadOnlyList<string> Validate(bool allowAspireDevelopmentHost)
     {
         var failures = new List<string>();
         if (!Enabled)
@@ -145,7 +153,7 @@ public sealed class ConversationDeletionRuntimeOptions
             failures.Add(nameof(ReceiverPrincipalId) + ":AppId");
         }
 
-        if (!TryGetGateway(out _))
+        if (!TryGetGateway(out _, allowAspireDevelopmentHost))
         {
             failures.Add(nameof(GatewayBaseAddress));
         }
@@ -161,9 +169,12 @@ public sealed class ConversationDeletionRuntimeOptions
 
     /// <summary>Gets the exact gateway origin.</summary>
     /// <param name="gateway">The validated origin.</param>
-    /// <returns>True for an HTTPS or loopback HTTP origin without credentials, query, fragment or path.</returns>
-    internal bool TryGetGateway(out Uri gateway)
-        => ConversationEventStoreGatewayRegistration.TryParse(GatewayBaseAddress, out gateway);
+    /// <param name="allowAspireDevelopmentHost">
+    /// Whether to additionally accept plain HTTP on <c>aspire.dev.internal</c> for Development container-to-host transport.
+    /// </param>
+    /// <returns>True for an HTTPS, loopback HTTP, or Development Aspire host HTTP origin without credentials, query, fragment or path.</returns>
+    internal bool TryGetGateway(out Uri gateway, bool allowAspireDevelopmentHost = false)
+        => ConversationEventStoreGatewayRegistration.TryParse(GatewayBaseAddress, out gateway, allowAspireDevelopmentHost);
 
     private static bool Bounded(string? value)
         => !string.IsNullOrWhiteSpace(value) && value.Length <= 256 && value == value.Trim() && !value.Any(char.IsControl);

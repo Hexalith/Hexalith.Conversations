@@ -11,6 +11,7 @@ using System.Text.Json;
 
 using Hexalith.Conversations.Contracts.Agents;
 using Hexalith.Conversations.Contracts.Identifiers;
+using Hexalith.Conversations.Server.TenantAccess;
 using Hexalith.EventStore.Client.Gateway;
 using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Contracts.Identity;
@@ -149,8 +150,14 @@ public sealed partial class ConformanceConversationDeletionReceiver : IConversat
     /// <summary>Resolves this host's own sidecar: HTTPS, or HTTP to a loopback host, with an empty path.</summary>
     /// <param name="configuration">The configuration holding <c>DAPR_HTTP_ENDPOINT</c> or <c>DAPR_HTTP_PORT</c>.</param>
     /// <param name="sidecar">The sidecar origin.</param>
+    /// <param name="allowAspireDevelopmentHost">
+    /// Whether to additionally accept plain HTTP on <c>aspire.dev.internal</c> for Development container-to-host transport.
+    /// </param>
     /// <returns>True for an acceptable sidecar origin.</returns>
-    internal static bool TryResolveSidecar(IConfiguration configuration, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Uri? sidecar)
+    internal static bool TryResolveSidecar(
+        IConfiguration configuration,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Uri? sidecar,
+        bool allowAspireDevelopmentHost = false)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         sidecar = null;
@@ -168,7 +175,9 @@ public sealed partial class ConformanceConversationDeletionReceiver : IConversat
 
         // Plain HTTP would carry the sidecar token and assertion in cleartext off-host.
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out Uri? uri)
-            || !(uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)
+            || !(uri.Scheme == Uri.UriSchemeHttps
+                || (uri.Scheme == Uri.UriSchemeHttp
+                    && (uri.IsLoopback || (allowAspireDevelopmentHost && ConversationEventStoreGatewayRegistration.IsAspireDevelopmentHost(uri)))))
             || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)
             || uri.AbsolutePath != "/")
         {

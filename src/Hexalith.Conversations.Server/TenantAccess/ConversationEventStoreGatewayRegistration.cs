@@ -9,6 +9,7 @@ using Hexalith.EventStore.DomainService;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Hexalith.Conversations.Server.TenantAccess;
 
@@ -22,18 +23,37 @@ internal sealed record ConversationEventStoreGatewayRegistration(Uri BaseAddress
     /// <summary>The worker authority configuration section the gateway transport reads.</summary>
     internal const string AuthoritySection = "EventStore:Authentication";
 
+    /// <summary>The Aspire Development host alias projected into local containers for host-side endpoints.</summary>
+    internal const string AspireDevelopmentHost = "aspire.dev.internal";
+
+    /// <summary>Returns true when the host runs in Development and may reach host-side endpoints via Aspire's container alias.</summary>
+    /// <param name="environment">The optional host environment.</param>
+    /// <returns>True only when <paramref name="environment"/> is explicitly Development.</returns>
+    internal static bool AllowsAspireDevelopmentHost(IHostEnvironment? environment)
+        => environment?.IsDevelopment() == true;
+
+    /// <summary>Returns true when <paramref name="uri"/> targets Aspire's exact Development container-to-host alias.</summary>
+    /// <param name="uri">The absolute URI to check.</param>
+    /// <returns>True for <c>aspire.dev.internal</c>; false for any other host or subdomain.</returns>
+    internal static bool IsAspireDevelopmentHost(Uri uri)
+        => string.Equals(uri.IdnHost, AspireDevelopmentHost, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// Validates a gateway origin.
     /// </summary>
     /// <param name="value">The configured origin.</param>
     /// <param name="gateway">The validated origin.</param>
-    /// <returns>True for an HTTPS or loopback HTTP origin without credentials, query, fragment or path.</returns>
-    internal static bool TryParse(string? value, out Uri gateway)
+    /// <param name="allowAspireDevelopmentHost">
+    /// Whether to additionally accept plain HTTP on <c>aspire.dev.internal</c> for Development container-to-host transport.
+    /// </param>
+    /// <returns>True for an HTTPS, loopback HTTP, or Development Aspire host HTTP origin without credentials, query, fragment or path.</returns>
+    internal static bool TryParse(string? value, out Uri gateway, bool allowAspireDevelopmentHost = false)
     {
         gateway = null!;
         if (!Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) || !string.IsNullOrEmpty(uri.UserInfo)
             || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || uri.AbsolutePath != "/"
-            || !(uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback))
+            || !(uri.Scheme == Uri.UriSchemeHttps
+                || (uri.Scheme == Uri.UriSchemeHttp && (uri.IsLoopback || (allowAspireDevelopmentHost && IsAspireDevelopmentHost(uri))))))
         {
             return false;
         }

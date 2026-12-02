@@ -17,7 +17,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => JwtBearerAuthenticationContract.Configure(options, contract));
 builder.Services.AddEventStoreHttpHostSecurity();
 builder.Services.AddHttpContextAccessor();
-if (!ConformanceConversationDeletionReceiver.TryResolveSidecar(builder.Configuration, out var sidecar))
+if (!ConformanceConversationDeletionReceiver.TryResolveSidecar(builder.Configuration, out var sidecar, allowAspireDevelopmentHost: builder.Environment.IsDevelopment()))
     throw new InvalidOperationException("The Conversations API requires its Dapr HTTP sidecar endpoint.");
 builder.Services.AddTransient<HumanGatewayBearerHandler>();
 builder.Services.AddEventStoreGatewayClient(options =>
