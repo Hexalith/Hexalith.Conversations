@@ -215,11 +215,15 @@ public sealed class PlatformEnrollmentMappingTest
         Task<CompositionProcessResult> RunAsync(params string[] arguments) => CompositionProcess.RunAsync(CompositionProcess.CreateStartInfo("dotnet", arguments,
             repositoryRoot, SourceMappingMaterializer.Environment(mapping, workspace)), TimeSpan.FromMinutes(3), cancellationToken);
         string commonsProject = Path.Combine(commons, "src", "libraries", "Hexalith.Commons.Serialization", "Hexalith.Commons.Serialization.csproj");
-        CompositionProcessResult version = await RunAsync("msbuild", commonsProject, "-getProperty:PackageVersion");
+        // NuGet forwards the pack's global version properties when it queries each project reference.
+        string[] versionProperties = [$"-p:Version={packageVersion}", $"-p:PackageVersion={packageVersion}"];
+        CompositionProcessResult version = await RunAsync(["msbuild", commonsProject, "-noAutoResponse", "-getProperty:PackageVersion", .. versionProperties]);
         version.ExitCode.ShouldBe(0, version.Output + version.ErrorOutput);
-        CompositionProcessResult pack = await RunAsync("pack", Project(repositoryRoot, "src/Hexalith.Conversations.Contracts"), "-c", "Debug", "-o", packageOutput,
-            "-noAutoResponse", "--disable-build-servers", "-p:UseArtifactsOutput=true", $"-p:ArtifactsPath={Path.Combine(packageOutput, "pack-artifacts")}",
-            "-p:GeneratePackageOnBuild=false", $"-p:Version={packageVersion}", $"-p:PackageVersion={packageVersion}");
+        string artifactsPath = Path.Combine(packageOutput, "pack-artifacts");
+        CompositionProcessResult pack = await RunAsync([
+            "pack", Project(repositoryRoot, "src/Hexalith.Conversations.Contracts"), "-c", "Debug", "-o", packageOutput,
+            "-noAutoResponse", "--disable-build-servers", "-p:UseArtifactsOutput=true", $"-p:ArtifactsPath={artifactsPath}",
+            "-p:GeneratePackageOnBuild=false", .. versionProperties]);
         pack.ExitCode.ShouldBe(0, pack.Output + pack.ErrorOutput);
         return version.Output.Trim();
     }

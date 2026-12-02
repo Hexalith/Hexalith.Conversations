@@ -5,7 +5,7 @@ created: '2026-12-01'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f3d0f6cf5df12ff4b66c00d0a8be0f5b5bbb0177'
-review_loop_iteration: 0
+review_loop_iteration: 1
 context:
   - 'docs/runbooks/current-change-validation.md'
 ---
@@ -76,15 +76,15 @@ context:
 
 ### Review Findings
 
-- [ ] [Review][Patch] Catch `RegexMatchTimeoutException` in `TryParseSemanticVersion` so timed-out matches return `false` (`Invalid` / `ArgumentException` / fallback) instead of throwing unhandled [src/Hexalith.Conversations.Contracts/Versioning/ContractCompatibilityMetadata.cs:448-452]
-- [ ] [Review][Patch] Isolate `ArtifactsPath` and pass `-p:PackageVersion`, `-noAutoResponse`, and `--disable-build-servers` in source-mode `PackSourceInventoryAsync` to stop mutating working-tree `bin/Debug` [tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs:220-221]
-- [ ] [Review][Patch] Replace circular `TryParseSemanticVersion` oracle in `IntegrationGuideWorkflowExampleTest.ExpectedStatusFor` and assert installed status is not `Invalid` [tests/Hexalith.Conversations.Contracts.Tests/Documentation/IntegrationGuideWorkflowExampleTest.cs:109-110]
-- [ ] [Review][Patch] Add `x.0.y` patch-component boundary tests (`1.0.1`, `2.0.1`, `3.0.1`) verifying `SemanticVersion.CompareTo` patch ordering across `Evaluate` and `ResolveActivePackageVersion` [tests/Hexalith.Conversations.Contracts.Tests/Versioning/ContractCompatibilityMetadataTest.cs:53-79]
-- [ ] [Review][Patch] Add integer-overflow malformed-version tests (`99999999999999999999.0.0`, `2.99999999999999999999.0`) exercising `TryParseSemanticVersion`'s `int.TryParse` overflow rejection guard [tests/Hexalith.Conversations.Contracts.Tests/Versioning/ContractCompatibilityMetadataTest.cs:412-442]
-- [ ] [Review][Patch] Normalize ZIP path separators when extracting `Hexalith.Conversations.Contracts.dll` in `ContractPackageInventoryTest` instead of separator-sensitive `package.GetEntry(...)` [tests/Hexalith.Conversations.Contracts.Tests/ContractPackageInventoryTest.cs:146-148]
-- [ ] [Review][Patch] Assert `<AssemblyVersion>1.0.0.0</AssemblyVersion>` in `.csproj` metadata unit tests and evaluate the extracted DLL's `InformationalVersion` in `ContractPackageInventoryTest` [tests/Hexalith.Conversations.Contracts.Tests/ContractPackageInventoryTest.cs:57-173]
-- [ ] [Review][Patch] Assert `SafeFieldDiagnostics` keys/values and raw-input non-echo (including `SafeMessage`/`DeveloperGuidance` substrings) in `ConversationOnboardingDiagnosticsServiceTest`, `ContractCompatibilityMetadataTest`, and `validate-package-compatibility-discovery.py` [tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationOnboardingDiagnosticsServiceTest.cs:304-348]
-- [ ] [Review][Patch] Clarify lockstep `Contracts`-assembly `Current` resolution for `clientPackage` in `Contracts/README.md` to match `contract-compatibility-policy.md` [src/Hexalith.Conversations.Contracts/README.md:11]
+- [x] [Review][Patch] Catch `RegexMatchTimeoutException` in `TryParseSemanticVersion` so timed-out matches return `false` (`Invalid` / `ArgumentException` / fallback) instead of throwing unhandled [src/Hexalith.Conversations.Contracts/Versioning/ContractCompatibilityMetadata.cs:448-452]
+- [x] [Review][Patch] Isolate `ArtifactsPath` and pass `-p:PackageVersion`, `-noAutoResponse`, and `--disable-build-servers` in source-mode `PackSourceInventoryAsync` to stop mutating working-tree `bin/Debug` [tests/Hexalith.Conversations.Contracts.Tests/PlatformEnrollmentMappingTest.cs:220-221]
+- [x] [Review][Patch] Replace circular `TryParseSemanticVersion` oracle in `IntegrationGuideWorkflowExampleTest.ExpectedStatusFor` and assert installed status is not `Invalid` [tests/Hexalith.Conversations.Contracts.Tests/Documentation/IntegrationGuideWorkflowExampleTest.cs:109-110]
+- [x] [Review][Patch] Add `x.0.y` patch-component boundary tests (`1.0.1`, `2.0.1`, `3.0.1`) verifying `SemanticVersion.CompareTo` patch ordering across `Evaluate` and `ResolveActivePackageVersion` [tests/Hexalith.Conversations.Contracts.Tests/Versioning/ContractCompatibilityMetadataTest.cs:53-79]
+- [x] [Review][Patch] Add integer-overflow malformed-version tests (`99999999999999999999.0.0`, `2.99999999999999999999.0`) exercising `TryParseSemanticVersion`'s `int.TryParse` overflow rejection guard [tests/Hexalith.Conversations.Contracts.Tests/Versioning/ContractCompatibilityMetadataTest.cs:412-442]
+- [x] [Review][Patch] Normalize ZIP path separators when extracting `Hexalith.Conversations.Contracts.dll` in `ContractPackageInventoryTest` instead of separator-sensitive `package.GetEntry(...)` [tests/Hexalith.Conversations.Contracts.Tests/ContractPackageInventoryTest.cs:146-148]
+- [x] [Review][Patch] Assert `<AssemblyVersion>1.0.0.0</AssemblyVersion>` in `.csproj` metadata unit tests and evaluate the extracted DLL's `InformationalVersion` in `ContractPackageInventoryTest` [tests/Hexalith.Conversations.Contracts.Tests/ContractPackageInventoryTest.cs:57-173]
+- [x] [Review][Patch] Assert `SafeFieldDiagnostics` keys/values and raw-input non-echo (including `SafeMessage`/`DeveloperGuidance` substrings) in `ConversationOnboardingDiagnosticsServiceTest`, `ContractCompatibilityMetadataTest`, and `validate-package-compatibility-discovery.py` [tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationOnboardingDiagnosticsServiceTest.cs:304-348]
+- [x] [Review][Patch] Clarify lockstep `Contracts`-assembly `Current` resolution for `clientPackage` in `Contracts/README.md` to match `contract-compatibility-policy.md` [src/Hexalith.Conversations.Contracts/README.md:11]
 
 #### Rejected
 
@@ -108,6 +108,8 @@ context:
 - Note: Source-mapped Debug restore of `Contracts.Tests` hit pre-existing `NU1903` from source-only `Hexalith.Builds.Tooling`; all verification ran in package-mapped Release with `NuGetAudit=true` and `NuGetAuditMode=all`.
 - Post-review patches (2026-12-01): pinned `<AssemblyVersion>1.0.0.0</AssemblyVersion>` in `Contracts.csproj`/`Client.csproj` and removed synthetic `-p:AssemblyVersion=1.0.0.0` overrides in `validate-package-compatibility-discovery.py`/`PlatformEnrollmentMappingTest.cs`; wired `test_package_compatibility_discovery.py` and `validate-package-compatibility-discovery.py` into `.github/actions/after-unit-tests/action.yml`; resolved `Path(temporary.name).resolve()`, unified exact-set `verify_installed_packages`, and added mixed-severity installed cases (`2.3.0/1.6.0`, `2.3.0/0.9.0`, `3.0.0/2.3.0`); switched `ContractPackageInventoryTest` Release pack to isolated temp `ArtifactsPath` with packed DLL `AssemblyVersion`/`InformationalVersion` verification; decoupled static doc checks from dynamic `Current` (`DefaultActivePackageVersion`) and made `IntegrationGuideWorkflowExampleTest` pre-release-safe; removed dead pre-release comparison helpers and added a 1000 ms regex timeout in `ContractCompatibilityMetadata.cs`; clarified lockstep `Current` resolution in `contract-compatibility-policy.md`; added `ClientPackageVersion` diagnostics and `Client` `AssemblyVersion` tests.
 - Final post-patch package-mapped Release verification (2026-12-02): `Hexalith.Conversations.slnx` built with 0 warnings and 0 errors; all 11 maintained `.NET` test projects passed individually with 0 failed and 0 skipped (**3,665/3,665**: Domain 189, Contracts 686, Client 213, Server 2,000, Portable Conformance 308, Conformance 91, DeletionConformance 35, TestSupport 44, Admin.Web 14, IntegrationTests 59, AppHost 26 with `HEXALITH_RUN_APPHOST_BOUNDARY_TESTS=true`); `uv run --frozen pytest` passed (33 passed, 23 subtests); `tests/packaged-client-journey` unit tests passed (12/12); `scripts/validate-built-packages.py` passed; `scripts/validate-package-compatibility-discovery.py` passed (12 isolated installed-package cases across 8 packed versions); `git diff --check` clean.
+
+- Reopened review verification (2026-12-02) covered all nine patches. The isolated Debug source pack stamped its DLL and project-reference versions at `2.3.0`. The unfiltered package-mapped Release suite passed 3,674 tests across 11 projects with zero skips, including the live AppHost case. All 12 isolated discovery cases across eight package versions, 33 tooling tests, 12 packaged-client journey tests, five package/symbol pairs and the shared Builds check passed. The Release build had zero warnings and errors. The shared check used a disposable commit containing the final source-only version probe. Mapping used the CI-pinned Builds CLI 6.12.4. The manifest CLI 6.12.1 returned `HXW009`. Focused source-mode Server diagnostics passed 41 tests. The full source-mode Contracts test build remained blocked by `NU1903` for `System.Security.Cryptography.Pkcs` 8.0.1 in the Builds Tooling dependency graph.
 
 ## Spec Change Log
 
@@ -139,6 +141,27 @@ context:
 | Verification Other 1, `Contracts.csproj`/`Client.csproj` do not pin `<AssemblyVersion>1.0.0.0</AssemblyVersion>` | `high`, patch — verified; shared root cause with Blind 1 and Verification 2. |
 | Verification Other 2, `ContractCompatibilityPolicyValidationTest.cs:113-114` and `IntegrationGuideValidationTest.cs:143,145` fail on stamped `2.x` builds != `2.3.0` | `medium`, patch — verified; shared root cause with Edge 5 and Blind 4. |
 | Verification Other 3, `scripts/validate-package-compatibility-discovery.py:456` unresolved `Path(temporary.name)` fails on symlinked `TMPDIR` | `medium`, patch — verified; shared root cause with Edge 1 and Blind 9. |
+
+### Reopened review, 2026-12-02
+
+| Finding | Verdict and evidence |
+| --- | --- |
+| Edge 1. Published assembly references | High, owner decision. An isolated NuGet restore pinned published Client 2.1.0 and locally packed candidate Contracts 2.4.0. Restore and compilation succeeded. Resolving the return type of `IConversationClient.CreateConversationAsync` threw `FileNotFoundException` for Contracts 2.1.0.0. Candidate Contracts declared 1.0.0.0. |
+| Edge 2. Historical Client in the matrix | High, same owner decision. The mixed rows rebuild Client and Contracts from one source revision, so every Client in the matrix requests the candidate assembly identity. Add the published-Client case when the binary support policy is settled. |
+| Blind 1. Lower assembly identity | High, same owner decision. Both package projects pin 1.0.0.0. Shipped Client 2.1.0 references Contracts 2.1.0.0, and a real mixed restore reproduced the runtime failure. |
+| Blind 2. Historical evaluator | Medium. The candidate built at 2.1.0 exercises the new policy. The published 2.1.0 evaluator predates it. Distinguish the resolver under test from historical inputs and exercise a published binary. |
+| Blind 3. Guide wording for installed 2.x | Medium. The example promises a result without identifying the evaluator generation. Qualify it with the first release containing the new policy once that release is known. |
+| Blind 4. Contracts README mixed example | Low, direct correction. The linked prose says to pass both values, but the snippet evaluates Contracts only. Point to the two-package example in the integration guide. |
+| Blind 5. Missing informational version | Low. The sample substitutes the active version when an assembly lacks a stamp. The verified official packages have stamps. Clarify unavailable metadata when updating the example. |
+| Blind 6. Source dependency expectation | Medium. The source probe sets the expected Commons version with the same override used for the package under test. Restore a check with distinct independently selected Contracts and Commons versions. |
+| Blind 7. SemVer components above Int32.MaxValue | Low, carried. Numeric overflow remains invalid for NuGet package versions, as recorded in the previous review and covered by the new overflow cases. |
+| Blind 8. File version | Medium. The SDK derives the file version from the pinned assembly version. Published Contracts file versions include 2.1.0.0 and 2.3.0.0. Preserve release-derived file metadata when settling the assembly policy. |
+| Blind 9. Consumer SDK selection | Low, direct correction. Generated consumers inherit SDK selection from their temporary location. Place the repository's `global.json` in the generated consumer root to pin the SDK on machines with multiple versions. |
+| Blind 10. Contributor tool manifest | Medium, pre-existing producer mismatch. The manifest selects 6.12.1 and build preparation returns HXW009 against the delivered 6.12.4 producer. Validation succeeded with the matching 6.12.4 CLI. |
+| Verification 1. Standard package qualification | Medium. The standard no-build pack checks the nuspec and assembly names, while the separate discovery verifier rebuilds the artifacts whose stamps it checks. Compare the actual standard Contracts and Client DLL stamps with the declared package versions. |
+| Verification 2. Independent source inventory | Medium, same issue as Blind 6. The expected dependency and the actual pack receive identical global version properties. Preserve a distinct source dependency version assertion. |
+
+The binary-compatibility decision reopens the frozen requirement to keep `AssemblyVersion` at 1.0.0.0. The installed-package matrix and Release suite passed on rebuilt candidates. The published-Client failure blocks completion pending the owner's choice of binary versus wire compatibility. The remaining review corrections await that decision.
 
 ## Verification
 
