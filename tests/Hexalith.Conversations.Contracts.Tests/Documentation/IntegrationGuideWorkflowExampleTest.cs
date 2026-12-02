@@ -94,10 +94,10 @@ public sealed class IntegrationGuideWorkflowExampleTest
         ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
         string contractsPackageVersion = typeof(ContractsAssemblyMarker).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? active.ContractsPackage.Version;
+            ?? throw new InvalidOperationException("The installed Contracts version is unavailable.");
         string clientPackageVersion = typeof(ClientAssemblyMarker).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? active.ClientPackage.Version;
+            ?? throw new InvalidOperationException("The installed Client version is unavailable.");
 
         ContractCompatibilityResult installedCompatibility = ConversationContractCompatibility.Evaluate(
             new ContractCompatibilityRequest(

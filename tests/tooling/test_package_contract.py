@@ -194,8 +194,7 @@ class PackageContractTests(unittest.TestCase):
                     validate_consumer_packages.validate_consumer(project, config, {}, False, root, "1.0.0")
             self.assertEqual(9, raised.exception.returncode)
             executed = run_dotnet.call_args_list[2].args[0]
-            self.assertEqual(str(root / "bin/Release/net11.0/PublicConsumer.dll"), executed[0])
-            self.assertEqual(1, len(executed))
+            self.assertEqual([str(root / "bin/Release/net11.0/PublicConsumer.dll"), "1.0.0"], executed)
 
 
     def test_local_package_source_is_xml_attribute_escaped(self) -> None:

@@ -46,8 +46,13 @@ public sealed class ContractCompatibilityMetadataTest
         metadata.ContractsPackage.Version.ShouldBe(expectedVersion);
         metadata.ClientPackage.Version.ShouldBe(expectedVersion);
         metadata.Remediations.ShouldBeEmpty();
-        typeof(ConversationContractCompatibility).Assembly.GetName().Version.ShouldBe(new Version(1, 0, 0, 0));
-        typeof(ClientAssemblyMarker).Assembly.GetName().Version.ShouldBe(new Version(1, 0, 0, 0));
+        foreach (Assembly assembly in new[] { typeof(ConversationContractCompatibility).Assembly, typeof(ClientAssemblyMarker).Assembly })
+        {
+            string stamp = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+            Version releaseVersion = Version.Parse(stamp.Split('-', '+')[0] + ".0");
+            assembly.GetName().Version.ShouldBe(releaseVersion);
+            assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()!.Version.ShouldBe(releaseVersion.ToString());
+        }
     }
 
     [Theory]

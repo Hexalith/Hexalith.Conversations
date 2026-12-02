@@ -215,15 +215,26 @@ public sealed class PlatformEnrollmentMappingTest
         Task<CompositionProcessResult> RunAsync(params string[] arguments) => CompositionProcess.RunAsync(CompositionProcess.CreateStartInfo("dotnet", arguments,
             repositoryRoot, SourceMappingMaterializer.Environment(mapping, workspace)), TimeSpan.FromMinutes(3), cancellationToken);
         string commonsProject = Path.Combine(commons, "src", "libraries", "Hexalith.Commons.Serialization", "Hexalith.Commons.Serialization.csproj");
-        // NuGet forwards the pack's global version properties when it queries each project reference.
-        string[] versionProperties = [$"-p:Version={packageVersion}", $"-p:PackageVersion={packageVersion}"];
-        CompositionProcessResult version = await RunAsync(["msbuild", commonsProject, "-noAutoResponse", "-getProperty:PackageVersion", .. versionProperties]);
+        CompositionProcessResult version = await RunAsync("msbuild", commonsProject, "-noAutoResponse", "-getProperty:PackageVersion");
         version.ExitCode.ShouldBe(0, version.Output + version.ErrorOutput);
+        version.Output.Trim().ShouldNotBe(packageVersion, "the inventory probe needs distinct Contracts and Commons versions");
+
+        // Global Version and PackageVersion overrides propagate to every project reference during pack.
+        // Set the candidate stamp only on Contracts so Commons keeps its independently evaluated version.
+        string stampProps = Path.Combine(workspace, "contracts-version.props");
+        await File.WriteAllTextAsync(stampProps, $"""
+            <Project>
+              <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Conversations.Contracts'">
+                <Version>{packageVersion}</Version>
+                <PackageVersion>{packageVersion}</PackageVersion>
+              </PropertyGroup>
+            </Project>
+            """, cancellationToken);
         string artifactsPath = Path.Combine(packageOutput, "pack-artifacts");
         CompositionProcessResult pack = await RunAsync([
             "pack", Project(repositoryRoot, "src/Hexalith.Conversations.Contracts"), "-c", "Debug", "-o", packageOutput,
             "-noAutoResponse", "--disable-build-servers", "-p:UseArtifactsOutput=true", $"-p:ArtifactsPath={artifactsPath}",
-            "-p:GeneratePackageOnBuild=false", .. versionProperties]);
+            "-p:GeneratePackageOnBuild=false", $"-p:CustomBeforeMicrosoftCommonProps={stampProps}"]);
         pack.ExitCode.ShouldBe(0, pack.Output + pack.ErrorOutput);
         return version.Output.Trim();
     }

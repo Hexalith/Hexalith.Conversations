@@ -2,7 +2,7 @@
 title: 'Bind discovery compatibility to shipped package versions'
 type: 'feature'
 created: '2026-12-01'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: 'f3d0f6cf5df12ff4b66c00d0a8be0f5b5bbb0177'
 review_loop_iteration: 1
@@ -18,6 +18,8 @@ context:
 
 **Approach:** Replace exact-string matching with per-artifact (`Contracts`, `Client`), per-schema (`v1`) semantic-version range evaluation bound to owner-approved ranges, and resolve `ConversationContractCompatibility.Current` from the stamped assembly informational version with `"2.3.0"` fallback. Align the FR81 policy, public discovery examples, and tests, then verify all boundaries, `2.1.0 / wire-v1`, and an unknown wire schema by packing and installing real `.nupkg` artifacts into an isolated consumer.
 
+**Owner decision (2026-12-02).** Preserve binary compatibility with published 2.x clients. Contracts and Client use the shipped SDK convention for assembly and file versions derived from the package release. Verify an unmodified NuGet.org Client 2.1.0 binary invoking a client operation with newer candidate Contracts in a clean installation. The existing rebuilt-version matrix verifies the new resolver’s policy. Published evaluators retain their historical behavior.
+
 ## Boundaries & Constraints
 
 **Always:**
@@ -32,7 +34,7 @@ context:
 - Verify supported boundaries, deprecated versions, lower/upper unsupported boundaries, `2.1.0 / wire-v1`, pre-releases, and unknown wire schema `"2"` by packing and installing real `.nupkg` artifacts into a clean isolated consumer.
 
 **Never:**
-- Alter frozen public CLR signatures (`public-contract-shape-bounded-read-v4.json`, `client-public-api-baseline-v1.json`), add `.cs` files to `src/Hexalith.Conversations.Client/` (8-file inventory), or change `AssemblyVersion` from `1.0.0.0`.
+- Alter frozen public CLR signatures (`public-contract-shape-bounded-read-v4.json`, `client-public-api-baseline-v1.json`), add `.cs` files to `src/Hexalith.Conversations.Client/` (8-file inventory), or lower the candidate assembly identity below the identities referenced by the published 2.x clients it supports.
 - Report source builds or sample edits as installed-package compatibility proof, or weaken/skip existing assertions.
 
 ## I/O & Edge-Case Matrix
@@ -47,7 +49,7 @@ context:
 | Unknown wire schema | Command/projection/event schema `"2"` + `2.3.0` packages | `Unsupported`, `schema_version_unsupported`, `use-supported-v1-package` | `unsupported_schema_version`, no echo |
 | Mixed severities | E.g., `Contracts=2.3.0` + `Client=1.6.0` (`Deprecated`), `Client=3.0.0` (`Unsupported`), `Client="latest"` (`Invalid`) | Highest severity wins (`Invalid > Unsupported > Deprecated > Supported`) | Failing field key(s) only |
 | Malformed input | `""`, `"1"`, `"1.0"`, `"latest"`, `"02.0.0"`, schema `"0"`/`"-1"`/`"latest"` | `Invalid`, `schema_version_unsupported`, `send-*` remediation | `invalid_*_required`, no echo |
-| `Current` resolution | Stamped `2.x.y+sha` build vs. unversioned `1.0.0` local build | Stamped stable `[2.0.0, 3.0.0)` reports `2.x.y`; unversioned/non-supported falls back to `"2.3.0"` | `AssemblyVersion` stays `1.0.0.0` |
+| `Current` resolution | Stamped `2.x.y+sha` build vs. unversioned `1.0.0` local build | Stamped stable `[2.0.0, 3.0.0)` reports `2.x.y`; unversioned/non-supported falls back to `"2.3.0"` | Assembly and file versions reflect the release version |
 | Isolated consumer | Real packed `.nupkg` artifacts installed in clean local feed/cache (incl. `2.1.0`, `2.3.0`, `1.6.0`, `0.9.0`, `3.0.0`) | Proven via `project.assets.json`; runs full boundary + `2.1.0` + schema `"2"` matrix | Fails on cache leak or mismatch |
 
 </frozen-after-approval>
@@ -69,8 +71,14 @@ context:
 - [x] `tests/Hexalith.Conversations.Contracts.Tests/` & `tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationOnboardingDiagnosticsServiceTest.cs` -- Update policy/guide/sample/inventory/diagnostics tests and add exhaustive unit tests for every I/O matrix row (`2.0.0`/`2.1.0`/`2.3.0`/`2.99.99`, `1.0.0`/`1.6.0`/`1.99.99`, `0.9.0`/`3.0.0`, pre-releases, `+metadata`, mixed severities, unknown schema `"2"`, `Current` resolution) -- proves resolver, policy, and frozen snapshots.
 - [x] `scripts/` & `tests/tooling/` -- Add an isolated pack-and-install discovery verifier (reusing `validate-consumer-package-references.py` cache/feed isolation and `project.assets.json` provenance proof) that packs and installs real `Contracts` and `Client` `.nupkg` artifacts (including `2.1.0`, `2.3.0`, deprecated `1.6.0`, unsupported `0.9.0`/`3.0.0`/pre-release) and verifies every supported, deprecated, unsupported, `2.1.0 / wire-v1`, and unknown wire-schema `"2"` case -- proves real installed-package discovery independent of source builds.
 
+- [x] Restore SDK-derived assembly and file versioning in the Contracts and Client projects. Update package inventory and metadata tests to compare stamps against the actual build version, including pre-releases.
+- [x] Extend the installed discovery verifier with isolated, source-mapped NuGet provenance for a real published Client 2.1.0 plus newer candidate Contracts, and execute a client operation through the public API without a live server. Pin generated consumer SDK selection using the repository global.json. Keep existing rebuilt boundary cases.
+- [x] Validate the informational stamps of both actual standard no-build packages against their NuGet versions. In the source inventory test keep the independently selected Commons dependency version verifiable with distinct versions.
+- [x] Align the integration guide, Contracts README, policy and doc tests with the approved decision and distinguish the new evaluator from historical packages. Use actual installed stamps for both packages and explain missing metadata.
+
 **Acceptance Criteria:**
-- Given frozen `Contracts`/`Client` snapshots and 8-file client inventory, when `PublicQueryCompatibilityTests`, `PublicContractShapeSnapshotGenerationTest`, `PublicClientApiSnapshotTest`, and `ContractPackageInventoryTest` run, then all pass with zero public CLR drift or `AssemblyVersion` change.
+- Given an isolated consumer restored with NuGet.org Client 2.1.0 and locally packed newer candidate Contracts, when the consumer resolves and invokes a published client operation using the Contracts DTOs, then the operation executes, version discovery reports supported, and the verifier checks the source of each installed package.
+- Given frozen `Contracts`/`Client` snapshots and 8-file client inventory, when `PublicQueryCompatibilityTests`, `PublicContractShapeSnapshotGenerationTest`, `PublicClientApiSnapshotTest`, and `ContractPackageInventoryTest` run, then all pass with zero public CLR signature drift and the expected release-derived assembly and file versions.
 - Given independently packed `Contracts`/`Client` `.nupkg` artifacts installed in an isolated consumer with clean caches, when it evaluates all supported boundaries (`2.0.0`, `2.1.0`, `2.3.0`), deprecated (`1.0.0`, `1.6.0`), unsupported (`0.9.0`, `3.0.0`, pre-releases), and wire schema `"2"`, then `project.assets.json` proves local-feed provenance and every result matches policy.
 - Given a package-mapped Release build (`Hexalith.Conversations.slnx`), all maintained `.NET` test projects run individually (`HEXALITH_RUN_APPHOST_BOUNDARY_TESTS=true` for `AppHost.Tests`), `uv run --frozen pytest`, `python3 -m unittest discover -s tests/packaged-client-journey -v`, `scripts/validate-built-packages.py`, and `python3 references/Hexalith.Builds/check.py`, then all exit 0 with zero failures or skips.
 
@@ -111,7 +119,11 @@ context:
 
 - Reopened review verification (2026-12-02) covered all nine patches. The isolated Debug source pack stamped its DLL and project-reference versions at `2.3.0`. The unfiltered package-mapped Release suite passed 3,674 tests across 11 projects with zero skips, including the live AppHost case. All 12 isolated discovery cases across eight package versions, 33 tooling tests, 12 packaged-client journey tests, five package/symbol pairs and the shared Builds check passed. The Release build had zero warnings and errors. The shared check used a disposable commit containing the final source-only version probe. Mapping used the CI-pinned Builds CLI 6.12.4. The manifest CLI 6.12.1 returned `HXW009`. Focused source-mode Server diagnostics passed 41 tests. The full source-mode Contracts test build remained blocked by `NU1903` for `System.Security.Cryptography.Pkcs` 8.0.1 in the Builds Tooling dependency graph.
 
+- Approved binary-compatibility verification (2026-12-02). NuGet.org Client 2.1.0 completed a v1 create through the public SDK with candidate Contracts 2.3.0 and returned the expected typed result. All 13 clean installs across eight versions passed. Published Clients 2.1.0 and 2.3.0 also resolved the create signature against candidate Contracts 2.4.0.0. The Release build had zero warnings or errors. All 3,674 native tests, 34 tooling tests, 12 packaged-client journey tests, standard no-build package qualification and the shared Builds check passed. The source pack retained the independent Commons dependency version. The default source Contracts test restore still reports NU1903 for System.Security.Cryptography.Pkcs 8.0.1. An additional isolated run with the catalog’s 11.0.0 dependency and auditing enabled passed 93 focused source tests.
+
 ## Spec Change Log
+
+- 2026-12-02. The owner selected published-client binary compatibility after the mixed install failed at runtime. The decision above supersedes the earlier assembly pin, pin-specific tests, and contrary historical review notes. Preserve the supported ranges, DTO and client API signatures, clean-install proof and audit gates.
 
 ## Review Triage Log
 
@@ -161,7 +173,7 @@ context:
 | Verification 1. Standard package qualification | Medium. The standard no-build pack checks the nuspec and assembly names, while the separate discovery verifier rebuilds the artifacts whose stamps it checks. Compare the actual standard Contracts and Client DLL stamps with the declared package versions. |
 | Verification 2. Independent source inventory | Medium, same issue as Blind 6. The expected dependency and the actual pack receive identical global version properties. Preserve a distinct source dependency version assertion. |
 
-The binary-compatibility decision reopens the frozen requirement to keep `AssemblyVersion` at 1.0.0.0. The installed-package matrix and Release suite passed on rebuilt candidates. The published-Client failure blocks completion pending the owner's choice of binary versus wire compatibility. The remaining review corrections await that decision.
+The owner selected binary compatibility on 2026-12-02. The SDK now derives the assembly and file versions from the release. A permanent mixed-installation test exercises the published Client with candidate Contracts.
 
 ## Verification
 

@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,7 @@ class InstalledDiscoveryCase:
     expected_status: str
     expected_current_version: str
     expected_failing_fields: tuple[str, ...] = ()
+    published_client: bool = False
 
 
 BOTH_PACKAGE_FIELDS = ("contractsPackageVersion", "clientPackageVersion")
@@ -84,6 +86,10 @@ DISCOVERY_MATRIX: tuple[InstalledDiscoveryCase, ...] = (
         "unsupported",
         DEFAULT_ACTIVE_VERSION,
         BOTH_PACKAGE_FIELDS,
+    ),
+    InstalledDiscoveryCase(
+        "published-client-2.1.0-candidate-contracts", "2.3.0", "2.1.0", "supported", "2.3.0",
+        published_client=True,
     ),
 )
 
@@ -151,8 +157,9 @@ def verify_installed_packages(
     packages: Path,
     candidate_feed: Path,
     expected_versions: dict[str, str],
+    published_client: bool = False,
 ) -> None:
-    """Verify isolated package cache, exact versions, and local-feed provenance in project.assets.json."""
+    """Verify isolated package cache, exact versions, and provenance from the intended sources."""
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     if {Path(folder).resolve() for folder in assets["packageFolders"]} != {packages.resolve()}:
         raise ValueError(f"{project.name}: NuGet used package folders outside the isolated cache")
@@ -168,21 +175,24 @@ def verify_installed_packages(
     restored: set[str] = set()
     for identity, library in assets["libraries"].items():
         package_id, resolved_version = identity.lower().rsplit("/", 1)
+        relative_path = Path(package_id, resolved_version)
         if package_id in candidate_ids:
             expected_version = expected_lower.get(package_id)
             if expected_version is None:
                 raise ValueError(f"{project.name}: unexpected candidate package {identity}")
-            relative_path = Path(package_id, expected_version)
             if (
                 resolved_version != expected_version
                 or library["type"] != "package"
                 or Path(library["path"]) != relative_path
             ):
                 raise ValueError(f"{project.name}: unexpected candidate package {identity}")
-            metadata = json.loads((packages / relative_path / ".nupkg.metadata").read_bytes())
-            if Path(metadata["source"]).resolve() != resolved_feed:
-                raise ValueError(f"{project.name}: {identity} did not come from the candidate feed")
             restored.add(package_id)
+        metadata = json.loads((packages / relative_path / ".nupkg.metadata").read_bytes())
+        if package_id not in candidate_ids or (package_id == CLIENT_ID.lower() and published_client):
+            if metadata["source"] != load_consumer_validator().NUGET_ORG:
+                raise ValueError(f"{project.name}: {identity} did not come from NuGet.org")
+        elif Path(metadata["source"]).resolve() != resolved_feed:
+            raise ValueError(f"{project.name}: {identity} did not come from the candidate feed")
     if restored != set(expected_lower):
         raise ValueError(f"{project.name}: missing candidate package(s) {sorted(set(expected_lower) - restored)}")
 
@@ -290,13 +300,16 @@ static void AssertInvalid(
         $"{{label}}: missing {{expectedGuidance}} remediation.");
 }}
 
-// 1. Verify installed assemblies keep AssemblyVersion 1.0.0.0 and carry stamped informational versions.
+// 1. Check both assemblies against their exact restored versions, including prerelease stamps.
 Assembly contractsAssembly = typeof(ContractsAssemblyMarker).Assembly;
 Assembly clientAssembly = typeof(ClientAssemblyMarker).Assembly;
-Require(contractsAssembly.GetName().Version == new Version(1, 0, 0, 0),
-    $"Contracts AssemblyVersion drifted: {{contractsAssembly.GetName().Version}}");
-Require(clientAssembly.GetName().Version == new Version(1, 0, 0, 0),
-    $"Client AssemblyVersion drifted: {{clientAssembly.GetName().Version}}");
+foreach ((Assembly assembly, string packageVersion) in new[] {{ (contractsAssembly, expectedContractsVersion), (clientAssembly, expectedClientVersion) }})
+{{
+    Version release = Version.Parse(packageVersion.Split('-', '+')[0] + ".0");
+    Require(assembly.GetName().Version == release, $"{{assembly.GetName().Name}}: expected assembly version {{release}}.");
+    Require(assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version == release.ToString(),
+        $"{{assembly.GetName().Name}}: expected file version {{release}}.");
+}}
 
 string? contractsInfo = contractsAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 string? clientInfo = clientAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
@@ -411,6 +424,7 @@ Require(clientError.Code == ConversationErrorCode.SchemaVersionUnsupported, "Cli
 Require(clientError.Category == ConversationErrorCategory.Versioning, "Client schema-2 error category mismatch.");
 Require(clientError.ClientAction == ConversationErrorClientAction.UseSupportedVersion, "Client schema-2 client action mismatch.");
 AssertFieldDiagnostic(clientError, "schema-2-client", "commandSchemaVersion", "unsupported_schema_version", "2");
+{"await PublishedClientProbe.VerifyAsync();" if case.published_client else ""}
 
 Console.WriteLine($"PASS {{expectedContractsVersion}}/{{expectedClientVersion}} -> {{installedEvaluation.Status.Value}} (Current={{current.ContractsPackage.Version}})");
 
@@ -419,6 +433,47 @@ sealed class ThrowingHandler : HttpMessageHandler
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         => throw new InvalidOperationException("Transport must not be invoked for unsupported schema version.");
 }}
+"""
+
+
+PUBLISHED_CLIENT_PROBE = """using System.Net;
+using System.Net.Http.Json;
+
+using Hexalith.Conversations.Client;
+using Hexalith.Conversations.Contracts.Commands;
+using Hexalith.Conversations.Contracts.Identifiers;
+using Hexalith.Conversations.Contracts.Results;
+using Hexalith.Conversations.Contracts.TrustStates;
+using Hexalith.Conversations.Contracts.Versioning;
+
+sealed class PublishedClientProbe(ConversationCreatedResult response) : HttpMessageHandler
+{
+    public static async Task VerifyAsync()
+    {
+        ConversationCommandMetadata metadata = new(SchemaVersion.Current, new TenantId("t-discovery"),
+            new PartyId("p-discovery"), "corr-discovery", null, "idem-discovery");
+        ConversationCreatedResult expected = new(SchemaVersion.Current, metadata.TenantId,
+            new ConversationId("conv-discovery"), metadata.CorrelationId, metadata.IdempotencyKey,
+            new ReadModelVisibility(ProjectionTrustState.Rebuilding, "Read model is catching up."),
+            ConversationCommandType.CreateConversationCommand);
+        using HttpClient http = new(new PublishedClientProbe(expected)) { BaseAddress = new Uri("https://conversations.invalid/") };
+        IConversationClient client = new ConversationClient(http);
+        ConversationClientResult<ConversationCreatedResult> result = await client.CreateConversationAsync(new CreateConversationCommand(metadata));
+        if (!result.IsSuccess || result.Value != expected)
+        {
+            throw new InvalidOperationException("Published Client 2.1.0 did not return the expected Contracts result.");
+        }
+    }
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.Method != HttpMethod.Post || request.RequestUri?.AbsolutePath != "/api/v1/conversations")
+        {
+            throw new InvalidOperationException("Published Client 2.1.0 sent an unexpected request.");
+        }
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(response) });
+    }
+}
 """
 
 
@@ -443,13 +498,15 @@ def write_discovery_consumer(root: Path, case: InstalledDiscoveryCase) -> Path:
 """,
     )
     validator.write_text(project.parent / "Program.cs", consumer_program_source(case))
+    if case.published_client:
+        validator.write_text(project.parent / "PublishedClientProbe.cs", PUBLISHED_CLIENT_PROBE)
+    shutil.copyfile(ROOT / "global.json", project.parent / "global.json")
     return project
 
 
 def run_isolated_case(
     work_directory: Path,
     feed_directory: Path,
-    config: Path,
     base_environment: dict[str, str],
     case: InstalledDiscoveryCase,
 ) -> None:
@@ -457,6 +514,8 @@ def run_isolated_case(
     validator = load_consumer_validator()
     project = write_discovery_consumer(work_directory, case)
     validator.assert_package_only(project)
+    local_ids = (CONTRACTS_ID,) if case.published_client else (CONTRACTS_ID, CLIENT_ID)
+    config = validator.write_nuget_config(project.parent, feed_directory, local_ids)
 
     packages = project.parent / ".nuget/packages"
     environment = base_environment | {
@@ -487,6 +546,7 @@ def run_isolated_case(
         packages,
         feed_directory,
         {CONTRACTS_ID: case.contracts_version, CLIENT_ID: case.client_version},
+        published_client=case.published_client,
     )
     validator.run_dotnet(
         ["build", str(project), "--no-restore", "--configuration", "Release", "-warnaserror", "-noAutoResponse"],
@@ -526,21 +586,20 @@ def run_matrix(
         build_environment["MSBUILDDISABLENODEREUSE"] = "1"
 
         distinct_versions = sorted(
-            {case.contracts_version for case in cases} | {case.client_version for case in cases}
+            {case.contracts_version for case in cases} | {case.client_version for case in cases if not case.published_client}
         )
         for version in distinct_versions:
             pack_contracts_and_client(version, feed_directory, artifacts_root / version, build_environment)
 
         for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
             validator.write_text(consumers_root / name, "<Project />\n")
-        config = validator.write_nuget_config(consumers_root, feed_directory)
 
         consumer_environment = validator.isolated_consumer_environment(os.environ.copy())
         consumer_environment["DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER"] = "1"
         consumer_environment["MSBUILDDISABLENODEREUSE"] = "1"
 
         for case in cases:
-            run_isolated_case(consumers_root, feed_directory, config, consumer_environment, case)
+            run_isolated_case(consumers_root, feed_directory, consumer_environment, case)
     finally:
         if temporary is not None:
             temporary.cleanup()

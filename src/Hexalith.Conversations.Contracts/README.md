@@ -7,10 +7,12 @@
 The active v1 metadata is exposed by `ConversationContractCompatibility.Current`.
 
 - `commandContracts`, `projectionContracts`, and `eventContracts` identify the active and minimum supported schema versions (`1`).
-- `contractsPackage` identifies `Hexalith.Conversations.Contracts`, resolved from `AssemblyInformationalVersionAttribute` (stripped of `+metadata`) when stamped with a supported stable `v1` version (`[2.0.0, 3.0.0)`) and falling back to `2.3.0` in unversioned or non-supported builds (`AssemblyVersion` remains `1.0.0.0`).
-- `clientPackage` identifies `Hexalith.Conversations.Client`. Both entries in `Current` use the Contracts assembly stamp because the packages ship in lockstep. To check a mixed installation, read each assembly's informational version and pass both values to `Evaluate`, as shown below.
+- `contractsPackage` identifies `Hexalith.Conversations.Contracts`, resolved from `AssemblyInformationalVersionAttribute` (stripped of `+metadata`) when stamped with a supported stable `v1` version (`[2.0.0, 3.0.0)`) and falling back to `2.3.0` in unversioned or non-supported builds.
+- `clientPackage` identifies `Hexalith.Conversations.Client`. Both entries in `Current` use the Contracts assembly stamp because the packages ship in lockstep. For a mixed installation, pass the informational stamps of both installed assemblies to the range evaluator. If either stamp is missing, the corresponding package version is unavailable. [Two-package discovery example](https://github.com/Hexalith/Hexalith.Conversations/blob/main/docs/integration-guide.md#discover-compatibility)
 - `status` uses the closed vocabulary `supported`, `deprecated`, `unsupported`, or `invalid`.
 - `remediations` contain bounded guidance codes and HTTPS documentation pointers.
+
+The SDK derives each assembly and file version from its package release. A published Client 2.1.0 can load newer Contracts and use its range evaluator. Historical Contracts packages retain their original evaluator.
 
 Use `ConversationContractCompatibility.Evaluate(...)` to evaluate adopter-supplied wire schema versions and installed package versions independently per artifact under SemVer 2.0.0 ordering (ignoring `+metadata` for precedence and applying severity precedence `Invalid > Unsupported > Deprecated > Supported`):
 
@@ -28,7 +30,7 @@ using Hexalith.Conversations.Contracts.Versioning;
 ContractCompatibilityMetadata active = ConversationContractCompatibility.Current;
 string installedContractsVersion = typeof(ContractsAssemblyMarker).Assembly
     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-    ?? active.ContractsPackage.Version;
+    ?? throw new InvalidOperationException("The installed Contracts version is unavailable.");
 
 ContractCompatibilityResult result = ConversationContractCompatibility.Evaluate(
     new ContractCompatibilityRequest(

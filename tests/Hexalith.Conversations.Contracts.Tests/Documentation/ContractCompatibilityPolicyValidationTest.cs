@@ -118,11 +118,15 @@ public sealed class ContractCompatibilityPolicyValidationTest
         policy.ShouldContain("[2.0.0, 3.0.0)");
         policy.ShouldContain("[1.0.0, 2.0.0)");
         policy.ShouldContain("2.1.0 / wire-v1");
-        policy.ShouldContain("1.0.0.0");
+        policy.ShouldContain("SDK-derived assembly and file versions");
+        policy.ShouldContain("published NuGet.org Client 2.1.0");
+        policy.ShouldContain("Historical Contracts packages retain their original evaluator");
 
         contractsReadme.ShouldContain("[2.0.0, 3.0.0)");
         contractsReadme.ShouldContain("[1.0.0, 2.0.0)");
         contractsReadme.ShouldContain("2.1.0 / wire-v1");
+        contractsReadme.ShouldContain("Two-package discovery example");
+        contractsReadme.ShouldContain("version is unavailable");
 
         ContractCompatibilityResult currentEvaluation = ConversationContractCompatibility.Evaluate(new ContractCompatibilityRequest(
             CommandSchemaVersion: metadata.CommandContracts.ActiveSchemaVersion.Value.ToString(),

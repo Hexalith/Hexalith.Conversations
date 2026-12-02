@@ -62,7 +62,8 @@ public sealed class ContractPackageInventoryTest
         description.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldContain("contracts");
-        GetProjectProperty(project, "AssemblyVersion").ShouldBe("1.0.0.0");
+        GetProjectProperty(project, "AssemblyVersion").ShouldBeNull();
+        GetProjectProperty(project, "FileVersion").ShouldBeNull();
         GetProjectProperty(project, "PackageVersion").ShouldBeNull("Package versions are inherited from the root build configuration.");
 
         XElement[] projectReferences = project.Descendants().Where(e => e.Name.LocalName == "ProjectReference").ToArray();
@@ -93,7 +94,8 @@ public sealed class ContractPackageInventoryTest
         GetProjectProperty(project, "Description").ShouldNotBeNullOrWhiteSpace();
         tags.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldContain("client");
-        GetProjectProperty(project, "AssemblyVersion").ShouldBe("1.0.0.0");
+        GetProjectProperty(project, "AssemblyVersion").ShouldBeNull();
+        GetProjectProperty(project, "FileVersion").ShouldBeNull();
         GetProjectProperty(project, "PackageVersion").ShouldBeNull("Package versions are inherited from the root build configuration.");
         project.Descendants().Where(e => e.Name.LocalName == "ProjectReference")
             .Select(e => e.Attribute("Include")?.Value)
@@ -149,7 +151,9 @@ public sealed class ContractPackageInventoryTest
                 entry.FullName.Replace('\\', '/') == "lib/net11.0/Hexalith.Conversations.Contracts.dll");
             string extractedDll = Path.Combine(packageOutput, "Hexalith.Conversations.Contracts.dll");
             assemblyEntry.ExtractToFile(extractedDll, overwrite: true);
-            AssemblyName.GetAssemblyName(extractedDll).Version.ShouldBe(new Version(1, 0, 0, 0));
+            Version releaseVersion = Version.Parse(expectedPackageVersion.Split('-', '+')[0] + ".0");
+            AssemblyName.GetAssemblyName(extractedDll).Version.ShouldBe(releaseVersion);
+            FileVersionInfo.GetVersionInfo(extractedDll).FileVersion.ShouldBe(releaseVersion.ToString());
             string? informationalVersion = ReadAssemblyInformationalVersion(extractedDll);
             informationalVersion.ShouldNotBeNullOrWhiteSpace();
             (informationalVersion == expectedPackageVersion

@@ -143,6 +143,8 @@ public sealed partial class IntegrationGuideValidationTest
         guide.ShouldContain(metadata.ContractsPackage.PackageId);
         guide.ShouldContain(defaultVersion);
         guide.ShouldContain(metadata.ClientPackage.PackageId);
+        guide.ShouldContain("Historical Contracts packages");
+        guide.ShouldContain("missing informational stamp");
         guide.ShouldContain(metadata.Status.Value);
         guide.ShouldContain(metadata.CommandContracts.ContractName);
         guide.ShouldContain(metadata.ProjectionContracts.ContractName);

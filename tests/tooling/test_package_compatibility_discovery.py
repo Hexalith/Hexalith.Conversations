@@ -60,6 +60,7 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
             root = Path(temporary)
             case = discovery.InstalledDiscoveryCase("mixed", "2.3.0", "2.1.0", "supported", "2.3.0")
             project = discovery.write_discovery_consumer(root, case)
+            self.assertEqual((ROOT / "global.json").read_bytes(), (project.parent / "global.json").read_bytes())
             self.assertNotIn("ProjectReference", project.read_text(encoding="utf-8"))
             references = {
                 element.attrib["Include"]: element.attrib["Version"]
@@ -79,7 +80,7 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
         packages: Path,
         package_folders: dict[str, object],
         resolved_versions: dict[str, str],
-        source: Path,
+        source: Path | dict[str, Path | str],
     ) -> None:
         obj = project.parent / "obj"
         obj.mkdir(parents=True, exist_ok=True)
@@ -89,7 +90,7 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
             meta_dir = packages / lower_id / version.lower()
             meta_dir.mkdir(parents=True, exist_ok=True)
             (meta_dir / ".nupkg.metadata").write_text(
-                json.dumps({"source": str(source)}),
+                json.dumps({"source": str(source[package_id] if isinstance(source, dict) else source)}),
                 encoding="utf-8",
             )
             libraries[f"{package_id}/{version}"] = {
@@ -100,6 +101,28 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
             json.dumps({"packageFolders": package_folders, "libraries": libraries}),
             encoding="utf-8",
         )
+
+    def test_published_client_uses_nuget_org_with_candidate_contracts(self) -> None:
+        case, = (case for case in discovery.DISCOVERY_MATRIX if case.published_client)
+        self.assertEqual("2.1.0", case.client_version)
+        self.assertEqual("supported", case.expected_status)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = discovery.write_discovery_consumer(root, case)
+            packages = project.parent / ".nuget/packages"
+            feed = root / "feed"
+            versions = {discovery.CLIENT_ID: case.client_version, discovery.CONTRACTS_ID: case.contracts_version}
+            sources = {discovery.CLIENT_ID: discovery.load_consumer_validator().NUGET_ORG, discovery.CONTRACTS_ID: feed}
+            self._write_assets(project, packages, {str(packages): {}}, versions, sources)
+            discovery.verify_installed_packages(project, packages, feed, versions, published_client=True)
+            for package_id, wrong_source, diagnostic in (
+                (discovery.CLIENT_ID, feed, "NuGet.org"),
+                (discovery.CONTRACTS_ID, sources[discovery.CLIENT_ID], "candidate feed"),
+            ):
+                with self.subTest(package_id=package_id):
+                    self._write_assets(project, packages, {str(packages): {}}, versions, sources | {package_id: wrong_source})
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        discovery.verify_installed_packages(project, packages, feed, versions, published_client=True)
 
     def test_verify_installed_packages_proves_single_version_and_rejects_leaks_and_extras(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

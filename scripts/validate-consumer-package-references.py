@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ from xml.sax.saxutils import quoteattr
 from xml.etree import ElementTree
 
 from release_contract import EXACT_PACKAGE_IDS, ROOT, validate_semver
+
+NUGET_ORG = "https://api.nuget.org/v3/index.json"
 
 
 def package_version(package_directory: Path) -> str:
@@ -77,10 +80,10 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def write_nuget_config(root: Path, package_directory: Path) -> Path:
+def write_nuget_config(root: Path, package_directory: Path, local_ids: tuple[str, ...] = EXACT_PACKAGE_IDS) -> Path:
     config = root / "NuGet.Config"
     package_source = quoteattr(str(package_directory))
-    candidate_packages = "\n".join(f'      <package pattern="{package_id}" />' for package_id in EXACT_PACKAGE_IDS)
+    candidate_packages = "\n".join(f'      <package pattern="{package_id}" />' for package_id in local_ids)
     write_text(
         config,
         f"""<?xml version="1.0" encoding="utf-8"?>
@@ -88,7 +91,7 @@ def write_nuget_config(root: Path, package_directory: Path) -> Path:
   <packageSources>
     <clear />
     <add key="local-conversations" value={package_source} />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
+    <add key="nuget.org" value="{NUGET_ORG}" protocolVersion="3" />
   </packageSources>
   <fallbackPackageFolders>
     <clear />
@@ -130,7 +133,8 @@ def write_public_consumer(root: Path, version: str) -> Path:
     )
     write_text(
         project.parent / "Program.cs",
-        """using Hexalith.Conversations;
+        """using System.Reflection;
+using Hexalith.Conversations;
 using Hexalith.Conversations.Client;
 using Hexalith.Conversations.Contracts;
 using Hexalith.Conversations.EventStoreExtensions;
@@ -148,6 +152,15 @@ foreach ((Type marker, string assemblyName) in publicPackageMarkers)
     if (marker.Assembly.GetName().Name != assemblyName)
     {
         throw new InvalidOperationException($"Expected {marker} to load from {assemblyName}.");
+    }
+}
+
+foreach (Type marker in new[] { typeof(ContractsAssemblyMarker), typeof(ClientAssemblyMarker) })
+{
+    string? stamp = marker.Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+    if (stamp?.Split('+')[0] != args.Single())
+    {
+        throw new InvalidOperationException($"{marker.Assembly.GetName().Name}: stamp '{stamp}' differs from NuGet version '{args.Single()}'.");
     }
 }
 
@@ -289,7 +302,7 @@ def validate_consumer(
         environment,
     )
     assembly = project.parent / "bin" / "Release" / "net11.0" / f"{project.stem}.dll"
-    runner_arguments = ["-parallelMode", "none", "-noLogo"] if is_test_project else []
+    runner_arguments = ["-parallelMode", "none", "-noLogo"] if is_test_project else [version]
     run_dotnet([str(assembly), *runner_arguments], project.parent, environment)
 
 
@@ -319,6 +332,7 @@ def main() -> int:
         # MSBuild and NuGet use the closest directory configuration files for both consumers.
         for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
             write_text(work_directory / name, "<Project />\n")
+        shutil.copyfile(ROOT / "global.json", work_directory / "global.json")
         config = write_nuget_config(work_directory, package_directory)
         environment = isolated_consumer_environment(os.environ.copy())
         environment["DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER"] = "1"

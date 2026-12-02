@@ -30,7 +30,7 @@ Governance behavior is fail-closed where audit pairing, retention, redaction, or
 
 Caller metadata is optional provenance attached to `CreateConversationCommand`, `AppendMessageCommand`, and `UpdateConversationMetadataCommand`. `CallerMetadata` is provenance only; it never becomes tenant identity, authorization truth, governance trust, or idempotency authority. The approved fields, bounds, and reject policy are in [Caller Metadata (Provenance Only)](../src/Hexalith.Conversations.Contracts/README.md#caller-metadata-provenance-only).
 
-Compatibility discovery is exposed through `ConversationContractCompatibility.Current` and `ConversationContractCompatibility.Evaluate(...)`. Current v1 metadata is `supported` for command contracts, projection contracts, and event contracts, resolving `Hexalith.Conversations.Contracts` and `Hexalith.Conversations.Client` from the stamped package version (default `2.3.0`, with `AssemblyVersion` kept at `1.0.0.0`). Wire schema `v1` supports stable `[2.0.0, 3.0.0)` packages (including audited `2.1.0 / wire-v1`), marks stable `[1.0.0, 2.0.0)` `net10.0` packages as `deprecated`, and rejects `< 1.0.0`, `>= 3.0.0`, and pre-release versions as `unsupported`. The FR81 compatibility, deprecation, unsupported-version, and release-evidence classification rules are published in the [Contract Compatibility and Deprecation Policy](release-evidence/contract-compatibility-policy.md).
+Compatibility discovery is exposed through `ConversationContractCompatibility.Current` and `ConversationContractCompatibility.Evaluate(...)`. Current v1 metadata is `supported` for command contracts, projection contracts, and event contracts, resolving `Hexalith.Conversations.Contracts` and `Hexalith.Conversations.Client` from the Contracts assembly stamp (default `2.3.0`). Both packages use SDK-derived assembly and file versions, so a newer Contracts assembly can satisfy a published 2.x Client’s earlier assembly reference. For Contracts releases containing the FR81 range evaluator, wire schema `v1` supports stable `[2.0.0, 3.0.0)` packages (including audited `2.1.0 / wire-v1`), marks stable `[1.0.0, 2.0.0)` `net10.0` packages as `deprecated`, and rejects `< 1.0.0`, `>= 3.0.0`, and pre-release versions as `unsupported`. The FR81 compatibility, deprecation, unsupported-version, and release-evidence classification rules are published in the [Contract Compatibility and Deprecation Policy](release-evidence/contract-compatibility-policy.md).
 
 CORE preconditions are exposed through `ConversationCorePreconditionCatalog.All`. They cover projection freshness, audit availability, supported schema versions, contract compatibility, participant identity validation, idempotency behavior, projection health, and required configuration. The canonical table is [CORE Preconditions and Onboarding Diagnostics](../src/Hexalith.Conversations.Contracts/README.md#core-preconditions-and-onboarding-diagnostics).
 
@@ -209,10 +209,10 @@ ContractCompatibilityMetadata active = ConversationContractCompatibility.Current
 
 string contractsPackageVersion = typeof(ContractsAssemblyMarker).Assembly
     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-    ?? active.ContractsPackage.Version;
+    ?? throw new InvalidOperationException("The installed Contracts version is unavailable.");
 string clientPackageVersion = typeof(ClientAssemblyMarker).Assembly
     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-    ?? active.ClientPackage.Version;
+    ?? throw new InvalidOperationException("The installed Client version is unavailable.");
 
 ContractCompatibilityResult compatibility = ConversationContractCompatibility.Evaluate(
     new ContractCompatibilityRequest(
@@ -223,7 +223,9 @@ ContractCompatibilityResult compatibility = ConversationContractCompatibility.Ev
         ClientPackageVersion: clientPackageVersion));
 ```
 
-Installed stable `2.x` packages (`[2.0.0, 3.0.0)`, including `2.1.0` and `2.3.0`, with `+metadata` ignored per SemVer 2.0.0) evaluate as `supported`. Installed `1.x` packages (`[1.0.0, 2.0.0)`) evaluate as `deprecated` with `upgrade-to-active-v1`, while `< 1.0.0`, `>= 3.0.0`, pre-release packages, and unknown wire schemas evaluate as `unsupported`.
+A missing informational stamp makes the installed version unavailable. The example stops before compatibility evaluation in that case.
+
+With the FR81 range evaluator in the installed Contracts package, stable `2.x` packages (`[2.0.0, 3.0.0)`, including `2.1.0` and `2.3.0`, with `+metadata` ignored per SemVer 2.0.0) evaluate as `supported`. Installed `1.x` packages (`[1.0.0, 2.0.0)`) evaluate as `deprecated` with `upgrade-to-active-v1`, while `< 1.0.0`, `>= 3.0.0`, pre-release packages, and unknown wire schemas evaluate as `unsupported`. Historical Contracts packages, including the NuGet.org 2.1.0 release, retain their original evaluator. A published Client 2.1.0 can use the range evaluator supplied by newer Contracts.
 
 ### Inspect CORE Preconditions
 
