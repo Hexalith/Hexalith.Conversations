@@ -445,7 +445,16 @@ public static class ConversationContractCompatibility
             return false;
         }
 
-        Match match = ContractPackageVersionInfo.SemanticVersionRegex().Match(value);
+        Match match;
+        try
+        {
+            match = ContractPackageVersionInfo.SemanticVersionRegex().Match(value);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+
         if (!match.Success)
         {
             return false;

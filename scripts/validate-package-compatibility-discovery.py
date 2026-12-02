@@ -234,24 +234,42 @@ static void AssertDeprecated(ContractCompatibilityResult result, string label)
     Require(result.Remediations.Any(r => r.GuidanceCode == "upgrade-to-active-v1"), $"{{label}}: missing upgrade-to-active-v1 remediation.");
 }}
 
+static void AssertFieldDiagnostic(
+    ConversationError error,
+    string label,
+    string expectedField,
+    string expectedDiagnostic,
+    string rawInput,
+    int expectedFieldCount = 1)
+{{
+    Require(error.SafeFieldDiagnostics is not null
+        && error.SafeFieldDiagnostics.Count == expectedFieldCount
+        && error.SafeFieldDiagnostics.TryGetValue(expectedField, out string? diagnostic)
+        && diagnostic == expectedDiagnostic,
+        $"{{label}}: unexpected field diagnostics.");
+    if (rawInput.Length > 0)
+    {{
+        Require(error.SafeFieldDiagnostics!.Values.All(value => !value.Contains(rawInput, StringComparison.Ordinal))
+            && error.SafeMessage?.Contains(rawInput, StringComparison.Ordinal) == false
+            && error.DeveloperGuidance?.Contains(rawInput, StringComparison.Ordinal) == false,
+            $"{{label}}: raw input echoed in diagnostics.");
+    }}
+}}
+
 static void AssertUnsupported(
     ContractCompatibilityResult result,
     string label,
     string expectedField,
     string expectedDiagnostic,
-    string rawInput)
+    string rawInput,
+    int expectedFieldCount = 1)
 {{
     Require(result.Status == ContractCompatibilityStatus.Unsupported, $"{{label}}: expected unsupported, got {{result.Status}}.");
     Require(result.Error is not null, $"{{label}}: expected typed error.");
     Require(result.Error!.Code == ConversationErrorCode.SchemaVersionUnsupported, $"{{label}}: wrong error code.");
     Require(result.Error.Category == ConversationErrorCategory.Versioning, $"{{label}}: wrong error category.");
     Require(result.Error.ClientAction == ConversationErrorClientAction.UseSupportedVersion, $"{{label}}: wrong client action.");
-    Require(result.Error.SafeFieldDiagnostics is not null
-        && result.Error.SafeFieldDiagnostics.TryGetValue(expectedField, out string? diag)
-        && diag == expectedDiagnostic,
-        $"{{label}}: missing diagnostic {{expectedField}}={{expectedDiagnostic}}.");
-    Require(!result.Error.SafeFieldDiagnostics!.Values.Contains(rawInput, StringComparer.Ordinal),
-        $"{{label}}: raw input echoed in diagnostics.");
+    AssertFieldDiagnostic(result.Error, label, expectedField, expectedDiagnostic, rawInput, expectedFieldCount);
     Require(result.Remediations.Any(r => r.GuidanceCode == "use-supported-v1-package"),
         $"{{label}}: missing use-supported-v1-package remediation.");
 }}
@@ -267,12 +285,7 @@ static void AssertInvalid(
     Require(result.Status == ContractCompatibilityStatus.Invalid, $"{{label}}: expected invalid, got {{result.Status}}.");
     Require(result.Error is not null, $"{{label}}: expected typed error.");
     Require(result.Error!.Code == ConversationErrorCode.SchemaVersionUnsupported, $"{{label}}: wrong error code.");
-    Require(result.Error.SafeFieldDiagnostics is not null
-        && result.Error.SafeFieldDiagnostics.TryGetValue(expectedField, out string? diag)
-        && diag == expectedDiagnostic,
-        $"{{label}}: missing diagnostic {{expectedField}}={{expectedDiagnostic}}.");
-    Require(!result.Error.SafeFieldDiagnostics!.Values.Contains(rawInput, StringComparer.Ordinal),
-        $"{{label}}: raw input echoed in diagnostics.");
+    AssertFieldDiagnostic(result.Error, label, expectedField, expectedDiagnostic, rawInput);
     Require(result.Remediations.Any(r => r.GuidanceCode == expectedGuidance),
         $"{{label}}: missing {{expectedGuidance}} remediation.");
 }}
@@ -327,7 +340,7 @@ switch (expectedInstalledStatus)
         foreach (string field in expectedFailingFields)
         {{
             string rawValue = field == "contractsPackageVersion" ? contractsInfo! : clientInfo!;
-            AssertUnsupported(installedEvaluation, $"installed-{{field}}", field, "unsupported_package_version", rawValue);
+            AssertUnsupported(installedEvaluation, $"installed-{{field}}", field, "unsupported_package_version", rawValue, expectedFailingFields.Length);
         }}
         break;
     default:
@@ -397,9 +410,7 @@ ConversationError clientError = clientResult.Error!.Errors.Single();
 Require(clientError.Code == ConversationErrorCode.SchemaVersionUnsupported, "Client schema-2 error code mismatch.");
 Require(clientError.Category == ConversationErrorCategory.Versioning, "Client schema-2 error category mismatch.");
 Require(clientError.ClientAction == ConversationErrorClientAction.UseSupportedVersion, "Client schema-2 client action mismatch.");
-Require(clientError.SafeFieldDiagnostics is not null
-    && clientError.SafeFieldDiagnostics["commandSchemaVersion"] == "unsupported_schema_version",
-    "Client schema-2 diagnostic mismatch.");
+AssertFieldDiagnostic(clientError, "schema-2-client", "commandSchemaVersion", "unsupported_schema_version", "2");
 
 Console.WriteLine($"PASS {{expectedContractsVersion}}/{{expectedClientVersion}} -> {{installedEvaluation.Status.Value}} (Current={{current.ContractsPackage.Version}})");
 

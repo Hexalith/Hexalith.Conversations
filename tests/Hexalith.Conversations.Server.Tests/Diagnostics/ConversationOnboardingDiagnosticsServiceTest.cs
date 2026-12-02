@@ -321,6 +321,8 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
         contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         schema.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
         result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        AssertVersionDiagnostic(contract, "contractsPackageVersion", "unsupported_package_version", contractsPackageVersion);
+        AssertVersionDiagnostic(schema, "contractsPackageVersion", "unsupported_package_version", contractsPackageVersion);
         AssertContentSafe(result);
     }
 
@@ -344,6 +346,8 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
         contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         schema.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
         result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        AssertVersionDiagnostic(contract, "clientPackageVersion", "unsupported_package_version", clientPackageVersion);
+        AssertVersionDiagnostic(schema, "clientPackageVersion", "unsupported_package_version", clientPackageVersion);
         AssertContentSafe(result);
     }
 
@@ -390,6 +394,8 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
         contract.Error!.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         schema.Status.ShouldBe(OnboardingDiagnosticStatus.Blocked);
         result.OverallStatus.ShouldBe(OnboardingDiagnosticStatus.Blocked);
+        AssertVersionDiagnostic(contract, "commandSchemaVersion", "invalid_positive_integer_required", commandSchemaVersion);
+        AssertVersionDiagnostic(schema, "commandSchemaVersion", "invalid_positive_integer_required", commandSchemaVersion);
         AssertContentSafe(result);
     }
 
@@ -535,6 +541,20 @@ public sealed class ConversationOnboardingDiagnosticsServiceTest
         using IServiceScope scope = provider.CreateScope();
 
         scope.ServiceProvider.GetRequiredService<ConversationOnboardingDiagnosticsService>().ShouldNotBeNull();
+    }
+
+    private static void AssertVersionDiagnostic(
+        OnboardingDiagnosticCheckResultV1 check,
+        string expectedField,
+        string expectedDiagnostic,
+        string rawInput)
+    {
+        ConversationError error = check.Error.ShouldNotBeNull();
+        error.SafeFieldDiagnostics.ShouldNotBeNull();
+        error.SafeFieldDiagnostics.Keys.ShouldBe([expectedField]);
+        error.SafeFieldDiagnostics[expectedField].ShouldBe(expectedDiagnostic);
+        error.SafeMessage.ShouldNotBeNull().ShouldNotContain(rawInput);
+        error.DeveloperGuidance.ShouldNotBeNull().ShouldNotContain(rawInput);
     }
 
     private static void AssertContentSafe(OnboardingDiagnosticRunResultV1 result)

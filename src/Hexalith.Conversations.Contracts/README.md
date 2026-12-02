@@ -8,7 +8,7 @@ The active v1 metadata is exposed by `ConversationContractCompatibility.Current`
 
 - `commandContracts`, `projectionContracts`, and `eventContracts` identify the active and minimum supported schema versions (`1`).
 - `contractsPackage` identifies `Hexalith.Conversations.Contracts`, resolved from `AssemblyInformationalVersionAttribute` (stripped of `+metadata`) when stamped with a supported stable `v1` version (`[2.0.0, 3.0.0)`) and falling back to `2.3.0` in unversioned or non-supported builds (`AssemblyVersion` remains `1.0.0.0`).
-- `clientPackage` identifies the aligned `Hexalith.Conversations.Client` package using the same active version resolution.
+- `clientPackage` identifies `Hexalith.Conversations.Client`. Both entries in `Current` use the Contracts assembly stamp because the packages ship in lockstep. To check a mixed installation, read each assembly's informational version and pass both values to `Evaluate`, as shown below.
 - `status` uses the closed vocabulary `supported`, `deprecated`, `unsupported`, or `invalid`.
 - `remediations` contain bounded guidance codes and HTTPS documentation pointers.
 

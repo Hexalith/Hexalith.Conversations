@@ -107,6 +107,7 @@ public sealed class IntegrationGuideWorkflowExampleTest
                 ContractsPackageVersion: contractsPackageVersion,
                 ClientPackageVersion: clientPackageVersion));
         ContractCompatibilityStatus expectedInstalledStatus = ExpectedStatusFor(contractsPackageVersion, clientPackageVersion);
+        installedCompatibility.Status.ShouldNotBe(ContractCompatibilityStatus.Invalid);
         installedCompatibility.Status.ShouldBe(expectedInstalledStatus);
 
         ContractCompatibilityResult compatibility = ConversationContractCompatibility.Evaluate(
@@ -140,27 +141,27 @@ public sealed class IntegrationGuideWorkflowExampleTest
 
     private static ContractCompatibilityStatus ExpectedStatusFor(string contractsVersion, string clientVersion)
     {
-        static int Rank(string version)
+        static int Rank(string informationalVersion)
         {
-            if (!ConversationContractCompatibility.TryParseSemanticVersion(version, out ConversationContractCompatibility.SemanticVersion parsed))
-            {
-                return 3;
-            }
-
-            if (parsed.IsPreRelease || parsed.Major is < 1 or >= 3)
+            string release = informationalVersion.Split('+', 2)[0];
+            if (release.Contains('-'))
             {
                 return 2;
             }
 
-            return parsed.Major == 1 ? 1 : 0;
+            return Version.Parse(release).Major switch
+            {
+                2 => 0,
+                1 => 1,
+                _ => 2,
+            };
         }
 
         return Math.Max(Rank(contractsVersion), Rank(clientVersion)) switch
         {
             0 => ContractCompatibilityStatus.Supported,
             1 => ContractCompatibilityStatus.Deprecated,
-            2 => ContractCompatibilityStatus.Unsupported,
-            _ => ContractCompatibilityStatus.Invalid,
+            _ => ContractCompatibilityStatus.Unsupported,
         };
     }
 

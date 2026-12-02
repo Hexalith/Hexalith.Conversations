@@ -62,6 +62,7 @@ public sealed class ContractPackageInventoryTest
         description.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldContain("contracts");
+        GetProjectProperty(project, "AssemblyVersion").ShouldBe("1.0.0.0");
         GetProjectProperty(project, "PackageVersion").ShouldBeNull("Package versions are inherited from the root build configuration.");
 
         XElement[] projectReferences = project.Descendants().Where(e => e.Name.LocalName == "ProjectReference").ToArray();
@@ -92,6 +93,7 @@ public sealed class ContractPackageInventoryTest
         GetProjectProperty(project, "Description").ShouldNotBeNullOrWhiteSpace();
         tags.ShouldNotBeNullOrWhiteSpace();
         tags.ShouldContain("client");
+        GetProjectProperty(project, "AssemblyVersion").ShouldBe("1.0.0.0");
         GetProjectProperty(project, "PackageVersion").ShouldBeNull("Package versions are inherited from the root build configuration.");
         project.Descendants().Where(e => e.Name.LocalName == "ProjectReference")
             .Select(e => e.Attribute("Include")?.Value)
@@ -143,7 +145,8 @@ public sealed class ContractPackageInventoryTest
                 }
             }
 
-            ZipArchiveEntry assemblyEntry = package.GetEntry("lib/net11.0/Hexalith.Conversations.Contracts.dll")!;
+            ZipArchiveEntry assemblyEntry = package.Entries.Single(entry =>
+                entry.FullName.Replace('\\', '/') == "lib/net11.0/Hexalith.Conversations.Contracts.dll");
             string extractedDll = Path.Combine(packageOutput, "Hexalith.Conversations.Contracts.dll");
             assemblyEntry.ExtractToFile(extractedDll, overwrite: true);
             AssemblyName.GetAssemblyName(extractedDll).Version.ShouldBe(new Version(1, 0, 0, 0));
@@ -161,15 +164,19 @@ public sealed class ContractPackageInventoryTest
             metadata.Elements().Single(e => e.Name.LocalName == "id").Value.ShouldBe(ConversationContractCompatibility.Current.ContractsPackage.PackageId);
             string packedVersion = metadata.Elements().Single(e => e.Name.LocalName == "version").Value;
             packedVersion.ShouldBe(expectedPackageVersion);
-            ContractCompatibilityResult packedCompatibility = ConversationContractCompatibility.Evaluate(
-                new ContractCompatibilityRequest(
-                    CommandSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
-                    ProjectionSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
-                    EventSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
-                    ContractsPackageVersion: packedVersion));
-            packedCompatibility.Status.ShouldBe(ContractCompatibilityStatus.Supported);
-            packedCompatibility.Error.ShouldBeNull();
-            packedCompatibility.Remediations.ShouldBeEmpty();
+            foreach (string version in new[] { packedVersion, informationalVersion })
+            {
+                ContractCompatibilityResult packedCompatibility = ConversationContractCompatibility.Evaluate(
+                    new ContractCompatibilityRequest(
+                        CommandSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                        ProjectionSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                        EventSchemaVersion: SchemaVersion.Current.Value.ToString(CultureInfo.InvariantCulture),
+                        ContractsPackageVersion: version));
+                packedCompatibility.Status.ShouldBe(ContractCompatibilityStatus.Supported);
+                packedCompatibility.Error.ShouldBeNull();
+                packedCompatibility.Remediations.ShouldBeEmpty();
+            }
+
             metadata.Elements().Single(e => e.Name.LocalName == "description").Value.ShouldNotBeNullOrWhiteSpace();
             metadata.Elements().Single(e => e.Name.LocalName == "license").Attribute("type")?.Value.ShouldBe("expression");
             metadata.Descendants().Single(e => e.Name.LocalName == "repository").Attribute("type")?.Value.ShouldBe("git");

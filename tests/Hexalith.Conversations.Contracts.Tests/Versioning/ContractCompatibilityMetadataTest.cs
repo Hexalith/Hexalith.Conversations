@@ -52,6 +52,7 @@ public sealed class ContractCompatibilityMetadataTest
 
     [Theory]
     [InlineData("2.0.0", "2.0.0")]
+    [InlineData("2.0.1", "2.0.1")]
     [InlineData("2.1.0", "2.1.0")]
     [InlineData("2.1.0+abc123", "2.1.0")]
     [InlineData("2.3.0+sha.456", "2.3.0")]
@@ -59,11 +60,13 @@ public sealed class ContractCompatibilityMetadataTest
     [InlineData(null, "2.3.0")]
     [InlineData("", "2.3.0")]
     [InlineData("1.0.0", "2.3.0")]
+    [InlineData("1.0.1", "2.3.0")]
     [InlineData("1.0.0+localsha", "2.3.0")]
     [InlineData("1.6.0", "2.3.0")]
     [InlineData("1.6.0+abc", "2.3.0")]
     [InlineData("0.9.0", "2.3.0")]
     [InlineData("3.0.0", "2.3.0")]
+    [InlineData("3.0.1", "2.3.0")]
     [InlineData("2.0.0-alpha.1", "2.3.0")]
     [InlineData("2.2.4-story93.1+sha", "2.3.0")]
     [InlineData("02.0.0", "2.3.0")]
@@ -200,6 +203,7 @@ public sealed class ContractCompatibilityMetadataTest
 
     [Theory]
     [InlineData("2.0.0")]
+    [InlineData("2.0.1")]
     [InlineData("2.1.0")]
     [InlineData("2.3.0")]
     [InlineData("2.99.99")]
@@ -243,6 +247,7 @@ public sealed class ContractCompatibilityMetadataTest
 
     [Theory]
     [InlineData("1.0.0")]
+    [InlineData("1.0.1")]
     [InlineData("1.6.0")]
     [InlineData("1.99.99")]
     [InlineData("1.6.0+abc")]
@@ -301,7 +306,7 @@ public sealed class ContractCompatibilityMetadataTest
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
         result.Error.SafeFieldDiagnostics.Keys.ShouldBe([expectedField]);
         result.Error.SafeFieldDiagnostics[expectedField].ShouldBe("unsupported_schema_version");
-        result.Error.SafeFieldDiagnostics.Values.ShouldNotContain("2");
+        AssertInputIsAbsent(result.Error, "2");
         result.Error.DeveloperGuidance.ShouldBe("Use the active v1 contracts package and client package.");
         result.Remediations.Select(r => r.GuidanceCode).ShouldContain("use-supported-v1-package");
     }
@@ -310,6 +315,7 @@ public sealed class ContractCompatibilityMetadataTest
     [InlineData("0.9.0")]
     [InlineData("0.99.99")]
     [InlineData("3.0.0")]
+    [InlineData("3.0.1")]
     [InlineData("3.1.0")]
     [InlineData("2.0.0-alpha.1")]
     [InlineData("2.2.4-story93.1")]
@@ -331,22 +337,25 @@ public sealed class ContractCompatibilityMetadataTest
         both.Error.Category.ShouldBe(ConversationErrorCategory.Versioning);
         both.Error.ClientAction.ShouldBe(ConversationErrorClientAction.UseSupportedVersion);
         both.Error.SafeFieldDiagnostics.ShouldNotBeNull();
-        both.Error.SafeFieldDiagnostics.Keys.ShouldContain("contractsPackageVersion");
-        both.Error.SafeFieldDiagnostics.Keys.ShouldContain("clientPackageVersion");
+        both.Error.SafeFieldDiagnostics.Keys.ShouldBe(["contractsPackageVersion", "clientPackageVersion"], ignoreOrder: true);
         both.Error.SafeFieldDiagnostics["contractsPackageVersion"].ShouldBe("unsupported_package_version");
         both.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("unsupported_package_version");
-        both.Error.SafeFieldDiagnostics.Values.ShouldNotContain(packageVersion);
+        AssertInputIsAbsent(both.Error, packageVersion);
         both.Remediations.Select(r => r.GuidanceCode).ShouldContain("use-supported-v1-package");
 
         ContractCompatibilityResult contractsOnly = ConversationContractCompatibility.Evaluate(
             new ContractCompatibilityRequest(ContractsPackageVersion: packageVersion));
         contractsOnly.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
         contractsOnly.Error!.SafeFieldDiagnostics!.Keys.ShouldBe(["contractsPackageVersion"]);
+        contractsOnly.Error.SafeFieldDiagnostics["contractsPackageVersion"].ShouldBe("unsupported_package_version");
+        AssertInputIsAbsent(contractsOnly.Error, packageVersion);
 
         ContractCompatibilityResult clientOnly = ConversationContractCompatibility.Evaluate(
             new ContractCompatibilityRequest(ClientPackageVersion: packageVersion));
         clientOnly.Status.ShouldBe(ContractCompatibilityStatus.Unsupported);
         clientOnly.Error!.SafeFieldDiagnostics!.Keys.ShouldBe(["clientPackageVersion"]);
+        clientOnly.Error.SafeFieldDiagnostics["clientPackageVersion"].ShouldBe("unsupported_package_version");
+        AssertInputIsAbsent(clientOnly.Error, packageVersion);
     }
 
     [Fact]
@@ -403,9 +412,9 @@ public sealed class ContractCompatibilityMetadataTest
         result.Error.ShouldNotBeNull();
         result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
-        result.Error.SafeFieldDiagnostics.Keys.ShouldContain("eventSchemaVersion");
+        result.Error.SafeFieldDiagnostics.Keys.ShouldBe(["eventSchemaVersion"]);
         result.Error.SafeFieldDiagnostics["eventSchemaVersion"].ShouldBe("invalid_positive_integer_required");
-        result.Error.SafeFieldDiagnostics.Values.ShouldNotContain(requestedVersion);
+        AssertInputIsAbsent(result.Error, requestedVersion);
         result.Remediations.Select(r => r.GuidanceCode).ShouldContain("send-positive-integer-schema-version");
     }
 
@@ -417,6 +426,9 @@ public sealed class ContractCompatibilityMetadataTest
     [InlineData("02.0.0")]
     [InlineData("2.01.0")]
     [InlineData("2.0.01")]
+    [InlineData("99999999999999999999.0.0")]
+    [InlineData("2.99999999999999999999.0")]
+    [InlineData("2.0.99999999999999999999")]
     [InlineData("2.0.0-01")]
     [InlineData("2.0.0-alpha.")]
     [InlineData("2.0.0+")]
@@ -431,9 +443,9 @@ public sealed class ContractCompatibilityMetadataTest
         result.Error.ShouldNotBeNull();
         result.Error.Code.ShouldBe(ConversationErrorCode.SchemaVersionUnsupported);
         result.Error.SafeFieldDiagnostics.ShouldNotBeNull();
-        result.Error.SafeFieldDiagnostics.Keys.ShouldContain("contractsPackageVersion");
+        result.Error.SafeFieldDiagnostics.Keys.ShouldBe(["contractsPackageVersion"]);
         result.Error.SafeFieldDiagnostics["contractsPackageVersion"].ShouldBe("invalid_semantic_version_required");
-        result.Error.SafeFieldDiagnostics.Values.ShouldNotContain(requestedVersion);
+        AssertInputIsAbsent(result.Error, requestedVersion);
         result.Remediations.ShouldNotBeEmpty();
         result.Remediations.Select(r => r.GuidanceCode).ShouldContain("send-semantic-package-version");
         result.Remediations.All(r => r.DocumentationUri.IsAbsoluteUri).ShouldBeTrue();
@@ -452,6 +464,10 @@ public sealed class ContractCompatibilityMetadataTest
         ConversationContractCompatibility.TryParseSemanticVersion("2.3.0-rc.1+sha", out var preRelease).ShouldBeTrue();
         preRelease.IsPreRelease.ShouldBeTrue();
         preRelease.CompareTo(plain).ShouldBeLessThan(0);
+
+        ConversationContractCompatibility.TryParseSemanticVersion("2.3.1", out var nextPatch).ShouldBeTrue();
+        nextPatch.CompareTo(plain).ShouldBeGreaterThan(0);
+        plain.CompareTo(nextPatch).ShouldBeLessThan(0);
 
         new ContractPackageVersionInfo("Hexalith.Conversations.Contracts", "2.3.0-rc.1+sha").Version.ShouldBe("2.3.0-rc.1+sha");
     }
@@ -531,6 +547,17 @@ public sealed class ContractCompatibilityMetadataTest
         foreach (string forbidden in forbiddenFragments)
         {
             json.ShouldNotContain(forbidden, Case.Insensitive);
+        }
+    }
+
+    private static void AssertInputIsAbsent(ConversationError error, string rawInput)
+    {
+        error.SafeFieldDiagnostics!.Values.ShouldNotContain(rawInput);
+        if (rawInput.Length > 0)
+        {
+            error.SafeFieldDiagnostics.Values.ShouldAllBe(value => !value.Contains(rawInput, StringComparison.Ordinal));
+            error.SafeMessage.ShouldNotBeNull().ShouldNotContain(rawInput);
+            error.DeveloperGuidance.ShouldNotBeNull().ShouldNotContain(rawInput);
         }
     }
 }

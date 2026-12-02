@@ -218,7 +218,8 @@ public sealed class PlatformEnrollmentMappingTest
         CompositionProcessResult version = await RunAsync("msbuild", commonsProject, "-getProperty:PackageVersion");
         version.ExitCode.ShouldBe(0, version.Output + version.ErrorOutput);
         CompositionProcessResult pack = await RunAsync("pack", Project(repositoryRoot, "src/Hexalith.Conversations.Contracts"), "-c", "Debug", "-o", packageOutput,
-            "-p:GeneratePackageOnBuild=false", $"-p:Version={packageVersion}");
+            "-noAutoResponse", "--disable-build-servers", "-p:UseArtifactsOutput=true", $"-p:ArtifactsPath={Path.Combine(packageOutput, "pack-artifacts")}",
+            "-p:GeneratePackageOnBuild=false", $"-p:Version={packageVersion}", $"-p:PackageVersion={packageVersion}");
         pack.ExitCode.ShouldBe(0, pack.Output + pack.ErrorOutput);
         return version.Output.Trim();
     }
