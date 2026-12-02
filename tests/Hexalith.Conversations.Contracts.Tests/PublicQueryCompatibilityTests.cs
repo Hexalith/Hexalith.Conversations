@@ -533,7 +533,9 @@ public sealed class PublicQueryCompatibilityTests
                     }
 
                     Assembly contracts = typeof(ListConversationsQuery).Assembly;
-                    return requested.FullName == contracts.FullName ? contracts : null;
+                    AssemblyName frozenContracts = contracts.GetName();
+                    frozenContracts.Version = new Version(1, 0, 0, 0);
+                    return requested.FullName == contracts.FullName || requested.FullName == frozenContracts.FullName ? contracts : null;
                 },
                 static (assembly, typeName, ignoreCase) => (assembly ?? typeof(object).Assembly).GetType(typeName, false, ignoreCase),
                 throwOnError: false);

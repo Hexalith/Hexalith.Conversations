@@ -366,10 +366,10 @@ public static class ConversationContractCompatibility
     private static readonly IReadOnlyDictionary<(int SchemaVersion, string PackageId), ArtifactCompatibilityPolicy> ArtifactPolicies =
         new Dictionary<(int SchemaVersion, string PackageId), ArtifactCompatibilityPolicy>
         {
-            [(SchemaVersion.Current.Value, ContractsPackageId)] = new(
+            [(1, ContractsPackageId)] = new(
                 SupportedStableRange: new(new(2, 0, 0, null), new(3, 0, 0, null)),
                 DeprecatedStableRange: new(new(1, 0, 0, null), new(2, 0, 0, null))),
-            [(SchemaVersion.Current.Value, ClientPackageId)] = new(
+            [(1, ClientPackageId)] = new(
                 SupportedStableRange: new(new(2, 0, 0, null), new(3, 0, 0, null)),
                 DeprecatedStableRange: new(new(1, 0, 0, null), new(2, 0, 0, null))),
         };

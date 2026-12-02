@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +34,12 @@ discovery = load_script_module(
 
 class PackageCompatibilityDiscoveryTests(unittest.TestCase):
     def test_discovery_matrix_covers_required_boundaries_mixed_cases_and_210_wire_v1(self) -> None:
-        by_pair = {(c.contracts_version, c.client_version): c for c in discovery.DISCOVERY_MATRIX}
+        cases = discovery.DISCOVERY_MATRIX
+        self.assertEqual(len(cases), len({case.name for case in cases}))
+        rebuilt = [case for case in cases if not case.published_client]
+        by_pair = {(c.contracts_version, c.client_version): c for c in rebuilt}
+        self.assertEqual(len(rebuilt), len(by_pair))
+        self.assertEqual("mixed-supported-2.3.0-2.1.0", by_pair[("2.3.0", "2.1.0")].name)
 
         self.assertEqual(("supported", "2.0.0", ()), (by_pair[("2.0.0", "2.0.0")].expected_status, by_pair[("2.0.0", "2.0.0")].expected_current_version, by_pair[("2.0.0", "2.0.0")].expected_failing_fields))
         self.assertEqual(("supported", "2.1.0", ()), (by_pair[("2.1.0", "2.1.0")].expected_status, by_pair[("2.1.0", "2.1.0")].expected_current_version, by_pair[("2.1.0", "2.1.0")].expected_failing_fields))
@@ -104,8 +110,10 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
 
     def test_published_client_uses_nuget_org_with_candidate_contracts(self) -> None:
         case, = (case for case in discovery.DISCOVERY_MATRIX if case.published_client)
-        self.assertEqual("2.1.0", case.client_version)
-        self.assertEqual("supported", case.expected_status)
+        self.assertEqual(
+            discovery.InstalledDiscoveryCase("published-client-2.1.0-candidate-contracts", "2.3.0", "2.1.0", "supported", "2.3.0", (), True),
+            case,
+        )
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             project = discovery.write_discovery_consumer(root, case)
@@ -123,6 +131,26 @@ class PackageCompatibilityDiscoveryTests(unittest.TestCase):
                     self._write_assets(project, packages, {str(packages): {}}, versions, sources | {package_id: wrong_source})
                     with self.assertRaisesRegex(ValueError, diagnostic):
                         discovery.verify_installed_packages(project, packages, feed, versions, published_client=True)
+
+    def test_supplied_feed_qualifies_only_newer_stable_2x_without_repacking(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            feed = root / "release"
+            for version in ("1.6.0", "2.0.0", "2.1.0", "2.1.1", "2.4.0", "2.4.0-preview.1", "3.0.0"):
+                with (
+                    self.subTest(version=version),
+                    mock.patch.object(discovery.load_consumer_validator(), "package_version", return_value=version),
+                    mock.patch.object(discovery, "pack_contracts_and_client") as pack,
+                    mock.patch.object(discovery, "run_isolated_case") as qualify,
+                ):
+                    self.assertEqual(0, discovery.run_matrix(work_directory=root / version, published_client_feed=feed))
+                    pack.assert_not_called()
+                    if version in ("2.1.1", "2.4.0"):
+                        qualify.assert_called_once()
+                        self.assertEqual(feed, qualify.call_args.args[1])
+                        self.assertEqual(discovery.published_client_case(version), qualify.call_args.args[3])
+                    else:
+                        qualify.assert_not_called()
 
     def test_verify_installed_packages_proves_single_version_and_rejects_leaks_and_extras(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

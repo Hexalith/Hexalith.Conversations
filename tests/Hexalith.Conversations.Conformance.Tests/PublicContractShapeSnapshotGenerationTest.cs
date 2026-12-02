@@ -351,6 +351,17 @@ public sealed class PublicContractShapeSnapshotGenerationTest
     }
 
     [Fact]
+    public void FrozenContractsIdentityShouldResolveByReferenceGenericParametersOnReleaseBuilds()
+    {
+        Type live = typeof(IReadOnlyList<ConformanceRunResultV1>).MakeByRefType();
+        const string frozen = "Hexalith.Conversations.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null";
+        string legacy = live.FullName!.Replace(typeof(ConformanceRunResultV1).Assembly.FullName!, frozen, StringComparison.Ordinal);
+        NormalizeLegacyParameterType(legacy).ShouldBe(FormatTypeName(live));
+        string wrongToken = legacy.Replace("PublicKeyToken=null", "PublicKeyToken=0000000000000000", StringComparison.Ordinal);
+        NormalizeLegacyParameterType(wrongToken).ShouldBe(wrongToken);
+    }
+
+    [Fact]
     public void LiveByReferenceTypesShouldPreserveForeignArgumentAssemblyIdentity()
     {
         AssemblyBuilder assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("Foreign.ContractShapeControl"), AssemblyBuilderAccess.RunAndCollect);
@@ -729,7 +740,9 @@ public sealed class PublicContractShapeSnapshotGenerationTest
         }
 
         Assembly contracts = typeof(ConformanceRunResultV1).Assembly;
-        return requested.FullName == contracts.FullName ? contracts : null;
+        AssemblyName frozenContracts = contracts.GetName();
+        frozenContracts.Version = new Version(1, 0, 0, 0);
+        return requested.FullName == contracts.FullName || requested.FullName == frozenContracts.FullName ? contracts : null;
     }
 
     private static bool HasAdmittedTypeIdentity(Type type)

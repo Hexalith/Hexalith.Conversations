@@ -128,8 +128,8 @@ public sealed class ContractPackageInventoryTest
 
         try
         {
-            string expectedPackageVersion = ConversationContractCompatibility.Current.ContractsPackage.Version;
-            string sourceDependencyVersion = await RunDotNetPackAsync(repositoryRoot, packageOutput, expectedPackageVersion);
+            (string expectedPackageVersion, string sourceDependencyVersion) = await RunDotNetPackAsync(
+                repositoryRoot, packageOutput, ConversationContractCompatibility.Current.ContractsPackage.Version);
 
             string packagePath = Directory.GetFiles(packageOutput, "Hexalith.Conversations.Contracts.*.nupkg").Single();
             using ZipArchive package = ZipFile.OpenRead(packagePath);
@@ -207,7 +207,7 @@ public sealed class ContractPackageInventoryTest
         }
     }
 
-    private static async Task<string> RunDotNetPackAsync(string repositoryRoot, string packageOutput, string packageVersion)
+    private static async Task<(string PackageVersion, string DependencyVersion)> RunDotNetPackAsync(string repositoryRoot, string packageOutput, string packageVersion)
     {
 #if CONVERSATIONS_SOURCE_MAPPING_TESTS
         return await PlatformEnrollmentMappingTest.PackSourceInventoryAsync(repositoryRoot, packageOutput, packageVersion);
@@ -237,7 +237,7 @@ public sealed class ContractPackageInventoryTest
             ["msbuild", projectPath, "-nologo", "-nr:false", "-getProperty:HexalithCommonsVersion"],
             cancellationToken)).Trim();
         selectedVersion.ShouldNotBeNullOrWhiteSpace("the package/Release project must resolve its version from the selected catalog");
-        return selectedVersion;
+        return (packageVersion, selectedVersion);
 #endif
     }
 

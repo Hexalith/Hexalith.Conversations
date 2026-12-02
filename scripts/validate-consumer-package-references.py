@@ -155,12 +155,16 @@ foreach ((Type marker, string assemblyName) in publicPackageMarkers)
     }
 }
 
+string packageVersion = args.Single();
+Version numericVersion = Version.Parse(packageVersion.Split('-')[0] + ".0");
 foreach (Type marker in new[] { typeof(ContractsAssemblyMarker), typeof(ClientAssemblyMarker) })
 {
     string? stamp = marker.Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-    if (stamp?.Split('+')[0] != args.Single())
+    string? fileVersion = marker.Assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
+    if (stamp?.Split('+')[0] != packageVersion || marker.Assembly.GetName().Version != numericVersion
+        || fileVersion != numericVersion.ToString())
     {
-        throw new InvalidOperationException($"{marker.Assembly.GetName().Name}: stamp '{stamp}' differs from NuGet version '{args.Single()}'.");
+        throw new InvalidOperationException($"{marker.Assembly.FullName}: file version '{fileVersion}', informational version '{stamp}', expected NuGet version '{packageVersion}'.");
     }
 }
 
@@ -343,6 +347,11 @@ def main() -> int:
         )
         for project, is_test_project in consumers:
             validate_consumer(project, config, environment, is_test_project, package_directory, version)
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts/validate-package-compatibility-discovery.py"),
+             "--published-client-feed", str(package_directory), "--work-directory", str(work_directory / "published")],
+            check=True,
+        )
     finally:
         if temporary is not None:
             temporary.cleanup()

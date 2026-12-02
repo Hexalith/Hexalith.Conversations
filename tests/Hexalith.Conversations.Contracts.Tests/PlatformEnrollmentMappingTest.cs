@@ -203,7 +203,7 @@ public sealed class PlatformEnrollmentMappingTest
     }
 
     /// <summary>Packs the actual Contracts inventory in mapped Debug source mode.</summary>
-    internal static async Task<string> PackSourceInventoryAsync(string repositoryRoot, string packageOutput, string packageVersion)
+    internal static async Task<(string PackageVersion, string DependencyVersion)> PackSourceInventoryAsync(string repositoryRoot, string packageOutput, string packageVersion)
     {
         string workspace = Path.Combine(packageOutput, "mapping");
         string commons = MappedRoot("Commons");
@@ -217,7 +217,12 @@ public sealed class PlatformEnrollmentMappingTest
         string commonsProject = Path.Combine(commons, "src", "libraries", "Hexalith.Commons.Serialization", "Hexalith.Commons.Serialization.csproj");
         CompositionProcessResult version = await RunAsync("msbuild", commonsProject, "-noAutoResponse", "-getProperty:PackageVersion");
         version.ExitCode.ShouldBe(0, version.Output + version.ErrorOutput);
-        version.Output.Trim().ShouldNotBe(packageVersion, "the inventory probe needs distinct Contracts and Commons versions");
+        string commonsVersion = version.Output.Trim();
+        commonsVersion.ShouldNotBeNullOrWhiteSpace();
+        if (packageVersion == commonsVersion)
+        {
+            packageVersion = packageVersion == "2.0.0" ? "2.1.0" : "2.0.0";
+        }
 
         // Global Version and PackageVersion overrides propagate to every project reference during pack.
         // Set the candidate stamp only on Contracts so Commons keeps its independently evaluated version.
@@ -236,7 +241,7 @@ public sealed class PlatformEnrollmentMappingTest
             "-noAutoResponse", "--disable-build-servers", "-p:UseArtifactsOutput=true", $"-p:ArtifactsPath={artifactsPath}",
             "-p:GeneratePackageOnBuild=false", $"-p:CustomBeforeMicrosoftCommonProps={stampProps}"]);
         pack.ExitCode.ShouldBe(0, pack.Output + pack.ErrorOutput);
-        return version.Output.Trim();
+        return (packageVersion, commonsVersion);
     }
 
     private static string MappedRoot(string identity) => typeof(PlatformEnrollmentMappingTest).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()

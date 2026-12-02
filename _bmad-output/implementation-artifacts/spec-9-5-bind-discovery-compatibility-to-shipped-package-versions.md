@@ -175,6 +175,21 @@ context:
 
 The owner selected binary compatibility on 2026-12-02. The SDK now derives the assembly and file versions from the release. A permanent mixed-installation test exercises the published Client with candidate Contracts.
 
+### Published-client review, 2026-12-02
+
+| Finding | Verdict and disposition |
+| --- | --- |
+| Blind 1. Frozen generic by-reference parameter types | High, patch. The v4 baseline embeds the historical Contracts 1.0.0.0 identity. Its comparison failed against a stamped 2.3.0 build. Resolve that historical identity to the loaded Contracts assembly and retain the other identity and type checks. |
+| Blind 2. Candidate provenance in ordinary package qualification | Medium, patch. The synthetic version matrix rebuilds packages. Exercise the published SDK operation with the actual supplied Contracts package for qualifying stable 2.x releases newer than 2.1.0. |
+| Blind 3. Numeric version checks on ordinary package outputs | Medium, patch. Check assembly and file versions in addition to the informational version in installed Contracts and Client DLLs. |
+| Blind 4. Lazy request serialization | Medium, patch. The fake HTTP transport only checked the route. Read the outgoing create request and verify its v1 payload before returning the typed result. |
+| Edge 1, Blind 5, Verification Other. Source dependency version collision | Medium, patch. An independently versioned Commons dependency can equal the fixture’s chosen Contracts version. Select a distinct Contracts stamp and carry it through the assertions. |
+| Edge 2, Blind 6, Verification 1. Rebuilt and published fixtures with the same version pair | Medium, patch. Qualify matrix entries by provenance as well as both versions so deleting or substituting either row fails the test. |
+| Blind 7. Installed pair with both deprecated and unsupported versions | Low, carried. No installed fixture currently combines these two severities. The direct evaluator regression asserts both field codes for this exact combination. |
+| Blind 8. v1 policy keyed to the current schema | Low, patch. Bind the existing range definitions to schema 1 so a subsequent schema requires an explicit policy. |
+| Blind 9. Numeric components above Int32.MaxValue | Low, carried. The NuGet version input policy and overflow tests already specify invalid input for these values. |
+| Blind 10. Repository tool manifest and delivered producer mismatch | Medium, deferred as pre-existing. CLI 6.12.1 returned HXW009. The matching 6.12.4 CLI prepared the build successfully. See the deferred-work ledger. |
+
 ## Verification
 
 **Commands:**

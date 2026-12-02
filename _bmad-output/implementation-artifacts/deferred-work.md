@@ -1783,3 +1783,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
 ## Deferred from: code review of spec-9-4-preserve-typed-client-errors-and-enforce-read-scope-consistently.md (2026-12-01)
 
 - **Trim volatile qualification pins from `epic-9-context.md`.** The 9.4 rewrite embeds Platform `v2.14.0` `3740f949`, EventStore `37b6df55`, candidate `2.2.4-story93.1` and date `2026-12-01` in an epic-level context, replaces the concrete telemetry/conformance-status suite membership with the undefined term "denominator-suite manifest membership", and refers to an "explicit disposition" for deprecated/unsupported boundaries without naming who records it or where.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-9-5-bind-discovery-compatibility-to-shipped-package-versions.md`
+  summary: Align contributor build preparation with the delivered Builds producer.
+  evidence: The manifest-selected CLI 6.12.1 returns HXW009 on prepare-build. The CI-selected 6.12.4 CLI succeeds with the same module manifest in both package and source mode.

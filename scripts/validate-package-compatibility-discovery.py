@@ -39,6 +39,14 @@ class InstalledDiscoveryCase:
 
 BOTH_PACKAGE_FIELDS = ("contractsPackageVersion", "clientPackageVersion")
 
+
+def published_client_case(version: str) -> InstalledDiscoveryCase:
+    return InstalledDiscoveryCase(
+        "published-client-2.1.0-candidate-contracts", version, "2.1.0", "supported", version,
+        published_client=True,
+    )
+
+
 DISCOVERY_MATRIX: tuple[InstalledDiscoveryCase, ...] = (
     InstalledDiscoveryCase("supported-lower-2.0.0", "2.0.0", "2.0.0", "supported", "2.0.0"),
     InstalledDiscoveryCase("audited-2.1.0-wire-v1", "2.1.0", "2.1.0", "supported", "2.1.0"),
@@ -87,10 +95,7 @@ DISCOVERY_MATRIX: tuple[InstalledDiscoveryCase, ...] = (
         DEFAULT_ACTIVE_VERSION,
         BOTH_PACKAGE_FIELDS,
     ),
-    InstalledDiscoveryCase(
-        "published-client-2.1.0-candidate-contracts", "2.3.0", "2.1.0", "supported", "2.3.0",
-        published_client=True,
-    ),
+    published_client_case("2.3.0"),
 )
 
 
@@ -438,6 +443,7 @@ sealed class ThrowingHandler : HttpMessageHandler
 
 PUBLISHED_CLIENT_PROBE = """using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 using Hexalith.Conversations.Client;
 using Hexalith.Conversations.Contracts.Commands;
@@ -458,20 +464,35 @@ sealed class PublishedClientProbe(ConversationCreatedResult response) : HttpMess
             ConversationCommandType.CreateConversationCommand);
         using HttpClient http = new(new PublishedClientProbe(expected)) { BaseAddress = new Uri("https://conversations.invalid/") };
         IConversationClient client = new ConversationClient(http);
-        ConversationClientResult<ConversationCreatedResult> result = await client.CreateConversationAsync(new CreateConversationCommand(metadata));
+        CreateConversationCommand command = new(metadata, new BusinessReference("crm", "rec-1"));
+        ConversationClientResult<ConversationCreatedResult> result = await client.CreateConversationAsync(command);
         if (!result.IsSuccess || result.Value != expected)
         {
             throw new InvalidOperationException("Published Client 2.1.0 did not return the expected Contracts result.");
         }
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        if (request.Method != HttpMethod.Post || request.RequestUri?.AbsolutePath != "/api/v1/conversations")
+        if (request.Method != HttpMethod.Post || request.RequestUri?.AbsolutePath != "/api/v1/conversations" || request.Content is null)
         {
             throw new InvalidOperationException("Published Client 2.1.0 sent an unexpected request.");
         }
-        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(response) });
+        JsonElement body = await request.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        JsonElement metadata = body.GetProperty("metadata");
+        JsonElement reference = body.GetProperty("businessReference");
+        if (metadata.GetProperty("schemaVersion").GetInt32() != 1
+            || metadata.GetProperty("tenantId").GetString() != "tenant:t-discovery"
+            || metadata.GetProperty("actorPartyId").GetString() != "party:p-discovery"
+            || metadata.GetProperty("correlationId").GetString() != "corr-discovery"
+            || metadata.GetProperty("idempotencyKey").GetString() != "idem-discovery"
+            || reference.GetProperty("system").GetString() != "crm" || reference.GetProperty("value").GetString() != "rec-1"
+            || request.Headers.GetValues("X-Correlation-Id").Single() != "corr-discovery"
+            || request.Headers.GetValues("Idempotency-Key").Single() != "idem-discovery")
+        {
+            throw new InvalidOperationException("Published Client 2.1.0 changed the v1 create command.");
+        }
+        return new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(response) };
     }
 }
 """
@@ -560,9 +581,16 @@ def run_isolated_case(
 def run_matrix(
     cases: tuple[InstalledDiscoveryCase, ...] = DISCOVERY_MATRIX,
     work_directory: Path | None = None,
+    published_client_feed: Path | None = None,
 ) -> int:
-    """Pack concrete versions into a clean local feed and run all isolated discovery consumers."""
+    """Run the rebuilt matrix or qualify supplied release packages against the published Client."""
     validator = load_consumer_validator()
+    if published_client_feed is not None:
+        published_client_feed = published_client_feed.resolve()
+        version = validator.package_version(published_client_feed)
+        if "-" in version or not (2, 1, 0) < tuple(map(int, version.split("."))) < (3, 0, 0):
+            return 0
+        cases = (published_client_case(version),)
     temporary: tempfile.TemporaryDirectory[str] | None = None
     if work_directory is None:
         temporary = tempfile.TemporaryDirectory(prefix="hexalith-conversations-discovery-")
@@ -576,8 +604,7 @@ def run_matrix(
         resolved_work.mkdir(parents=True)
 
     try:
-        feed_directory = resolved_work / "feed"
-        artifacts_root = resolved_work / "pack-artifacts"
+        feed_directory = published_client_feed or resolved_work / "feed"
         consumers_root = resolved_work / "consumers"
         consumers_root.mkdir(parents=True, exist_ok=True)
 
@@ -585,11 +612,10 @@ def run_matrix(
         build_environment["DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER"] = "1"
         build_environment["MSBUILDDISABLENODEREUSE"] = "1"
 
-        distinct_versions = sorted(
-            {case.contracts_version for case in cases} | {case.client_version for case in cases if not case.published_client}
-        )
-        for version in distinct_versions:
-            pack_contracts_and_client(version, feed_directory, artifacts_root / version, build_environment)
+        if published_client_feed is None:
+            versions = {case.contracts_version for case in cases} | {case.client_version for case in cases if not case.published_client}
+            for version in sorted(versions):
+                pack_contracts_and_client(version, feed_directory, resolved_work / "pack-artifacts" / version, build_environment)
 
         for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
             validator.write_text(consumers_root / name, "<Project />\n")
@@ -604,10 +630,10 @@ def run_matrix(
         if temporary is not None:
             temporary.cleanup()
 
-    print(
-        f"Validated {len(cases)} isolated installed-package discovery cases across "
-        f"{len(distinct_versions)} packed versions."
-    )
+    if published_client_feed is None:
+        print(f"Validated {len(cases)} isolated installed-package discovery cases across {len(versions)} packed versions.")
+    else:
+        print(f"Validated supplied Contracts {version} with NuGet.org Client 2.1.0.")
     return 0
 
 
@@ -616,8 +642,9 @@ def main() -> int:
         description="Pack real Contracts/Client packages and verify isolated compatibility discovery."
     )
     parser.add_argument("--work-directory", type=Path)
+    parser.add_argument("--published-client-feed", type=Path, help="Qualify newer stable 2.x Contracts from this supplied release feed.")
     args = parser.parse_args()
-    return run_matrix(work_directory=args.work_directory)
+    return run_matrix(work_directory=args.work_directory, published_client_feed=args.published_client_feed)
 
 
 if __name__ == "__main__":
