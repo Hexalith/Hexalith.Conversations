@@ -2,7 +2,7 @@
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration behavior'
 type: 'feature'
 created: '2026-11-27'
-status: 'done'
+status: 'in-progress'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
@@ -375,6 +375,32 @@ Reviewed the committed story at `b150f2a7cf9850cd59a79d19c1a5aea93f941a45` again
 | Edge 06 — Deferred initializer failure blocks the maintained suite | false | Carried from pass 4. The current package-mapped Server run passed all 1,816 tests. The reported reproduction uses a Debug assembly and the existing source-mode issue remains deferred. |
 | Verification 01 — Compiled List fallback mutation passes focused tests | medium | All 11 focused tests passed against the mutated assembly even though List allocated more on both measured pages. Apply the List allocation guard from Blind 08. |
 | Verification 02 — Custom ID conversion is ignored despite matching Web naming | high | A custom wire prefix round-trips with the typed parser and produces zero target matches with the streaming reader. Apply the guard and regression coverage from Blind 01. |
+
+### Review Findings
+
+Production-code pass, 2026-12-03. Reviewed the 19 Server paths from `f8d81ca8` through `b59bd9f9` against the approved story and ADR 0005. All four review layers reported. The acceptance-test and proof-tooling diffs remain for separate review.
+
+- [ ] [Review][Patch] High — Keep List and Open readable with restricted serializer metadata [src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs:174]
+  The new Open and page reads request internal surrogate types. A configured resolver that supports the persisted types but does not publish metadata for the surrogates throws before either converter can enter its typed fallback. A .NET 11 probe confirmed that the original index resolves and both surrogates fail. Select the compatible read at the store boundary and cover both paths without adding read-side writes or weakening the bounded reads.
+- [ ] [Review][Patch] Medium — Respect configured null-read handling in targeted Open [src/Hexalith.Conversations.Server/Projections/ConversationProjectionJsonValidation.cs:17]
+  With Web options and `IgnoreNullValues = true`, an index with a valid dispatch map followed by an explicit null retains the map in the typed reader. The streaming path rejects it and can report an otherwise readable conversation as unavailable. Both outcomes were reproduced on .NET 11. Use typed validation when the streaming reader cannot preserve the configured null semantics.
+- [ ] [Review][Patch] Medium — Preserve above-watermark contradiction detection [src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs:373]
+  The new lookup reverses the comparison and uses an ordinal positions map. Given a case-insensitive watermark dictionary, a differently cased key can be a lower watermark in the original classifier but a recoverable gap in the new classifier. The latter can return rows the former withheld. Retain the original lookup semantics where ordinal equality is not guaranteed.
+- [ ] [Review][Patch] Medium — Require one-to-one ordinal provider extension matches [src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs:681]
+  A custom extension dictionary can hold two keys that compare equal ordinally. The new one-way lookup compares both against the same entry in the other dictionary and can miss an unmatched key. A targeted probe returned equality where the original pair-set comparison did not. Use the fast path only if its key-uniqueness assumption holds on both sides.
+- [ ] [Review][Patch] Medium — Exercise cross-version cursors across multiple hash flushes [tests/Hexalith.Conversations.Server.Tests/Projections/DerivedKeyOptimizationTests.cs:929]
+  Small cross-version fixtures and large same-build fixtures do not catch a fault limited to later streaming flushes. The candidate matched the old digest for a 200-row, 193,201-byte control. Add a compatibility regression test that submits a prior-digest continuation for a multi-buffer index and asserts exact returned identities. No current digest mismatch was observed.
+- [x] [Review][Defer] List does not recheck tenant entitlement before disclosure [src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs:455] — deferred: both the baseline and candidate check List entitlement once, before the projection read, while Open checks again before disclosure. A local probe returned 25 rows and a cursor after one check even when the test access service would deny a second check. Clarify separately whether the frozen pre/post wording should apply to List rather than treating this as a 12.3 regression.
+
+Verification ran the 11 focused tests with no failures or skips on the available Release assembly from `09475cdf`. The reviewed reader and test source for that lane did not change between `b59bd9f9` and that snapshot. The production diff whitespace check passed. The full candidate suite and SM-C2 performance gate were not rerun in this pass.
+
+#### Rejected
+
+- Ambient lookup scope on a context-suppressing adapter — unverified for a supported store. The configured Dapr store and the test store flow execution context, and no affected adapter was identified.
+- Large scalar buffer rent — the flush target is not a hard per-scalar cap. The example uses a one-million-character label and did not show a regression against the prior serializer.
+- Sibling summary allocations — real residual scanning cost. The typed validation performed for the sibling fields is required and no measured regression or safe omission was demonstrated.
+- Long detail timelines still deserialize each item — real residual work that preserves nested malformed-record detection. The change removes the collection containers, and no demonstrated regression warrants removing validation.
+- Sorting all accessible matches — not a regression. The baseline also sorts all matches, the candidate preserves ordering, and the page bounds the store reads.
 
 ## Design Notes
 

@@ -1787,3 +1787,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/implementation-artifacts/spec-9-5-bind-discovery-compatibility-to-shipped-package-versions.md`
   summary: Align contributor build preparation with the delivered Builds producer.
   evidence: The manifest-selected CLI 6.12.1 returns HXW009 on prepare-build. The CI-selected 6.12.4 CLI succeeds with the same module manifest in both package and source mode.
+
+## Deferred from: code review of spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md (2026-12-03)
+
+- Recheck List tenant entitlement before disclosing the page. Both `f8d81ca8` and `b59bd9f9` authorize List before reading but do not repeat the entitlement check before returning. Open has a post-read check. A local probe with the existing access test double returned 25 List rows and a cursor after one check while the next access decision would deny. Confirm the intended List policy and, if it requires a disclosure check, add a revocation case.
