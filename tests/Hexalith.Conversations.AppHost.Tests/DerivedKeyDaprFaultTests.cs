@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // </copyright>
 
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -16,6 +15,7 @@ using Hexalith.Conversations.Contracts.Versioning;
 using Hexalith.Conversations.Server.Hydration;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
+using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Queries;
 
 using Microsoft.AspNetCore.DataProtection;
@@ -147,7 +147,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         ConversationListResult duringPartial = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, tenant, Caller, "corr-pw-list"),
             cancellationToken);
-        duringPartial.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        duringPartial.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding, "DAPR_CORRECTNESS_LANE_RED: before-detail partial write");
         duringPartial.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.MixedGeneration);
         duringPartial.Conversations.ShouldContain(c => c.ConversationId == healthyId);
         duringPartial.Conversations.ShouldNotContain(c => c.ConversationId == partialId);
@@ -162,7 +162,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         ConversationDetailResult openPostDetailPartial = await handler.GetAsync(
             new GetConversationQuery(SchemaVersion.Current, tenant, Caller, "corr-pw-post-detail-open", partialId),
             cancellationToken);
-        openPostDetailPartial.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        openPostDetailPartial.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding, "DAPR_CORRECTNESS_LANE_RED: after-detail partial write");
         openPostDetailPartial.Details.ShouldBeNull();
         ConversationListResult listPostDetailPartial = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, tenant, Caller, "corr-pw-post-detail-list"),
@@ -179,7 +179,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         ConversationListResult listRecovered = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, tenant, Caller, "corr-pw-rec"),
             cancellationToken);
-        openRecovered.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+        openRecovered.FreshnessState.ShouldBe(ProjectionTrustState.Current, "DAPR_CORRECTNESS_LANE_RED: partial write retry did not complete the dispatch");
         listRecovered.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         listRecovered.Conversations.Count.ShouldBe(2);
     }
@@ -217,7 +217,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         ConversationListResult delayedList = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, tenant, Caller, "corr-lat"),
             cancellationToken);
-        delayedList.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+        delayedList.FreshnessState.ShouldBe(ProjectionTrustState.Current, "DAPR_CORRECTNESS_LANE_RED: page read with healthy latency");
         delayedList.Conversations.Count.ShouldBe(convIds.Length);
 
         Task<(ConversationId Expected, ConversationDetailResult Result)>[] concurrentOpens = convIds
@@ -338,7 +338,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         poisonedOpen.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
         poisonedOpen.Details.ShouldBeNull();
         poisonedList.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
-        poisonedList.Conversations.ShouldNotContain(c => c.ConversationId == convPoison);
+        poisonedList.Conversations.ShouldNotContain(c => c.ConversationId == convPoison, "DAPR_CORRECTNESS_LANE_RED: poisoned row disclosed on List");
         poisonedList.Conversations.ShouldAllBe(c => c.TenantId == tenantA);
         faultStore.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
 
@@ -364,7 +364,8 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
             cancellationToken);
         malformedOpen.FreshnessState.ShouldBeOneOf(ProjectionTrustState.Unavailable, ProjectionTrustState.Rebuilding);
         malformedOpen.Details.ShouldBeNull();
-        malformedList.FreshnessState.ShouldBeOneOf(ProjectionTrustState.Unavailable, ProjectionTrustState.Rebuilding);
+        (malformedList.FreshnessState == ProjectionTrustState.Unavailable || malformedList.FreshnessState == ProjectionTrustState.Rebuilding)
+            .ShouldBeTrue("DAPR_CORRECTNESS_LANE_RED: malformed Redis detail on List");
         malformedList.Conversations.ShouldNotContain(c => c.ConversationId == convPoison);
         faultStore.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
     }
@@ -412,8 +413,8 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         ConversationListResult list = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, tenant, Caller, "corr-conc-list"),
             cancellationToken);
-        list.FreshnessState.ShouldBe(ProjectionTrustState.Current);
-        list.Conversations.Count.ShouldBe(6);
+        list.FreshnessState.ShouldBe(ProjectionTrustState.Current, "DAPR_CORRECTNESS_LANE_RED: concurrent writes lost the ready index");
+        list.Conversations.Count.ShouldBe(6, "DAPR_CORRECTNESS_LANE_RED: concurrent writes lost summaries");
     }
 
     private ConversationQueryHandler CreateHandler(DerivedKeyDaprFaultStore store, params TenantId[] tenants)
@@ -515,15 +516,5 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     private static void EmitCandidateBinding()
-    {
-        Assembly serverAssembly = typeof(ConversationProjectionReadStore).Assembly;
-        Assembly testAssembly = typeof(DerivedKeyDaprFaultTests).Assembly;
-        string info = serverAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
-        int plus = info.LastIndexOf('+');
-        string commit = plus >= 0 && plus + 1 < info.Length ? info[(plus + 1)..] : "unknown";
-        string serverSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(serverAssembly.Location)));
-        string testSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(testAssembly.Location)));
-        TestContext.Current.TestOutputHelper?.WriteLine(
-            $"CANDIDATE_BINDING|commit={commit}|serverSha256={serverSha}|testAssemblySha256={testSha}");
-    }
+        => DerivedKeyCandidateBinding.Emit(typeof(ConversationProjectionReadStore).Assembly, typeof(DerivedKeyDaprFaultTests).Assembly);
 }

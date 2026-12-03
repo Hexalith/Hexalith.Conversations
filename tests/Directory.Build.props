@@ -10,4 +10,10 @@
     <Using Include="Shouldly" />
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Conversations.Server.Tests'
+                     Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.IntegrationTests'
+                     Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.AppHost.Tests'
+                     Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.Contracts.Tests'">
+    <Compile Include="$(MSBuildThisFileDirectory)Story12.3/DerivedKeyCandidateBinding.cs" Link="DerivedKeyCandidateBinding.cs" />
+  </ItemGroup>
 </Project>

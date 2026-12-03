@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // </copyright>
 
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -21,6 +20,7 @@ using Hexalith.Conversations.Server;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Server.TenantAccess;
+using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Queries;
 using Hexalith.EventStore.Client.Subscriptions;
@@ -938,15 +938,5 @@ public sealed class DerivedKeyLifecycleTests
         => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     private static void EmitCandidateBinding()
-    {
-        Assembly serverAssembly = typeof(ConversationProjectionReadStore).Assembly;
-        Assembly testAssembly = typeof(DerivedKeyLifecycleTests).Assembly;
-        string info = serverAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
-        int plus = info.LastIndexOf('+');
-        string commit = plus >= 0 && plus + 1 < info.Length ? info[(plus + 1)..] : "unknown";
-        string serverSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(serverAssembly.Location)));
-        string testSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(testAssembly.Location)));
-        TestContext.Current.TestOutputHelper?.WriteLine(
-            $"CANDIDATE_BINDING|commit={commit}|serverSha256={serverSha}|testAssemblySha256={testSha}");
-    }
+        => DerivedKeyCandidateBinding.Emit(typeof(ConversationProjectionReadStore).Assembly, typeof(DerivedKeyLifecycleTests).Assembly);
 }

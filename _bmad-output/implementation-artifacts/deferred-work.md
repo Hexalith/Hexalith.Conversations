@@ -1791,3 +1791,11 @@ resolution: Both consumers use workspace-local import files. The command clears 
 ## Deferred from: code review of spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md (2026-12-03)
 
 - Recheck List tenant entitlement before disclosing the page. Both `f8d81ca8` and `b59bd9f9` authorize List before reading but do not repeat the entitlement check before returning. Open has a post-read check. A local probe with the existing access test double returned 25 List rows and a cursor after one check while the next access decision would deny. Confirm the intended List policy and, if it requires a disclosure check, add a revocation case.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Preserve the distinction between invalid and unsupported for large semantic-version components.
+  evidence: The Story 9.5 compatibility parser uses Int32 for each numeric component, so a well-formed version such as `2147483648.0.0` is rejected before the supported-version comparison.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Expose the source revision of a selected Story 8.3 browser baseline run.
+  evidence: Baseline preparation verifies both passing lane manifests, their common run ID and file digests. The manifests cannot distinguish an intentional historical selection from applying an older run to the wrong candidate.

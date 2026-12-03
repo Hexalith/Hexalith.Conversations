@@ -37,14 +37,21 @@ LANE_PROJECTS = {
     "integration": "Hexalith.Conversations.IntegrationTests",
     "dapr": "Hexalith.Conversations.AppHost.Tests",
 }
+EXTRA_LANE_PROJECTS = {
+    "bounded-reads": LANE_PROJECTS["unit"],
+    "public-query": "Hexalith.Conversations.Contracts.Tests",
+}
 SERVER_ASSEMBLY = "Hexalith.Conversations.Server.dll"
 
 
 def lane_assembly(lane: str) -> str:
-    project = LANE_PROJECTS[lane]
+    project = (LANE_PROJECTS | EXTRA_LANE_PROJECTS)[lane]
     return f"tests/{project}/bin/{BUILD_CONFIGURATION}/{TARGET_FRAMEWORK}/{project}.dll"
 
 CONTRACT_PATH = "_bmad-output/planning-artifacts/v9/story-contracts/12.3.json"
+# Ordered, canonical scenarios from 5900d9f8500af72183db9511db60b39ad7f74f29, including legacy result semantics.
+# The later owner waiver still controls the emitted AC-12.3-08 outcome.
+APPROVED_SCENARIOS_SHA256 = "d8e108c4ca05597ee317e8b0b161c87cda53d090374103a292be96de0211cd8e"
 EPICS_PATH = "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md"
 SPRINT_PATH = "_bmad-output/implementation-artifacts/sprint-status.yaml"
 ADR_PATH = "docs/adrs/0005-conversation-derived-key-lifecycle.md"
@@ -116,10 +123,17 @@ EXPECTED_LANE_TESTS: dict[str, tuple[str, ...]] = {
         "Hexalith.Conversations.AppHost.Tests.DerivedKeyDaprFaultTests.PoisonRecordsAndCrossTenantIsolationShouldNeverDiscloseOverRealDaprRedis",
         "Hexalith.Conversations.AppHost.Tests.DerivedKeyDaprFaultTests.ConcurrentWritesShouldConvergeOverRealDaprRedis",
     ),
+    "bounded-reads": (
+        "Hexalith.Conversations.Server.Tests.Projections.DerivedKeyOptimizationTests.ListAndOpenShouldUseApprovedBoundedReads",
+    ),
+    "public-query": (
+        "Hexalith.Conversations.Contracts.Tests.PublicQueryCompatibilityTests.DerivedKeyOptimizationShouldPreserveQueryContract",
+    ),
 }
 
 CANDIDATE_BINDING_RE = re.compile(
-    r"CANDIDATE_BINDING\|commit=([0-9a-f]{40})\|serverSha256=([0-9a-f]{64})\|testAssemblySha256=([0-9a-f]{64})"
+    r"(?m)^CANDIDATE_BINDING\|commit=([0-9a-f]{40})\|testCommit=([0-9a-f]{40})"
+    r"\|serverSha256=([0-9a-f]{64})\|testAssemblySha256=([0-9a-f]{64})\s*$"
 )
 
 PRODUCTION_PATHS = (
@@ -191,6 +205,7 @@ FORBIDDEN_READ_STORE_WRITES = (
     r"\.\s*StageAsync\s*\(",
     r"\.\s*CommitAsync\s*\(",
     r"\.\s*AbortAsync\s*\(",
+    r"\.\s*VerifyAsync\s*\(",
     r"\.\s*(?:Recover(?:NonExpiring)?Pending|PrepareRecoveryManifest|SettleRecoveryScope|RetireRecoveryScope|ReleaseRecoveryScope|ApplyEvents|ReconcileAppliedReceipt)Async\s*[<(]",
     r"\.\s*SaveStateAsync\s*[<(]",
     r"\.\s*DeleteStateAsync\s*[<(]",
@@ -414,6 +429,10 @@ def parse_trx(
 
     summary_el = root.find(f"{ns}ResultSummary")
     summary_outcome_ok = summary_el is not None and summary_el.attrib.get("outcome") in ("Passed", "Completed")
+    run_info_ok = summary_el is not None and all(
+        info.get("outcome") in ("Passed", "Completed", "Warning", "Information")
+        for info in summary_el.findall(f".//{ns}RunInfo")
+    ) and summary_el.find(f".//{ns}ErrorInfo") is None
     counters = summary_el.find(f"{ns}Counters") if summary_el is not None else None
     if counters is None:
         raise Blocked(INPUT_UNAVAILABLE, f"{lane} TRX {relative_path} lacks ResultSummary/Counters")
@@ -482,7 +501,7 @@ def parse_trx(
     seen_test_names: list[str] = []
     passed_test_names: set[str] = set()
     non_passing_results = 0
-    per_result_bindings: list[set[tuple[str, str, str]]] = []
+    per_result_bindings: list[set[tuple[str, str, str, str]]] = []
     seen_ids: set[str] = set()
     seen_execution_ids: set[str] = set()
     code_bases: set[str] = set()
@@ -534,7 +553,7 @@ def parse_trx(
     test_sha = ""
     binding_ok = False
     if every_result_bound and len(all_bindings) == 1:
-        bound_commit, server_sha, test_sha = next(iter(all_bindings))
+        bound_commit, test_commit, server_sha, test_sha = next(iter(all_bindings))
         expected_assembly = repository / lane_assembly(lane)
         expected_server = expected_assembly.with_name(SERVER_ASSEMBLY)
         expected_lane = {
@@ -544,7 +563,7 @@ def parse_trx(
         }
         try:
             binding_ok = (
-                bound_commit == head_commit
+                bound_commit == test_commit == head_commit
                 and build_lane == expected_lane
                 and bool(code_bases)
                 and all((repository / cb).resolve() == expected_assembly for cb in code_bases)
@@ -556,6 +575,7 @@ def parse_trx(
 
     is_green = (
         summary_outcome_ok
+        and run_info_ok
         and not has_negative
         and total > 0
         and total == executed
@@ -763,6 +783,7 @@ def check_read_store_no_repair(repository: Path, head_commit: str, errors: list[
 
 def verify_predecessor(
     repository: Path,
+    head_commit: str,
     story_id: str,
     commit: str,
     freeze_commit: str | None,
@@ -775,10 +796,18 @@ def verify_predecessor(
     errors: list[tuple[str, str]] = []
     resolved = resolve_commit(repository, commit)
     resolved_freeze = resolve_commit(repository, freeze_commit) if freeze_commit else None
+    ancestry = [(resolved, head_commit)]
+    if resolved_freeze is not None:
+        ancestry.append((resolved_freeze, resolved))
+    for ancestor, descendant in ancestry:
+        if git(repository, "merge-base", "--is-ancestor", ancestor, descendant, allowed=(0, 1)).returncode != 0:
+            errors.append((BLOCK_GATE, f"Predecessor Story {story_id} revision {ancestor} is not ancestral to {descendant}."))
 
     files = []
+    candidate_files = {}
     for path in (spec_path, evidence_json, evidence_md):
-        raw = read_file(repository, path)
+        raw = read_committed_and_verify_clean(repository, head_commit, path, errors)
+        candidate_files[path] = raw
         check_commit = resolved_freeze if (resolved_freeze and path in (evidence_json, evidence_md)) else resolved
         if committed_blob(repository, check_commit, path) != raw:
             errors.append((BLOCK_GATE, f"Predecessor Story {story_id} file changed since committed baseline: {path}."))
@@ -787,9 +816,9 @@ def verify_predecessor(
     sprint_at_commit = committed_blob(repository, resolved, SPRINT_PATH)
     row_pattern = rf"^  {re.escape(sprint_key)}: done$"
     try:
-        spec_text = read_file(repository, spec_path).decode("utf-8")
+        spec_text = candidate_files[spec_path].decode("utf-8")
         committed_sprint = (sprint_at_commit.decode("utf-8") if sprint_at_commit is not None else "").replace("\r\n", "\n")
-        live_sprint = read_file(repository, SPRINT_PATH).decode("utf-8").replace("\r\n", "\n")
+        candidate_sprint = read_committed_and_verify_clean(repository, head_commit, SPRINT_PATH, errors).decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError as error:
         raise Blocked(INPUT_UNAVAILABLE, f"predecessor Story {story_id} spec/sprint not UTF-8: {error}") from None
 
@@ -797,12 +826,12 @@ def verify_predecessor(
         frontmatter_value(spec_text, "status") != "done"
         or sprint_at_commit is None
         or not re.search(row_pattern, committed_sprint, re.M)
-        or not re.search(row_pattern, live_sprint, re.M)
+        or not re.search(row_pattern, candidate_sprint, re.M)
     ):
         errors.append((BLOCK_GATE, f"Predecessor Story {story_id} spec and sprint row must both read done."))
 
     try:
-        bundle = json.loads(read_file(repository, evidence_json))
+        bundle = json.loads(candidate_files[evidence_json])
         if not isinstance(bundle, dict):
             raise ValueError("predecessor evidence must be a JSON object")
         digests = bundle.get("digests")
@@ -869,7 +898,9 @@ def build_payload(
             raise ValueError("contract rollback must be a JSON object")
         if contract.get("storyId") != "12.3" or contract.get("predecessors") != ["12.1", "12.2"]:
             errors.append((BLOCK_GATE, "Story 12.3 contract identity or predecessors changed."))
-        epics = read_file(repository, EPICS_PATH).decode("utf-8")
+        if sha256_bytes(canonical(contract.get("scenarios"))) != APPROVED_SCENARIOS_SHA256:
+            errors.append((BLOCK_GATE, "Story 12.3 contract changed its approved ordered scenarios or result semantics."))
+        epics = read_committed_and_verify_clean(repository, head_commit, EPICS_PATH, errors).decode("utf-8")
         inv_id = inventory_obj["id"]
         if not isinstance(inv_id, str):
             raise ValueError("contract inventory.id must be a string")
@@ -896,6 +927,7 @@ def build_payload(
     # Predecessors 12.1 & 12.2
     pred_12_1, err_12_1 = verify_predecessor(
         repository,
+        head_commit,
         "12.1",
         STORY_12_1_COMMIT,
         None,
@@ -907,6 +939,7 @@ def build_payload(
     )
     pred_12_2, err_12_2 = verify_predecessor(
         repository,
+        head_commit,
         "12.2",
         STORY_12_2_COMMIT,
         STORY_12_2_FREEZE,

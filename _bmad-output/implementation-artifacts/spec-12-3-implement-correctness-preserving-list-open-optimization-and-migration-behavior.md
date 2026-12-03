@@ -2,7 +2,7 @@
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration behavior'
 type: 'feature'
 created: '2026-11-27'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
@@ -180,6 +180,10 @@ The five focused acceptance lanes passed 13 tests with zero skips using the exis
 - Replace the prior-binary harness solely because it links candidate dependency assemblies. The reviewed range introduces no dependency revision change between the prior harness baseline and the tested story, so that concern does not establish a rollback failure in this range. The incomplete replay is recorded separately.
 
 ## Implementation Notes
+
+- **Receipt and mutation verification (2026-12-03).** The disposable committed candidate `e00258651013d99b40e9a5af117ea09f5f2fe17d` passed the Debug/net11.0 and Release/net11.0 root builds without warnings or errors. AC-12.3-01 through AC-12.3-05 passed all 13 tests, including the live Dapr and Redis lane. AC-12.3-06 rendered byte-identically twice with payload `e380461e6967753da5694241379b558230efb7c9ba1fe5252d963ea5f0abf115`. AC-12.3-07 passed all 115 inventoried cases, including 23 dedicated compiled invalid-state and Dapr probes. AC-12.3-08 remains waived. All 3,692 maintained .NET tests across 11 projects passed without skips, along with 35 tooling tests and 32 subtests. Root-submodule and whitespace checks passed. The historical evidence-boundary gate is `not-applicable`. [Verification log](../../.artifacts/story-12.3-final.zsBB4z/verification.log) · [Measured proof](../../.artifacts/story-12.3-final.zsBB4z/measured/derived-key-correctness-proof-v1.md). The measured proof has not replaced the tracked pair.
+
+- **Case-by-case fault mutation inventory.** The [Story 12.3 inventory](story-12.3-fault-mutation-inventory.md) lists the dedicated compiled invalid-state and Dapr fault probes, the exact scenario each exercises, and the separate proof-tool admission checks.
 
 - **Before/After Scale Profile (`Debug/net11.0`, `InMemoryReadModelStore`, 25-row pages):**
   - `100` rows: List P1 alloc `989,664 B -> 611,312 B` (`-38.2%`), List P2 alloc `987,466 B -> 614,654 B` (`-37.8%`), Open alloc `378,694 B -> 94,603 B` (`-75.0%`), Write alloc `584,366 B -> 583,720 B` (`-0.1%`).
@@ -442,6 +446,29 @@ The three Build review layers examined committed source `e959663d0cf9ae7eed0b2f0
 | Verification 03 — Mocked preparation test misses the producer pin mismatch | medium | Defer. Same contributor-tooling issue as Blind 01. The reproduced failure occurs before compilation. |
 
 The owner approved the bounded cold compatibility retry. The story and sprint remain in progress for the remaining proof review. Preserve the verified proof pair and all concurrent workspace edits.
+
+### Acceptance hardening review — 2026-12-03
+
+The three Build review layers examined the full story diff. The measurement of the acceptance-hardening candidate passed before this review.
+
+| Finding | Verdict | Evidence and route |
+| --- | --- | --- |
+| Blind 01 — Checked-in proof names the earlier candidate | medium | Carried. The measurement proves a disposable source commit. The tracked proof pair still names the published predecessor and cannot be refreshed from uncommitted workspace changes. |
+| Blind 02 — Archived reports cannot rerender after disposable cleanup | false | Carried. The original reports bind the binaries and paths of the live run. Offline rerendering from TRXs alone is not contracted. Two renders were verified in the measured checkout. |
+| Blind 03 — Standalone documented route restores the stale contributor CLI | medium | Carried. The 6.12.1 prepare command reports HXW009. The independent measurement used CI-owned producer 6.13.0. The pin alignment remains deferred under Story 9.5. |
+| Blind 04 — Final receipt contains candidate-only profiles | false | The Story 12.3 decision requires comparable profiles before finalizing write-side behavior. The Implementation Notes record the matched baseline and candidate used for that decision. The new receipt verifies the current candidate only, and the final comparative performance verdict belongs to 12.4. |
+| Blind 05 — Proof does not independently bind the ordered contract scenarios | medium | Patch. `build_payload` admitted matching story, predecessor and inventory fields without checking scenario identity or result semantics. Bind the approved rows without editing the contract. |
+| Blind 06 — Some native scenarios lack unique compiled mutants | false | The owner requested dedicated invalid-state and Dapr fault probes for AC-12.3-07. The inventory covers those categories and the required tenant, replay, public-contract and read-repair mutations. The cold compatibility and other lifecycle paths remain explicitly tested in their own native lanes. |
+| Blind 07 — List only checks tenant entitlement before reading | medium | Carried. The previous production review reproduced the same behavior on both baseline and candidate, and the policy choice is already deferred. |
+| Blind 08 — Deletion receiver revalidates the Development alias | medium | Carried. The receiver calls its fallback validator without the host's Development option. This is separate from the List/Open optimization. |
+| Blind 09 — Client rejects a typed contradictory-index response | medium | Carried. The Story 9.4 client accepts only the `Unavailable` reason on HTTP 503. The server already emitted `MetadataContradictory` at the Story 12.3 baseline. |
+| Blind 10 — Version bounds classify a large numeric component as invalid | low | Defer. The Story 9.5 parser rejects components above Int32 before the compatibility policy can classify them as unsupported. No packaged version used by this story reaches that limit. |
+| Blind 11 — Browser baseline preparation does not bind the evidence run to source | medium | Defer. The separate Story 8.3 workflow verifies both lane manifests and file digests, but it can accept a prior source run without detecting the revision mismatch. |
+| Edge 01 — Client maps a typed contradictory-index result to a generic error | medium | Carried. A disposable client probe confirmed the earlier Story 9.4 finding and routes to the same deferred issue as Blind 09. |
+| Edge 02 — Completed task says the bulk reads overlap | false | Carried. Review deliberately restored detail-before-ledger ordering. The issue is limited to wording in this spec. |
+| Edge 03 — Completed task says the persisted token is reused | false | Carried. Generation digests are computed from current scoped rows. The issue is limited to wording in this spec. |
+| Verification 01 — No cold isolated test for missing metadata of an unrelated type | medium | Patch. Existing tests checked the exact optimized type and malformed JSON, but not a System.Text.Json metadata error naming another type. Verify that neither read shape retries or switches to the persisted type. |
+| Verification 02 — Passing bounded-read receipt can omit the scale measurements | medium | Patch. The exact method and source stamps can pass without the profile output. Require all scales and dimensions without imposing new performance thresholds. |
 
 ## Design Notes
 

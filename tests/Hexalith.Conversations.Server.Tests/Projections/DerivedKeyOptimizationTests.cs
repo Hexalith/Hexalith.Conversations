@@ -21,6 +21,7 @@ using Hexalith.Conversations.Contracts.Versioning;
 using Hexalith.Conversations.Server.Hydration;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
+using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Queries;
 using Hexalith.EventStore.Testing.Fakes;
@@ -349,8 +350,9 @@ public sealed class DerivedKeyOptimizationTests
         // 3. Stale detail (index ahead of detail) -> Open Rebuilding, List withholds stale row & suppresses continuation, zero writes.
         {
             InMemoryReadModelStore backing = new();
-            SeedReadyTenant(backing, 30);
-            ConversationProjectedReadModels stale = BuildModels(Tenant, convA, position: 1, dispatchId: "dispatch-stale-0");
+            SeedReadyTenant(backing, 30, firstRowPosition: 2);
+            // Same dispatch, header times and counts so only the stale position makes the generation inconsistent.
+            ConversationProjectedReadModels stale = BuildModels(Tenant, convA, position: 1, dispatchId: "dispatch-00000", rich: true);
             backing.SeedRaw(
                 ConversationProjectionReadModelKeys.StateStoreName,
                 ConversationProjectionReadModelKeys.ConversationKey(Tenant, convA),
@@ -431,7 +433,8 @@ public sealed class DerivedKeyOptimizationTests
             ConversationDetailResult open = await handler.GetAsync(OpenQuery(convA), cancellationToken);
             ConversationListResult list = await handler.ListAsync(ListQuery(filter), cancellationToken);
 
-            open.FreshnessState.ShouldBeOneOf(ProjectionTrustState.Unavailable, ProjectionTrustState.Rebuilding);
+            (open.FreshnessState == ProjectionTrustState.Unavailable || open.FreshnessState == ProjectionTrustState.Rebuilding)
+                .ShouldBeTrue("DERIVED_STATE_FAIL_CLOSED_VIOLATION: malformed detail wrapper open");
             open.Details.ShouldBeNull();
             list.FreshnessState.ShouldBeOneOf(ProjectionTrustState.Unavailable, ProjectionTrustState.Rebuilding);
             list.Conversations.ShouldNotContain(c => c.ConversationId == convA);
@@ -592,7 +595,7 @@ public sealed class DerivedKeyOptimizationTests
             ConversationQueryHandler handler = CreateHandler(spy);
 
             ConversationListResult page1 = await handler.ListAsync(ListQuery(filter, pageSize: 25), cancellationToken);
-            page1.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            page1.FreshnessState.ShouldBe(ProjectionTrustState.Current, "DERIVED_STATE_FAIL_CLOSED_VIOLATION: malformed optional token must not invalidate current rows");
             page1.Page.ContinuationCursor.ShouldNotBeNullOrWhiteSpace();
             ConversationListResult page2 = await handler.ListAsync(ListQuery(filter, pageSize: 25, cursor: page1.Page.ContinuationCursor), cancellationToken);
             page2.FreshnessState.ShouldBe(ProjectionTrustState.Current);
@@ -794,7 +797,8 @@ public sealed class DerivedKeyOptimizationTests
             ConversationQueryHandler handler = CreateHandler(spy);
 
             ConversationDetailResult open = await handler.GetAsync(OpenQuery(queryTarget), cancellationToken);
-            open.FreshnessState.ShouldBeOneOf(ProjectionTrustState.Unavailable, ProjectionTrustState.Rebuilding);
+            (open.FreshnessState == ProjectionTrustState.Unavailable || open.FreshnessState == ProjectionTrustState.Rebuilding)
+                .ShouldBeTrue($"DERIVED_STATE_FAIL_CLOSED_VIOLATION: malformed targeted index ({indexMutation})");
             open.Details.ShouldBeNull();
             spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
         }
@@ -879,6 +883,8 @@ public sealed class DerivedKeyOptimizationTests
             spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
         }
 
+        await AssertUnrelatedSerializerFailureDoesNotRetryAsync(backing, targetId, cancellationToken);
+
 #pragma warning disable SYSLIB0020 // Exercise the configured legacy read behavior.
         JsonSerializerOptions ignoreNulls = new(JsonSerializerDefaults.Web) { IgnoreNullValues = true };
 #pragma warning restore SYSLIB0020
@@ -900,6 +906,73 @@ public sealed class DerivedKeyOptimizationTests
         openWithNull.Details.ShouldBeNull();
         defaultSpy.GetCalls.ShouldBe(2);
         defaultSpy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+    }
+
+    private static async Task AssertUnrelatedSerializerFailureDoesNotRetryAsync(
+        InMemoryReadModelStore backing, ConversationId targetId, CancellationToken cancellationToken)
+    {
+        JsonSerializerOptions noMetadata = new() { TypeInfoResolver = JsonTypeInfoResolver.Combine() };
+        NotSupportedException unrelated = Should.Throw<NotSupportedException>(() => JsonSerializer.Serialize(0, noMetadata));
+        unrelated.Source.ShouldBe("System.Text.Json");
+        unrelated.Message.ShouldContain("'System.Int32'");
+
+        string indexKey = ConversationProjectionReadModelKeys.TenantIndexKey(Tenant);
+        string detailKey = ConversationProjectionReadModelKeys.ConversationKey(Tenant, targetId);
+        string ledgerKey = ConversationProjectionReadModelKeys.DispatchLedgerKey("dispatch-00000");
+        foreach (bool open in new[] { true, false })
+        {
+            Type optimized = open ? typeof(ConversationProjectionIndexLookupResult) : typeof(ConversationPageValidationRecord);
+            Type[] expectedReads =
+            [
+                open ? typeof(ConversationProjectedReadModels) : typeof(ConversationProjectionIndexReadModel),
+                optimized,
+                typeof(ConversationProjectionDispatchLedger),
+            ];
+            List<Type> reads = [];
+            bool injectFailure = true;
+            DerivedKeyReadStoreSpy spy = new(backing)
+            {
+                BeforeReadAsync = (type, _) =>
+                {
+                    reads.Add(type);
+                    return injectFailure && type == optimized ? Task.FromException(unrelated) : Task.CompletedTask;
+                },
+            };
+            ConversationQueryHandler handler = CreateHandler(spy);
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                ProjectionTrustState expected = injectFailure ? ProjectionTrustState.Unavailable : ProjectionTrustState.Current;
+                if (open)
+                {
+                    ConversationDetailResult result = await handler.GetAsync(OpenQuery(targetId), cancellationToken);
+                    result.FreshnessState.ShouldBe(expected, "DERIVED_STATE_FAIL_CLOSED_VIOLATION: unrelated Open serializer failure");
+                    (result.Details?.ConversationId).ShouldBe(injectFailure ? null : targetId);
+                    spy.SingleReadKeys.ToArray().ShouldBe(injectFailure ? [detailKey, indexKey] : [detailKey, indexKey, ledgerKey]);
+                    spy.BulkGetCalls.ShouldBe(0);
+                }
+                else
+                {
+                    ConversationListResult result = await handler.ListAsync(ListQuery(new(), pageSize: 1), cancellationToken);
+                    result.FreshnessState.ShouldBe(expected, "DERIVED_STATE_FAIL_CLOSED_VIOLATION: unrelated List serializer failure");
+                    result.Conversations.Select(static summary => summary.ConversationId).ShouldBe(injectFailure ? [] : [targetId]);
+                    spy.SingleReadKeys.ToArray().ShouldBe([indexKey]);
+                    spy.BulkGetCalls.ShouldBe(injectFailure ? 1 : 2);
+                    spy.BulkReadBatches[0].ToArray().ShouldBe([detailKey]);
+                    if (!injectFailure)
+                    {
+                        spy.BulkReadBatches[1].ToArray().ShouldBe([ledgerKey]);
+                    }
+                }
+
+                reads.ToArray().ShouldBe(injectFailure ? expectedReads[..2] : expectedReads,
+                    "DERIVED_KEY_FANOUT_UNBOUNDED: unrelated metadata must not trigger or select a typed fallback");
+                spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+                reads.Clear();
+                spy.Reset();
+                injectFailure = false;
+            }
+        }
     }
 
     private static async Task AssertCustomWatermarkLookupAsync(ConversationId targetId, CancellationToken cancellationToken)
@@ -1682,7 +1755,7 @@ public sealed class DerivedKeyOptimizationTests
     }
 
     private static void SeedReadyTenant(
-        InMemoryReadModelStore store, int rowCount, int richRowCount = 1, int richMessageCount = 10)
+        InMemoryReadModelStore store, int rowCount, int richRowCount = 1, int richMessageCount = 10, long firstRowPosition = 1)
     {
         List<ConversationSummaryProjectionV1> summaries = new(rowCount);
         Dictionary<string, ConversationProjectionDispatchReference> dispatches = new(rowCount, StringComparer.Ordinal);
@@ -1692,11 +1765,12 @@ public sealed class DerivedKeyOptimizationTests
         {
             ConversationId conversationId = new($"conversation-{index:00000}");
             string dispatchId = $"dispatch-{index:00000}";
+            long position = index == 0 ? firstRowPosition : 1;
             ConversationProjectedReadModels models = BuildModels(
-                Tenant, conversationId, position: 1, dispatchId, rich: index < richRowCount, richMessageCount: richMessageCount);
+                Tenant, conversationId, position, dispatchId, rich: index < richRowCount, richMessageCount: richMessageCount);
             summaries.Add(models.Summary);
-            dispatches[conversationId.Value] = new ConversationProjectionDispatchReference(dispatchId, 1, IsPending: false);
-            watermarks[conversationId.Value] = 1;
+            dispatches[conversationId.Value] = new ConversationProjectionDispatchReference(dispatchId, position, IsPending: false);
+            watermarks[conversationId.Value] = position;
 
             store.SeedRaw(
                 ConversationProjectionReadModelKeys.StateStoreName,
@@ -1797,17 +1871,7 @@ public sealed class DerivedKeyOptimizationTests
     }
 
     private static void EmitCandidateBinding()
-    {
-        Assembly serverAssembly = typeof(ConversationProjectionReadStore).Assembly;
-        Assembly testAssembly = typeof(DerivedKeyOptimizationTests).Assembly;
-        string info = serverAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
-        int plus = info.LastIndexOf('+');
-        string commit = plus >= 0 && plus + 1 < info.Length ? info[(plus + 1)..] : "unknown";
-        string serverSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(serverAssembly.Location)));
-        string testSha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(testAssembly.Location)));
-        TestContext.Current.TestOutputHelper?.WriteLine(
-            $"CANDIDATE_BINDING|commit={commit}|serverSha256={serverSha}|testAssemblySha256={testSha}");
-    }
+        => DerivedKeyCandidateBinding.Emit(typeof(ConversationProjectionReadStore).Assembly, typeof(DerivedKeyOptimizationTests).Assembly);
 
     private static ConversationDetailProjectionV1 BuildRichDetail(ConversationSummaryProjectionV1 summary, int messageCount)
     {

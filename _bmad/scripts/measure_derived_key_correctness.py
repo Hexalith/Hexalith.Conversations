@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
+import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -13,6 +16,13 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 import generate_derived_key_correctness_proof as proof
+
+MATRIX_CASE_CLASS = "_bmad.scripts.tests.test_derived_key_correctness"
+MATRIX_CASES_PATH = "_bmad/scripts/tests/story-12.3-fault-matrix-cases.txt"
+SCALE_ROWS = {"100", "1000", "10000"}
+SCALE_WORKLOADS = ("listP1", "listP2", "open", "fullWrite")
+SCALE_LATENCIES = {f"{workload}_us" for workload in SCALE_WORKLOADS}
+SCALE_COUNTS = {f"{workload}_alloc" for workload in SCALE_WORKLOADS} | {"fullWrite_reads", "fullWrite_writes"}
 
 
 def run(directory: Path, *command: str, env: dict[str, str] | None = None, timeout: int = 300) -> None:
@@ -59,25 +69,65 @@ def checkout_snapshot(repository: Path, checkout: Path, commit: str, submodules:
         run(target, "git", "checkout", "--quiet", "--detach", submodule["gitlink"], env=git_env)
 
 
-def verify_fault_matrix_result(path: Path) -> None:
-    """Require an executed, all-passing pytest JUnit report."""
+def verify_fault_matrix_result(path: Path, expected_cases: tuple[str, ...]) -> None:
+    """Require every inventoried case to appear once and pass in the pytest JUnit report."""
     try:
         root = ET.parse(path).getroot()
         if root.tag not in ("testsuites", "testsuite"):
             raise ValueError("Fault-matrix report is not a JUnit test suite.")
         suites = root.findall("testsuite") if root.tag == "testsuites" else [root]
-        total = 0
+        identities: Counter[tuple[str | None, str | None]] = Counter()
         for suite in suites:
             cases = suite.findall("testcase")
             if int(suite.get("tests", "0")) != len(cases) or any(
                 int(suite.get(counter, "0")) != 0 for counter in ("errors", "failures", "skipped")
             ) or any(case.find(tag) is not None for case in cases for tag in ("error", "failure", "skipped")):
                 raise ValueError("Fault-matrix JUnit report contains inconsistent counts or non-passing tests.")
-            total += len(cases)
-        if total == 0:
+            identities.update((case.get("classname"), case.get("name")) for case in cases)
+        if not identities:
             raise ValueError("Fault-matrix JUnit report contains no tests.")
+        expected = Counter((MATRIX_CASE_CLASS, name) for name in expected_cases)
+        if not expected or any(count != 1 for count in expected.values()) or identities != expected:
+            raise ValueError("Fault-matrix JUnit report did not execute exactly the inventoried cases.")
     except ET.ParseError as error:
         raise ValueError(f"Cannot read the fault-matrix JUnit report: {error}") from None
+
+
+def verify_scale_profiles(raw_trx: bytes) -> None:
+    """Require one complete positive measurement per approved scale in the bounded-read test output."""
+    root = ET.fromstring(raw_trx)
+    seen = set()
+    for path in (
+        "{*}Results/{*}UnitTestResult/{*}Output/{*}TextMessages/{*}Message",
+        "{*}Results/{*}UnitTestResult/{*}Output/{*}StdOut",
+    ):
+        for node in root.findall(path):
+            for line in (node.text or "").splitlines():
+                if not line.startswith("SCALE_PROFILE"):
+                    continue
+                label, *fields = line.split("|")
+                values = {}
+                for field in fields:
+                    name, equals, value = field.partition("=")
+                    if not equals or name in values:
+                        raise ValueError(f"Malformed SCALE_PROFILE field {field!r}.")
+                    values[name] = value
+                if label != "SCALE_PROFILE" or values.keys() != {"rows"} | SCALE_LATENCIES | SCALE_COUNTS:
+                    raise ValueError("SCALE_PROFILE did not report the complete workload fields.")
+                rows = values["rows"]
+                if rows not in SCALE_ROWS or rows in seen:
+                    raise ValueError(f"Unexpected or duplicate SCALE_PROFILE scale {rows!r}.")
+                if any(not re.fullmatch(r"[1-9][0-9]*", values[name]) for name in SCALE_COUNTS):
+                    raise ValueError(f"SCALE_PROFILE counts must be positive integers at scale {rows}.")
+                if any(
+                    not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", values[name])
+                    or not (math.isfinite(value := float(values[name])) and value > 0)
+                    for name in SCALE_LATENCIES
+                ):
+                    raise ValueError(f"SCALE_PROFILE latencies must be finite and positive at scale {rows}.")
+                seen.add(rows)
+    if seen != SCALE_ROWS:
+        raise ValueError("SCALE_PROFILE must report exactly the 100, 1000, and 10000 row scales.")
 
 
 def measure(repository: Path, checkout: Path, commit: str, scratch: Path, output: Path) -> None:
@@ -117,8 +167,9 @@ def measure(repository: Path, checkout: Path, commit: str, scratch: Path, output
         "integration": "integration.trx",
         "dapr": "dapr.trx",
     }
+    extra_results = {"bounded-reads": "AC-12.3-01.trx", "public-query": "AC-12.3-05.trx"}
     lanes = {}
-    for lane, filename in lane_results.items():
+    for lane, filename in (lane_results | extra_results).items():
         test_assembly = checkout / proof.lane_assembly(lane)
         server_assembly = test_assembly.with_name(proof.SERVER_ASSEMBLY)
         runtime_config = test_assembly.with_suffix(".runtimeconfig.json")
@@ -130,7 +181,10 @@ def measure(repository: Path, checkout: Path, commit: str, scratch: Path, output
         }
         result = receipt_path.with_name(filename)
         test = proof.EXPECTED_LANE_TESTS[lane][0]
-        selector = ("-method", test) if lane == "unit" else ("-class", test.rpartition(".")[0])
+        selector = (
+            ("-method", test) if len(proof.EXPECTED_LANE_TESTS[lane]) == 1
+            else ("-class", test.rpartition(".")[0])
+        )
         run(
             checkout, "dotnet", str(test_assembly), "-automated", "sync", "-failSkips", *selector,
             "-trx", str(result), env=environment,
@@ -140,25 +194,17 @@ def measure(repository: Path, checkout: Path, commit: str, scratch: Path, output
             or proof.sha256_bytes(server_assembly.read_bytes()) != binary_digests["serverAssemblySha256"]
         ):
             raise ValueError(f"{lane} binaries changed during execution.")
-        lanes[lane] = binary_digests | {"trxSha256": proof.sha256_bytes(result.read_bytes())}
-
-    extra_scenarios = (
-        (
-            checkout / proof.lane_assembly("unit"),
-            "Hexalith.Conversations.Server.Tests.Projections.DerivedKeyOptimizationTests.ListAndOpenShouldUseApprovedBoundedReads",
-            "AC-12.3-01.trx",
-        ),
-        (
-            checkout / "tests/Hexalith.Conversations.Contracts.Tests/bin/Debug/net11.0/Hexalith.Conversations.Contracts.Tests.dll",
-            "Hexalith.Conversations.Contracts.Tests.PublicQueryCompatibilityTests.DerivedKeyOptimizationShouldPreserveQueryContract",
-            "AC-12.3-05.trx",
-        ),
-    )
-    for assembly, method, filename in extra_scenarios:
-        run(
-            checkout, "dotnet", str(assembly), "-automated", "sync", "-failSkips", "-method", method,
-            "-trx", str(receipt_path.with_name(filename)), env=environment,
-        )
+        raw_trx = result.read_bytes()
+        lane_receipt = binary_digests | {"trxSha256": proof.sha256_bytes(raw_trx)}
+        if lane in lane_results:
+            lanes[lane] = lane_receipt
+        else:
+            relative = result.relative_to(checkout).as_posix()
+            measured_lane, errors = proof.parse_trx(checkout, lane, relative, commit, lane_receipt)
+            if errors or measured_lane["serverAssemblySha256"] != lanes["unit"]["serverAssemblySha256"]:
+                raise proof.ProofError(errors or [(proof.BLOCK_GATE, f"{lane} ran against a different Server binary.")])
+            if lane == "bounded-reads":
+                verify_scale_profiles(raw_trx)
 
     verify_sources()
     receipt_path.write_bytes(proof.canonical({
@@ -187,9 +233,10 @@ def measure(repository: Path, checkout: Path, commit: str, scratch: Path, output
         "_bmad/scripts/tests/test_derived_key_correctness.py", "-k", "complete_fault_matrix",
         f"--junitxml={matrix_result}", env=environment, timeout=1200,
     )
-    verify_fault_matrix_result(matrix_result)
+    expected_cases = tuple((checkout / MATRIX_CASES_PATH).read_text(encoding="utf-8").splitlines())
+    verify_fault_matrix_result(matrix_result, expected_cases)
     output.mkdir(parents=True)
-    filenames = (*lane_results.values(), *(scenario[2] for scenario in extra_scenarios), matrix_result.name)
+    filenames = (*lane_results.values(), *extra_results.values(), matrix_result.name)
     files = (
         receipt_path, *(receipt_path.with_name(name) for name in filenames),
         checkout / proof.JSON_PATH, checkout / proof.MARKDOWN_PATH,

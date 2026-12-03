@@ -18,6 +18,7 @@ using Hexalith.Conversations.Contracts.Versioning;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.TestSupport;
+using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Queries;
 using Hexalith.EventStore.Testing.Fakes;
 
@@ -41,6 +42,8 @@ public sealed class PublicQueryCompatibilityTests
     [Fact]
     public async Task DerivedKeyOptimizationShouldPreserveQueryContract()
     {
+        DerivedKeyCandidateBinding.Emit(typeof(ConversationProjectionReadStore).Assembly, typeof(PublicQueryCompatibilityTests).Assembly);
+
         // 1. Frozen public contract snapshot artifacts must remain byte-identical.
         string root = RepositoryLocator.FindRepositoryRoot();
         (string FileName, string ExpectedSha256)[] frozenSnapshots =
@@ -92,6 +95,11 @@ public sealed class PublicQueryCompatibilityTests
             bool isSealed = actualType.IsSealed && !actualType.IsEnum && !actualType.IsValueType;
             isAbstract.ShouldBe(expectedType.GetProperty("isAbstract").GetBoolean(), $"PUBLIC_QUERY_CONTRACT_DRIFT: isAbstract mismatch on {fullName}");
             isSealed.ShouldBe(expectedType.GetProperty("isSealed").GetBoolean(), $"PUBLIC_QUERY_CONTRACT_DRIFT: isSealed mismatch on {fullName}");
+            string[] actualInterfaces = [.. actualType.GetInterfaces().Select(FormatTypeName).Order(StringComparer.Ordinal)];
+            string[] expectedInterfaces = expectedType.TryGetProperty("interfaces", out JsonElement interfaces)
+                ? [.. interfaces.EnumerateArray().Select(static i => i.GetString()!).Order(StringComparer.Ordinal)]
+                : [];
+            actualInterfaces.ShouldBe(expectedInterfaces, $"PUBLIC_QUERY_CONTRACT_DRIFT: interfaces changed on {fullName}");
 
             if (actualType.IsEnum)
             {
@@ -272,12 +280,24 @@ public sealed class PublicQueryCompatibilityTests
             [new(ContractSamples.Participant, ParticipantType.Human, ParticipantRole.Member)],
             [new(ContractSamples.Message, ContractSamples.Actor, "Hello", ContractSamples.EventMetadata.CommittedAt)],
             [new(ContractSamples.File, ContractSamples.Folder, ContractSamples.Message)],
-            GovernanceState: "Current");
+            GovernanceState: "Current",
+            TrustPosture: new(
+                ContractSamples.Version, ContractSamples.Tenant, ContractSamples.Conversation, "pos:0000000001", freshness,
+                ProjectionTrustState.Current, ProjectionTrustState.Current, ConversationCitationAvailability.Available,
+                ConversationAuditReadinessState.Ready, ConversationVerificationState.Verified),
+            EvidenceEntries:
+            [
+                new(
+                    "evidence-1", "Message", ContractSamples.Actor, ContractSamples.EventMetadata.CommittedAt,
+                    ProjectionTrustState.Current, ConversationCitationAvailability.Available,
+                    ConversationAuditReadinessState.Ready, ProjectionTrustState.Current, MessageId: ContractSamples.Message),
+            ]);
         ConversationDetailResult detailResult = ConversationDetailResult.Visible(
             ContractSamples.Version,
             details,
             "Current projection is available.");
         string detailJson = JsonSerializer.Serialize(detailResult, WebOptions);
+        VerifyPopulatedDetailWireShape(JsonSerializer.SerializeToElement(detailResult, WebOptions));
 
         foreach (string forbidden in new[]
                  {
@@ -428,20 +448,26 @@ public sealed class PublicQueryCompatibilityTests
         JsonElement existingJson = JsonSerializer.SerializeToElement(existing, WebOptions);
         AssertResponseProperties(firstJson, ["conversations", "freshnessState", "page", "reasonCode", "safeNextAction", "schemaVersion"]);
         AssertResponseProperties(firstJson.GetProperty("page"), ["continuationCursor", "returnedCount"]);
-        AssertResponseProperties(firstJson.GetProperty("conversations")[0],
+        JsonElement summaryJson = firstJson.GetProperty("conversations")[0];
+        AssertResponseProperties(summaryJson,
         [
             "businessReference", "conversationId", "fileReferenceCount", "folderHydration", "folderId", "freshness",
             "label", "lifecycleState", "messageCount", "participantPartyIds", "partyHydration", "projectHydration",
             "projectId", "providerCorrelation", "schemaVersion", "searchTrustPreview", "tenantId",
         ]);
-        AssertResponseProperties(existingJson, ["details", "freshnessState", "reasonCode", "safeNextAction", "schemaVersion"]);
-        AssertResponseProperties(existingJson.GetProperty("details"),
+        AssertFreshnessWireShape(summaryJson.GetProperty("freshness"));
+        AssertResponseProperties(summaryJson.GetProperty("businessReference"), ["system", "value"]);
+        AssertResponseProperties(summaryJson.GetProperty("searchTrustPreview"),
         [
-            "attributes", "businessReference", "conversationId", "evidenceEntries", "fileHydration", "fileReferences",
-            "folderHydration", "folderId", "freshness", "governanceState", "label", "lifecycleState", "messages",
-            "participants", "partyHydration", "projectHydration", "projectId", "providerCorrelation", "redactions",
-            "schemaVersion", "sensitivityMarks", "tenantId", "trustPosture",
+            "auditReadiness", "citationAvailability", "freshnessReasonCode", "freshnessState", "matchSource",
+            "participantResolutionState", "redactionState", "verificationState", "whyVisible",
         ]);
+        summaryJson.GetProperty("participantPartyIds")[0].GetString()
+            .ShouldBe("party:party-participant", "PUBLIC_QUERY_CONTRACT_DRIFT: participant identifier wire shape");
+        AssertResponseProperties(existingJson, ["details", "freshnessState", "reasonCode", "safeNextAction", "schemaVersion"]);
+        JsonElement detailsJson = existingJson.GetProperty("details");
+        AssertDetailWireShape(detailsJson);
+        AssertFreshnessWireShape(detailsJson.GetProperty("freshness"));
         ConversationDetailResult unauthorized = await handler.GetAsync(
             new GetConversationQuery(ContractSamples.Version, tenant, "caller-outsider", "contract-denied", ordinalFirst), cancellationToken);
         ConversationDetailResult nonexistent = await handler.GetAsync(
@@ -451,6 +477,51 @@ public sealed class PublicQueryCompatibilityTests
         JsonSerializer.Serialize(unauthorized, WebOptions)
             .ShouldBe(JsonSerializer.Serialize(nonexistent, WebOptions), "PUBLIC_QUERY_CONTRACT_DRIFT: denied and absent detail shapes");
     }
+
+    private static void VerifyPopulatedDetailWireShape(JsonElement result)
+    {
+        AssertResponseProperties(result, ["details", "freshnessState", "reasonCode", "safeNextAction", "schemaVersion"]);
+        JsonElement details = result.GetProperty("details");
+        AssertDetailWireShape(details);
+        AssertResponseProperties(details.GetProperty("providerCorrelation"),
+            ["metadataSchemaVersion", "providerName", "providerType"]);
+        AssertResponseProperties(details.GetProperty("participants")[0],
+            ["occurredAt", "participantPartyId", "participantRole", "participantType"]);
+        AssertResponseProperties(details.GetProperty("messages")[0],
+            ["authorPartyId", "createdAt", "messageId", "providerCorrelation", "text"]);
+        AssertResponseProperties(details.GetProperty("fileReferences")[0],
+            ["fileId", "folderId", "messageId", "occurredAt"]);
+        JsonElement trust = details.GetProperty("trustPosture");
+        AssertResponseProperties(trust,
+        [
+            "auditReadiness", "citationAvailability", "commandEligibility", "conversationId", "evidenceCompletenessState",
+            "freshness", "participantResolutionState", "schemaVersion", "temporalCursor", "tenantId", "verificationState",
+        ]);
+        AssertFreshnessWireShape(trust.GetProperty("freshness"));
+        AssertResponseProperties(details.GetProperty("evidenceEntries")[0],
+        [
+            "actorPartyId", "auditEvidence", "auditReadiness", "citationAvailability", "degradedState", "entryId", "fileId",
+            "governedTarget", "kind", "messageId", "occurredAt", "policyReference", "providerCorrelation", "rationaleClass",
+            "redactionAttribution", "safeAccessibilityLabel", "safeDetailLabel", "safeNextAction", "safeSourcePosition",
+            "safeSummaryLabel", "trustState", "visibleText",
+        ]);
+    }
+
+    private static void AssertFreshnessWireShape(JsonElement freshness)
+        => AssertResponseProperties(freshness,
+        [
+            "freshnessState", "isStale", "lagDuration", "lastAppliedEventPosition", "lastAppliedEventTimestamp",
+            "projectionContractSchemaVersion", "projectionCursor", "projectionGeneratedAt", "reasonCode",
+        ]);
+
+    private static void AssertDetailWireShape(JsonElement details)
+        => AssertResponseProperties(details,
+        [
+            "attributes", "businessReference", "conversationId", "evidenceEntries", "fileHydration", "fileReferences",
+            "folderHydration", "folderId", "freshness", "governanceState", "label", "lifecycleState", "messages",
+            "participants", "partyHydration", "projectHydration", "projectId", "providerCorrelation", "redactions",
+            "schemaVersion", "sensitivityMarks", "tenantId", "trustPosture",
+        ]);
 
     private static void AssertResponseProperties(JsonElement value, string[] expected)
         => value.EnumerateObject()
