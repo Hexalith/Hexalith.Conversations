@@ -102,6 +102,9 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
     /// <summary>Gets or sets an optional asynchronous delay before single-key reads for concurrency tests.</summary>
     public TimeSpan AsyncReadDelay { get; set; } = TimeSpan.Zero;
 
+    /// <summary>Gets an optional gate invoked after recording a single or bulk read and before deserialization.</summary>
+    public Func<Type, CancellationToken, Task>? BeforeReadAsync { get; init; }
+
     /// <summary>Gets or sets an optional hook that returns a tampered bulk response for provider-fault testing.</summary>
     public Func<IReadOnlyList<string>, bool>? CorruptBulkResponse { get; set; }
 
@@ -127,6 +130,11 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
         where TValue : class
     {
         Record(_singleReadKeys, key);
+        if (BeforeReadAsync is not null)
+        {
+            await BeforeReadAsync(typeof(TValue), cancellationToken).ConfigureAwait(false);
+        }
+
         if (AsyncReadDelay > TimeSpan.Zero)
         {
             await Task.Delay(AsyncReadDelay, cancellationToken).ConfigureAwait(false);
@@ -181,6 +189,11 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
         where TValue : class
     {
         Record(_bulkReadBatches, keys.ToArray());
+        if (BeforeReadAsync is not null)
+        {
+            await BeforeReadAsync(typeof(TValue), cancellationToken).ConfigureAwait(false);
+        }
+
         if (FailReads)
         {
             throw new InvalidOperationException("Simulated store bulk-read outage.");

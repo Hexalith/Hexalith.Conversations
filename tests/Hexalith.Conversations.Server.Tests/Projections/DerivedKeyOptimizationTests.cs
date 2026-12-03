@@ -147,6 +147,70 @@ public sealed class DerivedKeyOptimizationTests
 
         AssertListAllocations(cancellationToken);
         await AssertLegacyCursorAcrossHashFlushesAsync(cancellationToken);
+        await AssertConcurrentColdSerializerRetriesAsync(open: true, cancellationToken);
+        await AssertConcurrentColdSerializerRetriesAsync(open: false, cancellationToken);
+    }
+
+    private static async Task AssertConcurrentColdSerializerRetriesAsync(bool open, CancellationToken cancellationToken)
+    {
+        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        CancellationToken token = timeout.Token;
+        ConversationId target = new("conversation-00000");
+        InMemoryReadModelStore backing = new();
+        SeedReadyTenant(backing, 1);
+        Type optimizedType = open ? typeof(ConversationProjectionIndexLookupResult) : typeof(ConversationPageValidationRecord);
+        Type[] expectedReads = open
+            ? [typeof(ConversationProjectedReadModels), optimizedType, typeof(ConversationProjectionIndexReadModel), typeof(ConversationProjectionDispatchLedger)]
+            : [typeof(ConversationProjectionIndexReadModel), optimizedType, typeof(ConversationProjectedReadModels), typeof(ConversationProjectionDispatchLedger)];
+        AsyncLocal<List<Type>?> requestReads = new();
+        TaskCompletionSource bothReadAttempts = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        int optimizedAttempts = 0;
+        DerivedKeyReadStoreSpy spy = new(backing)
+        {
+            SerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = new DerivedKeyPersistedTypeResolver() },
+            BeforeReadAsync = (type, readToken) =>
+            {
+                requestReads.Value!.Add(type);
+                if (type != optimizedType)
+                {
+                    return Task.CompletedTask;
+                }
+
+                // Both requests must reach the optimized read before either discovers the missing metadata.
+                if (Interlocked.Increment(ref optimizedAttempts) == 2)
+                {
+                    bothReadAttempts.TrySetResult();
+                }
+
+                return bothReadAttempts.Task.WaitAsync(readToken);
+            },
+        };
+        ConversationQueryHandler handler = CreateHandler(spy);
+        await Task.WhenAll(AssertColdRequestAsync(), AssertColdRequestAsync());
+        spy.GetCalls.ShouldBe(open ? 8 : 2);
+        spy.BulkGetCalls.ShouldBe(open ? 0 : 6);
+        spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED: concurrent compatibility reads must not write");
+
+        async Task AssertColdRequestAsync()
+        {
+            List<Type> reads = [];
+            requestReads.Value = reads;
+            if (open)
+            {
+                ConversationDetailResult result = await handler.GetAsync(OpenQuery(target), token);
+                result.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+                result.Details!.ConversationId.ShouldBe(target);
+            }
+            else
+            {
+                ConversationListResult result = await handler.ListAsync(ListQuery(new()), token);
+                result.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+                result.Conversations.Select(static summary => summary.ConversationId).ShouldBe([target]);
+            }
+
+            reads.ShouldBe(expectedReads, "DERIVED_KEY_FANOUT_UNBOUNDED: at most one compatibility retry per request");
+        }
     }
 
     private static async Task AssertLegacyCursorAcrossHashFlushesAsync(CancellationToken cancellationToken)
