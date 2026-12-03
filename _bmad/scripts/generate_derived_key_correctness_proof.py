@@ -91,7 +91,6 @@ READ_SIDE_PATHS = (
     "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadService.cs",
     "src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs",
     "src/Hexalith.Conversations.Server/Hydration/ConversationReadHydrationService.cs",
-    "src/Hexalith.Conversations.Server/Hydration/EmptyHydrationResults.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationDetailValidationHeader.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationDetailValidationHeaderConverter.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationPageValidationFields.cs",
@@ -139,7 +138,6 @@ CANDIDATE_BINDING_RE = re.compile(
 
 PRODUCTION_PATHS = (
     ("src/Hexalith.Conversations.Server/Hydration/ConversationReadHydrationService.cs", "response-hydration"),
-    ("src/Hexalith.Conversations.Server/Hydration/EmptyHydrationResults.cs", "hydration-empty-singleton"),
     ("src/Hexalith.Conversations.Server/Projections/ConversationDetailValidationHeader.cs", "page-validation-detail-header-dto"),
     ("src/Hexalith.Conversations.Server/Projections/ConversationDetailValidationHeaderConverter.cs", "page-validation-detail-header-converter"),
     ("src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs", "streaming-canonical-generation-token"),

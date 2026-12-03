@@ -29,33 +29,10 @@ internal static class ConversationIndexGenerationToken
         SkipValidation = true,
     };
 
-    private static readonly JsonTypeInfo<ConversationSummaryProjectionV1> SummaryTypeInfo =
-        (JsonTypeInfo<ConversationSummaryProjectionV1>)JsonSerializerOptions.Default.GetTypeInfo(
-            typeof(ConversationSummaryProjectionV1));
-
-    /// <summary>
-    /// Validates that a persisted generation token is a 64-character lowercase hexadecimal SHA-256 digest.
-    /// </summary>
-    /// <param name="token">The candidate token.</param>
-    /// <returns><see langword="true"/> when the token is a valid 64-char lowercase hex string; otherwise <see langword="false"/>.</returns>
-    internal static bool IsValidPersistedToken(string? token)
-    {
-        if (token is not { Length: 64 })
-        {
-            return false;
-        }
-
-        for (int index = 0; index < token.Length; index++)
-        {
-            char c = token[index];
-            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    // Ordering is also used on writes that never need serializer metadata.
+    private static readonly Lazy<JsonTypeInfo<ConversationSummaryProjectionV1>> SummaryTypeInfo = new(
+        static () => (JsonTypeInfo<ConversationSummaryProjectionV1>)JsonSerializerOptions.Default.GetTypeInfo(
+            typeof(ConversationSummaryProjectionV1)));
 
     /// <summary>
     /// Determines whether the supplied summaries are already ordered ordinally by <see cref="Contracts.Identifiers.ConversationId.Value"/>.
@@ -64,11 +41,12 @@ internal static class ConversationIndexGenerationToken
     /// <returns><see langword="true"/> when already non-decreasing in ordinal order.</returns>
     internal static bool IsOrdered(IReadOnlyList<ConversationSummaryProjectionV1> summaries)
     {
+        ArgumentNullException.ThrowIfNull(summaries);
         for (int index = 1; index < summaries.Count; index++)
         {
-            if (StringComparer.Ordinal.Compare(
-                summaries[index - 1].ConversationId.Value,
-                summaries[index].ConversationId.Value) > 0)
+            if (summaries[index - 1] is not { } previous
+                || summaries[index] is not { } current
+                || StringComparer.Ordinal.Compare(previous.ConversationId.Value, current.ConversationId.Value) > 0)
             {
                 return false;
             }
@@ -94,6 +72,7 @@ internal static class ConversationIndexGenerationToken
         }
 
         IReadOnlyList<ConversationSummaryProjectionV1> ordered = EnsureOrdered(summaries);
+        JsonTypeInfo<ConversationSummaryProjectionV1> summaryTypeInfo = SummaryTypeInfo.Value;
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using IncrementalHashBufferWriter buffer = new(hash);
         using Utf8JsonWriter writer = new(buffer, WriterOptions);
@@ -101,7 +80,9 @@ internal static class ConversationIndexGenerationToken
         writer.WriteStartArray();
         for (int index = 0; index < ordered.Count; index++)
         {
-            JsonSerializer.Serialize(writer, ordered[index], SummaryTypeInfo);
+            ConversationSummaryProjectionV1 summary = ordered[index];
+            ArgumentNullException.ThrowIfNull(summary);
+            JsonSerializer.Serialize(writer, summary, summaryTypeInfo);
             if (writer.BytesPending >= FlushThresholdBytes)
             {
                 writer.Flush();
@@ -113,7 +94,7 @@ internal static class ConversationIndexGenerationToken
         buffer.Flush();
 
         Span<byte> digest = stackalloc byte[32];
-        _ = hash.TryGetHashAndReset(digest, out _);
+        _ = hash.GetHashAndReset(digest);
         return Convert.ToHexStringLower(digest);
     }
 
@@ -128,7 +109,9 @@ internal static class ConversationIndexGenerationToken
         ConversationSummaryProjectionV1[] sorted = new ConversationSummaryProjectionV1[summaries.Count];
         for (int index = 0; index < summaries.Count; index++)
         {
-            sorted[index] = summaries[index];
+            ConversationSummaryProjectionV1 summary = summaries[index];
+            ArgumentNullException.ThrowIfNull(summary);
+            sorted[index] = summary;
         }
 
         Array.Sort(

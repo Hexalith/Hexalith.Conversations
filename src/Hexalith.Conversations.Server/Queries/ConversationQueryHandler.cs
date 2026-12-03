@@ -387,17 +387,19 @@ public sealed class ConversationQueryHandler
         // page must not claim to be current, but the rows that are proven are still returned.
         bool partialGeneration = inconsistent.Count > 0 || snapshot.HasIncompleteDispatch;
         (ConversationSearchMatchSource matchSource, string whyVisible) = DetermineMatchSource(query.Filter);
-        ConversationSummaryV1[] pageBuffer;
+        IReadOnlyList<ConversationSummaryV1> pageBuffer;
         if (inconsistent.Count == 0)
         {
-            pageBuffer = selected.Length == 0 ? [] : new ConversationSummaryV1[selected.Length];
+            ConversationSummaryV1[] verified = selected.Length == 0 ? [] : new ConversationSummaryV1[selected.Length];
             for (int index = 0; index < selected.Length; index++)
             {
                 ConversationSummaryProjectionV1 summary = selected[index];
-                pageBuffer[index] = ConversationSummaryV1
+                verified[index] = ConversationSummaryV1
                     .FromProjection(summary)
                     .WithSearchTrustPreview(summary.SearchTrustPreview.WithMatchSource(matchSource, whyVisible));
             }
+
+            pageBuffer = verified;
         }
         else
         {
@@ -413,7 +415,7 @@ public sealed class ConversationQueryHandler
                 }
             }
 
-            pageBuffer = [.. filtered];
+            pageBuffer = filtered;
         }
 
         IReadOnlyList<ConversationSummaryV1> page = await _hydrationService

@@ -414,6 +414,12 @@ public sealed class DerivedKeyLifecycleTests
         await EraseAllDerivedKeysAsync(candidateStore, TenantA, SharedConversation, "dispatch-rb-01", cancellationToken);
         await EraseAllDerivedKeysAsync(candidateStore, TenantA, sibling, "dispatch-rb-02", cancellationToken);
         (await candidateHandler.ListAsync(RollbackPage(), cancellationToken)).FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+        foreach (ConversationId id in identities)
+        {
+            ConversationDetailResult opened = await candidateHandler.GetAsync(RollbackOpen(id), cancellationToken);
+            opened.ShouldBe(ConversationDetailResult.Hidden(SchemaVersion.Current),
+                "DERIVED_KEY_TRANSITION_UNSAFE: Open must withhold deleted conversations until replay");
+        }
 
         // Deploy the prior binary with an offline replacement store. Replay TenantCreated at the empty
         // historical cutoff, then both complete event streams before exposing the replacement to queries.

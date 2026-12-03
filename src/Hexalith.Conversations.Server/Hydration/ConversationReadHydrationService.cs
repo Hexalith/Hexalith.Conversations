@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Collections.ObjectModel;
+
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Contracts.TrustStates;
@@ -32,7 +34,7 @@ public sealed class ConversationReadHydrationService
         ArgumentNullException.ThrowIfNull(details);
         ArgumentNullException.ThrowIfNull(context);
 
-        List<PartyId> partyIds = CollectDetailPartyIds(details);
+        IReadOnlyList<PartyId> partyIds = CollectDetailPartyIds(details);
         IReadOnlyList<ProjectId> projectIds = details.ProjectId is null ? [] : [details.ProjectId];
         IReadOnlyList<FolderId> folderIds = details.FolderId is null ? [] : [details.FolderId];
         List<FileId> fileIds = CollectDetailFileIds(details);
@@ -180,8 +182,13 @@ public sealed class ConversationReadHydrationService
         return hydrated;
     }
 
-    private static List<PartyId> CollectDetailPartyIds(ConversationDetailsV1 details)
+    private static IReadOnlyList<PartyId> CollectDetailPartyIds(ConversationDetailsV1 details)
     {
+        if (details.Participants.Count == 0 && details.Messages.Count == 0)
+        {
+            return [];
+        }
+
         List<PartyId> partyIds = [];
         HashSet<PartyId> seen = [];
         for (int index = 0; index < details.Participants.Count; index++)
@@ -233,7 +240,7 @@ public sealed class ConversationReadHydrationService
     {
         if (references.Count == 0)
         {
-            return EmptyHydrationResults<TReference>.Instance;
+            return ReadOnlyDictionary<TReference, ReferenceHydrationResult<TReference>>.Empty;
         }
 
         try

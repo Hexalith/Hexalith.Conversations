@@ -747,7 +747,7 @@ public sealed class DerivedKeyOptimizationTests
         }
 
         // 15. Malformed recognized tenant-index fields, including sibling summaries, fail closed on Open.
-        foreach (string indexMutation in new[] { "bad-schema", "bad-watermarks-type", "bad-watermark-value", "bad-lifecycle", "bad-sibling-dispatch-type", "bad-sibling-dispatch-position", "sibling-summary-missing-id", "sibling-summary-missing-freshness", "sibling-summary-invalid-id", "sibling-summary-negative-message-count", "null-dispatches-absent-open" })
+        foreach (string indexMutation in new[] { "bad-schema", "bad-watermarks-type", "bad-watermark-value", "bad-lifecycle", "bad-sibling-dispatch-type", "bad-sibling-dispatch-position", "sibling-summary-missing-id", "sibling-summary-missing-freshness", "sibling-summary-invalid-id", "sibling-summary-escaped-whitespace-id", "sibling-summary-unsupported-lifecycle", "sibling-summary-negative-message-count", "sibling-summary-negative-file-reference-count", "null-dispatches-absent-open" })
         {
             InMemoryReadModelStore backing = new();
             SeedReadyTenant(backing, 3);
@@ -783,8 +783,17 @@ public sealed class DerivedKeyOptimizationTests
                 case "sibling-summary-invalid-id":
                     indexObj["summaries"]!.AsArray()[1]!.AsObject()["conversationId"] = "conv: ";
                     break;
+                case "sibling-summary-escaped-whitespace-id":
+                    indexObj["summaries"]!.AsArray()[1]!.AsObject()["conversationId"] = "conv:\u00A0";
+                    break;
+                case "sibling-summary-unsupported-lifecycle":
+                    indexObj["summaries"]!.AsArray()[1]!.AsObject()["lifecycleState"] = "Unsupported";
+                    break;
                 case "sibling-summary-negative-message-count":
                     indexObj["summaries"]!.AsArray()[1]!.AsObject()["messageCount"] = -1;
+                    break;
+                case "sibling-summary-negative-file-reference-count":
+                    indexObj["summaries"]!.AsArray()[1]!.AsObject()["fileReferenceCount"] = -1;
                     break;
                 case "null-dispatches-absent-open":
                     indexObj["dispatches"] = null;
@@ -797,8 +806,8 @@ public sealed class DerivedKeyOptimizationTests
             ConversationQueryHandler handler = CreateHandler(spy);
 
             ConversationDetailResult open = await handler.GetAsync(OpenQuery(queryTarget), cancellationToken);
-            (open.FreshnessState == ProjectionTrustState.Unavailable || open.FreshnessState == ProjectionTrustState.Rebuilding)
-                .ShouldBeTrue($"DERIVED_STATE_FAIL_CLOSED_VIOLATION: malformed targeted index ({indexMutation})");
+            open.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable,
+                $"DERIVED_STATE_FAIL_CLOSED_VIOLATION: malformed targeted index ({indexMutation})");
             open.Details.ShouldBeNull();
             spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
         }
@@ -1221,10 +1230,91 @@ public sealed class DerivedKeyOptimizationTests
             JsonSerializer.SerializeToUtf8Bytes(
                 new[] { s2, s1 }.OrderBy(static s => s.ConversationId.Value, StringComparer.Ordinal))));
 
-        ConversationIndexGenerationToken.IsValidPersistedToken(orderedToken).ShouldBeTrue();
+        orderedToken.ShouldMatch("^[0-9a-f]{64}$");
         orderedToken.ShouldBe(expectedPreviousDigest, "DERIVED_KEY_TRANSITION_UNSAFE: streaming token must match pre-deployment digest");
         unsortedToken.ShouldBe(orderedToken);
         mutatedToken.ShouldNotBe(orderedToken);
+    }
+
+    /// <summary>Checks streaming digest compatibility when a large field outgrows the pooled buffer.</summary>
+    [Fact]
+    public void GenerationTokenShouldMatchPriorDigestAcrossLargeScalarBufferGrowth()
+    {
+        ConversationSummaryProjectionV1 first = BuildModels(Tenant, new ConversationId("conv-a"), 1, "d-a").Summary;
+        ConversationSummaryProjectionV1 large = BuildModels(Tenant, new ConversationId("conv-b"), 1, "d-b").Summary with
+        {
+            Label = new string('a', 9 * 1024),
+        };
+        ConversationSummaryProjectionV1 last = BuildModels(Tenant, new ConversationId("conv-c"), 1, "d-c").Summary;
+        string expected = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new[] { first, large, last })));
+
+        ConversationIndexGenerationToken.Compute([last, large, first]).ShouldBe(expected);
+    }
+
+    /// <summary>Ordering rejects a null collection and hashing rejects null entries on either ordering path.</summary>
+    [Fact]
+    public void GenerationTokenShouldRejectNullSummaries()
+    {
+        ConversationSummaryProjectionV1 first = BuildModels(Tenant, new ConversationId("conv-a"), 1, "d-a").Summary;
+        ConversationSummaryProjectionV1 last = BuildModels(Tenant, new ConversationId("conv-z"), 1, "d-z").Summary;
+
+        _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.IsOrdered(null!));
+        _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([null!]));
+        _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([first, null!]));
+        _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([last, first, null!]));
+    }
+
+    /// <summary>Stock Web streaming reads reject malformed values for every field in the persisted shapes.</summary>
+    [Fact]
+    public void StreamingReadersShouldValidateEveryPersistedProperty()
+    {
+        JsonSerializerOptions web = JsonSerializerOptions.Web;
+        ConversationProjectionJsonValidation.UsesStreamingPropertyBinding(web).ShouldBeTrue();
+        ConversationId target = new("conversation-00000");
+        ConversationId sibling = new("conversation-00001");
+        ConversationProjectedReadModels models = BuildModels(Tenant, target, 1, "dispatch-target", rich: true);
+        JsonObject detailRecord = JsonSerializer.SerializeToNode(models, web)!.AsObject();
+        AssertValidatedProperties<ConversationProjectedReadModels, ConversationPageValidationRecord>(detailRecord, static json => json);
+        AssertValidatedProperties<ConversationDetailProjectionV1, ConversationPageValidationRecord>(detailRecord, static json => json["detail"]!.AsObject());
+
+        InMemoryReadModelStore backing = new();
+        SeedReadyTenant(backing, 2);
+        JsonObject index = backing.Snapshot<JsonObject>(
+            ConversationProjectionReadModelKeys.StateStoreName,
+            ConversationProjectionReadModelKeys.TenantIndexKey(Tenant))!;
+        ConversationProjectionIndexLookupTarget? previous = ConversationProjectionIndexLookupScope.Begin(target.Value);
+        try
+        {
+            AssertValidatedProperties<ConversationProjectionIndexReadModel, ConversationProjectionIndexLookupResult>(index, static json => json);
+            // Exercise the non-target branches, which do not deserialize a full summary or dispatch reference.
+            AssertValidatedProperties<ConversationSummaryProjectionV1, ConversationProjectionIndexLookupResult>(
+                index, static json => json["summaries"]!.AsArray()[1]!.AsObject());
+            AssertValidatedProperties<ConversationProjectionDispatchReference, ConversationProjectionIndexLookupResult>(
+                index, json => json["dispatches"]![sibling.Value]!.AsObject());
+        }
+        finally
+        {
+            ConversationProjectionIndexLookupScope.End(previous);
+        }
+
+        void AssertValidatedProperties<TPersisted, TOptimized>(JsonObject record, Func<JsonObject, JsonObject> select)
+            where TPersisted : class
+            where TOptimized : class
+        {
+            select(record).Deserialize<TPersisted>(web).ShouldNotBeNull();
+            record.Deserialize<TOptimized>(web).ShouldNotBeNull();
+            foreach (JsonPropertyInfo property in web.GetTypeInfo(typeof(TPersisted)).Properties.Where(static property => property.Get is not null))
+            {
+                JsonObject mutatedRecord = record.DeepClone().AsObject();
+                JsonObject mutatedShape = select(mutatedRecord);
+                // This token is invalid for each current persisted property, including array-valued properties.
+                // Serializer metadata includes optional properties even when the fixture omits their default value.
+                mutatedShape[property.Name] = new JsonArray(JsonValue.Create(true));
+                string field = $"{typeof(TPersisted).Name}.{property.Name}";
+                _ = Should.Throw<JsonException>(() => mutatedShape.Deserialize<TPersisted>(web), $"Invalid value for persisted field {field}");
+                _ = Should.Throw<JsonException>(() => mutatedRecord.Deserialize<TOptimized>(web), $"Streaming reader must validate {field}");
+            }
+        }
     }
 
     /// <summary>
@@ -1554,6 +1644,44 @@ public sealed class DerivedKeyOptimizationTests
         }
     }
 
+    /// <summary>Targeted Open matches both escaped summary IDs and escaped dispatch-map keys.</summary>
+    /// <param name="id">A conversation identifier that needs JSON escaping.</param>
+    /// <param name="escaped">An expected escape sequence in the persisted identifier.</param>
+    /// <returns>A task.</returns>
+    [Theory]
+    [InlineData("conversation+1", @"\u002B")]
+    [InlineData("conv-α/1", @"\u03B1")]
+    public async Task TargetedReadShouldRoundTripEscapedConversationIds(string id, string escaped)
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ConversationId target = new(id);
+        JsonSerializerOptions web = JsonSerializerOptions.Web;
+        JsonSerializer.Serialize(target, web).ShouldContain(escaped);
+        InMemoryReadModelStore backing = new();
+        SeedReadyTenant(backing, 2, firstConversationId: target);
+        List<Type> readTypes = [];
+        DerivedKeyReadStoreSpy spy = new(backing)
+        {
+            SerializerOptions = web,
+            BeforeReadAsync = (type, _) =>
+            {
+                readTypes.Add(type);
+                return Task.CompletedTask;
+            },
+        };
+        ConversationProjectionReadStore store = new(spy);
+
+        ConversationProjectedReadModels? result = await store.ReadAsync(Tenant, target, cancellationToken);
+
+        result.ShouldNotBeNull();
+        result.Summary.ConversationId.ShouldBe(target);
+        result.Detail.ConversationId.ShouldBe(target);
+        result.DispatchId.ShouldBe("dispatch-00000");
+        readTypes.ShouldBe(
+            [typeof(ConversationProjectedReadModels), typeof(ConversationProjectionIndexLookupResult), typeof(ConversationProjectionDispatchLedger)]);
+        spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+    }
+
     /// <summary>
     /// Direct <see cref="ConversationProjectionReadStore.ClassifyLifecycle"/> preserves per-summary gap detection
     /// on duplicate IDs, <see cref="ConversationProjectionIndexLookupConverter"/> enforces last-write-wins and rejects
@@ -1755,7 +1883,12 @@ public sealed class DerivedKeyOptimizationTests
     }
 
     private static void SeedReadyTenant(
-        InMemoryReadModelStore store, int rowCount, int richRowCount = 1, int richMessageCount = 10, long firstRowPosition = 1)
+        InMemoryReadModelStore store,
+        int rowCount,
+        int richRowCount = 1,
+        int richMessageCount = 10,
+        long firstRowPosition = 1,
+        ConversationId? firstConversationId = null)
     {
         List<ConversationSummaryProjectionV1> summaries = new(rowCount);
         Dictionary<string, ConversationProjectionDispatchReference> dispatches = new(rowCount, StringComparer.Ordinal);
@@ -1763,7 +1896,9 @@ public sealed class DerivedKeyOptimizationTests
 
         for (int index = 0; index < rowCount; index++)
         {
-            ConversationId conversationId = new($"conversation-{index:00000}");
+            ConversationId conversationId = index == 0 && firstConversationId is not null
+                ? firstConversationId
+                : new ConversationId($"conversation-{index:00000}");
             string dispatchId = $"dispatch-{index:00000}";
             long position = index == 0 ? firstRowPosition : 1;
             ConversationProjectedReadModels models = BuildModels(
