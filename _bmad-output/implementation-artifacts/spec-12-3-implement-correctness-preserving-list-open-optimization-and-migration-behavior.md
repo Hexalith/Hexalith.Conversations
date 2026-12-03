@@ -4,7 +4,7 @@ type: 'feature'
 created: '2026-11-27'
 status: 'in-progress'
 route: 'dispatch'
-review_loop_iteration: 0
+review_loop_iteration: 1
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
 context:
   - '{project-root}/docs/runbooks/current-change-validation.md'
@@ -25,6 +25,8 @@ context:
 - **`AC-12.3-08` waived:** Under the 24 November execution rules, the per-story v2 final record is waived (recorded as `waived`, never `PASS`), matching Stories 12.1 and 12.2. Story 12.4 consumes `derived-key-correctness-proof-v1.json` (`AC-12.3-06`) alongside Story 12.3's done spec, sprint row, and commit.
 - **Size:** Keep the full spec whole.
 
+**Cold serializer compatibility (owner-approved, 2026-12-03):** Keep the normal List and Open read caps. While the store's compatibility for a read shape is unknown, allow at most one extra read per request to retry the same key or page batch with its original persisted type. Only missing serializer metadata for the optimized type permits the retry. Concurrent cold requests may each retry once. After the store selects the compatible type for that shape, later requests use the normal cap. Malformed state, timeouts, and other failures do not permit this retry. No read-side writes are allowed.
+
 ## Boundaries & Constraints
 
 **Always:**
@@ -42,6 +44,7 @@ context:
 | Scenario | State / Fault | Expected Behavior | Blocker |
 | --- | --- | --- | --- |
 | Bounded reads (`AC-12.3-01`) | Ready tenant (100/1k/10k), page 1 & 2, open | List: 1 index + 2 bounded page bulk reads; Open: 1 detail + 1 targeted index + 1 ledger | `DERIVED_KEY_FANOUT_UNBOUNDED` |
+| Cold serializer compatibility (`AC-12.3-01`) | Concurrent ready List or Open requests on one store whose serializer omits optimized type metadata | Each cold request may retry its failed read once. List: 1 index + at most 3 page bulk reads. Open: at most 4 single-key reads. Both return current data without writes. Later requests use the normal caps. | `DERIVED_KEY_FANOUT_UNBOUNDED` / `READ_SIDE_REPAIR_ATTEMPTED` |
 | Invalid state (`AC-12.3-02`) | Missing, duplicate, stale, advanced, malformed, misfiled, pending, inconsistent | Fail closed (`Unavailable`/`Rebuilding`/`Forbidden`/withheld); zero store writes | `DERIVED_STATE_FAIL_CLOSED_VIOLATION` / `READ_SIDE_REPAIR_ATTEMPTED` |
 | Lifecycle/replay (`AC-12.3-03`) | Tenant collisions, retries, out-of-order, equal-position conflict, legacy v1/v2, concurrent writes, deletion, replay, interrupted rebuild, rollback | Deterministic convergence, stable/invalidated cursors, zero disclosure, clean rollback replay | `TENANT_DISCLOSURE`, `REPLAY_NONDETERMINISTIC`, `DERIVED_KEY_TRANSITION_UNSAFE` |
 | Dapr+Redis (`AC-12.3-04`) | Real `daprd` + Redis: partial writes, latency, outage, poison, retries, concurrency | Fail closed, deterministic recovery, zero disclosure | `DAPR_CORRECTNESS_LANE_RED` |
@@ -234,6 +237,9 @@ The five focused acceptance lanes passed 13 tests with zero skips using the exis
 - **Source-mode NuGet audit fixed.** The Debug Contracts test graph received vulnerable `System.Security.Cryptography.Pkcs` 8.0.1 through `Hexalith.Builds.Tooling` and `NuGet.Packaging`. A private source-only package reference now uses the existing central 11.0.0 version. The source-mapped root build passed with no warnings or errors and auditing still enabled. No central pin, submodule, or product package was changed. [Dependency and build log](../../.artifacts/story-12.3-pkcs/source-build.log).
 - **Source-bound correctness proof verified in a disposable checkout.** All 13 Debug/net11.0 story tests and all 80 fault-matrix cases passed without skips. The two renders were byte-identical with payload `5ac792be3b100ad1cf1c4e4e20ee5dc13722d6595f0d48d0312d87378e21f7fc`, bound to disposable source commit `a610fc9a77a41a1c57fc721db6a8e2044471d041`. The [verified proof](../../.artifacts/story-12.3-pkcs/measured/derived-key-correctness-proof-v1.md) and [measurement log](../../.artifacts/story-12.3-pkcs/proof.log) are retained for that snapshot. The checked-in proof, spec status, and sprint row are unchanged pending a source commit in the shared repository and publication of its proof.
 
+- **Current-candidate verification (2026-12-03).** The source-mapped Debug/net11.0 build and all 13 AC-12.3-01 through AC-12.3-05 tests passed at `e959663d0cf9ae7eed0b2f00befcd8f0ca052959`, including live Dapr and Redis. AC-12.3-06 rendered byte-identically twice with payload `6579c1d0c848c10d3526be8f5c570ccc1fefc4dcf9b20d7b5e7701cb7593c4b8`. All 80 AC-12.3-07 cases passed without skips. AC-12.3-08 remains waived. The refreshed [proof](../../docs/release-evidence/derived-key-correctness-proof-v1.md) binds this committed snapshot and does not cover concurrent worktree edits. [Source log](../../.artifacts/story-12.3-measurement-owner-e959663d.log) · [Receipts](../../.artifacts/story-12.3-measurement).
+- **Maintained-suite verification (2026-12-03).** The package-mapped Release/net11.0 root solution built with zero warnings and errors. All 3,688 tests across 11 projects passed with zero skips, as did 35 tooling tests and 32 subtests. Root-submodule validation and the scoped whitespace check passed. The local CLI pin (6.12.1) reported `HXW009` against the CI-owned 6.13.0 producer. Both mappings used the exact 6.13.0 producer with no changes to the manifest or checks. [Release log](../../.artifacts/story-12.3-maintained-e959663d/maintained-suite.log) · [Pin diagnostic](../../.artifacts/story-12.3-pinned-prepare-e959663d.log).
+
 ## Spec Change Log
 
 ## Review Triage Log
@@ -406,6 +412,36 @@ Verification ran the 11 focused tests with no failures or skips on the available
 - Sibling summary allocations — real residual scanning cost. The typed validation performed for the sibling fields is required and no measured regression or safe omission was demonstrated.
 - Long detail timelines still deserialize each item — real residual work that preserves nested malformed-record detection. The change removes the collection containers, and no demonstrated regression warrants removing validation.
 - Sorting all accessible matches — not a regression. The baseline also sorts all matches, the candidate preserves ordering, and the page bounds the store reads.
+
+### Current candidate review — 2026-12-03
+
+The three Build review layers examined committed source `e959663d0cf9ae7eed0b2f00befcd8f0ca052959` and its refreshed proof. Concurrent edits for another story were excluded. The retired evidence-boundary route is `not-applicable`. The current Story 12.3 correctness measurement passed and no SM-C2 verdict was issued.
+
+| Finding | Verdict | Evidence and route |
+| --- | --- | --- |
+| Blind 01 — Documented proof command has a stale Builds CLI pin | medium | Defer. The local 6.12.1 command returned `HXW009`. Exact CI producer 6.13.0 passed both mappings. Contributor tooling drift is already tracked in the Story 9.5 deferred-work entry. |
+| Blind 02 — Client rejects a contradictory-index List response | medium | Defer. The server already emitted `Unavailable/MetadataContradictory` at the Story 12.3 baseline. The separate Story 9.4 client validates HTTP 503 against only `Unavailable/Unavailable`. |
+| Blind 03 — Static read-repair scan omits staging verification | medium | Patch after the intent loop. EventStore's `IReadModelBatchStagingStore.VerifyAsync` reaches compaction when its marker is committed. The static scan omits the method. No current read path calls it. |
+| Blind 04 — Extra acceptance reports are copied without validation | medium | Patch after the intent loop. The runner executes an exact method and requires exit zero for AC-12.3-01 and AC-12.3-05, but has no report or binary checks for these two receipts. The retained reports independently match the expected counts and went green. |
+| Blind 05 — Matrix verifier admits unrelated green results | medium | Patch after the intent loop. The JUnit validator checks matching counts and successful cases but not case identity. The actual candidate measurement did run all 80 selected cases. |
+| Blind 06 — A terminal TRX run error can be hidden behind passing counters | medium | Patch after the intent loop. The parser gates on the summary outcome and per-test execution. The review probe added a run-level error and the parser still passed. |
+| Blind 07 — Standalone proof can accept mixed predecessor evidence | high | Patch after the intent loop. The proof compares current worktree inputs to historical predecessor blobs without checking selected-candidate blobs or predecessor ancestry. The clean measurement and independent predecessor hash checks excluded this condition in the retained run. |
+| Blind 08 — Test assembly revision is not independently checked | medium | Patch after the intent loop. The binding output derives the revision from Server and hashes the executing test binary. The fresh build excludes stale test binaries for this run, but standalone receipt validation does not detect that pairing. |
+| Blind 09 — Compiled mutations sample only some invalid-state and Dapr faults | medium | Bad spec. AC-12.3-02 and AC-12.3-04 run the named cases, but their passing coverage is not equivalent to AC-12.3-07's every-fault mutation claim. Keep the existing compiled probes and require a case-by-case mutation inventory in the implementation details. |
+| Blind 10 — Nested query wire shapes are incompletely covered | medium | Patch after the intent loop. The exact runtime property checks stop before nested freshness, trust and collection elements. A JSON-only rename can leave the CLR checks green. |
+| Blind 11 — AC-12.3-05 does not compare implemented interfaces | low | Patch after the intent loop. The full public-snapshot conformance test compares interfaces but the focused AC-12.3-05 reflection loop does not. |
+| Blind 12 — Cold compatibility fallback exceeds the normal read counts | medium | Resolved by owner decision. Dapr has already read state when serializer metadata rejection occurs. The frozen exception permits one retry per cold request and leaves the normal caps in force. |
+| Edge 01 — Non-string generation token in a v2 record | low | Reject. The parser now recognizes this field and rejects an invalid shape. No supported writer produced a non-string token, and the reviewed change deliberately rejects malformed recognized fields. The supported missing-token case still passes. |
+| Edge 02 — An expired pending ledger is indistinguishable from an expired completed ledger | medium | Defer. Both Story 12.3 and its baseline accept absent ledgers with matching detail/index state. Separating the two expiry cases requires an ownership/lifecycle decision beyond the optimization. |
+| Edge 03 — Tied evidence order can rewrite a prior generation on replay | medium | Defer. The ordering change is from `b0e19682f4d54d70951c2c986bfea7ec318bc7cc`, outside Story 12.3. The rollback fixture uses create-only streams and does not qualify that separate change. |
+| Edge 04 — Maintainer guide calls deleted npm command | low | Defer. The test instruction and package manifest deletion came from separate tooling changes. Neither is required to reproduce the current Story 12.3 verification. |
+| Edge 05 — Historical task mentions concurrent bulk reads | false | Carried from pass 4. The accepted implementation deliberately reads detail before ledger, and implementation notes explain the reason. No product fix is required. |
+| Edge 06 — Historical task mentions persisted-token reuse | false | Carried from pass 4. The accepted implementation recomputes the token and does not persist it. The implementation notes already record this decision. |
+| Verification 01 — Development deletion receiver does not adopt the host's Aspire alias | medium | Defer. The Development hostname allowance arrived in container commit `1bb8cfe05279273e2ba66103cddf773ff9be4fa0`. The receiver's secondary validation is outside the List/Open optimization. |
+| Verification 02 — A narrowed selector can still publish a fault-matrix result | medium | Patch after the intent loop. The reviewer pruned the real JUnit receipt to one passing case and the verifier accepted it. Same admission gap as Blind 05. |
+| Verification 03 — Mocked preparation test misses the producer pin mismatch | medium | Defer. Same contributor-tooling issue as Blind 01. The reproduced failure occurs before compilation. |
+
+The owner approved the bounded cold compatibility retry. The story and sprint remain in progress for the remaining proof review. Preserve the verified proof pair and all concurrent workspace edits.
 
 ## Design Notes
 

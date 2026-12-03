@@ -3,8 +3,8 @@
 Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`). No final SM-C2 performance verdict is issued.
 
 - Schema version: `hexalith.conversations.derived-key-correctness-proof.v1`
-- Candidate `HEAD`: `70c3749058b27bbd4108fc3c1d306308298dd51a`
-- Payload SHA-256: `92071401a8dd37e3b21574f693fe5ed9ecdecc089786306ca0eea050d4f52d9e`
+- Candidate `HEAD`: `e959663d0cf9ae7eed0b2f00befcd8f0ca052959`
+- Payload SHA-256: `6579c1d0c848c10d3526be8f5c570ccc1fefc4dcf9b20d7b5e7701cb7593c4b8`
 - Waived scenarios: `AC-12.3-08` (`waived`, never `PASS`)
 
 ## Correctness Lanes
@@ -26,66 +26,66 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
       "path": "_bmad-output/planning-artifacts/v9/story-contracts/12.3.json",
       "sha256": "b4d30cd3433e7524196814d47dad233f6a88fad2f90e01e46e2b9a53aec0dcb7"
     },
-    "headCommit": "70c3749058b27bbd4108fc3c1d306308298dd51a",
+    "headCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
     "rootSubmodules": [
       {
         "path": "references/Hexalith.AI.Tools",
-        "gitlink": "8c75bcccb4c592d749e2898ca1dbbedf61577474",
+        "gitlink": "99fcfc60d8accf95d005fe4f22443b95442073f3",
         "url": "https://github.com/Hexalith/Hexalith.AI.Tools.git"
       },
       {
         "path": "references/Hexalith.Builds",
-        "gitlink": "bb38c3e42f48f37de76c77983e4de83d99f619b7",
+        "gitlink": "46ccf74424acb17366f556aec3222ad2b6c8d99f",
         "url": "https://github.com/Hexalith/Hexalith.Builds.git"
       },
       {
         "path": "references/Hexalith.Commons",
-        "gitlink": "c4a74445c0d0aaf0d1f102a06af204d6e7834ee0",
+        "gitlink": "725a5c921833f555497c887b31f68d88c015350e",
         "url": "https://github.com/Hexalith/Hexalith.Commons.git"
       },
       {
         "path": "references/Hexalith.EventStore",
-        "gitlink": "5484fae6c284cd8fe70b51bf921c5b31509b6c27",
+        "gitlink": "21f66f7916c5a5e436d5ca53ac5461d63079265a",
         "url": "https://github.com/Hexalith/Hexalith.EventStore.git"
       },
       {
         "path": "references/Hexalith.Folders",
-        "gitlink": "bf60ba51e7e665cb99db353652c5a5b6112b9b5c",
+        "gitlink": "96d870e3c22214536672bf10ddd638ac1469eef3",
         "url": "https://github.com/Hexalith/Hexalith.Folders.git"
       },
       {
         "path": "references/Hexalith.FrontComposer",
-        "gitlink": "b3342381f59f3d1912f299b6dc597c3bff0e76a1",
+        "gitlink": "5b24140bed54fb7bce54d6e431ce295d0f4f776e",
         "url": "https://github.com/Hexalith/Hexalith.FrontComposer.git"
       },
       {
         "path": "references/Hexalith.McpCli",
-        "gitlink": "033121facc0d6d5eaa1c55a41cf2608688f75561",
+        "gitlink": "f542d349478a54daf92782463ce591369a42bcca",
         "url": "https://github.com/Hexalith/Hexalith.McpCli.git"
       },
       {
         "path": "references/Hexalith.Memories",
-        "gitlink": "8eeb3017c4813a42343807ca911812c32ef200f3",
+        "gitlink": "5c44869951c1b395e38ab094f3aefe0d247a4bdf",
         "url": "https://github.com/Hexalith/Hexalith.Memories.git"
       },
       {
         "path": "references/Hexalith.Parties",
-        "gitlink": "ca637a01829c57d9163fb686a56bc82b094a10d9",
+        "gitlink": "9a32ee1adab03dae0d31b99c1dc3cd9c2a0b0f9a",
         "url": "https://github.com/Hexalith/Hexalith.Parties.git"
       },
       {
         "path": "references/Hexalith.Platform",
-        "gitlink": "3bcac63c6fe20b46687b6e0bb7a333ea8c66fb4d",
+        "gitlink": "3740f9494861f7b085a0f7fac511a7c463b61325",
         "url": "https://github.com/Hexalith/Hexalith.Platform.git"
       },
       {
         "path": "references/Hexalith.Projects",
-        "gitlink": "2067b57d8c72af9f83a404eefd80d33033d51268",
+        "gitlink": "a27d80de5c62afbecbdddac3cda22ce8a78cd73c",
         "url": "https://github.com/Hexalith/Hexalith.Projects.git"
       },
       {
         "path": "references/Hexalith.Tenants",
-        "gitlink": "ce3aadd8f2f7c96c67544d4bdc422f6e923a69d0",
+        "gitlink": "a49508b7c4f26bbeeef9be39f2a82ccc78142c00",
         "url": "https://github.com/Hexalith/Hexalith.Tenants.git"
       }
     ],
@@ -279,7 +279,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     },
     {
       "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionJsonValidation.cs",
-      "sha256": "1abc14bb2f44739942aef6e5645053bd9f03618609352a3f096b05d8d3ffd952",
+      "sha256": "1ca37db9c9bddef639883156d433332761b9a8a64c9a62305f38e22aee70aba8",
       "role": "streaming-json-validation"
     },
     {
@@ -294,7 +294,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     },
     {
       "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs",
-      "sha256": "ca46225ab003e26a1a1888b150b5c9d49dda7ae6bd12cb6c31a04d74305a6a12",
+      "sha256": "5e64ca9132c3ec0af9fcde0987dbc4de85be1390a5821e4c2c4ef0804b0f8b4b",
       "role": "fail-closed-projection-read-store"
     },
     {
@@ -335,10 +335,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "unit": {
       "lane": "unit",
       "path": "artifacts/v9/12.3/AC-12.3-02.trx",
-      "sha256": "7f03a309a9aa737bbba7f1d9611afe6c29cb4ff4ecea6ec9a9927d071de41cb3",
-      "boundCommit": "70c3749058b27bbd4108fc3c1d306308298dd51a",
-      "serverAssemblySha256": "a0f7992b57e71a5944e56c1a7bf96e489ef0b37343e1ec6a2dc746db96236fff",
-      "testAssemblySha256": "62dda046a977304e2e52b9d1853112154ff791cdf6954b9867a734cc222639c2",
+      "sha256": "eac411009d672574be64e9de177a583faf33d02846253e2eaf8e3018663a1bcb",
+      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
+      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
+      "testAssemblySha256": "95fa65d4e945f383b0d5648ae6768ed9b0a2c4b73b776fb8c0735269a473dc36",
       "total": 1,
       "passed": 1,
       "failed": 0,
@@ -349,10 +349,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "integration": {
       "lane": "integration",
       "path": "artifacts/v9/12.3/integration.trx",
-      "sha256": "2b847024094f5f33fb9104cabe6ca74fb1a1616b68981e16460ccf1c07895e8f",
-      "boundCommit": "70c3749058b27bbd4108fc3c1d306308298dd51a",
-      "serverAssemblySha256": "a0f7992b57e71a5944e56c1a7bf96e489ef0b37343e1ec6a2dc746db96236fff",
-      "testAssemblySha256": "dd5367055c1aab11be4da281d18d763d73ac38816b0ce21d4273376166072fb0",
+      "sha256": "ef9b2f70b9a08b3e67ccec1267e878da296f2c2f9b1cdfe94fdcd902ddcf2b3c",
+      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
+      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
+      "testAssemblySha256": "ee8427ffb202868c893a97718387df2e162d62f116f35debae5bd81fb02a4081",
       "total": 5,
       "passed": 5,
       "failed": 0,
@@ -363,10 +363,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "dapr": {
       "lane": "dapr",
       "path": "artifacts/v9/12.3/dapr.trx",
-      "sha256": "da211c846b00e3a0245cd3ee88b4a530e62d534dabfedf73b4ded0c0eef60673",
-      "boundCommit": "70c3749058b27bbd4108fc3c1d306308298dd51a",
-      "serverAssemblySha256": "a0f7992b57e71a5944e56c1a7bf96e489ef0b37343e1ec6a2dc746db96236fff",
-      "testAssemblySha256": "e89c51758326bc2397f17b7bb5a3aeda4adf7c5a7a232c3f281d23a5ecd88b29",
+      "sha256": "ce3c785518958b8bd55f676fd466be239e4e97ed7a4fc7e736cc0b44f67df25c",
+      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
+      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
+      "testAssemblySha256": "2e52168cf566e72ca99ef78ba124ae6ff4cddf29e11a20234790d361c0492e9d",
       "total": 5,
       "passed": 5,
       "failed": 0,
