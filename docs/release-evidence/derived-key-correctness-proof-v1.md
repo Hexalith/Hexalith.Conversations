@@ -3,8 +3,8 @@
 Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`). No final SM-C2 performance verdict is issued.
 
 - Schema version: `hexalith.conversations.derived-key-correctness-proof.v1`
-- Candidate `HEAD`: `e959663d0cf9ae7eed0b2f00befcd8f0ca052959`
-- Payload SHA-256: `6579c1d0c848c10d3526be8f5c570ccc1fefc4dcf9b20d7b5e7701cb7593c4b8`
+- Candidate `HEAD`: `9bd24fb3a1819a9348220bb0d624871f88e41021`
+- Payload SHA-256: `accaf4385e3829278fa21aeae6fdeb39fd73f038db48c3a1d17808991ffe33f5`
 - Waived scenarios: `AC-12.3-08` (`waived`, never `PASS`)
 
 ## Correctness Lanes
@@ -26,7 +26,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
       "path": "_bmad-output/planning-artifacts/v9/story-contracts/12.3.json",
       "sha256": "b4d30cd3433e7524196814d47dad233f6a88fad2f90e01e46e2b9a53aec0dcb7"
     },
-    "headCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
+    "headCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
     "rootSubmodules": [
       {
         "path": "references/Hexalith.AI.Tools",
@@ -304,7 +304,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     },
     {
       "path": "src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs",
-      "sha256": "555b8d88ad48ba6b650ab48ca7ee6e706e5bb0c9bb6ef5a80b76fff1e57b7ca4",
+      "sha256": "f47bb539cec11bf5b22a941b8efb82487163abee8d29db7a9c4c0da7f1d1c937",
       "role": "tenant-safe-list-and-open-query-handler"
     }
   ],
@@ -335,10 +335,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "unit": {
       "lane": "unit",
       "path": "artifacts/v9/12.3/AC-12.3-02.trx",
-      "sha256": "eac411009d672574be64e9de177a583faf33d02846253e2eaf8e3018663a1bcb",
-      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
-      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
-      "testAssemblySha256": "95fa65d4e945f383b0d5648ae6768ed9b0a2c4b73b776fb8c0735269a473dc36",
+      "sha256": "742159b1580f5bf6d9b9bc44c2b87879abfaeca6d4440fc982e82dcfda2c579d",
+      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
+      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
+      "testAssemblySha256": "e374aa595f3d9b7727f464438d58b9a8a21d4378ec3e1c2d4cf0617d40af0925",
       "total": 1,
       "passed": 1,
       "failed": 0,
@@ -349,10 +349,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "integration": {
       "lane": "integration",
       "path": "artifacts/v9/12.3/integration.trx",
-      "sha256": "ef9b2f70b9a08b3e67ccec1267e878da296f2c2f9b1cdfe94fdcd902ddcf2b3c",
-      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
-      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
-      "testAssemblySha256": "ee8427ffb202868c893a97718387df2e162d62f116f35debae5bd81fb02a4081",
+      "sha256": "d823fb1474fcd47dbcc6319a41ffd07e2d06c295529944cd59f5a140b3e5eb77",
+      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
+      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
+      "testAssemblySha256": "0f9934c0d6de34e15474b30b50562ebf5e34622536b7cf88cae6a4a005d7d9a6",
       "total": 5,
       "passed": 5,
       "failed": 0,
@@ -363,10 +363,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "dapr": {
       "lane": "dapr",
       "path": "artifacts/v9/12.3/dapr.trx",
-      "sha256": "ce3c785518958b8bd55f676fd466be239e4e97ed7a4fc7e736cc0b44f67df25c",
-      "boundCommit": "e959663d0cf9ae7eed0b2f00befcd8f0ca052959",
-      "serverAssemblySha256": "ed9fd2ac6dc69487e380b443edb5d7c0ec4ad371ca598a08e2941ff869efb586",
-      "testAssemblySha256": "2e52168cf566e72ca99ef78ba124ae6ff4cddf29e11a20234790d361c0492e9d",
+      "sha256": "167d56a95a0de46bcec79712dda0f3ecc315bac74ff836980a6ab4930420f67d",
+      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
+      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
+      "testAssemblySha256": "c24bdd26813dfa4bee8e64e8f2dc8158c7b3971b2e59d96ad9b26e76bd702931",
       "total": 5,
       "passed": 5,
       "failed": 0,

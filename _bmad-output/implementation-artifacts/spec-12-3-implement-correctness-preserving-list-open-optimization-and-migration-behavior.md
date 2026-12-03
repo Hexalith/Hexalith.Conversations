@@ -2,7 +2,7 @@
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration behavior'
 type: 'feature'
 created: '2026-11-27'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
@@ -181,7 +181,7 @@ The five focused acceptance lanes passed 13 tests with zero skips using the exis
 
 ## Implementation Notes
 
-- **Receipt and mutation verification (2026-12-03).** The disposable committed candidate `e00258651013d99b40e9a5af117ea09f5f2fe17d` passed the Debug/net11.0 and Release/net11.0 root builds without warnings or errors. AC-12.3-01 through AC-12.3-05 passed all 13 tests, including the live Dapr and Redis lane. AC-12.3-06 rendered byte-identically twice with payload `e380461e6967753da5694241379b558230efb7c9ba1fe5252d963ea5f0abf115`. AC-12.3-07 passed all 115 inventoried cases, including 23 dedicated compiled invalid-state and Dapr probes. AC-12.3-08 remains waived. All 3,692 maintained .NET tests across 11 projects passed without skips, along with 35 tooling tests and 32 subtests. Root-submodule and whitespace checks passed. The historical evidence-boundary gate is `not-applicable`. [Verification log](../../.artifacts/story-12.3-final.zsBB4z/verification.log) · [Measured proof](../../.artifacts/story-12.3-final.zsBB4z/measured/derived-key-correctness-proof-v1.md). The measured proof has not replaced the tracked pair.
+- **Committed receipt and mutation verification (2026-12-03).** Source commit `9bd24fb3a1819a9348220bb0d624871f88e41021` passed the Debug/net11.0 root build, all 13 acceptance tests, and all 131 inventoried matrix cases without skips, including 23 dedicated compiled invalid-state and Dapr probes. AC-12.3-06 rendered byte-identically twice with payload `accaf4385e3829278fa21aeae6fdeb39fd73f038db48c3a1d17808991ffe33f5`. AC-12.3-08 remains waived. The same source tree `b224dd53b5afed9b8257ebd0016db195db0622ef` passed the warning-free Release/net11.0 build, all 3,692 maintained .NET tests across 11 projects, and 35 tooling tests with 32 subtests. Root-submodule and whitespace checks passed. The historical evidence-boundary gate is `not-applicable`. [Committed measurement](../../.artifacts/story-12.3-published-9bd24fb3/measurement.log) · [Maintained-suite log](../../.artifacts/story-12.3-review-verified.8WqLtd/verification.log) · [Correctness proof](../../docs/release-evidence/derived-key-correctness-proof-v1.md).
 
 - **Case-by-case fault mutation inventory.** The [Story 12.3 inventory](story-12.3-fault-mutation-inventory.md) lists the dedicated compiled invalid-state and Dapr fault probes, the exact scenario each exercises, and the separate proof-tool admission checks.
 
@@ -453,7 +453,7 @@ The three Build review layers examined the full story diff. The measurement of t
 
 | Finding | Verdict | Evidence and route |
 | --- | --- | --- |
-| Blind 01 — Checked-in proof names the earlier candidate | medium | Carried. The measurement proves a disposable source commit. The tracked proof pair still names the published predecessor and cannot be refreshed from uncommitted workspace changes. |
+| Blind 01 — Checked-in proof names the earlier candidate | high | Carried at review. Resolved in the completion handoff by regenerating the tracked pair from committed source `9bd24fb3a1819a9348220bb0d624871f88e41021`. |
 | Blind 02 — Archived reports cannot rerender after disposable cleanup | false | Carried. The original reports bind the binaries and paths of the live run. Offline rerendering from TRXs alone is not contracted. Two renders were verified in the measured checkout. |
 | Blind 03 — Standalone documented route restores the stale contributor CLI | medium | Carried. The 6.12.1 prepare command reports HXW009. The independent measurement used CI-owned producer 6.13.0. The pin alignment remains deferred under Story 9.5. |
 | Blind 04 — Final receipt contains candidate-only profiles | false | The Story 12.3 decision requires comparable profiles before finalizing write-side behavior. The Implementation Notes record the matched baseline and candidate used for that decision. The new receipt verifies the current candidate only, and the final comparative performance verdict belongs to 12.4. |
