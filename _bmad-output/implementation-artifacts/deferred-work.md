@@ -1799,3 +1799,43 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
   summary: Expose the source revision of a selected Story 8.3 browser baseline run.
   evidence: Baseline preparation verifies both passing lane manifests, their common run ID and file digests. The manifests cannot distinguish an intentional historical selection from applying an older run to the wrong candidate.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Enforce domain-clock occurrence bounds on CreateConversation, AddParticipant, and ReassignConversationProject.
+  evidence: Verified in ConversationAggregate.OccurrenceBounds.cs:16-118 (introduced in commit bf928f8e outside Story 12.3); those three commands lack clock-bounded Handle overloads and allow future caller timestamps to advance ConversationState.LastEventAt past _clock.GetUtcNow().
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Align BoundedConversationDetailResponse with the server's tightened NativeMembershipOnly active-project invariant.
+  evidence: Verified at BoundedConversationDetailResponse.cs:36-38 vs ConversationQueryHandler.cs:155 (tightened in commit 9e8f7ffd outside Story 12.3); the client validator still accepts NativeMembershipOnly responses with null ProjectId or non-Open LifecycleState.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Implement full SemVer 2.0.0 pre-release precedence in SemanticVersion.CompareTo.
+  evidence: Verified at ContractCompatibilityMetadata.cs:706-709 (Story 9.5 commits 9d3e0070/276c0ffc outside Story 12.3); CompareTo returns 0 for distinct pre-releases with equal major/minor/patch, breaking IComparable ordering and Equals consistency.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Tighten ConversationClient full-detail and list response decoders for lifecycle vocabulary, nested freshness duplicate properties, and page-size bounds.
+  evidence: Verified at ConversationClient.cs:408,457-495 (Story 9.4 commits 49549aad/f3d0f6cf outside Story 12.3); decoders check only non-whitespace LifecycleState, skip duplicate-property checks on nested freshness, and omit Conversations.Count <= query.Page.PageSize.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Restore repository-root cwd handling in scripts/validate-built-packages.py and tests/compatibility/MinimalModule/run_compatibility.py.
+  evidence: Verified at validate-built-packages.py:24-26 and run_compatibility.py:74-75 (commit cad112d4 outside Story 12.3); both compute ROOT-anchored paths yet pass cwd="." with repo-relative paths and fail outside the repository root.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Harden package-qualification scripts for +metadata SemVer parsing, candidate_feed.resolve(), and full MSBuild/NuGet environment isolation.
+  evidence: Verified at validate-consumer-package-references.py:159,238,267 and validate-package-compatibility-discovery.py:591 (Story 9.5 commits b6123365/276c0ffc outside Story 12.3).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Add automated tests for scripts/prepare-browser-baseline-update.py and the BrowserEvidencePaths manifest contract.
+  evidence: Pre-verified gap in Story 8.3 commit fb8e2008 outside Story 12.3; zero tests execute prepare_baseline_patch or validate BrowserEvidencePaths.MarkPassed manifests and rejection branches.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Fix documentation command and test-name inaccuracies in ext-conv-ai-1 docs and current-change-validation.md.
+  evidence: Verified in ext-conv-ai-1-deletion-conformance-receiver.md:135,143 (-p:NuGetAudit=false), ext-conv-ai-1-runtime-qualification.md:331 (wrong PackageContractTests method name), and current-change-validation.md:68 (mapped() heredoc redirects stdin; commits a7a9fc99, fb8e2008, c00958dd outside Story 12.3).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Add Development vs non-Development aspire.dev.internal execution tests for AddConversationDeletionRuntimeHost.
+  evidence: Pre-verified gap at ConversationDeletionRuntimeHostExtensions.cs:53-114 (commit 1bb8cfe0 outside Story 12.3); existing tests call only the 2-argument overload without IHostEnvironment.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Run tests/tooling/test_minimal_module_frozen_fixture.py in .github/actions/after-unit-tests/action.yml.
+  evidence: Pre-verified gap (commit aaabc916 outside Story 12.3); the action filters explicit test files and omits test_minimal_module_frozen_fixture.py, leaving the four checkpoint-B packages.lock.json files unchecked in CI.

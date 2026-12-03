@@ -3,8 +3,8 @@
 Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`). No final SM-C2 performance verdict is issued.
 
 - Schema version: `hexalith.conversations.derived-key-correctness-proof.v1`
-- Candidate `HEAD`: `9bd24fb3a1819a9348220bb0d624871f88e41021`
-- Payload SHA-256: `accaf4385e3829278fa21aeae6fdeb39fd73f038db48c3a1d17808991ffe33f5`
+- Candidate `HEAD`: `89ecf862b8026e7bc2d26278ca062f22630ebb9a`
+- Payload SHA-256: `2ecca688f612a2560e9c2297411d11e50260306a21d652dd4b8cff5a3a56013f`
 - Waived scenarios: `AC-12.3-08` (`waived`, never `PASS`)
 
 ## Correctness Lanes
@@ -26,7 +26,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
       "path": "_bmad-output/planning-artifacts/v9/story-contracts/12.3.json",
       "sha256": "b4d30cd3433e7524196814d47dad233f6a88fad2f90e01e46e2b9a53aec0dcb7"
     },
-    "headCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
+    "headCommit": "89ecf862b8026e7bc2d26278ca062f22630ebb9a",
     "rootSubmodules": [
       {
         "path": "references/Hexalith.AI.Tools",
@@ -335,10 +335,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "unit": {
       "lane": "unit",
       "path": "artifacts/v9/12.3/AC-12.3-02.trx",
-      "sha256": "742159b1580f5bf6d9b9bc44c2b87879abfaeca6d4440fc982e82dcfda2c579d",
-      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
-      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
-      "testAssemblySha256": "e374aa595f3d9b7727f464438d58b9a8a21d4378ec3e1c2d4cf0617d40af0925",
+      "sha256": "5d700f452cf4b351b693f87e1fad4a1f75778d41f58227dd82ab914090029c4a",
+      "boundCommit": "89ecf862b8026e7bc2d26278ca062f22630ebb9a",
+      "serverAssemblySha256": "b302063a9d1124c9adab87ae1eaba399289f72e20b5818a1764643a00325d02e",
+      "testAssemblySha256": "56fdd3e4b40db0833a4e0c8f8f882b8d09b74c42b70859f3400b638a75955fa8",
       "total": 1,
       "passed": 1,
       "failed": 0,
@@ -349,10 +349,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "integration": {
       "lane": "integration",
       "path": "artifacts/v9/12.3/integration.trx",
-      "sha256": "d823fb1474fcd47dbcc6319a41ffd07e2d06c295529944cd59f5a140b3e5eb77",
-      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
-      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
-      "testAssemblySha256": "0f9934c0d6de34e15474b30b50562ebf5e34622536b7cf88cae6a4a005d7d9a6",
+      "sha256": "759b45c4ff3444359cf7d2740a9ad014ff08473fd2fdb27e978392f89dd1e693",
+      "boundCommit": "89ecf862b8026e7bc2d26278ca062f22630ebb9a",
+      "serverAssemblySha256": "b302063a9d1124c9adab87ae1eaba399289f72e20b5818a1764643a00325d02e",
+      "testAssemblySha256": "75f6be80d6600a8164acdd582b3d1eba99c5b486bfc29af3914d7b8efce2498b",
       "total": 5,
       "passed": 5,
       "failed": 0,
@@ -363,10 +363,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "dapr": {
       "lane": "dapr",
       "path": "artifacts/v9/12.3/dapr.trx",
-      "sha256": "167d56a95a0de46bcec79712dda0f3ecc315bac74ff836980a6ab4930420f67d",
-      "boundCommit": "9bd24fb3a1819a9348220bb0d624871f88e41021",
-      "serverAssemblySha256": "34bff483e59d705b97703aa2053fdb52b4fd0ec444d12fd8445d9136b30aecc5",
-      "testAssemblySha256": "c24bdd26813dfa4bee8e64e8f2dc8158c7b3971b2e59d96ad9b26e76bd702931",
+      "sha256": "717d8eb9c314785d06a70e2f93dfb5b28ad5f83a668bdc9be82ebe40d31a38db",
+      "boundCommit": "89ecf862b8026e7bc2d26278ca062f22630ebb9a",
+      "serverAssemblySha256": "b302063a9d1124c9adab87ae1eaba399289f72e20b5818a1764643a00325d02e",
+      "testAssemblySha256": "5779381d01d93e63225e0de9f12f86cb31a9873f83519126237145c7b4e49ffd",
       "total": 5,
       "passed": 5,
       "failed": 0,
