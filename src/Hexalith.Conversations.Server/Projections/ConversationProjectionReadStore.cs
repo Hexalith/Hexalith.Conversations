@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Text.Json;
+
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Projections;
 using Hexalith.EventStore.Client.Projections;
@@ -39,6 +41,8 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
     private const int BulkReadParallelism = 8;
     private readonly IReadModelStore _store;
     private readonly ConversationProjectionStoreOptions _storeOptions;
+    private volatile bool _useTypedIndex;
+    private volatile bool _useTypedPage;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ConversationProjectionReadStore"/> class.
@@ -167,22 +171,8 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
             return models;
         }
 
-        ConversationProjectionIndexLookupResult? indexLookup;
-        ConversationProjectionIndexLookupTarget? previousTarget = ConversationProjectionIndexLookupScope.Begin(conversationId.Value);
-        try
-        {
-            ReadModelEntry<ConversationProjectionIndexLookupResult> indexEntry = await _store
-                .GetAsync<ConversationProjectionIndexLookupResult>(
-                    _storeOptions.StateStoreName,
-                    ConversationProjectionReadModelKeys.TenantIndexKey(tenantId),
-                    cancellationToken)
-                .ConfigureAwait(false);
-            indexLookup = indexEntry.Value;
-        }
-        finally
-        {
-            ConversationProjectionIndexLookupScope.End(previousTarget);
-        }
+        ConversationProjectionIndexLookupResult? indexLookup = await ReadIndexForOpenAsync(tenantId, conversationId, cancellationToken)
+            .ConfigureAwait(false);
 
         int matchCount = indexLookup?.MatchCount ?? 0;
         ConversationSummaryProjectionV1? indexedSummary = indexLookup?.MatchedSummary;
@@ -221,6 +211,43 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
         }
 
         return models;
+    }
+
+    private async ValueTask<ConversationProjectionIndexLookupResult?> ReadIndexForOpenAsync(
+        TenantId tenantId,
+        ConversationId conversationId,
+        CancellationToken cancellationToken)
+    {
+        string key = ConversationProjectionReadModelKeys.TenantIndexKey(tenantId);
+        if (!_useTypedIndex)
+        {
+            ConversationProjectionIndexLookupTarget? previousTarget = ConversationProjectionIndexLookupScope.Begin(conversationId.Value);
+            try
+            {
+                ReadModelEntry<ConversationProjectionIndexLookupResult> indexEntry = await _store
+                    .GetAsync<ConversationProjectionIndexLookupResult>(_storeOptions.StateStoreName, key, cancellationToken)
+                    .ConfigureAwait(false);
+                return indexEntry.Value;
+            }
+            catch (NotSupportedException exception) when (ConversationProjectionJsonValidation
+                .IsMissingSurrogateMetadata<ConversationProjectionIndexLookupResult>(exception))
+            {
+                // The SDK store does not expose its serializer options. Retry this key once using the
+                // original persisted type, then select that compatible read on subsequent calls.
+                _useTypedIndex = true;
+            }
+            finally
+            {
+                ConversationProjectionIndexLookupScope.End(previousTarget);
+            }
+        }
+
+        ReadModelEntry<ConversationProjectionIndexReadModel> entry = await _store
+            .GetAsync<ConversationProjectionIndexReadModel>(_storeOptions.StateStoreName, key, cancellationToken)
+            .ConfigureAwait(false);
+        return entry.Value is null
+            ? null
+            : ConversationProjectionIndexLookupConverter.FromFullIndex(entry.Value, conversationId.Value);
     }
 
     /// <inheritdoc/>
@@ -359,6 +386,13 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
         if (!TryValidateLifecycleHeader(index, out ConversationProjectionIndexLifecycle lifecycle, out IReadOnlyDictionary<string, long> watermarks))
         {
             return ConversationProjectionIndexReadState.Rebuilding;
+        }
+
+        if (!HasOrdinalDictionaryKeys(watermarks))
+        {
+            // The reversed lookup is equivalent only for ordinal keys. Preserve the persisted dictionary's
+            // own summary-to-watermark lookup semantics for custom deserializers or stores.
+            return ClassifyLifecycle(index);
         }
 
         bool gap = false;
@@ -504,7 +538,7 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
         // recreates it pending and then observe the restored detail before dispatch completion, falsely certifying
         // Current. Reading details first guarantees that if a restored detail is observed, the subsequent ledger
         // read observes at least the pending ledger (step 1 precedes detail step 5).
-        IReadOnlyDictionary<string, ConversationPageValidationRecord?> details = await BulkReadAsync<ConversationPageValidationRecord>(
+        IReadOnlyDictionary<string, ConversationPageValidationRecord?> details = await BulkReadPageAsync(
             detailKeys,
             cancellationToken).ConfigureAwait(false);
 
@@ -541,6 +575,30 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
         }
 
         return inconsistent;
+    }
+
+    private async ValueTask<IReadOnlyDictionary<string, ConversationPageValidationRecord?>> BulkReadPageAsync(
+        IReadOnlyList<string> keys,
+        CancellationToken cancellationToken)
+    {
+        if (!_useTypedPage)
+        {
+            try
+            {
+                return await BulkReadAsync<ConversationPageValidationRecord>(keys, cancellationToken).ConfigureAwait(false);
+            }
+            catch (NotSupportedException exception) when (ConversationProjectionJsonValidation
+                .IsMissingSurrogateMetadata<ConversationPageValidationRecord>(exception))
+            {
+                _useTypedPage = true;
+            }
+        }
+
+        IReadOnlyDictionary<string, ConversationProjectedReadModels?> fullRecords =
+            await BulkReadAsync<ConversationProjectedReadModels>(keys, cancellationToken).ConfigureAwait(false);
+        return fullRecords.ToDictionary(static entry => entry.Key, static entry => entry.Value is null
+            ? null
+            : ConversationPageValidationRecord.FromFullRecord(entry.Value), StringComparer.Ordinal);
     }
 
     private async Task<IReadOnlyDictionary<string, TValue?>> BulkReadAsync<TValue>(
@@ -678,13 +736,11 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
             return true;
         }
 
-        if (secondData is Dictionary<string, string> secondDict
-            && (ReferenceEquals(secondDict.Comparer, StringComparer.Ordinal)
-                || ReferenceEquals(secondDict.Comparer, EqualityComparer<string>.Default)))
+        if (HasOrdinalDictionaryKeys(firstData) && HasOrdinalDictionaryKeys(secondData))
         {
             foreach (KeyValuePair<string, string> entry in firstData)
             {
-                if (!secondDict.TryGetValue(entry.Key, out string? otherValue)
+                if (!secondData.TryGetValue(entry.Key, out string? otherValue)
                     || !string.Equals(entry.Value, otherValue, StringComparison.Ordinal))
                 {
                     return false;
@@ -694,24 +750,14 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
             return true;
         }
 
-        Dictionary<string, string> secondOrdinal = new(secondData.Count, StringComparer.Ordinal);
-        foreach (KeyValuePair<string, string> other in secondData)
-        {
-            if (!secondOrdinal.TryAdd(other.Key, other.Value))
-            {
-                return false;
-            }
-        }
-
-        foreach (KeyValuePair<string, string> entry in firstData)
-        {
-            if (!secondOrdinal.TryGetValue(entry.Key, out string? otherValue)
-                || !string.Equals(entry.Value, otherValue, StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        // A custom dictionary may admit keys that compare equal ordinally. Compare the entire set of
+        // ordinal key/value pairs, retaining the original semantics for nonstandard dictionary shapes.
+        return firstData.ToHashSet().SetEquals(secondData);
     }
+
+    private static bool HasOrdinalDictionaryKeys<T>(IReadOnlyDictionary<string, T> dictionary)
+        => dictionary is Dictionary<string, T> typed
+            && typed.GetType() == typeof(Dictionary<string, T>)
+            && (ReferenceEquals(typed.Comparer, StringComparer.Ordinal)
+                || ReferenceEquals(typed.Comparer, EqualityComparer<string>.Default));
 }

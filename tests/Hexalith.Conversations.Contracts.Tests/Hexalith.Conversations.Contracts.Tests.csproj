@@ -20,6 +20,8 @@
     <ProjectReference Include="$(HexalithCommonsRoot)/src/libraries/Hexalith.Commons.Serialization/Hexalith.Commons.Serialization.csproj" />
     <ProjectReference Include="$(HexalithBuildsRoot)/src/libraries/Hexalith.Builds.Tooling/Hexalith.Builds.Tooling.csproj" />
     <ProjectReference Include="$(HexalithEventStoreRoot)/src/Hexalith.EventStore.Testing/Hexalith.EventStore.Testing.csproj" />
+    <!-- Builds.Tooling's NuGet.Packaging pulls in vulnerable PKCS 8.0.1. Use the fixed catalog version in this test graph. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseHexalithProjectReferences)' == 'false'">
     <PackageReference Include="Hexalith.Commons.Serialization" />

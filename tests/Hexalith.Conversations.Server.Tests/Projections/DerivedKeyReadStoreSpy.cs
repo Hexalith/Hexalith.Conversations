@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Text.Json;
+
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Testing.Fakes;
@@ -103,6 +105,9 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
     /// <summary>Gets or sets an optional hook that returns a tampered bulk response for provider-fault testing.</summary>
     public Func<IReadOnlyList<string>, bool>? CorruptBulkResponse { get; set; }
 
+    /// <summary>Gets optional serializer options applied to raw seeded fixtures instead of the SDK fake's defaults.</summary>
+    public JsonSerializerOptions? SerializerOptions { get; init; }
+
     /// <summary>Resets all recorded read and write counters.</summary>
     public void Reset()
     {
@@ -130,6 +135,11 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
         if (FailReads)
         {
             throw new InvalidOperationException("Simulated store read outage.");
+        }
+
+        if (SerializerOptions is not null)
+        {
+            return ReadSeededFixture<TValue>(storeName, key, SerializerOptions);
         }
 
         if (MaterializeFullIndexForTargetedRead && typeof(TValue) == typeof(ConversationProjectionIndexLookupResult))
@@ -174,6 +184,15 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
         if (FailReads)
         {
             throw new InvalidOperationException("Simulated store bulk-read outage.");
+        }
+
+        if (SerializerOptions is not null)
+        {
+            return keys.Select(key =>
+            {
+                ReadModelEntry<TValue> entry = ReadSeededFixture<TValue>(storeName, key, SerializerOptions);
+                return new ReadModelBulkEntry<TValue>(key, entry.Value, entry.ETag);
+            }).ToArray();
         }
 
         if (MaterializeFullDetailForPageRead && typeof(TValue) == typeof(ConversationPageValidationRecord))
@@ -249,6 +268,13 @@ internal sealed class DerivedKeyReadStoreSpy(InMemoryReadModelStore inner)
     {
         Record(_singleReadKeys, key);
         return _inner.TryReadEtagAsync(storeName, key, cancellationToken);
+    }
+
+    private ReadModelEntry<TValue> ReadSeededFixture<TValue>(string storeName, string key, JsonSerializerOptions options)
+        where TValue : class
+    {
+        byte[]? json = _inner.SnapshotRaw(storeName, key);
+        return json is null ? new(null, null) : new(JsonSerializer.Deserialize<TValue>(json, options), "fixture-etag");
     }
 
     private void Record<T>(List<T> observations, T observation)

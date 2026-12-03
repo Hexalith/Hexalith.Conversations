@@ -27,6 +27,8 @@ using Hexalith.EventStore.Testing.Fakes;
 
 using Microsoft.AspNetCore.DataProtection;
 
+using NSubstitute;
+
 namespace Hexalith.Conversations.Server.Tests.Projections;
 
 /// <summary>
@@ -144,6 +146,43 @@ public sealed class DerivedKeyOptimizationTests
         }
 
         AssertListAllocations(cancellationToken);
+        await AssertLegacyCursorAcrossHashFlushesAsync(cancellationToken);
+    }
+
+    private static async Task AssertLegacyCursorAcrossHashFlushesAsync(CancellationToken cancellationToken)
+    {
+        InMemoryReadModelStore backing = new();
+        SeedReadyTenant(backing, 200);
+        ConversationProjectionIndexReadModel index = backing.Snapshot<ConversationProjectionIndexReadModel>(
+            ConversationProjectionReadModelKeys.StateStoreName,
+            ConversationProjectionReadModelKeys.TenantIndexKey(Tenant))!;
+
+        byte[] legacyJson = JsonSerializer.SerializeToUtf8Bytes(
+            index.Summaries.OrderBy(static summary => summary.ConversationId.Value, StringComparer.Ordinal));
+        legacyJson.Length.ShouldBeGreaterThan(64 * 1024, "the prior representation must cross several streaming hash flushes");
+        string legacyDigest = Convert.ToHexStringLower(SHA256.HashData(legacyJson));
+        QueryCursorCodec codec = new(new EphemeralDataProtectionProvider(), "Hexalith.Conversations.Story12.3.Cursor.v1");
+        ConversationListFilterV1 filter = new(BusinessReference: Business);
+
+        // All rows tie on event time. The previous binary's continuation after 25 rows must resume
+        // at the exact next ordinal identity and return the same page, with no gaps or duplicates.
+        const int offset = 25;
+        const int pageSize = 25;
+        string legacyCursor = codec.Encode(
+            ConversationListCursor.QueryType,
+            ConversationListCursor.BuildScope(Tenant, Caller, filter),
+            ConversationListCursor.EncodePosition(offset, BaseTimestamp.AddMinutes(1), legacyDigest));
+        DerivedKeyReadStoreSpy spy = new(backing);
+        ConversationListResult page = await CreateHandler(spy, cursorCodec: codec)
+            .ListAsync(ListQuery(filter, pageSize, legacyCursor), cancellationToken);
+
+        page.FreshnessState.ShouldBe(ProjectionTrustState.Current, "DERIVED_KEY_TRANSITION_UNSAFE: prior multi-buffer digest must be accepted");
+        page.Conversations.Select(static summary => summary.ConversationId.Value).ShouldBe(
+            Enumerable.Range(offset, pageSize).Select(static row => $"conversation-{row:00000}"));
+        page.Page.ContinuationCursor.ShouldNotBeNullOrWhiteSpace();
+        spy.GetCalls.ShouldBe(1, "DERIVED_KEY_FANOUT_UNBOUNDED");
+        spy.BulkGetCalls.ShouldBe(2, "DERIVED_KEY_FANOUT_UNBOUNDED");
+        spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
     }
 
     private static void AssertListAllocations(CancellationToken cancellationToken)
@@ -738,6 +777,94 @@ public sealed class DerivedKeyOptimizationTests
                 "DERIVED_STATE_FAIL_CLOSED_VIOLATION: list accepted an undecodable label");
             AssertIndexAndDetailSerializerBinding(backing, convA);
         }
+
+        await AssertSerializerMetadataAtStoreBoundaryAsync(convA, cancellationToken);
+        await AssertCustomWatermarkLookupAsync(convA, cancellationToken);
+    }
+
+    private static async Task AssertSerializerMetadataAtStoreBoundaryAsync(ConversationId targetId, CancellationToken cancellationToken)
+    {
+        InMemoryReadModelStore backing = new();
+        SeedReadyTenant(backing, 2);
+        string storeName = ConversationProjectionReadModelKeys.StateStoreName;
+        string indexKey = ConversationProjectionReadModelKeys.TenantIndexKey(Tenant);
+        ConversationProjectionIndexReadModel index = backing.Snapshot<ConversationProjectionIndexReadModel>(storeName, indexKey)!;
+        JsonSerializerOptions restricted = new(JsonSerializerDefaults.Web) { TypeInfoResolver = new DerivedKeyPersistedTypeResolver() };
+
+        // A resolver that does not publish the surrogate metadata still supports the persisted
+        // types. Retry each read shape on its first use and then use the exact normal read budget.
+        DerivedKeyReadStoreSpy spy = new(backing) { SerializerOptions = restricted };
+        ConversationQueryHandler handler = CreateHandler(spy);
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            spy.Reset();
+            ConversationDetailResult open = await handler.GetAsync(OpenQuery(targetId), cancellationToken);
+            open.FreshnessState.ShouldBe(ProjectionTrustState.Current, "the configured resolver supports the original index type");
+            open.Details!.ConversationId.ShouldBe(targetId);
+            spy.GetCalls.ShouldBe(attempt == 0 ? 4 : 3);
+            spy.BulkGetCalls.ShouldBe(0);
+            spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+
+            spy.Reset();
+            ConversationListResult list = await handler.ListAsync(ListQuery(new()), cancellationToken);
+            list.FreshnessState.ShouldBe(ProjectionTrustState.Current, "the configured resolver supports the original page detail type");
+            list.Conversations.Select(static summary => summary.ConversationId).ShouldBe(
+                index.Summaries.Select(static summary => summary.ConversationId));
+            spy.SingleReadKeys.ShouldBe([indexKey]);
+            spy.BulkGetCalls.ShouldBe(attempt == 0 ? 3 : 2);
+            spy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+        }
+
+#pragma warning disable SYSLIB0020 // Exercise the configured legacy read behavior.
+        JsonSerializerOptions ignoreNulls = new(JsonSerializerDefaults.Web) { IgnoreNullValues = true };
+#pragma warning restore SYSLIB0020
+        string validJson = JsonSerializer.Serialize(index, JsonSerializerOptions.Web);
+        using JsonDocument repeatedDispatches = JsonDocument.Parse(string.Concat(validJson.AsSpan(0, validJson.Length - 1), ",\"dispatches\":null}"));
+        backing.SeedRaw(storeName, indexKey, repeatedDispatches);
+        DerivedKeyReadStoreSpy nullSpy = new(backing) { SerializerOptions = ignoreNulls };
+        // The converter must honor the options of the configured store.
+        ConversationDetailResult openIgnoringNull = await CreateHandler(nullSpy).GetAsync(OpenQuery(targetId), cancellationToken);
+        openIgnoringNull.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+        openIgnoringNull.Details!.ConversationId.ShouldBe(targetId);
+        nullSpy.GetCalls.ShouldBe(3);
+        nullSpy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+
+        // With normal binding the final null is rejected. Malformed data must not invoke a typed retry.
+        DerivedKeyReadStoreSpy defaultSpy = new(backing);
+        ConversationDetailResult openWithNull = await CreateHandler(defaultSpy).GetAsync(OpenQuery(targetId), cancellationToken);
+        openWithNull.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+        openWithNull.Details.ShouldBeNull();
+        defaultSpy.GetCalls.ShouldBe(2);
+        defaultSpy.Writes.ShouldBeEmpty("READ_SIDE_REPAIR_ATTEMPTED");
+    }
+
+    private static async Task AssertCustomWatermarkLookupAsync(ConversationId targetId, CancellationToken cancellationToken)
+    {
+        const string dispatchId = "dispatch-00000";
+        ConversationSummaryProjectionV1 summary = BuildModels(Tenant, targetId, 2, dispatchId).Summary;
+        ConversationProjectionIndexReadModel contradictory = new()
+        {
+            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
+            Summaries = [summary],
+            Dispatches = new Dictionary<string, ConversationProjectionDispatchReference>(StringComparer.Ordinal)
+            {
+                [targetId.Value] = new(dispatchId, 2, IsPending: false),
+            },
+            Watermarks = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase) { [targetId.Value.ToUpperInvariant()] = 1 },
+        };
+        IReadModelStore store = Substitute.For<IReadModelStore>();
+        string indexKey = ConversationProjectionReadModelKeys.TenantIndexKey(Tenant);
+        _ = store.GetAsync<ConversationProjectionIndexReadModel>(ConversationProjectionReadModelKeys.StateStoreName, indexKey, cancellationToken)
+            .Returns(new ReadModelEntry<ConversationProjectionIndexReadModel>(contradictory, "index-etag"));
+
+        ConversationListResult list = await CreateHandler(store).ListAsync(ListQuery(new()), cancellationToken);
+        list.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable,
+            "DERIVED_STATE_FAIL_CLOSED_VIOLATION: above-watermark summary is contradictory with a custom key comparer");
+        list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.MetadataContradictory);
+        list.Conversations.ShouldBeEmpty();
+        list.Page.ContinuationCursor.ShouldBeNull();
+        store.ReceivedCalls().Select(static call => call.GetMethodInfo().Name).ShouldBe([nameof(IReadModelStore.GetAsync)]);
     }
 
     private static void AssertIndexAndDetailSerializerBinding(InMemoryReadModelStore backing, ConversationId targetId)
@@ -1129,6 +1256,24 @@ public sealed class DerivedKeyOptimizationTests
         };
         IReadOnlySet<string> caseMismatch = await readStore.ValidatePageAsync(Tenant, snapshot, [withCaseDifferent], cancellationToken);
         caseMismatch.ShouldContain(convA.Value);
+
+        // Reference equality permits two distinct string objects that name the same ordinal key.
+        // A one-way lookup used to accept both against the same persisted entry and miss the absent key.
+        Dictionary<string, string> duplicateKey = new(ReferenceEqualityComparer.Instance);
+        foreach ((string key, string value) in bagForward.Take(149))
+        {
+            duplicateKey.Add(key, value);
+        }
+
+        KeyValuePair<string, string> repeated = bagForward.First();
+        duplicateKey.Add(new string(repeated.Key.AsSpan()), repeated.Value);
+        ConversationSummaryProjectionV1 withOrdinalDuplicate = original.Summary with
+        {
+            ProviderCorrelation = new ProviderCorrelationMetadata("openai", "assistant", SchemaVersion.Current, "s-1", "r-1", duplicateKey),
+        };
+        IReadOnlySet<string> duplicateMismatch = await readStore.ValidatePageAsync(Tenant, snapshot, [withOrdinalDuplicate], cancellationToken);
+        duplicateMismatch.ShouldContain(convA.Value,
+            "DERIVED_STATE_FAIL_CLOSED_VIOLATION: distinct extension keys require one-to-one ordinal matches");
     }
 
     /// <summary>
@@ -1455,12 +1600,14 @@ public sealed class DerivedKeyOptimizationTests
     private static GetConversationQuery OpenQuery(ConversationId conversationId)
         => new(SchemaVersion.Current, Tenant, Caller, "corr-open", conversationId);
 
-    private static ConversationQueryHandler CreateHandler(IReadModelStore store)
+    private static ConversationQueryHandler CreateHandler(
+        IReadModelStore store,
+        IQueryCursorCodec? cursorCodec = null)
     {
         DerivedKeyAllowTenantAccessService access = new(Tenant);
         ConversationProjectionReadStore readStore = new(store);
         ConversationProjectionReadService readService = new(access, readStore);
-        QueryCursorCodec cursorCodec = new(new EphemeralDataProtectionProvider(), "Hexalith.Conversations.Story12.3.Cursor.v1");
+        cursorCodec ??= new QueryCursorCodec(new EphemeralDataProtectionProvider(), "Hexalith.Conversations.Story12.3.Cursor.v1");
         return new ConversationQueryHandler(
             access,
             readStore,

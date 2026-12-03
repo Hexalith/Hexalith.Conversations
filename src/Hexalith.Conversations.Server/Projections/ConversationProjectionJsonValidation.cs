@@ -25,7 +25,15 @@ internal static class ConversationProjectionJsonValidation
             && options.UnmappedMemberHandling == JsonUnmappedMemberHandling.Skip
             && !options.RespectRequiredConstructorParameters
             && !options.RespectNullableAnnotations
+#pragma warning disable SYSLIB0020 // Legacy Dapr client options can still ignore nulls on read.
+            && !options.IgnoreNullValues
+#pragma warning restore SYSLIB0020
             && options.AllowDuplicateProperties;
+
+    /// <summary>Recognizes missing metadata for a surrogate itself, not a JSON value failure or missing nested type.</summary>
+    internal static bool IsMissingSurrogateMetadata<T>(NotSupportedException exception)
+        => exception.Source == "System.Text.Json"
+            && exception.Message.Contains($"'{typeof(T).FullName}'", StringComparison.Ordinal);
 
     /// <summary>Compares a property name to its lowercase ASCII spelling without allocating on ordinary names.</summary>
     internal static bool PropertyNameEqualsIgnoreCase(ref Utf8JsonReader reader, ReadOnlySpan<byte> lowerAsciiName)
