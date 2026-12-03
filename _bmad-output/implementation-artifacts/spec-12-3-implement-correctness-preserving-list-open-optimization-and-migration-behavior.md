@@ -2,7 +2,7 @@
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration behavior'
 type: 'feature'
 created: '2026-11-27'
-status: 'done'
+status: 'in-progress'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
@@ -505,6 +505,38 @@ Reviewed clean `HEAD` (`9bd24fb3a1819a9348220bb0d624871f88e41021`) against basel
 | Verification 03 — `test_minimal_module_frozen_fixture.py` excluded from `.github/actions/after-unit-tests/action.yml` | medium | Pre-verified gap at `.github/actions/after-unit-tests/action.yml` (commit `aaabc916`, not Story 12.3). Defer. |
 | Verification 04 — No automated tests for `scripts/prepare-browser-baseline-update.py` or `BrowserEvidencePaths` manifest contract | medium | Pre-verified gap (Story 8.3 commit `fb8e2008`, not Story 12.3). Defer; grouped with Blind 13. |
 | Verification Other 01 — `ConformanceConversationDeletionReceiver.QueryAsync` omits `allowAspireDevelopmentHost` | medium | Carried. Already deferred in Current candidate review `Verification 01` and Acceptance hardening review `Blind 08` (commit `1bb8cfe0`, not Story 12.3). |
+
+### Review Findings
+
+Chunk 1 (production code: `Projections/`, `Queries/`, `Hydration/`) pass, 2026-12-03. Reviewed `f8d81ca8..75b25c8f` (19 files, +2,051 / -199 lines) with all 4 review layers (`blind-hunter`, `edge-case-hunter`, `verification-gap`, `acceptance-auditor`).
+
+- [ ] [Review][Patch] Medium — Lazy-initialize `SummaryTypeInfo`, add null guard to `IsOrdered`, and use `GetHashAndReset` [src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs:32]
+  `ConversationProjectionReadModelWriter.Compose` calls `ConversationIndexGenerationToken.IsOrdered` on write paths, which eagerly runs the static `SummaryTypeInfo = JsonSerializerOptions.Default.GetTypeInfo(...)` initializer even when no hashing runs (and fails if reflection serialization is disabled). `IsOrdered` also omits `ArgumentNullException.ThrowIfNull(summaries)`, and `hash.GetHashAndReset(digest)` avoids discarding `TryGetHashAndReset`'s status.
+- [ ] [Review][Patch] Medium — Add a schema-parity guard test for manually mirrored streaming surrogates and converters [src/Hexalith.Conversations.Server/Projections/ConversationPageValidationFields.cs:17]
+  No test checks that `ConversationPageValidationFields`, `ConversationDetailValidationHeaderConverter`, and `ConversationProjectionIndexLookupConverter` cover every persisted property of `ConversationProjectedReadModels`, `ConversationDetailProjectionV1`, `ConversationProjectionIndexReadModel`, `ConversationSummaryProjectionV1`, and `ConversationProjectionDispatchReference`. Adding a new validated property would silently skip validation (`reader.Skip()`) on stock Web options.
+- [ ] [Review][Patch] Medium — Add streaming targeted index lookup tests for JSON-escaped and non-ASCII `ConversationId` values and escaped-whitespace sibling IDs [src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexLookupConverter.cs:261]
+  Existing streaming lookup tests use only plain unescaped ASCII `ConversationId` values. Add round-trip `ReadAsync` tests under stock `JsonSerializerOptions.Web` for escaped/non-ASCII IDs (e.g., `"conversation+1"`, `"conv-α/1"`) and an escaped-whitespace sibling ID mutation (e.g., `"conv:\u00A0"`).
+- [ ] [Review][Patch] Medium — Add a >4 KB summary-field test exercising `IncrementalHashBufferWriter.EnsureCapacity` growth with prior buffered bytes [src/Hexalith.Conversations.Server/Projections/IncrementalHashBufferWriter.cs:98]
+  No test triggers `sizeHint > 4096` after `_written > 0` in `IncrementalHashBufferWriter.EnsureCapacity`. Add a test hashing a multi-summary list containing a >8 KB `Label` or `ExtensionData` value and assert digest parity with `SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(...))`.
+- [ ] [Review][Patch] Low — Reject null summary elements in `ConversationIndexGenerationToken.Compute` [src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs:102]
+  A single-element list `[null]` skips index-0 inspection in `IsOrdered` and serializes `[null]` into a valid token instead of rejecting the null element. Add `ArgumentNullException.ThrowIfNull(ordered[index])`.
+- [ ] [Review][Patch] Low — Remove dead `ConversationIndexGenerationToken.IsValidPersistedToken` helper [src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs:41]
+  `IsValidPersistedToken` has zero production callers (only one test assertion at `DerivedKeyOptimizationTests.cs:1224`) and disagrees with `EmptyToken` (`"empty"`). Remove the dead method and update that test assertion to check hex shape directly.
+- [ ] [Review][Patch] Low — Trim low-risk hot-path allocations in `MergeIndex`, `ConversationQueryHandler`, and `ConversationReadHydrationService` [src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs:216]
+  Pre-size `byConversation` to `persisted.Summaries.Count` in `MergeIndex`, pass `filtered` directly to `HydrateSummariesAsync` without the `[.. filtered]` copy at `ConversationQueryHandler.cs:416`, add an empty early-return before allocating `HashSet<PartyId>` in `CollectDetailPartyIds`, and inline `ReadOnlyDictionary<,>.Empty` instead of `EmptyHydrationResults<TReference>`.
+- [ ] [Review][Patch] Low — Normalize CRLF line endings to LF in two newly added projection files [src/Hexalith.Conversations.Server/Projections/ConversationDetailValidationHeaderConverter.cs:1]
+  `ConversationDetailValidationHeaderConverter.cs` and `ConversationProjectionJsonValidation.cs` use CRLF while all other new files in `src/Hexalith.Conversations.Server/Projections/` use LF.
+- [x] [Review][Defer] Medium — Align `BoundedConversationDetailResponse.Accept` (and `ConversationClientTest`) with the server's active native Project membership requirement [src/Hexalith.Conversations.Client/BoundedConversationDetailResponse.cs:36] — deferred: server filter (`ConversationQueryHandler.cs:155`, which also references test-scoped `ConversationProjectionLifecycleState.Open`) was introduced in separate non-12.3 commit `9e8f7ffd`, and this client-validator alignment is already tracked in `deferred-work.md:1807-1809`.
+
+#### Rejected
+
+- `false` (`blind-hunter`): `ConversationDetailValidationHeaderConverter` element deserialization — intentionally validates every collection element to preserve nested fail-closed detection (AC-12.3-02) while omitting only outer collection containers as documented; no defect or baseline regression demonstrated.
+- `false` (`blind-hunter`): `ConversationProjectionIndexLookupConverter` sibling field validation and single-match rewind — validating sibling fields is required by AC-12.3-02 (Review Pass 1); rewinding occurs at most once for the matched row, with no demonstrated regression.
+- `false` (`blind-hunter`): `ConversationProjectionIndexLookupScope` (`AsyncLocal`) with caching or context-suppressing `IReadModelStore` adapters — no caching or context-suppressing store exists (`DaprReadModelStore`, `InMemoryReadModelStore`, `DaprReadModelStoreDecorator` are non-caching and flow `ExecutionContext`), and failing closed on missing scope is safe behavior.
+- `false` (`blind-hunter`): `ConversationProjectionJsonValidation` `PreferredObjectCreationHandling` and surrogate metadata matching — .NET 11 probe confirmed `PreferredObjectCreationHandling.Populate` succeeds on `ConversationProjectionIndexReadModel`; custom `TypeInfoResolver` disables streaming before `ConversationPageValidationFields` is reached; .NET 11 BCL `System.Text.Json` messages are unlocalized and stores do not wrap `NotSupportedException`.
+- `false` (`blind-hunter`): Non-monotonic `SafeSourcePosition` on edited messages in `ConversationProjectionMaterializer` — separate commit `b0e19682` (DW-4) deliberately orders equal-time message evidence by original `AppendPosition` while binding `SafeSourcePosition` to `ContentPosition`; no consumer contract requires monotonic `SafeSourcePosition`.
+- `false` (`edge-case-hunter`): Unstable `Array.Sort` on duplicate `ConversationId.Value` in `ConversationIndexGenerationToken.EnsureOrdered` — `ConversationProjectionReadStore.ListAsync:285-288` rejects duplicate `ConversationId.Value` with `ConversationProjectionConsistencyException` before `Compute` is ever called; for unique keys `Array.Sort` and `OrderBy` produce identical order.
+- `low` (`edge-case-hunter`): Unpaired UTF-16 surrogate in `ConversationId` matching literal `U+FFFD` in `ConversationProjectionIndexLookupTarget` — JSON HTTP inputs reject unpaired surrogates at parse time, hitting an unpaired UTF-16 surrogate alongside a literal `U+FFFD` ID in-process is extremely unlikely in everyday use, and fixing it adds strict UTF-8 encoding and `CanMatch` branching across two files.
 
 ## Design Notes
 
