@@ -692,8 +692,8 @@ public sealed class DerivedKeyOptimizationTests
         }
 
         // 14. Syntactically valid malformed detail/wrapper records (missing/invalid lifecycleState, missing
-        // schemaVersion, null message element, empty/NBSP attribute key, type-corrupted wrapper metadata) must fail closed on BOTH Open and List.
-        foreach (string mutation in new[] { "missing-lifecycle", "invalid-lifecycle", "missing-schema", "null-message", "message-without-required-fields", "empty-attr-key", "nbsp-attr-key", "bad-source-head-seq", "bad-replay-anchor", "bad-native-source-proof" })
+        // schemaVersion, null message element, invalid attribute key/value, type-corrupted wrapper metadata) must fail closed on BOTH Open and List.
+        foreach (string mutation in new[] { "missing-lifecycle", "invalid-lifecycle", "missing-schema", "null-message", "message-without-required-fields", "empty-attr-key", "nbsp-attr-key", "null-attr-value", "bad-source-head-seq", "bad-replay-anchor", "bad-native-source-proof" })
         {
             InMemoryReadModelStore backing = new();
             SeedReadyTenant(backing, 3);
@@ -723,6 +723,9 @@ public sealed class DerivedKeyOptimizationTests
                 case "nbsp-attr-key":
                     detailObj["attributes"] = new JsonObject { ["\u00A0"] = "bad" };
                     break;
+                case "null-attr-value":
+                    detailObj["attributes"] = new JsonObject { ["valid-key"] = null };
+                    break;
                 case "bad-source-head-seq":
                     stored["sourceHeadSequence"] = "not-a-number";
                     break;
@@ -749,7 +752,7 @@ public sealed class DerivedKeyOptimizationTests
         }
 
         // 15. Malformed recognized tenant-index fields, including sibling summaries, fail closed on Open.
-        foreach (string indexMutation in new[] { "bad-schema", "bad-watermarks-type", "bad-watermark-value", "bad-lifecycle", "bad-sibling-dispatch-type", "bad-sibling-dispatch-position", "sibling-summary-missing-id", "sibling-summary-missing-freshness", "sibling-summary-invalid-id", "sibling-summary-escaped-whitespace-id", "sibling-summary-unsupported-lifecycle", "sibling-summary-negative-message-count", "sibling-summary-negative-file-reference-count", "null-dispatches-absent-open" })
+        foreach (string indexMutation in new[] { "bad-schema", "bad-watermarks-type", "bad-watermark-value", "bad-lifecycle", "bad-sibling-dispatch-type", "bad-sibling-dispatch-position", "sibling-summary-missing-id", "sibling-summary-missing-freshness", "sibling-summary-invalid-id", "sibling-summary-escaped-whitespace-id", "sibling-summary-unsupported-lifecycle", "sibling-summary-negative-message-count", "sibling-summary-negative-file-reference-count", "sibling-summary-null-participant", "null-dispatches-absent-open" })
         {
             InMemoryReadModelStore backing = new();
             SeedReadyTenant(backing, 3);
@@ -796,6 +799,9 @@ public sealed class DerivedKeyOptimizationTests
                     break;
                 case "sibling-summary-negative-file-reference-count":
                     indexObj["summaries"]!.AsArray()[1]!.AsObject()["fileReferenceCount"] = -1;
+                    break;
+                case "sibling-summary-null-participant":
+                    indexObj["summaries"]!.AsArray()[1]!.AsObject()["participantPartyIds"] = new JsonArray((JsonNode?)null);
                     break;
                 case "null-dispatches-absent-open":
                     indexObj["dispatches"] = null;
