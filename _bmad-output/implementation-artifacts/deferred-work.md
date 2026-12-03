@@ -1839,3 +1839,11 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
   summary: Run tests/tooling/test_minimal_module_frozen_fixture.py in .github/actions/after-unit-tests/action.yml.
   evidence: Pre-verified gap (commit aaabc916 outside Story 12.3); the action filters explicit test files and omits test_minimal_module_frozen_fixture.py, leaving the four checkpoint-B packages.lock.json files unchecked in CI.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Keep malformed JSON property names inside ConversationClient's safe response fallback.
+  evidence: The .NET 11 review probe showed that accessing JsonProperty.Name can throw after successful JSON parsing. ConversationClient.cs:579–584 accesses it outside the decoding catches introduced by Story 9.4 commit 49549aad.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+  summary: Distinguish invalid result lookalikes from ambiguous valid results in Story 9.4 client decoding.
+  evidence: ConversationClient.cs:350–364 can report MatchedShape for a deserialized receipt that failed scope or schema validation, causing SendAsync to substitute a generic fallback for an otherwise valid structured error. The affected decoder behavior is outside the List/Open projection optimization.
