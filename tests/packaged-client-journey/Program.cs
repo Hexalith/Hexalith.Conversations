@@ -81,7 +81,8 @@ var token = deadline.Token;
 var client = new ConversationClient(http);
 var context = new ConversationClientContext(tenant, party, subject, run, IdempotencyKey: $"create-{run}");
 var business = new BusinessReference("client-journey", run);
-var create = new CreateConversationCommand(context.ToCommandMetadata(), business, Label: $"Private {run}");
+var project = new ProjectId($"client-journey-{run}");
+var create = new CreateConversationCommand(context.ToCommandMetadata(), business, ProjectId: project, Label: $"Private {run}");
 async Task<ConversationId> VerifyCreate(CreateConversationCommand command, string step)
 {
     var result = await client.CreateConversationAsync(command, token);
@@ -233,7 +234,8 @@ catch (OperationCanceledException) when (visibility.IsCancellationRequested && !
 var detailQuery = context.ToGetConversationQuery(id);
 var membership = await client.GetConversationAsync(detailQuery with { NativeMembershipOnly = true }, token);
 Check(membership.StatusCode == HttpStatusCode.OK && membership.Value?.ReadPurpose == GetConversationQuery.NativeMembershipPurpose
-    && membership.Value.Details?.Messages.Count == 0, "bounded membership detail");
+    && membership.Value.Details is { Messages.Count: 0 } native && native.ProjectId == project
+    && native.LifecycleState == "Open", "bounded membership detail");
 var advisory = await client.GetConversationAsync(detailQuery with { AdvisoryMetadataOnly = true }, token);
 Check((advisory.StatusCode == HttpStatusCode.ServiceUnavailable && advisory.Value is { Details: null } unavailable
         && unavailable.FreshnessState == ProjectionTrustState.Unavailable)

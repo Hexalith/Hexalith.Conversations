@@ -152,8 +152,13 @@ public sealed class ConversationQueryHandler
     {
         if (query.NativeMembershipOnly)
         {
+            if (projection.ProjectId is null || projection.LifecycleState != nameof(ConversationProjectionLifecycleState.Open))
+            {
+                return ConversationDetailResult.Hidden(query.SchemaVersion);
+            }
+
             // Native source fields only. No hydration, labels, timeline, participants, references
-            // or evidence records are read into the transport response for Project admission.
+            // or evidence records are read into this snapshot. It is not Project commit authority.
             return ConversationDetailResult.Visible(query.SchemaVersion,
                 new ConversationDetailsV1(projection.SchemaVersion, projection.TenantId, projection.ConversationId,
                     projection.Freshness, projection.LifecycleState, ProjectId: projection.ProjectId),

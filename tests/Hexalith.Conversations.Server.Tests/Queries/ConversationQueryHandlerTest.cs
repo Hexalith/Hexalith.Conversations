@@ -98,6 +98,37 @@ public sealed class ConversationQueryHandlerTest
         access.Calls.ShouldBe(2);
     }
 
+    /// <summary>
+    /// Native membership excludes inactive or unassigned Conversations without changing ordinary detail.
+    /// </summary>
+    /// <param name="lifecycle">The lifecycle observed by the read model.</param>
+    /// <param name="assigned">Whether the read model has a Project assignment.</param>
+    [Theory]
+    [InlineData("Open", false)]
+    [InlineData("Initializing", true)]
+    [InlineData("Closed", true)]
+    [InlineData("Archived", true)]
+    public async Task NativeMembershipShouldHideInactiveOrUnassignedConversations(string lifecycle, bool assigned)
+    {
+        var project = assigned ? Project : null;
+        var models = new ConversationProjectedReadModels(
+            Summary(Tenant, Conversation, Business, project, Folder, Participant, lifecycle: lifecycle),
+            Detail(Tenant, Conversation, lifecycle) with { ProjectId = project });
+        var store = new FakeProjectionReadStore { Models = models };
+        var handler = CreateHandler(AllowedAccess(), store);
+        var query = new GetConversationQuery(SchemaVersion.Current, Tenant, "caller-001", "correlation-001", Conversation);
+        var token = TestContext.Current.CancellationToken;
+
+        var bounded = await handler.GetAsync(query with { NativeMembershipOnly = true }, token);
+        bounded.ShouldBe(ConversationDetailResult.Hidden(SchemaVersion.Current));
+
+        var ordinary = await handler.GetAsync(query, token);
+        var details = ordinary.Details.ShouldNotBeNull();
+        details.LifecycleState.ShouldBe(lifecycle);
+        details.ProjectId.ShouldBe(project);
+        ordinary.ReadPurpose.ShouldBeNull();
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -2171,13 +2202,13 @@ public sealed class ConversationQueryHandlerTest
             ConversationSearchMatchSource.TenantScope,
             "Visible through authorized tenant scope.");
 
-    private static ConversationDetailProjectionV1 Detail(TenantId tenantId, ConversationId conversationId)
+    private static ConversationDetailProjectionV1 Detail(TenantId tenantId, ConversationId conversationId, string lifecycle = "Open")
         => new(
             SchemaVersion.Current,
             tenantId,
             conversationId,
             Freshness("pos:0000000001"),
-            "Open",
+            lifecycle,
             "Case 123",
             Business,
             Project,
