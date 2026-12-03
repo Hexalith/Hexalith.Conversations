@@ -209,7 +209,7 @@ public sealed class DerivedKeyOptimizationTests
                 result.Conversations.Select(static summary => summary.ConversationId).ShouldBe([target]);
             }
 
-            reads.ShouldBe(expectedReads, "DERIVED_KEY_FANOUT_UNBOUNDED: at most one compatibility retry per request");
+            reads.ToArray().ShouldBe(expectedReads, "DERIVED_KEY_FANOUT_UNBOUNDED: at most one compatibility retry per request");
         }
     }
 
