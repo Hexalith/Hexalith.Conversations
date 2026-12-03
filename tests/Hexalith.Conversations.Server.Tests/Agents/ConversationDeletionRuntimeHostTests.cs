@@ -106,6 +106,7 @@ public sealed class ConversationDeletionRuntimeHostTests
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":TenantId", null, ConversationDeletionRuntimeOptions.SectionName + ":TenantId")]
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":LookupPrincipalId", S.Worker, ConversationDeletionRuntimeOptions.SectionName + ":DistinctPrincipals")]
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":GatewayBaseAddress", "http://gateway.example/", ConversationDeletionRuntimeOptions.SectionName + ":GatewayBaseAddress")]
+    [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":ReceiverStorageIdentity", "", ConversationDeletionRuntimeOptions.SectionName + ":ReceiverStorageIdentity")]
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":AcceptedTargetVersions:1", "0123456789abcdef0123456789abcdef0123456", ConversationDeletionRuntimeOptions.SectionName + ":AcceptedTargetVersions")]
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":ServicePartyId", " ", ConversationDeletionRuntimeOptions.SectionName + ":ServicePartyId")]
     [InlineData(ConversationDeletionRuntimeOptions.SectionName + ":NamespaceInstallationId", "bad installation!", ConversationDeletionRuntimeOptions.SectionName + ":NamespaceInstallationId")]

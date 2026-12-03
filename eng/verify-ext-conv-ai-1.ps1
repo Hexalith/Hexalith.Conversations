@@ -64,7 +64,7 @@ $mappingEnvironment['Configuration'] = [Environment]::GetEnvironmentVariable('Co
 if ($mappingEnvironment['HEXALITH_SOURCE_MAPPING_HASH'] -cnotmatch '^[0-9a-f]{64}$' -or $mappingEnvironment['Configuration'] -cne 'Debug') {
     throw 'Local verification requires a producer-selected source/Debug mapping with its exact SHA-256.'
 }
-$properties = @('-p:NuGetAudit=false', '-p:MinVerVersionOverride=1.0.0')
+$properties = @('-p:MinVerVersionOverride=1.0.0')
 $mappingLog = Join-Path $ArtifactsPath 'source-mapping-evaluation.json'
 $mappingProject = Join-Path $repository 'src/Hexalith.Conversations.Contracts/Hexalith.Conversations.Contracts.csproj'
 Invoke-Checked (@('msbuild', $mappingProject,

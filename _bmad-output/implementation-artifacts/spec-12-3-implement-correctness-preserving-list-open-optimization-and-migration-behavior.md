@@ -2,7 +2,7 @@
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration behavior'
 type: 'feature'
 created: '2026-11-27'
-status: 'done'
+status: 'in-progress'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: 'f8d81ca843c855cd5b87677617600e97bdcdee2f'
@@ -562,6 +562,34 @@ Chunk 1 (production code: `Projections/`, `Queries/`, `Hydration/`) pass, 2026-1
 | Edge 04 — Large SemVer numeric component is rejected as malformed | low | Carried from the acceptance-hardening and final reviews. The separate Story 9.5 parser rejects above-Int32 components before compatibility classification. |
 | Edge 05 — Measurement runner emits a candidate-only profile | false | Carried from acceptance hardening. The matched baseline and candidate profiling is already recorded in Implementation Notes, and the bounded-read acceptance test separately checks exact List/Open store operations. The later proof run measures the current candidate only. |
 | Verification 01 — Valid JSON with invalid sibling-summary lifecycle or file count | medium | Patch. The schema guard rejects invalid JSON types and the malformed-index loop covers several sibling fields, but neither exercised an unsupported lifecycle string or a negative `fileReferenceCount` on a non-target row. Require Unavailable, no payload, and no store writes. |
+
+### Review Findings
+
+Delta since Chunk 1 review (`75b25c8f..1c67a5c3`, 15 files, +619 / -453 lines), 2026-12-03. All 4 review layers completed (`blind-hunter`, `edge-case-hunter`, `verification-gap`, `acceptance-auditor`).
+
+- [x] [Review][Patch] Medium — Populate optional persisted fields and check deserializable properties in `StreamingReadersShouldValidateEveryPersistedProperty` [tests/Hexalith.Conversations.Server.Tests/Projections/DerivedKeyOptimizationTests.cs:1269]
+  Baseline fixtures leave 14 optional persisted fields null or empty (`NativeAdmission`, `NativeSourceProof`, `ResolutionScoringLabel`, `SourceHeadSequence`, `SourceHeadMessageId`, `ReplayAnchorAt`, `ReplayStateHash`, `ActiveRetentionPolicy`, `Attributes`, `SensitivityMarks`, `Redactions`, `GenerationToken`, `PreviousDispatchId`, `PreviousLastAppliedEventPosition`). Because mutations substitute only `[true]` (which throws `JsonException` for any type), a wrong property or converter type on any of those optional fields passes both baseline and mutation assertions while failing on populated records. Populate those fields in the baseline fixtures and filter deserializable properties (`property.Set is not null || property.AssociatedParameter is not null`).
+- [x] [Review][Patch] Low — Reject single-element `[null]` in `ConversationIndexGenerationToken.IsOrdered` [src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs:42]
+  The loop starts at `index = 1`, so `IsOrdered([null!])` runs zero iterations and returns `true` (contradicting multi-element null lists, which return `false`), keeps `[null!]` on `Compose`'s ordered fast path, and causes `Compute([null!])` to initialize `SummaryTypeInfo.Value` and allocate hash/buffer/writer resources before failing at line 84. Check `summaries.Count == 0` / `summaries[0] is null` before the loop and track `previous` directly. (`blind-hunter+edge-case-hunter`)
+- [x] [Review][Patch] Low — Add leading-null and `IsOrdered` null-element coverage in `GenerationTokenShouldRejectNullSummaries` [tests/Hexalith.Conversations.Server.Tests/Projections/DerivedKeyOptimizationTests.cs:1256]
+  Pre-verified `verification-gap`: `GenerationTokenShouldRejectNullSummaries` never exercises a leading `null` in a multi-element list (`[null!, first]`) or direct `IsOrdered` assertions on null-containing lists (`[null!]`, `[null!, first]`, `[first, null!]`), leaving the `summaries[index - 1]` null guard unverified against regressions to `NullReferenceException`.
+- [x] [Review][Patch] Low — Avoid empty `List<FileId>` allocation in `ConversationReadHydrationService.CollectDetailFileIds` [src/Hexalith.Conversations.Server/Hydration/ConversationReadHydrationService.cs:215]
+  Unlike `CollectDetailPartyIds` above it, `CollectDetailFileIds` still returns `List<FileId>` and allocates `[]` before checking `details.FileReferences.Count == 0`, allocating an unused list on every file-less Open read. Return `IReadOnlyList<FileId>` and early-return `[]` when `FileReferences.Count == 0`.
+- [x] [Review][Patch] Low — Pre-size `byConversation` in `MergeIndex` for incoming summaries [src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs:216]
+  `new Dictionary<string, ConversationSummaryProjectionV1>(persisted.Summaries.Count, StringComparer.Ordinal)` triggers an immediate resize/rehash whenever a write adds a new conversation into an empty index (`Count == 0`) or at a prime capacity boundary. Size to `persisted.Summaries.Count + incoming.Summaries.Count`.
+- [x] [Review][Patch] Low — Align `# last_updated` header comment timestamp in `sprint-status.yaml` [_bmad-output/implementation-artifacts/sprint-status.yaml:2]
+  Commit `1c67a5c3` updated YAML key `last_updated` (line 54) to `12-03-2026 17:42` while leaving header comment `# last_updated` (line 2) at `12-03-2026 16:25`. (The `spec-12-3-...md:5` `status: 'done'` vs `sprint-status.yaml:140` `review` discrepancy is excluded under the rule against editing the spec under review.)
+
+#### Rejected
+
+- `low` (`blind-hunter`): `ConversationQueryHandler.ListAsync` allocating `new List<ConversationSummaryV1>(selected.Length)` when `inconsistent.Count > 0` — degraded withholding path saving at most a few reference slots; short-circuiting adds extra branching for an uncommon error path.
+- `low` (`blind-hunter`): `TargetedReadShouldRoundTripEscapedConversationIds` checking escaping on standalone `JsonSerializer.Serialize(target, web)` and omitting escaped sibling/structural/surrogate test variants — `InMemoryReadModelStore` uses `JsonSerializerDefaults.Web` so persisted bytes are escaped, `IsValidIdentifier` fallback is already exercised by the target row, and expanding test variants adds fixture complexity for a low-likelihood edge case.
+- `false` (`blind-hunter`): `InvalidDerivedStateShouldFailClosedWithoutRepair` step 15 allegedly omitting Web options and bypassing the streaming converter — refuted: `InMemoryReadModelStore` uses `new JsonSerializerOptions(JsonSerializerDefaults.Web)` (`InMemoryReadModelStore.cs:34`), which satisfies `UsesStreamingPropertyBinding` (`ConversationProjectionJsonValidation.cs:17-31`) and escapes `\u00A0` via `JavaScriptEncoder.Default`, so step 15 already runs the streaming `ConversationProjectionIndexLookupConverter`.
+- `false` (`blind-hunter`): `GenerationTokenShouldMatchPriorDigestAcrossLargeScalarBufferGrowth` allegedly missing `GetSpan` and ordered-path coverage — refuted: `Utf8JsonWriter` calls `IBufferWriter<byte>.GetSpan` (and `GetSpan`/`GetMemory` share the identical `EnsureCapacity` implementation exercised by the 9 KB `Label`), ordered and unsorted paths share the identical hashing loop, and `IsOrdered` never references `SummaryTypeInfo`.
+- `low` (`blind-hunter`): `DerivedKeyLifecycleTests` post-deletion `ListAsync` checking only `FreshnessState == Unavailable` and not re-checking absent keys in `candidateStore` — line 416 was unchanged in this diff, `ConversationListResult.Unavailable` always returns empty rows and null cursor, and zero read-side repair on missing keys is already directly proved by `AC-12.3-02` and `E18`.
+- `low` (`blind-hunter`): `ConversationProjectionJsonValidation.PropertyNameEqualsIgnoreCase` calling `reader.GetString()` repeatedly on unrecognized escaped/non-ASCII property names — pre-existing code (only CRLF→LF changed in this diff), real Hexalith projection records emit unescaped ASCII camelCase names (zero allocations), and caching decoded names adds branching complexity across converters.
+- `low` (`blind-hunter`): `spec-12-3-...md` lines 184/186 linking to gitignored `.artifacts/` paths and citing disposable commit `cf7a8483` — rejected under Step 3's rule against findings whose fix is to edit the spec under review; line 186 already labels `cf7a8483` as disposable and tracked evidence lives in `derived-key-correctness-proof-v1.{json,md}`.
+- `false` (`blind-hunter`): `deferred-work.md` omitting `ReadUniqueProperty` (`ConversationClient.cs:610`) — refuted: every `ReadUniqueProperty(x, ...)` call in `ConversationClient.cs` (`330, 333, 377, 409, 438, 467, 468, 472, 531, 541–545`) is immediately preceded by `HasDuplicateProperties(x)` on the exact same `JsonElement`, and the deferred entry already targets keeping malformed JSON property names inside `ConversationClient`'s safe response fallback.
 
 ## Design Notes
 

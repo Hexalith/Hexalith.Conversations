@@ -60,20 +60,38 @@ function Assert-Outcome($response, [string]$expected) {
         $actual = if ($actual -ge 0 -and $actual -lt $names.Count) { $names[[int]$actual] } else { $null }
     }
     Assert-Live ($actual -eq $expected) 'TYPED_OUTCOME_MISMATCH' "Operation $($response.Name) did not return $expected."
+    if ($response.Name -in @('c2ReceiverLookup', 'c3ReceiverLookup', 'c4ReceiverLookup')) {
+        Assert-Live ($response.Status -eq 200 -and $value.storageIdentity -ceq $manifest.receiverStorageIdentity) 'RECEIVER_STORAGE_MISMATCH' 'Independent receipt lookup did not answer from the exact installed store.'
+    }
     return $value
+}
+function Assert-Admission($response, [string]$requestedMessageId = '') {
+    Assert-Live ($response.Status -eq 202) 'COMMAND_NOT_ADMITTED' "Operation $($response.Name) did not return EventStore admission."
+    $value = $response.Body
+    if ($value -is [System.Collections.IDictionary] -and $value.Contains('correlationId')) {
+        Assert-Live ($value['messageId'] -is [string] -and -not [string]::IsNullOrWhiteSpace($value['messageId'])) 'COMMAND_ADMISSION_INVALID' 'The gateway did not identify the admitted command.'
+        $result = $value['resultPayload']
+        if ($null -eq $result) { return }
+        Assert-Live ($result -is [System.Collections.IDictionary]) 'COMMAND_ADMISSION_INVALID' 'The gateway result is not typed.'
+        $response.Body = $result
+    }
+    $result = Assert-Outcome $response 'Available'
+    if ($requestedMessageId) {
+        Assert-Live ($result['messageId'] -ceq $requestedMessageId) 'COMMAND_MESSAGE_ID_MISMATCH' 'The returned posting identity differs from the requested identity.'
+    }
 }
 function Same-Signal($left, $right) {
     return $null -ne $left -and $null -ne $right -and
-        $left.conversationDeletionSignalId -eq $right.conversationDeletionSignalId -and
-        $left.sourceRevision -eq $right.sourceRevision -and $left.sourceStream -eq $right.sourceStream -and
-        $left.tenantId -eq $right.tenantId -and $left.conversationId -eq $right.conversationId -and
-        $left.approvalReference -eq $right.approvalReference -and $left.sourceContractVersion -eq $right.sourceContractVersion
+        $left.conversationDeletionSignalId -ceq $right.conversationDeletionSignalId -and
+        $left.sourceRevision -eq $right.sourceRevision -and $left.sourceStream -ceq $right.sourceStream -and
+        $left.tenantId -ceq $right.tenantId -and $left.conversationId -ceq $right.conversationId -and
+        $left.approvalReference -ceq $right.approvalReference -and $left.sourceContractVersion -eq $right.sourceContractVersion
 }
 function Same-Receipt($left, $right) {
-    return $null -ne $left -and $null -ne $right -and $left.signalId -eq $right.signalId -and
+    return $null -ne $left -and $null -ne $right -and $left.signalId -ceq $right.signalId -and
         $left.sourceRevision -eq $right.sourceRevision -and
         $left.protectedDeletionRevision -eq $right.protectedDeletionRevision -and
-        $left.targetVersion -eq $right.targetVersion -and $left.evidence -eq $right.evidence
+        $left.targetVersion -ceq $right.targetVersion -and $left.evidence -ceq $right.evidence
 }
 
 if (-not $LiveManifest -or -not (Test-Path -LiteralPath $LiveManifest -PathType Leaf)) {
@@ -142,7 +160,8 @@ foreach ($name in @('gateway', 'parties', 'receiver', 'control', 'observer')) {
     }
     $bases[$name] = $uri.AbsoluteUri.TrimEnd('/') + '/'
 }
-Assert-Live ($bases.parties -ne $bases.gateway -and $bases.receiver -ne $bases.gateway) 'INDEPENDENT_TARGET_MISSING' 'Parties and receiver must have independent target origins.'
+Assert-Live (([Uri]$bases.parties).GetLeftPart([UriPartial]::Authority) -ine ([Uri]$bases.gateway).GetLeftPart([UriPartial]::Authority) -and
+    (Test-OqReceiverBase ([Uri]$bases.receiver) ([Uri]$bases.gateway) $manifest.receiverPrincipalId)) 'INDEPENDENT_TARGET_MISSING' 'Parties and the exact receiver invocation must use origins independent of the gateway.'
 $roles = @('service', 'human', 'approver', 'worker', 'party', 'receiver', 'control', 'observer', 'receiverChannel')
 foreach ($name in $roles) {
     $reference = Require-Text $credentials[$name] "credentialReferences.$name"
@@ -156,15 +175,16 @@ Assert-Live ($credentials.service -ne $credentials.approver -and $credentials.se
     $credentials.service -ne $credentials.human -and $credentials.service -ne $credentials.party -and
     $credentials.approver -ne $credentials.worker) 'ROLE_SEPARATION_MISSING' 'Service, human, approval, Parties and worker credentials must be distinct.'
 
-$required = @('identity', 'party', 'receiverIdentity', 'c1Membership', 'c1ParticipantReadAfterFirst', 'c1MembershipRetry',
-    'c1ParticipantRead', 'c1Post', 'c1MessageReadAfterFirst', 'c1PostRetry', 'c1MessageRead',
+$required = @('identity', 'party', 'receiverIdentity', 'c1ParticipantReadBefore', 'c1Membership', 'c1ParticipantReadAfterFirst', 'c1MembershipRetry',
+    'c1ParticipantRead', 'c1MembershipConflict', 'c1MissingMessage', 'c1Post', 'c1MessageReadAfterFirst', 'c1PostRetry', 'c1MessageRead',
     'c1RosterRead', 'c1Catalogue', 'c1ZeroAgentSource', 'c1Count', 'c1CurrentRead', 'c1Edit', 'c1EditedRead',
     'c1Delete', 'c1DeletedRead', 'c2Approve', 'c2SourceBefore',
     'c2Dispatch', 'c2SourceAfter', 'c2ReceiverLookup', 'c3Approve', 'c3SourcePending', 'c3ReceiverOutage',
     'c3SourceOutage', 'c3Restart', 'c3SourceRestart', 'c3TargetRollover', 'c3ReceiverIdentity', 'c3CurrentBinding', 'c3Retry', 'c3SourceAcknowledged',
-    'c3ReceiverLookup', 'c4CrossTenant', 'c4Revoked', 'c4DeletedRead', 'c4RemovedRead',
-    'c4PoisonSourceBefore', 'c4PoisonInject',
-    'c4PoisonSourceAfter', 'c4ReceiverLookup')
+    'c3ReceiverLookup', 'c4CrossTenant', 'c4Revoked', 'c4DeletedRead', 'c4RemovedBefore', 'c4Remove', 'c4RemovedRead',
+    'c4PoisonSourceBefore', 'c4NamespaceCheckpointBefore', 'c4PoisonInject',
+    'c4PoisonSourceAfter', 'c4NamespaceCheckpointAfter', 'c4ReceiverLookup')
+Assert-Live ($operations.Count -eq $required.Count -and @($operations.Keys | Where-Object { $_ -cnotin $required }).Count -eq 0) 'LIVE_OPERATION_SET_INVALID' 'The installed operation set must exactly match this verifier.'
 $manifestDirectory = Split-Path -Parent (Resolve-Path -LiteralPath $LiveManifest).Path
 # These checks read the committed owner record and locally pinned files; they perform no seam effect.
 try { $qualification = Get-OqQualification $register $LiveManifest $manifest $head $manifestBytes }
@@ -179,6 +199,12 @@ foreach ($name in $required) {
     $credentialName = Require-Text $operation.credential "operations.$name.credential"
     Assert-Live ($baseName -cin @('gateway', 'parties', 'receiver', 'control', 'observer') -and
         $credentialName -cin $roles -and $bases.Contains($baseName) -and $credentials.Contains($credentialName)) 'LIVE_OPERATION_INVALID' "Operation $name has no installed target or credential reference."
+    if ($name -cin @('c1Catalogue', 'c1ZeroAgentSource', 'c4NamespaceCheckpointBefore', 'c4NamespaceCheckpointAfter')) {
+        Assert-Live ($baseName -ceq 'observer' -and $credentialName -ceq 'observer') 'OBSERVER_TARGET_INVALID' 'Catalogue, zero-use fixture and durable namespace observations require the independently authenticated observer.'
+    }
+    if ($name -cin @('c2Dispatch', 'c3ReceiverOutage', 'c3Restart', 'c3TargetRollover', 'c3Retry', 'c4PoisonInject')) {
+        Assert-Live ($baseName -ceq 'control' -and $credentialName -ceq 'control') 'CONTROL_TARGET_INVALID' 'Qualification effects require the independently authenticated install-scoped control.'
+    }
     if ($baseName -eq 'receiver') {
         Assert-Live ($operation.authentication -ceq 'EventStoreWorkload' -and $credentialName -ceq 'receiver' -and
             $operation.sidecarCredential -ceq 'receiverChannel') 'RECEIVER_AUTHENTICATION_INVALID' 'Receiver queries require a separate lookup workload assertion through its authenticated sidecar.'
@@ -188,6 +214,8 @@ foreach ($name in $required) {
     }
     Assert-Live ($operation.method -cin @('GET', 'POST') -and $operation.path -is [string] -and
         $operation.path -match '^[A-Za-z0-9/_?&=.%~-]+$' -and -not $operation.path.StartsWith('/')) 'LIVE_OPERATION_INVALID' "Operation $name has an invalid exact HTTP request."
+    $operationUri = [Uri]::new([Uri]$bases[$baseName], $operation.path)
+    Assert-Live (([Uri]$bases[$baseName]).IsBaseOf($operationUri)) 'LIVE_OPERATION_INVALID' "Operation $name escapes its authenticated base."
     if ($operation.method -eq 'POST') {
         $bodyFile = Require-Text $operation.bodyFile "operations.$name.bodyFile"
         $full = [IO.Path]::GetFullPath((Join-Path $manifestDirectory $bodyFile))
@@ -217,13 +245,20 @@ function Invoke-Live([string]$name) {
     Save-Evidence
     try { $response = Invoke-WebRequest @parameters }
     catch { Block 'LIVE_TRANSPORT_UNAVAILABLE' "Authenticated operation $name could not reach its installed target." }
-    $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($response.Content)))
+    $responseBytes = $response.RawContentStream.ToArray()
+    $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($responseBytes))
     $evidence.Gates += @{ Code = $name; Result = 'OBSERVED'; Status = [int]$response.StatusCode;
         ResponseSha256 = $digest; Target = $operation.base }
     Save-Evidence
     $body = $null
-    try { $body = $response.Content | ConvertFrom-Json -AsHashtable -DateKind String }
-    catch { Fail 'LIVE_RESPONSE_INVALID' "Operation $name returned invalid JSON." }
+    if ($responseBytes.Length -gt 0) {
+        try { $body = [Text.UTF8Encoding]::new($false, $true).GetString($responseBytes) | ConvertFrom-Json -AsHashtable -DateKind String }
+        catch {
+            if ($name -cne 'c3ReceiverOutage' -or $response.StatusCode -lt 500) {
+                Fail 'LIVE_RESPONSE_INVALID' "Operation $name returned invalid JSON."
+            }
+        }
+    }
     return @{ Name = $name; Status = [int]$response.StatusCode; Body = $body; Receiver = ($operation.base -ceq 'receiver') }
 }
 function Require-Success($response) {
@@ -263,22 +298,25 @@ Assert-Live ($party.tenantId -eq $manifest.tenantId -and $party.partyId -eq $man
 $receiverIdentity = Require-Success (Invoke-Live 'receiverIdentity')
 Assert-ConformanceIdentity $receiverIdentity $manifest.receiverTargetVersion
 
-    $membership = Assert-Outcome (Invoke-Live 'c1Membership') 'Available'
+    $memberBefore = Assert-Outcome (Invoke-Live 'c1ParticipantReadBefore') 'Absent'
+    $null = Assert-Outcome (Invoke-Live 'c1Membership') 'Available'
     $memberFirst = Assert-Outcome (Invoke-Live 'c1ParticipantReadAfterFirst') 'Available'
-    $memberRetry = Assert-Outcome (Invoke-Live 'c1MembershipRetry') 'Available'
+    $null = Assert-Outcome (Invoke-Live 'c1MembershipRetry') 'Available'
     $participant = Assert-Outcome (Invoke-Live 'c1ParticipantRead') 'Available'
-    $post = Assert-Outcome (Invoke-Live 'c1Post') 'Available'
+    $null = Assert-Outcome (Invoke-Live 'c1MembershipConflict') 'Conflict'
+    $missing = Assert-Outcome (Invoke-Live 'c1MissingMessage') 'Absent'
+    Assert-Admission (Invoke-Live 'c1Post') $manifest.messageId
     $messageFirst = Assert-Outcome (Invoke-Live 'c1MessageReadAfterFirst') 'Available'
-    $postRetry = Assert-Outcome (Invoke-Live 'c1PostRetry') 'Available'
+    Assert-Admission (Invoke-Live 'c1PostRetry') $manifest.messageId
     $message = Assert-Outcome (Invoke-Live 'c1MessageRead') 'Available'
     $roster = Assert-Outcome (Invoke-Live 'c1RosterRead') 'Available'
     $catalogue = Require-Success (Invoke-Live 'c1Catalogue')
     $zeroSource = Require-Success (Invoke-Live 'c1ZeroAgentSource')
     $count = Assert-Outcome (Invoke-Live 'c1Count') 'Available'
     $current = Assert-Outcome (Invoke-Live 'c1CurrentRead') 'Available'
-    $null = Assert-Outcome (Invoke-Live 'c1Edit') 'Available'
+    Assert-Admission (Invoke-Live 'c1Edit')
     $edited = Assert-Outcome (Invoke-Live 'c1EditedRead') 'Available'
-    $null = Assert-Outcome (Invoke-Live 'c1Delete') 'Available'
+    Assert-Admission (Invoke-Live 'c1Delete')
     $deleted = Assert-Outcome (Invoke-Live 'c1DeletedRead') 'Available'
     $countFrom = [DateTimeOffset]::MinValue
     $countTo = [DateTimeOffset]::MinValue
@@ -296,20 +334,34 @@ Assert-ConformanceIdentity $receiverIdentity $manifest.receiverTargetVersion
     $eligible = @($catalogue.entries | Where-Object { $_.active -eq $true -and
         [DateTimeOffset]$_.createdAt -ge $from -and [DateTimeOffset]$_.createdAt -lt $to })
     $zero = @($eligible | Where-Object { $_.conversationId -eq $manifest.zeroAgentConversationId })
-    Assert-Live ($participant.agentParticipantPresent -eq $true -and [long]$participant.sourceRevision -gt 0 -and
-        $memberFirst.sourceRevision -eq $participant.sourceRevision -and
-        @($participant.participants | Where-Object { $_.participantPartyId -eq $manifest.servicePartyId }).Count -eq 1 -and
-        $messageFirst.sourceRevision -eq $message.sourceRevision -and
+    $aiMembers = @($roster.participants | Where-Object { $_.participantPartyId -ceq $manifest.servicePartyId })
+    Assert-Live ($participant.tenantId -ceq $manifest.tenantId -and
+        (Test-OqSameSource $memberBefore $participant) -and $memberBefore.sourceRevision -gt 0 -and
+        $participant.sourceRevision -gt $memberBefore.sourceRevision -and $memberBefore.agentParticipantPresent -eq $false -and
+        $participant.agentParticipantPresent -eq $true -and $memberFirst.agentParticipantPresent -eq $true -and
+        $null -eq $participant.participants -and $null -eq $participant.messages -and [long]$participant.sourceRevision -gt 0 -and
+        (Test-OqSameSource $memberFirst $participant) -and $memberFirst.sourceRevision -eq $participant.sourceRevision -and
+        (Test-OqSameSource $participant $roster) -and $aiMembers.Count -eq 1 -and
+        $aiMembers[0].participantType -ceq 'AIAgent' -and $aiMembers[0].participantRole -ceq 'Member' -and
+        (Test-OqSameSource $participant $missing) -and $missing.sourceRevision -eq $participant.sourceRevision -and
+        $missing.agentParticipantPresent -eq $true -and $null -eq $missing.messages -and
+        (Test-OqSameSource $participant $message) -and (Test-OqSameSource $messageFirst $message) -and
+        $message.sourceRevision -gt $participant.sourceRevision -and $messageFirst.sourceRevision -eq $message.sourceRevision -and
         $message.messages.Count -eq 1 -and $message.messages[0].messageId -eq $manifest.messageId -and
-        $post.messageId -eq $manifest.messageId -and $postRetry.messageId -eq $manifest.messageId -and
+        $message.messages[0].authorPartyId -ceq $manifest.servicePartyId -and
         $message.messages[0].provenance.aiGenerated -eq $true -and
+        -not [string]::IsNullOrWhiteSpace($message.messages[0].text) -and
         -not [string]::IsNullOrWhiteSpace($message.messages[0].provenance.agentCallTraceReference) -and
         @($roster.participants | Where-Object { $_.participantRole -eq 'Facilitator' }).Count -gt 0 -and
+        (Test-OqSameSource $message $current) -and (Test-OqSameSource $current $edited) -and (Test-OqSameSource $edited $deleted) -and
+        $edited.sourceRevision -gt $current.sourceRevision -and $deleted.sourceRevision -gt $edited.sourceRevision -and
         @($current.messages | Where-Object { $_.messageId -eq $manifest.messageId }).Count -eq 1 -and
         $edited.messages.Count -eq 1 -and $edited.messages[0].messageId -eq $manifest.messageId -and
         $edited.messages[0].provenance.humanEdited -eq $true -and
         -not [string]::IsNullOrWhiteSpace($edited.messages[0].provenance.editedByPartyId) -and
-        -not [string]::IsNullOrWhiteSpace($edited.messages[0].provenance.agentCallTraceReference) -and
+        $edited.messages[0].provenance.aiGenerated -eq $true -and
+        $edited.messages[0].provenance.agentCallTraceReference -ceq $message.messages[0].provenance.agentCallTraceReference -and
+        -not [string]::IsNullOrWhiteSpace($edited.messages[0].text) -and $edited.messages[0].text -cne $message.messages[0].text -and
         $deleted.messages.Count -eq 1 -and $deleted.messages[0].messageId -eq $manifest.messageId -and
         $deleted.messages[0].deleted -eq $true -and $null -eq $deleted.messages[0].text -and
         $zero.Count -eq 1 -and $zeroSource.conversationId -eq $manifest.zeroAgentConversationId -and
@@ -318,24 +370,22 @@ Assert-ConformanceIdentity $receiverIdentity $manifest.receiverTargetVersion
         [long]$zeroSource.sourceRevision -gt 0 -and [long]$count.count -eq $eligible.Count -and
         $countWindowMatches -and
         $count.catalogCheckpoint -eq $catalogue.checkpoint) 'C1_PERSISTENCE_MISMATCH' 'Membership, deterministic posting, current content, facilitator or source count was not independently persisted.'
-    Record-Lane 'C1' @{ MemberSourceRevision = $participant.sourceRevision; MessageId = $manifest.messageId; CountCheckpoint = $count.catalogCheckpoint }
+    Record-Lane 'C1' @{ PriorSourceRevision = $memberBefore.sourceRevision; MemberSourceRevision = $participant.sourceRevision; MessageId = $manifest.messageId; CountCheckpoint = $count.catalogCheckpoint }
 
-    $null = Assert-Outcome (Invoke-Live 'c2Approve') 'Available'
+    Assert-Admission (Invoke-Live 'c2Approve')
     $before = Assert-Outcome (Invoke-Live 'c2SourceBefore') 'Available'
     $null = Require-Success (Invoke-Live 'c2Dispatch')
     $after = Assert-Outcome (Invoke-Live 'c2SourceAfter') 'Available'
     $remote = Assert-Outcome (Invoke-Live 'c2ReceiverLookup') 'Available'
     Assert-Live ((Same-Signal $before.signal $after.signal) -and $after.signal.sourceRevision -gt 0 -and
-        $null -eq $before.acknowledgement -and
+        $null -eq $before.acknowledgement -and $before.acknowledgedSourceRevision -eq 0 -and
+        $after.signal.tenantId -ceq $manifest.tenantId -and
         $after.acknowledgedSourceRevision -eq $after.signal.sourceRevision -and
-        $after.acknowledgement.signalId -eq $after.signal.conversationDeletionSignalId -and
-        $after.acknowledgement.sourceRevision -eq $after.signal.sourceRevision -and
-        $after.acknowledgement.protectedDeletionRevision -gt 0 -and
         (Same-Receipt $remote.acknowledgement $after.acknowledgement) -and
-        $after.acknowledgement.targetVersion -eq $manifest.receiverTargetVersion) 'C2_RECEIPT_MISMATCH' 'Checkpoint or authenticated independent receiver receipt did not bind the exact stable deletion signal.'
+        (Test-OqExactReceipt $after.acknowledgement $after.signal $manifest.receiverTargetVersion)) 'C2_RECEIPT_MISMATCH' 'Checkpoint or authenticated independent receiver receipt did not bind the exact stable deletion signal.'
     Record-Lane 'C2' @{ SignalId = $after.signal.conversationDeletionSignalId; SourceRevision = $after.signal.sourceRevision; ProtectedDeletionRevision = $after.acknowledgement.protectedDeletionRevision }
 
-    $null = Assert-Outcome (Invoke-Live 'c3Approve') 'Available'
+    Assert-Admission (Invoke-Live 'c3Approve')
     $pending = Assert-Outcome (Invoke-Live 'c3SourcePending') 'Available'
     $outageCall = Invoke-Live 'c3ReceiverOutage'
     $outage = Assert-Outcome (Invoke-Live 'c3SourceOutage') 'Available'
@@ -352,35 +402,53 @@ Assert-ConformanceIdentity $receiverIdentity $manifest.receiverTargetVersion
     $null = Require-Success (Invoke-Live 'c3Retry')
     $retried = Assert-Outcome (Invoke-Live 'c3SourceAcknowledged') 'Available'
     $retryReceipt = Assert-Outcome (Invoke-Live 'c3ReceiverLookup') 'Available'
-    Assert-Live ($outageCall.Status -ge 500 -and $null -eq $pending.acknowledgement -and
+    Assert-Live ($outageCall.Status -ge 500 -and $pending.signal.tenantId -ceq $manifest.tenantId -and $null -eq $pending.acknowledgement -and
         (Same-Signal $pending.signal $outage.signal) -and (Same-Signal $pending.signal $restarted.signal) -and
         (Same-Signal $pending.signal $retried.signal) -and $outage.acknowledgement -eq $null -and
-        $restarted.acknowledgement -eq $null -and -not [string]::IsNullOrWhiteSpace($outage.lastAttemptId) -and
+        $pending.acknowledgedSourceRevision -eq 0 -and $outage.acknowledgedSourceRevision -eq 0 -and
+        $restarted.acknowledgement -eq $null -and $restarted.acknowledgedSourceRevision -eq 0 -and
+        $outage.deliveryRevision -eq $restarted.deliveryRevision -and -not [string]::IsNullOrWhiteSpace($outage.lastAttemptId) -and
         $outage.lastAttemptId -eq $restarted.lastAttemptId -and
-        $outage.targetVersion -eq $restarted.targetVersion -and
-        $retried.targetVersion -ne $restarted.targetVersion -and
+        $outage.targetVersion -ceq $manifest.receiverTargetVersion -and
+        $outage.targetVersion -ceq $restarted.targetVersion -and
+        $retried.targetVersion -ceq $manifest.rolloverReceiverTargetVersion -and
+        $retried.deliveryRevision -gt $restarted.deliveryRevision -and
+        $retried.lastAttemptId -cne $restarted.lastAttemptId -and
         $retried.acknowledgement.signalId -eq $pending.signal.conversationDeletionSignalId -and
         $retried.acknowledgedSourceRevision -eq $pending.signal.sourceRevision -and
         (Same-Receipt $retryReceipt.acknowledgement $retried.acknowledgement) -and
-        $retried.acknowledgement.protectedDeletionRevision -gt 0 -and
-        $retried.acknowledgement.targetVersion -ceq $manifest.rolloverReceiverTargetVersion) 'C3_RETRY_MISMATCH' 'Outage, restart, rollover and retry did not retain one source signal through independent acknowledgement.'
+        (Test-OqExactReceipt $retried.acknowledgement $pending.signal $manifest.rolloverReceiverTargetVersion)) 'C3_RETRY_MISMATCH' 'Outage, restart, rollover and retry did not retain one source signal through independent acknowledgement.'
     Record-Lane 'C3' @{ SignalId = $pending.signal.conversationDeletionSignalId; SourceRevision = $pending.signal.sourceRevision; TargetVersion = $retried.acknowledgement.targetVersion }
 
     $foreign = Assert-Outcome (Invoke-Live 'c4CrossTenant') 'Denied'
     $revoked = Assert-Outcome (Invoke-Live 'c4Revoked') 'Denied'
     $deletedRead = Assert-Outcome (Invoke-Live 'c4DeletedRead') 'ConversationDeleted'
+    $beforeRemove = Assert-Outcome (Invoke-Live 'c4RemovedBefore') 'Available'
+    Assert-Admission (Invoke-Live 'c4Remove')
     $removedRead = Assert-Outcome (Invoke-Live 'c4RemovedRead') 'PrincipalRemovedFromConversation'
     $poisonBefore = Assert-Outcome (Invoke-Live 'c4PoisonSourceBefore') 'Available'
+    $namespaceBefore = Require-Success (Invoke-Live 'c4NamespaceCheckpointBefore')
     $poison = Invoke-Live 'c4PoisonInject'
     $poisonAfter = Assert-Outcome (Invoke-Live 'c4PoisonSourceAfter') 'Quarantined'
+    $namespaceAfter = Require-Success (Invoke-Live 'c4NamespaceCheckpointAfter')
     $poisonRemote = Assert-Outcome (Invoke-Live 'c4ReceiverLookup') 'Conflict'
     Assert-Live ($null -eq $foreign.messages -and $null -eq $revoked.messages -and
+        $null -eq $foreign.participants -and $null -eq $revoked.participants -and
         $null -eq $deletedRead.messages -and $null -eq $removedRead.messages -and
-        $poison.Status -eq 409 -and (Same-Signal $poisonBefore.signal $poisonAfter.signal) -and
+        $null -eq $deletedRead.participants -and $null -eq $removedRead.participants -and
+        $beforeRemove.agentParticipantPresent -eq $true -and (Test-OqSameSource $beforeRemove $removedRead) -and
+        $removedRead.sourceRevision -gt $beforeRemove.sourceRevision -and
+        $poison.Status -eq 409 -and $poisonBefore.signal.tenantId -ceq $manifest.tenantId -and
+        (Same-Signal $poisonBefore.signal $poisonAfter.signal) -and
         $poisonAfter.acknowledgedSourceRevision -eq $poisonBefore.acknowledgedSourceRevision -and
-        $null -eq $poisonAfter.acknowledgement -and -not [string]::IsNullOrWhiteSpace($poisonAfter.poisonCode) -and
+        $null -eq $poisonBefore.acknowledgement -and $null -eq $poisonAfter.acknowledgement -and
+        $poisonAfter.poisonCode -ceq 'source-or-receipt-conflict' -and
+        (Test-OqRetainedPoisonPrefix $namespaceBefore $namespaceAfter $poisonBefore.signal $manifest.namespaceInstallationId) -and
         $null -eq $poisonRemote.acknowledgement) 'C4_DENIAL_POISON_MISMATCH' 'Cross-tenant/revoked denial or retained poison checkpoint was not independently proved.'
-    Record-Lane 'C4' @{ PoisonCode = $poisonAfter.poisonCode; SourceRevision = $poisonAfter.signal.sourceRevision }
+    Record-Lane 'C4' @{ PoisonCode = $poisonAfter.poisonCode; SourceRevision = $poisonAfter.signal.sourceRevision;
+        RetainedAcknowledgedRevision = $poisonAfter.acknowledgedSourceRevision; BeforeRemovalRevision = $beforeRemove.sourceRevision;
+        AfterRemovalRevision = $removedRead.sourceRevision; RetainedAcknowledgedPrefix = $namespaceAfter.acknowledgedPrefix;
+        PoisonPublicationOffset = $namespaceAfter.publicationOffset; LastIndexedOffset = $namespaceAfter.lastOffset }
 }
 catch {
     if ($evidence.Gates.Count -gt 0 -and $evidence.Gates[-1].Result -in @('BLOCKED', 'FAIL')) { throw }

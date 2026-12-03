@@ -25,9 +25,11 @@ public sealed class DeletionConformanceTests
         result.IsSuccess.ShouldBeTrue();
         var before = ConformanceFixture.Result(await f.Lookup.ExecuteAsync(f.Query(), TestContext.Current.CancellationToken));
         before.Outcome.ShouldBe(ConversationAgentsOutcome.Absent); before.Acknowledgement.ShouldBeNull();
+        before.StorageIdentity.ShouldBe(f.Options.StorageIdentity);
         f.Persist(result.Events.Single());
         var after = ConformanceFixture.Result(await f.Lookup.ExecuteAsync(f.Query(), TestContext.Current.CancellationToken));
         after.Outcome.ShouldBe(ConversationAgentsOutcome.Available);
+        after.StorageIdentity.ShouldBe(f.Options.StorageIdentity);
         after.Acknowledgement!.ProtectedDeletionRevision.ShouldBe(1);
         f.Stored.Values.Single().Events.Single().EventTypeName.ShouldBe(typeof(ConformanceDeletionAccepted).FullName);
         after.Acknowledgement.ShouldBe(JsonSerializer.Deserialize<ConformanceDeletionAccepted>(f.Stored.Values.Single().Events.Single().Payload, ConformanceFixture.Json)!.Acknowledgement);
@@ -67,6 +69,7 @@ public sealed class DeletionConformanceTests
         var retained = ConformanceFixture.Result(await f.Lookup.ExecuteAsync(
             f.Query(attempt: "rollover-attempt", target: originalTarget), TestContext.Current.CancellationToken));
         retained.Outcome.ShouldBe(ConversationAgentsOutcome.Available);
+        retained.StorageIdentity.ShouldBe(f.Options.StorageIdentity);
         retained.Acknowledgement.ShouldBe(original.Acknowledgement);
         retained.Acknowledgement!.TargetVersion.ShouldBe(originalTarget);
         retained.Acknowledgement.SourceRevision.ShouldBe(f.Signal.SourceRevision);
@@ -74,6 +77,7 @@ public sealed class DeletionConformanceTests
         retained.Acknowledgement.Evidence.ShouldBe(original.Acknowledgement.Evidence);
         var current = ConformanceFixture.Result(await f.Lookup.ExecuteAsync(f.Query(), TestContext.Current.CancellationToken));
         current.Outcome.ShouldBe(ConversationAgentsOutcome.Conflict);
+        current.StorageIdentity.ShouldBe(f.Options.StorageIdentity);
         current.Acknowledgement.ShouldBeNull();
         f.Stored.Values.Single().Events.Count.ShouldBe(1);
     }

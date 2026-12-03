@@ -12,6 +12,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
+using Hexalith.Conversations.Contracts.Governance;
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Participants;
 using Hexalith.Conversations.Contracts.Projections;
@@ -24,6 +25,7 @@ using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Queries;
+using Hexalith.EventStore.Contracts.Streams;
 using Hexalith.EventStore.Testing.Fakes;
 
 using Microsoft.AspNetCore.DataProtection;
@@ -1259,7 +1261,11 @@ public sealed class DerivedKeyOptimizationTests
         ConversationSummaryProjectionV1 last = BuildModels(Tenant, new ConversationId("conv-z"), 1, "d-z").Summary;
 
         _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.IsOrdered(null!));
+        ConversationIndexGenerationToken.IsOrdered([null!]).ShouldBeFalse();
+        ConversationIndexGenerationToken.IsOrdered([null!, first]).ShouldBeFalse();
+        ConversationIndexGenerationToken.IsOrdered([first, null!]).ShouldBeFalse();
         _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([null!]));
+        _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([null!, first]));
         _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([first, null!]));
         _ = Should.Throw<ArgumentNullException>(() => ConversationIndexGenerationToken.Compute([last, first, null!]));
     }
@@ -1272,16 +1278,105 @@ public sealed class DerivedKeyOptimizationTests
         ConversationProjectionJsonValidation.UsesStreamingPropertyBinding(web).ShouldBeTrue();
         ConversationId target = new("conversation-00000");
         ConversationId sibling = new("conversation-00001");
-        ConversationProjectedReadModels models = BuildModels(Tenant, target, 1, "dispatch-target", rich: true);
+        ConversationProjectedReadModels baseModels = BuildModels(Tenant, target, 1, "dispatch-target", rich: true);
+        GovernanceAuditEvidenceReference auditEvidence = new(new AuditEvidenceHandle("audit-12-3"), "policy-12-3", BaseTimestamp);
+        GovernanceTarget conversationTarget = new(GovernedTargetKind.Conversation);
+        NativeSourceProof sourceProof = new(
+            CodecVersion: 1,
+            TenantId: Tenant.Value,
+            Domain: "conversations",
+            AggregateId: target.Value,
+            SourceIncarnation: "incarnation-12-3",
+            HeadSequence: 1,
+            HeadMessageId: "msg-head-12-3",
+            CumulativeDigest: new string('b', 64),
+            RetainedFloor: 0,
+            Erased: false);
+        ConversationDetailProjectionV1 populatedDetail = new(
+            baseModels.Detail.SchemaVersion,
+            baseModels.Detail.TenantId,
+            baseModels.Detail.ConversationId,
+            baseModels.Detail.Freshness,
+            baseModels.Detail.LifecycleState,
+            baseModels.Detail.Label,
+            baseModels.Detail.BusinessReference,
+            baseModels.Detail.ProjectId,
+            baseModels.Detail.FolderId,
+            baseModels.Detail.ProviderCorrelation,
+            baseModels.Detail.Participants,
+            baseModels.Detail.Messages,
+            baseModels.Detail.FileReferences,
+            Attributes: new Dictionary<string, string>(StringComparer.Ordinal) { ["source"] = "story-12-3" },
+            ActiveRetentionPolicy: new ConversationRetentionPolicyProjectionV1(
+                "retention-12-3",
+                "Retain for story validation",
+                Actor,
+                BaseTimestamp,
+                auditEvidence,
+                PreviousPolicyReference: "retention-prev"),
+            SensitivityMarks:
+            [
+                new ConversationSensitivityMarkProjectionV1(
+                    conversationTarget,
+                    SensitivityCategory.Sensitive,
+                    "sensitivity-12-3",
+                    "Marked for validation",
+                    Actor,
+                    BaseTimestamp,
+                    auditEvidence,
+                    ProjectionTrustState.Current),
+            ],
+            Redactions:
+            [
+                new ConversationRedactionProjectionV1(
+                    conversationTarget,
+                    RedactionCategory.DisplayMask,
+                    "redaction-12-3",
+                    "policy-redaction",
+                    Actor,
+                    BaseTimestamp,
+                    auditEvidence,
+                    ProjectionTrustState.Current),
+            ],
+            TrustPosture: baseModels.Detail.TrustPosture,
+            EvidenceEntries: baseModels.Detail.EvidenceEntries);
+        ConversationProjectedReadModels models = new(baseModels.Summary, populatedDetail)
+        {
+            DispatchId = baseModels.DispatchId,
+            NativeAdmission = new ConversationProjectionNativeAdmission(sourceProof, sourceProof),
+            NativeSourceProof = sourceProof,
+            ResolutionScoringLabel = new ConversationResolutionScoringLabel(
+                baseModels.Summary.Label,
+                ConversationResolutionScoringLabel.SupportedPurpose,
+                ConversationResolutionScoringLabel.OwnerClassification),
+            SourceHeadSequence = 1,
+            SourceHeadMessageId = "msg-head-12-3",
+            ReplayAnchorAt = BaseTimestamp,
+            ReplayStateHash = new string('c', 64),
+        };
         JsonObject detailRecord = JsonSerializer.SerializeToNode(models, web)!.AsObject();
         AssertValidatedProperties<ConversationProjectedReadModels, ConversationPageValidationRecord>(detailRecord, static json => json);
         AssertValidatedProperties<ConversationDetailProjectionV1, ConversationPageValidationRecord>(detailRecord, static json => json["detail"]!.AsObject());
 
-        InMemoryReadModelStore backing = new();
-        SeedReadyTenant(backing, 2);
-        JsonObject index = backing.Snapshot<JsonObject>(
-            ConversationProjectionReadModelKeys.StateStoreName,
-            ConversationProjectionReadModelKeys.TenantIndexKey(Tenant))!;
+        ConversationSummaryProjectionV1 siblingSummary = BuildModels(Tenant, sibling, 2, "dispatch-sibling", rich: true).Summary;
+        ConversationProjectionIndexReadModel populatedIndex = new()
+        {
+            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
+            Watermarks = new Dictionary<string, long>(StringComparer.Ordinal)
+            {
+                [target.Value] = 1,
+                [sibling.Value] = 2,
+            },
+            GenerationToken = new string('a', 64),
+            Summaries = [models.Summary, siblingSummary],
+            Dispatches = new Dictionary<string, ConversationProjectionDispatchReference>(StringComparer.Ordinal)
+            {
+                [target.Value] = new("dispatch-target", 1, IsPending: false, PreviousDispatchId: "dispatch-target-prev", PreviousLastAppliedEventPosition: 0),
+                [sibling.Value] = new("dispatch-sibling", 2, IsPending: false, PreviousDispatchId: "dispatch-sibling-prev", PreviousLastAppliedEventPosition: 1),
+            },
+        };
+        JsonObject index = JsonSerializer.SerializeToNode(populatedIndex, web)!.AsObject();
         ConversationProjectionIndexLookupTarget? previous = ConversationProjectionIndexLookupScope.Begin(target.Value);
         try
         {
@@ -1301,16 +1396,28 @@ public sealed class DerivedKeyOptimizationTests
             where TPersisted : class
             where TOptimized : class
         {
-            select(record).Deserialize<TPersisted>(web).ShouldNotBeNull();
+            JsonObject baselineShape = select(record);
+            baselineShape.Deserialize<TPersisted>(web).ShouldNotBeNull();
             record.Deserialize<TOptimized>(web).ShouldNotBeNull();
-            foreach (JsonPropertyInfo property in web.GetTypeInfo(typeof(TPersisted)).Properties.Where(static property => property.Get is not null))
+            foreach (JsonPropertyInfo property in web.GetTypeInfo(typeof(TPersisted)).Properties
+                .Where(static property => property.Set is not null || property.AssociatedParameter is not null))
             {
+                string field = $"{typeof(TPersisted).Name}.{property.Name}";
+                baselineShape.TryGetPropertyValue(property.Name, out JsonNode? baselineValue).ShouldBeTrue($"Baseline fixture must populate {field}");
+                baselineValue.ShouldNotBeNull($"Baseline fixture must populate non-null value for {field}");
+                if (baselineValue is JsonArray baselineArray)
+                {
+                    baselineArray.Count.ShouldBeGreaterThan(0, $"Baseline fixture must populate non-empty array for {field}");
+                }
+                else if (baselineValue is JsonObject baselineObject)
+                {
+                    baselineObject.Count.ShouldBeGreaterThan(0, $"Baseline fixture must populate non-empty object for {field}");
+                }
+
                 JsonObject mutatedRecord = record.DeepClone().AsObject();
                 JsonObject mutatedShape = select(mutatedRecord);
                 // This token is invalid for each current persisted property, including array-valued properties.
-                // Serializer metadata includes optional properties even when the fixture omits their default value.
                 mutatedShape[property.Name] = new JsonArray(JsonValue.Create(true));
-                string field = $"{typeof(TPersisted).Name}.{property.Name}";
                 _ = Should.Throw<JsonException>(() => mutatedShape.Deserialize<TPersisted>(web), $"Invalid value for persisted field {field}");
                 _ = Should.Throw<JsonException>(() => mutatedRecord.Deserialize<TOptimized>(web), $"Streaming reader must validate {field}");
             }

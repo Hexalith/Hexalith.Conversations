@@ -37,7 +37,7 @@ public sealed class ConversationReadHydrationService
         IReadOnlyList<PartyId> partyIds = CollectDetailPartyIds(details);
         IReadOnlyList<ProjectId> projectIds = details.ProjectId is null ? [] : [details.ProjectId];
         IReadOnlyList<FolderId> folderIds = details.FolderId is null ? [] : [details.FolderId];
-        List<FileId> fileIds = CollectDetailFileIds(details);
+        IReadOnlyList<FileId> fileIds = CollectDetailFileIds(details);
 
         IReadOnlyDictionary<PartyId, ReferenceHydrationResult<PartyId>> partyResults =
             await HydrateOrUnavailableAsync(partyIds, ids => _directory.HydratePartiesAsync(context, ids, cancellationToken)).ConfigureAwait(false);
@@ -212,13 +212,14 @@ public sealed class ConversationReadHydrationService
         return partyIds;
     }
 
-    private static List<FileId> CollectDetailFileIds(ConversationDetailsV1 details)
+    private static IReadOnlyList<FileId> CollectDetailFileIds(ConversationDetailsV1 details)
     {
-        List<FileId> fileIds = [];
         if (details.FileReferences.Count == 0)
         {
-            return fileIds;
+            return [];
         }
+
+        List<FileId> fileIds = [];
 
         HashSet<FileId> seen = [];
         for (int index = 0; index < details.FileReferences.Count; index++)

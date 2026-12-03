@@ -112,7 +112,7 @@ public sealed class ConformanceDeletionWireContractTests
     {
         var receipt = new ConversationDeletionAcknowledgement(Signal.ConversationDeletionSignalId, Signal.SourceRevision, 19, Target,
             DeletionConformanceContract.Evidence(Signal, Target, 19));
-        JsonElement payload = JsonSerializer.SerializeToElement(new DeletionConformanceResult(ConversationAgentsOutcome.Available, receipt), Web);
+        JsonElement payload = JsonSerializer.SerializeToElement(new DeletionConformanceResult(ConversationAgentsOutcome.Available, receipt, "receiver-storage"), Web);
 
         Names(payload).ShouldBe(Srv.ConformanceDeletionWire.ReceiptFields);
         Names(payload.GetProperty("acknowledgement")).ShouldBe(Srv.ConformanceDeletionWire.AcknowledgementFields, ignoreOrder: true);
@@ -134,7 +134,7 @@ public sealed class ConformanceDeletionWireContractTests
             Enabled = true, TenantId = Tenant, WorkerPrincipalId = Worker, ServicePartyId = "conversations-dedicated-worker",
             NamespaceInstallationId = "installation-a", StorageIdentity = "conversations-storage", GatewayBaseAddress = "https://gateway.test/",
             PlatformWorkloadId = "eventstore", ReceiverPrincipalId = Receiver, LookupPrincipalId = Lookup,
-            IdentityReaderPrincipalId = "conversations-runtime-reader", AcceptedTargetVersions = [Target],
+            ReceiverStorageIdentity = "receiver-storage", IdentityReaderPrincipalId = "conversations-runtime-reader", AcceptedTargetVersions = [Target],
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {

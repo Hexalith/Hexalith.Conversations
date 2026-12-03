@@ -255,6 +255,14 @@ public sealed class ConversationAgentSixSeamTests
         pending.Signal.ShouldBe(signal);
         pending.AcknowledgedSourceRevision.ShouldBe(0);
         pending.TargetVersion.ShouldBe("target-2");
+        // The source protocol has no local cancellation transition, even for an otherwise valid worker delivery.
+        var cancellation = new RecordConversationDeletionDelivery(new(f.CommandMetadata(F.Human, "unsupported-transition"),
+            F.Conversation, signal, (ConversationDeletionDeliveryAction)3, pending.LastAttemptId!, pending.TargetVersion!,
+            pending.DeliveryRevision), "unsupported-transition-event");
+        var refused = ConversationAggregate.Handle(cancellation, await f.ReplayAsync());
+        refused.IsRejection.ShouldBeTrue();
+        refused.Events.ShouldHaveSingleItem().ShouldBeOfType<ConversationRejectedDomainEvent>().ReasonCode.ShouldBe("agents-Invalid");
+        (await f.ReplayAsync()).DeletionSource.ShouldBe(pending);
         var receipt = new ConversationDeletionAcknowledgement(signal.ConversationDeletionSignalId, signal.SourceRevision, 19, "target-2", "authenticated-local-receipt");
         var ack = new RecordConversationDeletionDelivery(new(f.CommandMetadata(F.Human, "ack"), F.Conversation, signal,
             ConversationDeletionDeliveryAction.Acknowledge, "attempt-2", "target-2", pending.DeliveryRevision, receipt), "ack-event");

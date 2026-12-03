@@ -42,14 +42,25 @@ internal static class ConversationIndexGenerationToken
     internal static bool IsOrdered(IReadOnlyList<ConversationSummaryProjectionV1> summaries)
     {
         ArgumentNullException.ThrowIfNull(summaries);
+        if (summaries.Count == 0)
+        {
+            return true;
+        }
+
+        if (summaries[0] is not { } previous)
+        {
+            return false;
+        }
+
         for (int index = 1; index < summaries.Count; index++)
         {
-            if (summaries[index - 1] is not { } previous
-                || summaries[index] is not { } current
+            if (summaries[index] is not { } current
                 || StringComparer.Ordinal.Compare(previous.ConversationId.Value, current.ConversationId.Value) > 0)
             {
                 return false;
             }
+
+            previous = current;
         }
 
         return true;

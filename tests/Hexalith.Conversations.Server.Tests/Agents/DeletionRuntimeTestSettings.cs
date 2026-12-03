@@ -33,6 +33,7 @@ internal static class DeletionRuntimeTestSettings
     public const string Platform = "eventstore";
     public const string Installation = "installation-a";
     public const string Storage = "conversations-storage";
+    public const string ReceiverStorage = "receiver-storage";
     public const string ServiceParty = "conversations-dedicated-worker";
     public const string Gateway = "https://gateway.test/";
     public const string Sidecar = "http://127.0.0.1:3500";
@@ -79,6 +80,7 @@ internal static class DeletionRuntimeTestSettings
         GatewayBaseAddress = Gateway,
         PlatformWorkloadId = Platform,
         ReceiverPrincipalId = Receiver,
+        ReceiverStorageIdentity = ReceiverStorage,
         LookupPrincipalId = Lookup,
         IdentityReaderPrincipalId = Reader,
         AcceptedTargetVersions = [Target, RolloverTarget],
@@ -117,6 +119,7 @@ internal static class DeletionRuntimeTestSettings
         settings[s + ":GatewayBaseAddress"] = Gateway;
         settings[s + ":PlatformWorkloadId"] = Platform;
         settings[s + ":ReceiverPrincipalId"] = Receiver;
+        settings[s + ":ReceiverStorageIdentity"] = ReceiverStorage;
         settings[s + ":LookupPrincipalId"] = Lookup;
         settings[s + ":IdentityReaderPrincipalId"] = Reader;
         settings[s + ":AcceptedTargetVersions:0"] = Target;

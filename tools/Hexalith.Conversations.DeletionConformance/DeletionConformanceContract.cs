@@ -33,6 +33,10 @@ public static class DeletionConformanceContract
     public static bool ValidTarget(string? target) => target is { Length: 40 }
         && target.All(static character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 
+    /// <summary>Checks that the configured receiver target names this binary's build revision.</summary>
+    public static bool MatchesBuildTarget(string? informationalVersion, string? target)
+        => ValidTarget(target) && informationalVersion?.EndsWith("+" + target, StringComparison.Ordinal) == true;
+
     /// <summary>Builds a content-free receipt reference; only authenticated persisted lookup proves acceptance.</summary>
     public static string Evidence(ConversationDeletionSignal signal, string target, long revision)
         => "oq-conformance-v1:" + Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new[]

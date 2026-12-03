@@ -45,7 +45,7 @@ internal static class ConformanceDeletionWire
     ];
 
     /// <summary>The receipt payload fields.</summary>
-    public static readonly IReadOnlyList<string> ReceiptFields = ["outcome", "acknowledgement"];
+    public static readonly IReadOnlyList<string> ReceiptFields = ["outcome", "acknowledgement", "storageIdentity"];
 
     /// <summary>The exact acknowledgement fields.</summary>
     public static readonly IReadOnlyList<string> AcknowledgementFields =

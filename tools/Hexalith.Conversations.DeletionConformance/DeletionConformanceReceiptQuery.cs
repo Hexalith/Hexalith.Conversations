@@ -35,14 +35,15 @@ public sealed class DeletionConformanceReceiptQuery(IOptions<DeletionConformance
             var state = await streams.ReadReceiptAsync(query.AggregateIdentity, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (state is null) return Result(ConversationAgentsOutcome.Unavailable);
-            if (state.Acceptance is not { } accepted) return Result(ConversationAgentsOutcome.Absent);
+            if (state.Acceptance is not { } accepted) return Result(ConversationAgentsOutcome.Absent, current.StorageIdentity);
             return accepted.Signal == request.Signal && accepted.Acknowledgement.TargetVersion == request.TargetVersion
-                ? QueryResult.FromPayload(JsonSerializer.SerializeToElement(new DeletionConformanceResult(ConversationAgentsOutcome.Available, accepted.Acknowledgement), Json))
-                : Result(ConversationAgentsOutcome.Conflict);
+                ? Result(ConversationAgentsOutcome.Available, current.StorageIdentity, accepted.Acknowledgement)
+                : Result(ConversationAgentsOutcome.Conflict, current.StorageIdentity);
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested) { return Result(ConversationAgentsOutcome.Unavailable); }
     }
 
-    private static QueryResult Result(ConversationAgentsOutcome outcome)
-        => QueryResult.FromPayload(JsonSerializer.SerializeToElement(new DeletionConformanceResult(outcome), Json));
+    private static QueryResult Result(ConversationAgentsOutcome outcome, string? storageIdentity = null,
+        ConversationDeletionAcknowledgement? acknowledgement = null)
+        => QueryResult.FromPayload(JsonSerializer.SerializeToElement(new DeletionConformanceResult(outcome, acknowledgement, storageIdentity), Json));
 }

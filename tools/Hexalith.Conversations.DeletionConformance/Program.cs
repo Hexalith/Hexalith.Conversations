@@ -1,3 +1,5 @@
+using System.Reflection;
+
 using Hexalith.Conversations.DeletionConformance;
 using Hexalith.EventStore.Client.Gateway;
 using Hexalith.EventStore.Client.Registration;
@@ -9,7 +11,13 @@ if (builder.Environment.IsDevelopment())
 {
     throw new InvalidOperationException("Deletion conformance qualification requires a non-Development environment.");
 }
-builder.AddEventStoreDomainService(typeof(DeletionConformanceAggregate).Assembly);
+Assembly receiverAssembly = typeof(DeletionConformanceAggregate).Assembly;
+string? informationalVersion = receiverAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+if (!DeletionConformanceContract.MatchesBuildTarget(informationalVersion, builder.Configuration["DeletionConformance:TargetVersion"]))
+{
+    throw new InvalidOperationException("DeletionConformance:TargetVersion must match the immutable receiver build commit.");
+}
+builder.AddEventStoreDomainService(receiverAssembly);
 builder.Services.AddOptions<DeletionConformanceOptions>()
     .BindConfiguration(DeletionConformanceOptions.SectionName)
     .Validate(static options => options.IsConfigured(), "Separately enrolled qualification receiver bindings are required.")
@@ -25,6 +33,7 @@ builder.Services.AddScoped<DeletionConformanceStreams>();
 builder.Services.AddScoped<IDomainServiceAdmissionStage, DeletionConformanceAdmission>();
 builder.Services.AddEventStoreGatewayClient()
     .ConfigureHttpClient((services, client) => client.BaseAddress = new Uri(services.GetRequiredService<Microsoft.Extensions.Options.IOptions<DeletionConformanceOptions>>().Value.GatewayBaseAddress))
+    .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
     .AddEventStoreGatewayAuthorityTransport(builder.Configuration);
 builder.Services.AddScoped<IAuthoritativeEventStreamReader>(services => new AuthoritativeEventStreamReader(
     services.GetRequiredService<IEventStoreGatewayClient>(), TimeProvider.System, readTimeout: null, requireNativeProof: true));

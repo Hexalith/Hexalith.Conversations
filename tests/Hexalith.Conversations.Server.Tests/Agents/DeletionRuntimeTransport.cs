@@ -202,7 +202,7 @@ internal sealed class DeletionRuntimeTransport
                 agentsRuntimeEnabled = false,
                 tenantId = envelope.TenantId,
                 targetVersion = CurrentTarget,
-                storageIdentity = "receiver-storage",
+                storageIdentity = DeletionRuntimeTestSettings.ReceiverStorage,
                 receiverPrincipalId = DeletionRuntimeTestSettings.Receiver,
                 lookupPrincipalId = envelope.UserId,
             })));
@@ -213,17 +213,17 @@ internal sealed class DeletionRuntimeTransport
         object payload;
         if (accepted is null || accepted.TargetVersion != lookup.TargetVersion)
         {
-            payload = new { outcome = 1, acknowledgement = (ConversationDeletionAcknowledgement?)null };
+            payload = new { storageIdentity = DeletionRuntimeTestSettings.ReceiverStorage, outcome = 1, acknowledgement = (ConversationDeletionAcknowledgement?)null };
         }
         else if (MalformedReceipt)
         {
             JsonObject malformed = JsonSerializer.SerializeToNode(accepted, Web)!.AsObject();
             malformed["note"] = "undeclared";
-            payload = new { outcome = 0, acknowledgement = malformed };
+            payload = new { storageIdentity = DeletionRuntimeTestSettings.ReceiverStorage, outcome = 0, acknowledgement = malformed };
         }
         else
         {
-            payload = new { outcome = 0, acknowledgement = MismatchedReceipt ? accepted with { ProtectedDeletionRevision = 0 } : accepted };
+            payload = new { storageIdentity = DeletionRuntimeTestSettings.ReceiverStorage, outcome = 0, acknowledgement = MismatchedReceipt ? accepted with { ProtectedDeletionRevision = 0 } : accepted };
         }
 
         return Json(HttpStatusCode.OK, QueryResult.FromPayload(JsonSerializer.SerializeToElement(payload, Web)));

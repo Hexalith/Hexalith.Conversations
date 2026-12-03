@@ -57,6 +57,9 @@ public sealed class ConversationDeletionRuntimeOptions
     /// <summary>Gets or sets the receiver principal, which is also its Dapr application id and lookup assertion audience.</summary>
     public string ReceiverPrincipalId { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the installed receiver storage identity shared by the initial and rollover receiver.</summary>
+    public string ReceiverStorageIdentity { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the separately enrolled independent lookup workload, sent as the query user.</summary>
     public string LookupPrincipalId { get; set; } = string.Empty;
 
@@ -121,6 +124,11 @@ public sealed class ConversationDeletionRuntimeOptions
         if (!Bounded(StorageIdentity))
         {
             failures.Add(nameof(StorageIdentity));
+        }
+
+        if (!Bounded(ReceiverStorageIdentity))
+        {
+            failures.Add(nameof(ReceiverStorageIdentity));
         }
 
         (string Name, string Value)[] principals =

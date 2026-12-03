@@ -213,7 +213,9 @@ public sealed class ConversationProjectionReadModelWriter
         // AD-7: every live write carries the lifecycle header forward in the same compare-and-swap. An absent or
         // version 1 index becomes version 2 Rebuilding; only TenantCreated ever creates Ready.
         ConversationProjectionIndexHeader header = AdvanceHeader(persisted);
-        Dictionary<string, ConversationSummaryProjectionV1> byConversation = new(persisted.Summaries.Count, StringComparer.Ordinal);
+        Dictionary<string, ConversationSummaryProjectionV1> byConversation = new(
+            persisted.Summaries.Count + incoming.Summaries.Count,
+            StringComparer.Ordinal);
         foreach (ConversationSummaryProjectionV1 summary in persisted.Summaries)
         {
             byConversation[summary.ConversationId.Value] = summary;

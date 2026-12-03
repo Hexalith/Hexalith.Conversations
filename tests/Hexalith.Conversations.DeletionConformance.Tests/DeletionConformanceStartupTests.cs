@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using Hexalith.Conversations.DeletionConformance;
 
 namespace Hexalith.Conversations.DeletionConformance.Tests;
@@ -10,7 +11,8 @@ public sealed class DeletionConformanceStartupTests
     [Theory]
     [InlineData("Development", "Deletion conformance qualification requires a non-Development environment.")]
     [InlineData("Production", "Domain-service internal credentials are not configured:")]
-    public async Task PartiallyConfiguredHostNeverListens(string environment, string expectedRefusal)
+    [InlineData("Production", "DeletionConformance:TargetVersion must match the immutable receiver build commit.", true)]
+    public async Task PartiallyConfiguredHostNeverListens(string environment, string expectedRefusal, bool wrongBuild = false)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -34,7 +36,13 @@ public sealed class DeletionConformanceStartupTests
         start.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";
         start.Environment["DeletionConformance__Enabled"] = "true";
         start.Environment["DeletionConformance__TenantId"] = "tenant-one";
-        start.Environment["DeletionConformance__TargetVersion"] = new string('a', 40);
+        string version = typeof(DeletionConformanceAggregate).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        string build = version[(version.LastIndexOf('+') + 1)..];
+        build.Length.ShouldBe(40);
+        start.Environment["DeletionConformance__TargetVersion"] = wrongBuild
+            ? (build[0] == 'a' ? "b" : "a") + build[1..]
+            : build;
         start.Environment["DeletionConformance__ReceiverPrincipalId"] = "receiver";
         start.Environment["DeletionConformance__LookupPrincipalId"] = "receipt-verifier";
         start.Environment["DeletionConformance__WorkerPrincipalId"] = "source-worker";

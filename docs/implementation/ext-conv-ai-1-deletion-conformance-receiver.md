@@ -26,7 +26,7 @@ proof of enrollment:
 | --- | --- |
 | `DeletionConformance:Enabled` | Explicit `true` for this bounded owner qualification only. |
 | `TenantId` | One canonical enrolled tenant, distinct from the foreign-tenant fixture. |
-| `TargetVersion` | The full lowercase 40-character immutable installed receiver commit. |
+| `TargetVersion` | The full lowercase 40-character immutable installed receiver commit, which must match the assembly build stamp. |
 | `ReceiverPrincipalId` | The separately enrolled receiver application/workload and authority client ID. Must equal `EventStore:DomainService:AppId` and `EventStore:Authentication:ClientId`. |
 | `LookupPrincipalId` | A separately enrolled independent lookup workload. |
 | `WorkerPrincipalId` | Exact current Conversations delivery actor copied by the authenticated gateway into command `UserId`. |
@@ -104,7 +104,7 @@ installed configuration, never from caller-selected expected scope.
 
 Receipt returns SDK `QueryResult` with a `DeletionConformanceResult` payload:
 `outcome` uses the existing `ConversationAgentsOutcome` values, and
-`acknowledgement` is populated only for `Available`. The acknowledgement is the
+`acknowledgement` is populated only for `Available`. Available, Absent and Conflict include the exact installed `storageIdentity` on the same authenticated response. The source refuses results from a different or unbound store, even after a successful identity call. The acknowledgement is the
 original `ConversationDeletionAcknowledgement`, including its immutable source
 revision, positive persisted receipt event position, target and content-free
 `oq-conformance-v1:` evidence reference. The evidence reference is not a
@@ -132,7 +132,7 @@ enroll a build. The five-project Local verifier includes this receiver suite
 and checks the producer mapping before building.
 
 ```bash
-dotnet build tests/Hexalith.Conversations.DeletionConformance.Tests/Hexalith.Conversations.DeletionConformance.Tests.csproj -c Debug -p:NuGetAudit=false
+dotnet build tests/Hexalith.Conversations.DeletionConformance.Tests/Hexalith.Conversations.DeletionConformance.Tests.csproj -c Debug
 dotnet tests/Hexalith.Conversations.DeletionConformance.Tests/bin/Debug/net11.0/Hexalith.Conversations.DeletionConformance.Tests.dll -result-xml /tmp/deletion-conformance-tests.xml
 ```
 
@@ -140,7 +140,7 @@ After independently accepted installation inputs exist, prepare a separately
 deployed local Debug process artifact with the SDK publish path:
 
 ```bash
-dotnet publish tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj -c Debug -p:NuGetAudit=false -o /tmp/conversations-deletion-conformance
+dotnet publish tools/Hexalith.Conversations.DeletionConformance/Hexalith.Conversations.DeletionConformance.csproj -c Debug -o /tmp/conversations-deletion-conformance
 ```
 
 The platform owner installs that artifact under its own application identity and

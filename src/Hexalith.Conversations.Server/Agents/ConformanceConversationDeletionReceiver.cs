@@ -336,7 +336,7 @@ public sealed partial class ConformanceConversationDeletionReceiver : IConversat
                 || !level.TryGetInt32(out int evidenceLevel) || evidenceLevel != ConformanceDeletionWire.EvidenceLevel
                 || !fields.TryGetValue("agentsRuntimeEnabled", out JsonElement agents) || agents.ValueKind != JsonValueKind.False
                 || Text(fields, "tenantId") != _options.TenantId
-                || string.IsNullOrWhiteSpace(Text(fields, "storageIdentity"))
+                || Text(fields, "storageIdentity") != _options.ReceiverStorageIdentity
                 || Text(fields, "receiverPrincipalId") != _options.ReceiverPrincipalId
                 || Text(fields, "lookupPrincipalId") != _options.LookupPrincipalId)
             {
@@ -377,6 +377,14 @@ public sealed partial class ConformanceConversationDeletionReceiver : IConversat
             if (!TryReadOutcome(outcomeElement, out ConversationAgentsOutcome outcome))
             {
                 LogUnavailable(_logger, LookupOperation, "outcome-unknown");
+                return Unavailable;
+            }
+
+            // Validate the storage on the same response, not an earlier identity call to a potentially different replica.
+            // In particular, an absence from a different store cannot authorize a rollover or resubmission.
+            if (Text(fields, "storageIdentity") != _options.ReceiverStorageIdentity)
+            {
+                LogUnavailable(_logger, LookupOperation, "storage-mismatch");
                 return Unavailable;
             }
 

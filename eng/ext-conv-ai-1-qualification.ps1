@@ -22,6 +22,19 @@ function Read-OqPayload($Body, [switch]$RequireSdk) {
         return $Body
     }
     if ($Body.success -isnot [bool] -or -not $Body.success) { throw 'OQ_QUERY_UNAVAILABLE' }
+    $metadata = $Body['metadata']
+    if ($null -ne $metadata) {
+        if ($RequireSdk -or $metadata -isnot [System.Collections.IDictionary]) { throw 'OQ_QUERY_INVALID' }
+        $paging = $metadata['paging']
+        foreach ($flag in @('isStale', 'isDegraded')) {
+            if ($metadata.Contains($flag) -and ($metadata[$flag] -isnot [bool] -or $metadata[$flag])) {
+                throw 'OQ_QUERY_UNAVAILABLE'
+            }
+        }
+        if ($null -ne $paging -and ($paging -isnot [System.Collections.IDictionary] -or
+            ($paging.Contains('hasMore') -and ($paging['hasMore'] -isnot [bool] -or $paging['hasMore'])) -or
+            $null -ne $paging['nextCursor'])) { throw 'OQ_QUERY_UNAVAILABLE' }
+    }
     if ($Body.Contains('payload') -and $null -ne $Body.payload) {
         if ($RequireSdk -or $Body.payload -isnot [System.Collections.IDictionary] -or
             ($Body.Contains('payloadBytes') -and -not [string]::IsNullOrEmpty($Body.payloadBytes))) { throw 'OQ_QUERY_INVALID' }
@@ -35,6 +48,41 @@ function Read-OqPayload($Body, [switch]$RequireSdk) {
     catch { throw 'OQ_QUERY_INVALID' }
     if ($decoded -isnot [System.Collections.IDictionary]) { throw 'OQ_QUERY_INVALID' }
     return $decoded
+}
+
+# Authenticate the origin and use the exact SDK invocation path for the independently enrolled receiver.
+function Test-OqReceiverBase([Uri]$Receiver, [Uri]$Gateway, [string]$ReceiverPrincipalId) {
+    return $Receiver.GetLeftPart([UriPartial]::Authority) -ine $Gateway.GetLeftPart([UriPartial]::Authority) -and
+        $Receiver.AbsolutePath -ceq ('/v1.0/invoke/' + [Uri]::EscapeDataString($ReceiverPrincipalId) + '/method/')
+}
+
+function Test-OqSameSource($Left, $Right) {
+    return $null -ne $Left -and $null -ne $Right -and
+        $Left.tenantId -ceq $Right.tenantId -and $Left.conversationId -ceq $Right.conversationId
+}
+
+function Test-OqExactReceipt($Receipt, $Signal, [string]$Target) {
+    return $null -ne $Receipt -and $null -ne $Signal -and
+        $Signal.sourceRevision -gt 0 -and $Receipt.signalId -ceq $Signal.conversationDeletionSignalId -and
+        $Receipt.sourceRevision -eq $Signal.sourceRevision -and $Receipt.protectedDeletionRevision -gt 0 -and
+        $Receipt.targetVersion -ceq $Target -and $Receipt.evidence -cmatch '^oq-conformance-v1:[0-9A-Fa-f]{64}$'
+}
+
+function Test-OqRetainedPoisonPrefix($Before, $After, $Signal, [string]$NamespaceInstallationId) {
+    if ($null -eq $Before -or $null -eq $After -or $null -eq $Signal) { return $false }
+    foreach ($observation in @($Before, $After)) {
+        if ($observation['tenantId'] -cne $Signal.tenantId -or $observation['namespaceInstallationId'] -cne $NamespaceInstallationId -or
+            $observation['signalId'] -cne $Signal.conversationDeletionSignalId -or $observation['sourceRevision'] -ne $Signal.sourceRevision) {
+            return $false
+        }
+        foreach ($field in @('acknowledgedPrefix', 'publicationOffset', 'lastOffset')) {
+            if ($observation[$field] -isnot [long] -and $observation[$field] -isnot [int]) { return $false }
+        }
+        if ($observation.acknowledgedPrefix -lt 0 -or $observation.publicationOffset -le 0 -or
+            $observation.acknowledgedPrefix -ne $observation.publicationOffset - 1 -or
+            $observation.lastOffset -le $observation.publicationOffset) { return $false }
+    }
+    return $Before.acknowledgedPrefix -eq $After.acknowledgedPrefix -and $Before.publicationOffset -eq $After.publicationOffset
 }
 
 function Assert-OqNoLinks([string]$Path) {
@@ -117,7 +165,8 @@ function Get-OqQualification([string]$Register, [string]$ManifestPath, $Manifest
     if ($journalDirectory -isnot [string] -or -not [IO.Path]::IsPathRooted($journalDirectory) -or
         [IO.Path]::GetFullPath($journalDirectory) -cne $journalDirectory) { throw 'OQ_JOURNAL_ROOT_NOT_PINNED' }
     foreach ($name in @('tenantId', 'servicePartyId', 'workerPrincipalId', 'namespaceInstallationId',
-        'receiverPrincipalId', 'lookupPrincipalId', 'receiverStorageIdentity')) {
+        'receiverPrincipalId', 'lookupPrincipalId', 'storageIdentity', 'receiverStorageIdentity',
+        'receiverTargetVersion', 'rolloverReceiverTargetVersion')) {
         if ($configuration[$name] -isnot [string] -or [string]::IsNullOrWhiteSpace($configuration[$name]) -or
             $configuration[$name] -cne $Manifest[$name]) { throw "OQ_CONFIGURATION_MISMATCH:$name" }
     }

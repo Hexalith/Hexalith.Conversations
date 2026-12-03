@@ -124,7 +124,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
     {
         var signal = S.Signal();
         var receipt = Receipt(signal, S.Target);
-        _sidecar = _ => Result(new { outcome = 0, acknowledgement = receipt });
+        _sidecar = _ => Result(new { storageIdentity = S.ReceiverStorage, outcome = 0, acknowledgement = receipt });
 
         ConversationDeletionReceiverResult result = await Create().LookupAsync(signal, "attempt-1", S.Target, TestContext.Current.CancellationToken);
 
@@ -155,13 +155,29 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
         }, ignoreOrder: true);
     }
 
+    /// <summary>A different receipt store cannot establish acceptance, absence, or conflict for the installed store.</summary>
+    [Theory]
+    [InlineData(0, "restored-receiver-store")]
+    [InlineData(1, "restored-receiver-store")]
+    [InlineData(6, "restored-receiver-store")]
+    [InlineData(1, null)]
+    public async Task ForeignOrUnboundReceiptStoreCannotDecideDelivery(int outcome, string? storageIdentity)
+    {
+        var signal = S.Signal();
+        _sidecar = _ => Result(new { outcome, storageIdentity, acknowledgement = outcome == 0 ? Receipt(signal, S.Target) : null });
+
+        (await Create().LookupAsync(signal, "attempt-1", S.Target, TestContext.Current.CancellationToken))
+            .ShouldBe(new ConversationDeletionReceiverResult(ConversationAgentsOutcome.Unavailable));
+        _logger.Entries.ShouldContain(entry => entry.Message.EndsWith("storage-mismatch", StringComparison.Ordinal));
+    }
+
     /// <summary>The receiver outcome may be an enum name as well as a number.</summary>
     [Fact]
     public async Task OutcomeNameIsAccepted()
     {
         var signal = S.Signal();
         var receipt = Receipt(signal, S.Target);
-        _sidecar = _ => Result(new { outcome = "Available", acknowledgement = receipt });
+        _sidecar = _ => Result(new { storageIdentity = S.ReceiverStorage, outcome = "Available", acknowledgement = receipt });
         (await Create().LookupAsync(signal, "attempt-1", S.Target, TestContext.Current.CancellationToken))
             .ShouldBe(new ConversationDeletionReceiverResult(ConversationAgentsOutcome.Available, receipt));
     }
@@ -175,7 +191,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
     [InlineData(7, ConversationAgentsOutcome.Unavailable)]
     public async Task NegativeOutcomesAreClassified(int outcome, ConversationAgentsOutcome expected)
     {
-        _sidecar = _ => Result(new { outcome, acknowledgement = (ConversationDeletionAcknowledgement?)null });
+        _sidecar = _ => Result(new { storageIdentity = S.ReceiverStorage, outcome, acknowledgement = (ConversationDeletionAcknowledgement?)null });
         (await Create().LookupAsync(S.Signal(), "attempt-1", S.Target, TestContext.Current.CancellationToken))
             .ShouldBe(new ConversationDeletionReceiverResult(expected));
     }
@@ -207,30 +223,31 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
         var signal = S.Signal();
         var receipt = Receipt(signal, S.Target);
         string receiptJson = JsonSerializer.Serialize(receipt, Web);
+        string boundPayload = "{\"storageIdentity\":\"" + S.ReceiverStorage + "\",";
         _sidecar = _ => fault switch
         {
             "failed" => Raw(JsonSerializer.Serialize(QueryResult.Failure("Denied"), Web)),
             "not-json" => Raw("{"),
             "empty-payload" => Raw("{\"success\":true,\"payloadBytes\":null}"),
-            "unknown-number" => Result(new { outcome = 99 }),
-            "unknown-name" => Result(new { outcome = "Delivered" }),
-            "numeric-name" => Result(new { outcome = "0", acknowledgement = receipt }),
-            "duplicate-outcome" => Payload("{\"outcome\":1,\"outcome\":0,\"acknowledgement\":" + receiptJson + "}"),
-            "case-variant-outcome" => Payload("{\"outcome\":0,\"Outcome\":1,\"acknowledgement\":" + receiptJson + "}"),
-            "extra-field" => Payload("{\"outcome\":0,\"acknowledgement\":" + receiptJson + ",\"note\":\"x\"}"),
-            "available-without-receipt" => Result(new { outcome = 0 }),
-            "absent-with-receipt" => Result(new { outcome = 1, acknowledgement = receipt }),
-            "conflict-with-receipt" => Result(new { outcome = 6, acknowledgement = receipt }),
-            "receipt-extra-field" => Payload("{\"outcome\":0,\"acknowledgement\":" + receiptJson[..^1] + ",\"note\":\"x\"}}"),
-            "receipt-missing-field" => Payload("{\"outcome\":0,\"acknowledgement\":{\"signalId\":\"" + signal.ConversationDeletionSignalId
+            "unknown-number" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 99 }),
+            "unknown-name" => Result(new { storageIdentity = S.ReceiverStorage, outcome = "Delivered" }),
+            "numeric-name" => Result(new { storageIdentity = S.ReceiverStorage, outcome = "0", acknowledgement = receipt }),
+            "duplicate-outcome" => Payload(boundPayload + "\"outcome\":1,\"outcome\":0,\"acknowledgement\":" + receiptJson + "}"),
+            "case-variant-outcome" => Payload(boundPayload + "\"outcome\":0,\"Outcome\":1,\"acknowledgement\":" + receiptJson + "}"),
+            "extra-field" => Payload(boundPayload + "\"outcome\":0,\"acknowledgement\":" + receiptJson + ",\"note\":\"x\"}"),
+            "available-without-receipt" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 0 }),
+            "absent-with-receipt" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 1, acknowledgement = receipt }),
+            "conflict-with-receipt" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 6, acknowledgement = receipt }),
+            "receipt-extra-field" => Payload(boundPayload + "\"outcome\":0,\"acknowledgement\":" + receiptJson[..^1] + ",\"note\":\"x\"}}"),
+            "receipt-missing-field" => Payload(boundPayload + "\"outcome\":0,\"acknowledgement\":{\"signalId\":\"" + signal.ConversationDeletionSignalId
                 + "\",\"sourceRevision\":3,\"targetVersion\":\"" + S.Target + "\",\"evidence\":\"" + receipt.Evidence + "\"}}"),
-            "receipt-text-revision" => Payload("{\"outcome\":0,\"acknowledgement\":" + receiptJson.Replace("\"protectedDeletionRevision\":19",
+            "receipt-text-revision" => Payload(boundPayload + "\"outcome\":0,\"acknowledgement\":" + receiptJson.Replace("\"protectedDeletionRevision\":19",
                 "\"protectedDeletionRevision\":\"19\"", StringComparison.Ordinal) + "}"),
-            "duplicate-receipt-field" => Payload("{\"outcome\":0,\"acknowledgement\":" + receiptJson[..^1] + ",\"SignalId\":\"x\"}}"),
+            "duplicate-receipt-field" => Payload(boundPayload + "\"outcome\":0,\"acknowledgement\":" + receiptJson[..^1] + ",\"SignalId\":\"x\"}}"),
             "http-500" => new HttpResponseMessage(HttpStatusCode.InternalServerError),
             "http-302" => new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri("https://elsewhere.test/query") } },
-            "http-202" => Result(new { outcome = 0, acknowledgement = receipt }, HttpStatusCode.Accepted),
-            "oversized" => Result(new { outcome = 0, acknowledgement = receipt with { Evidence = new string('a', 70_000) } }),
+            "http-202" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 0, acknowledgement = receipt }, HttpStatusCode.Accepted),
+            "oversized" => Result(new { storageIdentity = S.ReceiverStorage, outcome = 0, acknowledgement = receipt with { Evidence = new string('a', 70_000) } }),
             _ => throw new ArgumentOutOfRangeException(nameof(fault)),
         };
 
@@ -252,6 +269,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
         _sidecar = _ => Result(new
         {
             outcome = 0,
+            storageIdentity = S.ReceiverStorage,
             acknowledgement = mismatch switch
             {
                 "other-signal" => receipt with { SignalId = "signal-beta" },
@@ -311,7 +329,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
     public async Task LookupCredentialsComeOnlyFromTheSeparateIssuerAndSidecar(string missing, string reason)
     {
         var signal = S.Signal();
-        _sidecar = _ => Result(new { outcome = 0, acknowledgement = Receipt(signal, S.Target) });
+        _sidecar = _ => Result(new { storageIdentity = S.ReceiverStorage, outcome = 0, acknowledgement = Receipt(signal, S.Target) });
         var settings = new Dictionary<string, string?> { ["DAPR_HTTP_ENDPOINT"] = S.Sidecar, ["DAPR_API_TOKEN"] = S.SidecarToken };
         FakeLookupIssuer issuer = missing == "other-workload" ? new FakeLookupIssuer(S.Worker) : _issuer;
         switch (missing)
@@ -373,6 +391,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
     [InlineData("unaccepted-target")]
     [InlineData("short-target")]
     [InlineData("storageIdentity")]
+    [InlineData("foreign-storage")]
     [InlineData("extra-field")]
     [InlineData("failed")]
     public async Task UnexpectedReceiverIdentityDisablesDelivery(string deviation)
@@ -391,6 +410,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
             "unaccepted-target" => Identity(target: new string('a', 40)),
             "short-target" => Identity(target: S.Target[..12]),
             "storageIdentity" => Identity(storage: " "),
+            "foreign-storage" => Identity(storage: "restored-receiver-store"),
             "extra-field" => Payload("{\"schemaVersion\":1,\"receiverKind\":\"ContractConformance\",\"qualificationScope\":\"OQ-5.4-1\","
                 + "\"evidenceLevel\":4,\"agentsRuntimeEnabled\":false,\"tenantId\":\"tenant-alpha\",\"targetVersion\":\"" + S.Target
                 + "\",\"storageIdentity\":\"s\",\"receiverPrincipalId\":\"" + S.Receiver + "\",\"lookupPrincipalId\":\"" + S.Lookup
@@ -416,7 +436,7 @@ public sealed class ConformanceConversationDeletionReceiverTests : IDisposable
 
     private static HttpResponseMessage Identity(string receiverKind = "ContractConformance", string scope = "OQ-5.4-1", int level = 4,
         object? agents = null, int schema = 1, string tenant = "tenant-alpha", string receiverPrincipal = S.Receiver,
-        string lookupPrincipal = S.Lookup, string target = S.Target, string storage = "receiver-storage")
+        string lookupPrincipal = S.Lookup, string target = S.Target, string storage = S.ReceiverStorage)
         => Result(new
         {
             schemaVersion = schema,
