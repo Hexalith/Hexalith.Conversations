@@ -3,8 +3,8 @@
 Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`). No final SM-C2 performance verdict is issued.
 
 - Schema version: `hexalith.conversations.derived-key-correctness-proof.v1`
-- Candidate `HEAD`: `ad3e721cdf46aac14894a885dfa0cddf6f0fcecb`
-- Payload SHA-256: `b1ecb921ae72d0436524b01773e5bcca768f0923aec1a93d9ebdb4f2be61ae20`
+- Candidate `HEAD`: `be6e87cef84f3c01492cdc426b64fd224a1975cf`
+- Payload SHA-256: `d15947d08729f868dface92ea9cb04cdf870acdbbcebce518cbe717704b45a87`
 - Waived scenarios: `AC-12.3-08` (`waived`, never `PASS`)
 
 ## Correctness Lanes
@@ -26,7 +26,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
       "path": "_bmad-output/planning-artifacts/v9/story-contracts/12.3.json",
       "sha256": "b4d30cd3433e7524196814d47dad233f6a88fad2f90e01e46e2b9a53aec0dcb7"
     },
-    "headCommit": "ad3e721cdf46aac14894a885dfa0cddf6f0fcecb",
+    "headCommit": "be6e87cef84f3c01492cdc426b64fd224a1975cf",
     "rootSubmodules": [
       {
         "path": "references/Hexalith.AI.Tools",
@@ -209,7 +209,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
   "productionPathInventory": [
     {
       "path": "src/Hexalith.Conversations.Server/Hydration/ConversationReadHydrationService.cs",
-      "sha256": "d1c0277e6831a3985d6171e7edee22e5fb5477546c0d7c3ee57c7bb651a7d579",
+      "sha256": "5c2a24d6689daf888ca04758882fa097b455dce48d8ffbafa6225dea69d94fc1",
       "role": "response-hydration"
     },
     {
@@ -224,7 +224,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     },
     {
       "path": "src/Hexalith.Conversations.Server/Projections/ConversationIndexGenerationToken.cs",
-      "sha256": "f44e932300dcd2aaebcf71b4a5834125282c7d3fceef40d1d4454482bbb65665",
+      "sha256": "953846524ecf2c267000b4b85e5fd48f003811fdbc94c2f522fd117346dcd6af",
       "role": "streaming-canonical-generation-token"
     },
     {
@@ -284,7 +284,7 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     },
     {
       "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs",
-      "sha256": "c6e427c253041e37dc502462b8dc7ab49a8f3dce29931ee115dad8dfa277ea4b",
+      "sha256": "8beae462a98ae17cf0650aaa0527c34bdf5ee6e6d886ed5b175cb81765a46f91",
       "role": "v2-tenant-index-writer"
     },
     {
@@ -330,10 +330,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "unit": {
       "lane": "unit",
       "path": "artifacts/v9/12.3/AC-12.3-02.trx",
-      "sha256": "bd3a01ebdf6243e76df0df051c7ca6ce389188676872d60553c1cd08923a41d5",
-      "boundCommit": "ad3e721cdf46aac14894a885dfa0cddf6f0fcecb",
-      "serverAssemblySha256": "8a9edcb3b5c5c09b908aba3cd65aa7f2264977c183a60c274257433d44be884f",
-      "testAssemblySha256": "cc94420410c006b5e71d5072a8fc7369de3e22b9413d362f568c9424f28a0c87",
+      "sha256": "f1c7cf1bf0337d089ad405454ea9ee7c34699ea78c9a531e6669da065ae9cb89",
+      "boundCommit": "be6e87cef84f3c01492cdc426b64fd224a1975cf",
+      "serverAssemblySha256": "49ac9610f1dd439ce2d1b91af5b1b27d10d0b86da312bf3178b2d10aa9e2bb7b",
+      "testAssemblySha256": "3462b313f61c3f4b0d768ba88b084bd7951ef3b9e6512783e9e7cf1920d73604",
       "total": 1,
       "passed": 1,
       "failed": 0,
@@ -344,10 +344,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "integration": {
       "lane": "integration",
       "path": "artifacts/v9/12.3/integration.trx",
-      "sha256": "d9f0c9f3c3ef0b5029355ea19a3e84c96d116c82d92da82cb1f14342769bba0c",
-      "boundCommit": "ad3e721cdf46aac14894a885dfa0cddf6f0fcecb",
-      "serverAssemblySha256": "8a9edcb3b5c5c09b908aba3cd65aa7f2264977c183a60c274257433d44be884f",
-      "testAssemblySha256": "c0cafb5b1c3e29704e72db54c3347816b3d3ac5b1ace3de40d50012d0c6c7b6b",
+      "sha256": "f71349091127f1c20c3b369b889af22335aca643985b0557af7f85a8010fd83c",
+      "boundCommit": "be6e87cef84f3c01492cdc426b64fd224a1975cf",
+      "serverAssemblySha256": "49ac9610f1dd439ce2d1b91af5b1b27d10d0b86da312bf3178b2d10aa9e2bb7b",
+      "testAssemblySha256": "f429e05ffd6e33580b8f00dc7e85c8035b397499628b574895a5de3f7954279e",
       "total": 5,
       "passed": 5,
       "failed": 0,
@@ -358,10 +358,10 @@ Deterministic correctness proof within ADR 0005 (`conversations-derived-keys-v2`
     "dapr": {
       "lane": "dapr",
       "path": "artifacts/v9/12.3/dapr.trx",
-      "sha256": "f41311fc9cba99e7977734954de04d4f399678b9f6a89e8a0be40cfbfc8353e1",
-      "boundCommit": "ad3e721cdf46aac14894a885dfa0cddf6f0fcecb",
-      "serverAssemblySha256": "8a9edcb3b5c5c09b908aba3cd65aa7f2264977c183a60c274257433d44be884f",
-      "testAssemblySha256": "e5d93df8bd3c8961b9299c10ba9209a75a0d9ee729c04a5130317e208ce02dff",
+      "sha256": "c2a12ae45d892f3be169fab287bc134290c1ae22f556cc454a490ac6ac62bd8d",
+      "boundCommit": "be6e87cef84f3c01492cdc426b64fd224a1975cf",
+      "serverAssemblySha256": "49ac9610f1dd439ce2d1b91af5b1b27d10d0b86da312bf3178b2d10aa9e2bb7b",
+      "testAssemblySha256": "df1a0ad26a90c40306712d85bf97f36129de7747511f6c90d0d651ee6481c9f9",
       "total": 5,
       "passed": 5,
       "failed": 0,
