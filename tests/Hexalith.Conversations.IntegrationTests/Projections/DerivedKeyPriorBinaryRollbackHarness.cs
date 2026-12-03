@@ -58,7 +58,7 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
         {
             ExtractPriorServerSources(repoRoot, workDir);
             string projectPath = WriteTemporaryProject(workDir);
-            RunProcess("dotnet", ["build", projectPath, "--configuration", "Debug", "-v", "quiet"], workDir);
+            RunProcess("dotnet", ["build", projectPath, "--configuration", "Debug", "-noAutoResponse", "-v", "quiet"], workDir);
 
             string dllPath = Path.Combine(workDir, "bin", "Debug", "net11.0", "Hexalith.Conversations.Server.dll");
             if (!File.Exists(dllPath))
@@ -227,7 +227,12 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
                 continue;
             }
 
-            string escaped = dll.Replace("&", "&amp;", StringComparison.Ordinal).Replace("\"", "&quot;", StringComparison.Ordinal);
+            string escaped = dll
+                .Replace("&", "&amp;", StringComparison.Ordinal)
+                .Replace("<", "&lt;", StringComparison.Ordinal)
+                .Replace(">", "&gt;", StringComparison.Ordinal)
+                .Replace("\"", "&quot;", StringComparison.Ordinal)
+                .Replace(";", "%3B", StringComparison.Ordinal);
             _ = references.AppendLine($"    <Reference Include=\"{escaped}\" Private=\"false\" />");
         }
 
@@ -252,6 +257,11 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
             {references}  </ItemGroup>
             </Project>
             """;
+        foreach (string boundaryFile in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props" })
+        {
+            File.WriteAllText(Path.Combine(workDir, boundaryFile), "<Project />\n", Encoding.UTF8);
+        }
+
         string projectPath = Path.Combine(workDir, "PriorServer.csproj");
         File.WriteAllText(projectPath, csproj, Encoding.UTF8);
         return projectPath;
@@ -266,17 +276,23 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        foreach (string envVar in new[]
-                 {
-                     "CustomBeforeDirectoryBuildProps",
-                     "CustomAfterMicrosoftCommonProps",
-                     "CustomBeforeDirectoryBuildTargets",
-                     "CustomAfterDirectoryBuildTargets",
-                     "AfterMicrosoftNETSdkTargets",
-                     "HEXALITH_SOURCE_MAPPING_HASH",
-                 })
+        HashSet<string> strippedVariables = new(
+            [
+                "CustomBeforeDirectoryBuildProps",
+                "CustomAfterMicrosoftCommonProps",
+                "CustomBeforeDirectoryBuildTargets",
+                "CustomAfterDirectoryBuildTargets",
+                "AfterMicrosoftNETSdkTargets",
+                "HEXALITH_SOURCE_MAPPING_HASH",
+                "Configuration",
+                "DirectoryBuildPropsPath",
+                "DirectoryBuildTargetsPath",
+                "DirectoryPackagesPropsPath",
+            ],
+            StringComparer.OrdinalIgnoreCase);
+        foreach (string key in startInfo.Environment.Keys.Where(strippedVariables.Contains).ToArray())
         {
-            _ = startInfo.Environment.Remove(envVar);
+            _ = startInfo.Environment.Remove(key);
         }
 
         foreach (string arg in arguments)

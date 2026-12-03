@@ -98,6 +98,7 @@ READ_SIDE_PATHS = (
     "src/Hexalith.Conversations.Server/Projections/ConversationPageValidationRecord.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationPageValidationRecordConverter.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexLookupConverter.cs",
+    "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexLookupResult.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationProjectionJsonValidation.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexLookupScope.cs",
     "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexLookupTarget.cs",

@@ -287,12 +287,23 @@ public sealed class DerivedKeyDaprLiveFixture : IAsyncLifetime
 
     private static string ResolveDaprdPath()
     {
+        string executable = "daprd" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty);
+        string? daprHome = Environment.GetEnvironmentVariable("HEXALITH_DAPR_HOME");
+        if (!string.IsNullOrWhiteSpace(daprHome))
+        {
+            string configured = Path.Combine(daprHome, "bin", executable);
+            if (File.Exists(configured))
+            {
+                return configured;
+            }
+        }
+
         string candidate = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             ".dapr",
             "bin",
-            "daprd" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
-        return File.Exists(candidate) ? candidate : "daprd";
+            executable);
+        return File.Exists(candidate) ? candidate : executable;
     }
 
     private static async Task<string> RunDockerAsync(IReadOnlyList<string> arguments, bool allowMissing)
