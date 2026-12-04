@@ -26,7 +26,7 @@ Current work follows the routine path in the current change validation runbook. 
 | UX | None. |
 | Tracker | A pointer comment at 12.3, item 57 in progress and item 35 closed as superseded. No story or epic status changes. |
 | Epic contexts | No edit. `epic-12-context.md` is already older than the planning artifacts, and this change makes `epic-16-context.md` older too. bmad-build recompiles both from current planning when 12.3 and 16.4 start. Editing them would mark them current and freeze older acceptance into them. |
-| SPEC | `SPEC.md` CAP-1 still describes the V15 authority. bmad-spec owns it, so it is a follow-up below. |
+| SPEC | `SPEC.md` R32 still describes the V15 authority. bmad-spec owns it, so it is a follow-up below. |
 
 ## Approach
 
@@ -85,7 +85,7 @@ The scope is minor. The planning edits are applied.
 | --- | --- |
 | Developer (bmad-build) | Apply the rules when writing the 12.3–15.2 specs. State each scenario and record each command substitution and waiver. |
 | Product and Release owner | Make the RG-15 decision. Close the remaining parts of item 57. |
-| SPEC owner (bmad-spec) | Point SPEC CAP-1 at the current planning entry point and these rules. |
+| SPEC owner (bmad-spec) | Point SPEC R32 at the current planning entry point and these rules. |
 
 **Success criteria:** a developer starting 12.3, 13.1, 14.1 or 15.1 needs no IR-0, `LIFTED` decision, v9 bundle binding or entry waiver. Story deliverables, fault cases and release gates are unchanged, and no earlier byte of the canonical epics changes.
 
@@ -108,4 +108,4 @@ The scope is minor. The planning edits are applied.
 | 5.1–5.5 · Proposal and handoff | [x] Recorded above. |
 | 6.1–6.3 · Review and approval | [x] The owner reviewed each option's mechanics, pros and cons, then approved the revised batch plan on 24 November. |
 | 6.4 · Tracker | [x] No epics or stories were added or removed. The pointer comment and the item 35 and 57 updates are applied. |
-| 6.5 · Next steps | [!] Follow up on SPEC CAP-1 through bmad-spec. |
+| 6.5 · Next steps | [!] Follow up on SPEC R32 through bmad-spec. |

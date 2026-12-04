@@ -60,7 +60,7 @@ Two builders can therefore complete identical Story 7.1 outputs yet choose incom
 
 `SPEC.md` declares itself and its companions the complete canonical contract (`SPEC.md:14-16`). Its only capability requires consumers to reach the “final V9 marker,” observe `PC=UNBOUND`, and see the global hold `ACTIVE` (`SPEC.md:20-26`); its constraints and non-goals repeat that binding the candidate or lifting the hold is forbidden/missing (`SPEC.md:28-45`). The V14 bundle instead has a concrete planning candidate and V14 authority pair (`v9-authority-bundle-v1.json:1-9`), and V21 permits Story 7.1 execution (`v21-story-7.1-authority-correction-v1.json:118-130`).
 
-The architecture covers the original CAP-1 adoption intent historically, but the live spec package now directs a downstream planner to a different execution answer. Because the spec explicitly adopts `architecture.md` as a companion, “the architecture controls” does not remove the contradiction; the package promises a coherent complete contract.
+The architecture covers the original R32 adoption intent historically, but the live spec package now directs a downstream planner to a different execution answer. Because the spec explicitly adopts `architecture.md` as a companion, “the architecture controls” does not remove the contradiction; the package promises a coherent complete contract.
 
 **Disposition: discuss.** Refresh the spec through `bmad-spec` (or append a successor capability entry) so it discovers V14 and the separate current execution/hold chain while preserving stable capability identity. The fix belongs in the source package, not as an invented architecture override.
 
