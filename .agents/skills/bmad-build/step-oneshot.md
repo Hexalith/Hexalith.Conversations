@@ -1,12 +1,17 @@
+{% if workflow.route != "full" %}
+{% if workflow.review == "auto" %}
+{% set review = "quick" %}
+{% else %}
+{% set review = workflow.review %}
+{% endif %}
 # Step One-Shot: Implement, Review, Present
 
-You reach this step from step 2, or from step 1 when resuming a spec whose `route` is `oneshot`. `{spec_file}` already exists.
+You reach this step from step 2, or from step 1 when resuming a plan whose `route` is `oneshot`. `{plan_file}` already exists.
 
 ## RULES
 
-- Speak in `{{.communication_language}}`. Write files in `{{.document_output_language}}`.
 - Do not push to a remote unless the user asks.
-- Do not edit anything inside `<frozen-after-approval>` in `{spec_file}`.
+- Do not edit anything inside `<frozen-after-approval>` in `{plan_file}`.
 - Review subagents must use the same model level as this session.
 - Start all review subagents in this turn and wait for all of them to finish. Do not run them in the background or end your turn before they return.
 
@@ -14,29 +19,50 @@ You reach this step from step 2, or from step 1 when resuming a spec whose `rout
 
 ### Implement
 
-If `{story_key}` is not empty and `{{.implementation_artifacts}}/sprint-status.yaml` exists, read `[[bmad-snapshot:sync-sprint-status.md]]` with `{target_status}` = `in-progress`.
+If intent gaps remain, present each as a numbered question with its options and what each option means, HALT for the human's answers, and fold the answers into the Intent.
 
-Build the change from `{spec_file}`. The Intent section is what you implement. As you work, add notes to `## Implementation Notes`: decisions you made, files you changed, surprises.
+Capture `baseline_revision` (current HEAD, or `NO_VCS` if version control is unavailable) into `{plan_file}` frontmatter before making any changes. If `baseline_revision` already holds a value (resumed run), preserve it.
 
-**When to stop and replan.** Stop coding if you learn something step 2 did not account for:
+Build the change from `{plan_file}`. The Intent section is what you implement. As you work, add notes to `## Implementation Notes`: decisions you made, files you changed, surprises.
 
-- the request left out something the user would notice in the result
-- you need to do something you cannot undo
-- the change is growing beyond what was planned
+When you are done, run the commands in `{plan_file}`'s `## Verification` section, if present, and fix any that fail.
 
-Write what triggered the stop in `## Implementation Notes`. Then update `{spec_file}`: add back `## Code Map` (filled in from what you learned while implementing) and `## Open Questions` (one question per gap), set `route: 'dispatch'` and `status: 'draft'`. Go back to `[[bmad-snapshot:step-02-plan.md]]` step 6.
+{% if workflow.route == "oneshot" %}
+**When to stop.** Stop coding if the request left out something the user would notice in the result. Write the gap in `## Implementation Notes`, then ask the human — do not guess.
+{% else %}
+**When to stop and replan.** Stop coding if the request left out something the user would notice in the result. Write the gap in `## Implementation Notes`. Then update `{plan_file}`: add back `## Code Map` (filled in from what you learned while implementing) and `## Open Questions` (one question per gap), set `route: full` and `status: draft`. Go back to `{{ rendered("step-02-plan.md") }}` step 6.
+{% endif %}
 
 ### Review
 
-Say which review layers you are skipping, then start every active layer before reading any results. Run them at the same time when you can. Fill in runtime placeholders first. When a layer tells you to launch a reviewer subagent, launch it with that prompt text. Do not read the reviewer's instruction file yourself. For any other customized instruction, do what it says:
+{% if workflow.review == "none" %}
+Write `review: none`, `review_source: pinned`, and `lenses_ran: []` to `{plan_file}` frontmatter.
+{% elif workflow.review == "auto" %}
+Write `review: quick` and `review_source: auto` to `{plan_file}` frontmatter.
+{% else %}
+Write `review: {{ workflow.review }}` and `review_source: pinned` to `{plan_file}` frontmatter.
+{% endif %}
+{% if review != "none" %}
 
-{workflow.oneshot_review_layers}
+Read `{baseline_revision}` from `{plan_file}` frontmatter. If it is `NO_VCS`, use best effort to determine what changed. Otherwise use the repository's version-control tooling to write a unified diff of all changes since `{baseline_revision}`, untracked files included, to a uniquely-named file in the system temp directory; set `{diff_file}` to its absolute path. Set `{claims_file}` = `{plan_file}`.
 
-If a layer needs subagents and you cannot launch them, write the full prompt for each layer under `{{.implementation_artifacts}}` (with placeholders filled in, not just file paths). Stop and ask the user to run each prompt in a separate session and paste back the findings.
+Runtime placeholders: `{diff_file}`, `{claims_file}`, and `{plan_file}` are paths, substituted absolute so a lens can read them; a launch prompt never carries diff text. `{verbatim_intent}` is the `<frozen-after-approval>` block of `{plan_file}` (Intent and Traces), substituted inline as text. Before launching a lens, expand its skill-root placeholder to this skill's absolute installed directory; never leave that placeholder unresolved in a child prompt.
+
+Say which review lenses you are skipping, then start every active lens before reading any results. Run them at the same time when you can. Fill in runtime placeholders first. When a lens tells you to launch a reviewer subagent, launch it with that prompt text. Do not read the reviewer's instruction file yourself. For any other customized instruction, do what it says:
+
+{% if review == "thorough" %}
+{{ workflow.thorough_lenses }}
+{% else %}
+{{ workflow.quick_lenses }}
+{% endif %}
+
+If a lens needs subagents and you cannot launch them, write the full prompt for each lens beside `{plan_file}`, named after it with the lens id appended (with placeholders filled in, not just file paths). Stop and ask the user to run each prompt in a separate session and paste back the findings.
+
+Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` frontmatter.
 
 ### Classify
 
-Wait until every review layer has reported. Then judge each finding. Ignore severity labels from reviewers — you decide.
+Wait until every review lens has reported. Then judge each finding. Ignore severity labels from reviewers — you decide.
 
 For each finding:
 
@@ -59,80 +85,31 @@ For each group:
 
 - **patch** — This change caused or exposed the problem. The smallest fix is simple, adds no new public API, and does not guard code paths you did not show are reachable. Fix it now.
 - **HALT** — Same as patch, but the smallest fix is not that simple. Stop and ask the user before continuing.
-- **defer** — Everything else: old bugs not caused by this change, ideas for later, groups where every member is `maybe-false` and would be `medium` or `high` if true (record that severity marked unverified, and what would prove it; if it would only be `low`, reject it), or fixes that would edit CLAUDE.md, AGENTS.md, rules, or specs. Add one entry to `{{.implementation_artifacts}}/deferred-work.md`:
+- **defer** — Everything else: old bugs not caused by this change, ideas for later, groups where every member is `maybe-false` and would be `medium` or `high` if true (record that severity marked unverified, and what would prove it; if it would only be `low`, reject it), or fixes that would edit CLAUDE.md, AGENTS.md, rules, or specs. Add one entry to `{{ initiative_folder }}/deferred-work.md`:
 
   ```markdown
-  - source_spec: `{spec_file}`
+  - source_plan: `{plan_file}`
     summary: <one sentence>
     evidence: <why this is real; for maybe-false, what would prove it>
   ```
 
   Do not edit old entries or check for duplicates.
+{% endif %}
 
-<!-- EVIDENCE-BOUNDARY-GATE:BEGIN v1 -->
-When the spec explicitly requires evidence-boundary verification, run its effective
-contract command before this governed transition. Story 10.3 uses
-`python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --current-binding _bmad-output/planning-artifacts/story-10.3-current-binding-v1.json --baseline f272a32e2a5fa334d0001da08caf1e55b6e142a7 --candidate HEAD --verify-workflows --format json`.
-Use `_bmad/scripts/evidence_boundary_current.py::transition_decision` to interpret the recorded result and exit.
-Require the recorded result and exit to agree: `PASS`/`0` or explicit
-`not-applicable`/`0` continues; record `not-applicable` distinctly.
-`FAIL`/`1` and `BLOCKED`/`2` halt review, completion, and unattended finalization.
-Report the exact command, exit, and sorted unique blocker codes; keep the spec
-`in-progress` and never write `review` or `done` after failure.
-For routine work without an explicit evidence requirement, follow
-`docs/runbooks/current-change-validation.md` and its focused checks.
-<!-- EVIDENCE-BOUNDARY-GATE:END v1 -->
+### Finalize Plan
 
-### Final Record Generation Gate
+Update `{plan_file}`:
 
-<!-- STORY-COMPLETION-GATE:BEGIN v1 -->
-**Story completion gate (v9 contract).** Run this gate before any `review` or `done` transition whenever `_bmad-output/planning-artifacts/v9/story-contracts/<story-id>.json` exists for the story, where `<story-id>` is the story's dotted `<epic>.<story>` number (for example `7.3` for story key `7-3-…`); the spec cannot opt out, and the legacy procedure above does not replace it. Routine work without such a contract skips this gate under the current-change policy. This gate runs only when this workflow invokes it: no CI job or hook enforces it.
-
-For Story 10.3, select `_bmad-output/planning-artifacts/story-10.3-current-contract-v1.json`
-and its approved current binding as the effective contract. On first generation,
-commit exactly its source paths before measuring; unrelated staged user changes
-remain outside that source scope. Its record-only publication contains the pair
-and the seven exact bound receipt paths together. For an already published pair,
-retain its committed receipts and run inserted-record verification; do not rerun
-acceptance or regenerate against the later `HEAD`. The scoped evidence gate still
-checks the later `HEAD` and its complete raw diff, including every gitlink.
-
-1. For first generation, make the committed story candidate `HEAD`, with no other dirt. From the repository root, run every other scenario `command` of the contract through `uv run --frozen --no-sync`. Then run the generator, with the contract path as `<contract>` and its two `finalRecord.paths` entries as `<json>` and `<md>`:
-
-   ```bash
-   uv run --frozen --no-sync python3 _bmad/scripts/generate_story_record.py --repository . --contract <contract> --format bundle --output-json <json> --output-markdown <md>
-   ```
-
-   Require exit `0`, and require the `summary` of the record printed on stdout to equal the contract's `finalRecord.summary` exactly.
-2. For Story 10.3, the publication set is exactly nine files: `<json>`, `<md>`, and every one of the seven `evidenceWorkflowExecution.receipts` paths. Unless all nine equal their committed `HEAD` bytes, commit exactly those nine files together as a record-only commit. For other stories, unless `<json>` and `<md>` both already equal their committed `HEAD` bytes, commit exactly those two files as a record-only commit. Insert the bytes of `<md>` verbatim between the `<!-- STORY-FINAL-RECORD:BEGIN -->` and `<!-- STORY-FINAL-RECORD:END -->` lines of `{spec_file}`, replacing anything already between them. When the spec has no such pair, append a blank line, the begin line, the Markdown, and the end line at its end. Then require exit `0` from:
-
-   ```bash
-   uv run --frozen --no-sync python3 _bmad/scripts/generate_story_record.py --repository . --contract <contract> --verify-inserted-record {spec_file}
-   ```
-
-   After the record-only commit, commit no source or gitlink change; a source change requires first withdrawing the inserted record region and committing removal of the entire publication set (all nine files for Story 10.3; both `<json>` and `<md>` for other stories), then restarting this gate from the new candidate.
-3. Blocker branch: on any nonzero exit, summary mismatch, required commit that is not authorized, commit failure, or verification failure, keep or return `{spec_file}` and the story's sprint-status row to `in-progress`, and never write `review` or `done`. Report the exact command, its exit, and every stable blocker code, then HALT. Remediate the named condition and rerun; never hand-edit the pair, a result file, or the inserted region into agreement.
-<!-- STORY-COMPLETION-GATE:END v1 -->
-
-### Finalize Spec
-
-Update `{spec_file}`:
-
-1. Set `status: 'done'` in the frontmatter.
+1. Set `status: built` in the frontmatter.
 2. If review found anything, add `## Review Triage Log` with one line per finding: verdict and evidence. For `false`, the disproof. For `maybe-false`, what would settle it. For rejected `low`, why it was not worth fixing.
-
-If `{story_key}` is not empty and `{{.implementation_artifacts}}/sprint-status.yaml` exists, read `[[bmad-snapshot:sync-sprint-status.md]]` with `{target_status}` = `review`.
 
 ### Commit
 
 If git is available and there are uncommitted changes, commit with a conventional message based on the Intent. If git is not available, skip.
 
-After committing a governed done transition, rerun its `--verify-inserted-record` command at the new `HEAD` and require exit `0`. On any other exit, apply the gate's blocker branch, committing the return to `in-progress` as a new validated Conventional Commit.
-
-
 ### Present
 
-{workflow.open_spec}
+{{ workflow.open_plan }}
 
 Give the user a short summary — one or two sentences:
 
@@ -140,11 +117,9 @@ Give the user a short summary — one or two sentences:
 - Review result, including anything deferred.
 - Commit hash, if you made one.
 
-Do not list files, repeat the spec, or walk through what you did unless asked.
+Do not list files, repeat the plan, or walk through what you did unless asked.
 
 Offer next steps in one line: create a PR (push first if needed) when git and a remote exist; use `bmad-walkthrough`; or make another change.
-
-Stop and wait for the user.
 
 Workflow complete.
 
@@ -152,4 +127,5 @@ Workflow complete.
 
 If anything appears below, do it before exiting. Otherwise exit.
 
-{workflow.on_complete}
+{{ workflow.on_complete }}
+{% endif %}
