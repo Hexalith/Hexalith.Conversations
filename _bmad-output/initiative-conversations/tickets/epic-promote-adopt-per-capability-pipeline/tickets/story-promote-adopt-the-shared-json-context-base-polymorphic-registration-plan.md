@@ -27,7 +27,7 @@ This is the sixth story of Epic 3. It covers FR-14 and must also close the real 
 Given Epic 3 OQ-1 was ratified as "Commons, all Epic-3",
 When Story 3.6 starts,
 Then FR-14 is recorded in `docs/release-evidence/promote-adopt-runbook.md` as a new additive Commons serialization capability, recommended name `Hexalith.Commons.Serialization`, with self-contained build props so umbrella builds do not require nested Commons submodules.
-[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md#Previous-story-intelligence]
+[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base-plan.md#Previous-story-intelligence]
 
 **AC-2 - Promote the shared source-generated JSON options/context helper.**
 Given Memories repeats the source-generated context pattern with `[JsonSerializable]` lists plus `JsonTypeInfoResolver.Combine(...)`,
@@ -39,7 +39,7 @@ Then Commons provides a domain-neutral way to create `JsonSerializerOptions` fro
 Given Story 2.6 found `TypeMapper.GetMap<TMappable>()` unusable for Conversations events because it requires `IMappableType` and public parameterless constructors,
 When polymorphic event/command registration needs a shared registry,
 Then Commons exposes `NameTypeMapper` or an equivalent additive public surface that can map explicit names/discriminators to `Type` without forcing Conversations public records to implement `IMappableType`, add parameterless constructors, or carry new public discriminator members.
-[Source: _bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md#Acceptance-Criteria; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/TypeMapper.cs; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/NameTypeMapper{TMappable}.cs]
+[Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-shared-serialization-helpers-for-generic-converters-plan.md#Acceptance-Criteria; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/TypeMapper.cs; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/NameTypeMapper{TMappable}.cs]
 
 **AC-4 - Adopt a Conversations JSON context and preserve wire compatibility.**
 Given Conversations currently has no source-generated JSON context and serializes contracts through `JsonSerializerDefaults.Web` plus attribute converters,
@@ -51,7 +51,7 @@ Then existing JSON wire shapes stay byte/shape-compatible, `ContractSerializatio
 Given `ConversationProjectionHandler.BuildPublicEventTypeMap()` currently owns the 13 public event type-name map and resolves exact names before suffix matches,
 When the shared polymorphic registry is adopted,
 Then projection decoding still accepts the existing event type names, rejects or skips unknown/malformed events no more permissively than today, never reports falsely-current freshness because of a skipped position, and does not introduce raw EventStore/Dapr envelope concepts into public Conversations contracts.
-[Source: src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/implementation-artifacts/2-5-implement-projections-against-the-sdk-projection-seam.md]
+[Source: src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-implement-projections-against-the-sdk-projection-seam-plan.md]
 
 **AC-6 - Keep domain-rule converters local and replace only ruleless machinery when equal-or-stronger.**
 Given Story 2.6 classified `ConversationStringValueJsonConverter<T>` and `ConversationIntValueJsonConverter<T>` as ruleless machinery, while prefixed identifier converters encode a cross-type-substitution prevention rule,
@@ -63,11 +63,11 @@ Then only equal-or-stronger ruleless skeleton behavior is moved to Commons; the 
 Given serialization options and polymorphic metadata can affect logs, telemetry, diagnostics, UI DTOs, and accessibility surfaces,
 When FR-14 is implemented,
 Then type names/discriminators are bounded, content-safe, and stable; no payload text, tenant/user authority, raw provider details, Party personal data, or inaccessible record hints are added to serialized metadata, logs, telemetry, browser/UI DTOs, or test evidence.
-[Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/planning-artifacts/ux-requirement-map.md#UX-DR23; _bmad-output/planning-artifacts/ux-design-specification.md#AC-SAFE-002]
+[Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md#UX-DR23; _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md#AC-SAFE-002]
 
 **AC-8 - Release gates, sibling compatibility, and submodule mechanics hold.**
 And the promoted Commons serialization tests pass, Conversations contract/projection/server/conformance tests pass, the full Conversations conformance suite is monotonic at **>= 361**, the public-contract-shape baseline diff is empty, Memories and other dependent siblings compile green against the additive API, and every touched submodule is committed separately with a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: _bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md#Completion-Notes-List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; Hexalith.AI.Tools/hexalith-llm-instructions.md]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base-plan.md#Completion-Notes-List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; Hexalith.AI.Tools/hexalith-llm-instructions.md]
 
 ## Tasks / Subtasks
 
@@ -134,7 +134,7 @@ The two ruleless base skeletons are `ConversationStringValueJsonConverter<T>` an
 
 `ConversationProjectionHandler` uses a private `FrozenDictionary<string, Type>` built from 13 public event record types. It resolves by exact name first and suffix match second. It skips unknown or malformed events and relies on source-position/freshness degradation so a skipped event cannot become a falsely-current projection. Any registry adoption must preserve those properties. [Source: src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs]
 
-Commons currently exposes `TypeMapper.GetMap<TMappable>()`, `GetObject`, `GetType`, and `GetMappableTypes`, all built around `IMappableType`. `NameTypeMapper<TMappable>` is internal. This design is not directly usable for Conversations public event records because those records do not implement `IMappableType` and should not grow parameterless constructors or discriminator members just to satisfy the helper. [Source: Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/TypeMapper.cs; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/NameTypeMapper{TMappable}.cs; _bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md]
+Commons currently exposes `TypeMapper.GetMap<TMappable>()`, `GetObject`, `GetType`, and `GetMappableTypes`, all built around `IMappableType`. `NameTypeMapper<TMappable>` is internal. This design is not directly usable for Conversations public event records because those records do not implement `IMappableType` and should not grow parameterless constructors or discriminator members just to satisfy the helper. [Source: Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/TypeMapper.cs; Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/NameTypeMapper{TMappable}.cs; _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-shared-serialization-helpers-for-generic-converters-plan.md]
 
 Memories is the sibling pattern source for source-generated contexts. `MemoriesJsonSourceGenerationContext` declares the serializable type list and `MemoriesJsonContext.Options` combines the generated resolver with `DefaultJsonTypeInfoResolver`. The CLI context composes its own generated context ahead of the contracts resolver. Story 3.6 should generalize the mechanics, not copy Memories contract lists or semantics. [Source: Hexalith.Memories/src/Hexalith.Memories.Contracts/V1/MemoriesJsonContext.cs; Hexalith.Memories/src/Hexalith.Memories.Cli/Output/Json/CliJsonContext.cs]
 
@@ -142,11 +142,11 @@ Memories is the sibling pattern source for source-generated contexts. `MemoriesJ
 
 ### Architecture and product guardrails
 
-This is not a UI redesign. The admin UX and FrontComposer surfaces are preserved. However, serialized trust metadata can feed UI, telemetry, diagnostics, and accessibility surfaces, so content-safety still applies: no raw protected content, inaccessible identifiers, tenant/user authority, Parties personal data, raw provider details, or hidden existence hints should be introduced through discriminators, converter messages, logs, telemetry, or JSON metadata. [Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/planning-artifacts/ux-design-specification.md#AC-SAFE-002]
+This is not a UI redesign. The admin UX and FrontComposer surfaces are preserved. However, serialized trust metadata can feed UI, telemetry, diagnostics, and accessibility surfaces, so content-safety still applies: no raw protected content, inaccessible identifiers, tenant/user authority, Parties personal data, raw provider details, or hidden existence hints should be introduced through discriminators, converter messages, logs, telemetry, or JSON metadata. [Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md#AC-SAFE-002]
 
 Contracts must remain serialization-friendly and bounded-context clean. `Hexalith.Conversations.Contracts` must not reference server infrastructure, Dapr implementation details, EventStore server packages, FrontComposer UI packages, or technical-module internals that leak substrate vocabulary into adopter contracts. [Source: _bmad-output/project-context.md#Critical-Implementation-Rules]
 
-FR-14 does not authorize a new persistence model, transport, provider, contract semantics, or UI surface. It is a behavior-preservation refactor that moves reusable serialization ceremony into Commons and adopts it in Conversations. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-14-Shared-JSON-context-base--polymorphic-type-registration; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#Non-Goals-Explicit]
+FR-14 does not authorize a new persistence model, transport, provider, contract semantics, or UI surface. It is a behavior-preservation refactor that moves reusable serialization ceremony into Commons and adopts it in Conversations. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-14-Shared-JSON-context-base--polymorphic-type-registration; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#Non-Goals-Explicit]
 
 ### Latest technical specifics
 
@@ -160,9 +160,9 @@ System.Text.Json polymorphic deserialization requires type discriminators for de
 
 ### Previous story intelligence
 
-Story 2.6 is the direct prerequisite. It proved that the FR-8 target did not exist in the consumable Epic-2 surface, recorded the FR-8 deferral to FR-14/Story 3.6, classified only the two value converter base skeletons as ruleless, kept prefixed identifiers as a domain rule, and confirmed `TypeMapper.GetMap()` cannot replace the projection event map without public contract reshaping. Story 3.6 must close that loop, not rediscover it. [Source: _bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md; docs/release-evidence/at-risk-test-register-v1.md#Story-2.6]
+Story 2.6 is the direct prerequisite. It proved that the FR-8 target did not exist in the consumable Epic-2 surface, recorded the FR-8 deferral to FR-14/Story 3.6, classified only the two value converter base skeletons as ruleless, kept prefixed identifiers as a domain rule, and confirmed `TypeMapper.GetMap()` cannot replace the projection event map without public contract reshaping. Story 3.6 must close that loop, not rediscover it. [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-shared-serialization-helpers-for-generic-converters-plan.md; docs/release-evidence/at-risk-test-register-v1.md#Story-2.6]
 
-Story 3.5 closed with conformance at 361, Commons promotion committed at `a8b3639`, EventStore compatibility committed at `2e66b67`, full Release 0-warning, and public-contract-shape diff empty. It also reinforced the recurring hazards: VSTest local socket restrictions in this sandbox, stale test-count records, submodule promotions not committed, root gitlinks not bumped, nested Commons build-props failures, and out-of-scope submodule drift. [Source: _bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md#Completion-Notes-List]
+Story 3.5 closed with conformance at 361, Commons promotion committed at `a8b3639`, EventStore compatibility committed at `2e66b67`, full Release 0-warning, and public-contract-shape diff empty. It also reinforced the recurring hazards: VSTest local socket restrictions in this sandbox, stale test-count records, submodule promotions not committed, root gitlinks not bumped, nested Commons build-props failures, and out-of-scope submodule drift. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base-plan.md#Completion-Notes-List]
 
 The promote-adopt runbook is binding for this story: record landing zone, promote with module tests, adopt in Conversations, delete/reduce hand-rolled mechanics only where behavior is preserved, run monotonic conformance and sibling builds, commit submodules separately, and bump root-level gitlinks. [Source: docs/release-evidence/promote-adopt-runbook.md]
 
@@ -178,11 +178,11 @@ The promote-adopt runbook is binding for this story: record landing zone, promot
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-14-Shared-JSON-context-base--polymorphic-type-registration]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-36-Promote--adopt-the-shared-JSON-context-base--polymorphic-registration-greenfield-adopt--FR-17-NA]
-- [Source: _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#FR-8--FR-14-entanglement]
-- [Source: _bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md]
-- [Source: _bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-14-Shared-JSON-context-base--polymorphic-type-registration]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-36-Promote--adopt-the-shared-JSON-context-base--polymorphic-registration-greenfield-adopt--FR-17-NA]
+- [Source: _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#FR-8--FR-14-entanglement]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-shared-serialization-helpers-for-generic-converters-plan.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base-plan.md]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
 - [Source: docs/release-evidence/at-risk-test-register-v1.md#Story-2.6]
 - [Source: src/Hexalith.Conversations.Contracts/Serialization/ConversationStringValueJsonConverter.cs]
@@ -244,8 +244,8 @@ GPT-5 Codex (Tasks 0-4 and initial 5-6); Claude Opus 4.8 (1M context) (Task 5 th
 - `Directory.Build.props`
 - `Hexalith.Conversations.slnx`
 - `docs/release-evidence/promote-adopt-runbook.md`
-- `_bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Conversations.Contracts/Hexalith.Conversations.Contracts.csproj`
 - `src/Hexalith.Conversations.Contracts/Serialization/ConversationsJsonContext.cs`
 - `src/Hexalith.Conversations.Contracts/Serialization/ConversationStringValueJsonConverter.cs`

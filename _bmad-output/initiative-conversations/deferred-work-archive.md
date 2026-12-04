@@ -76,7 +76,7 @@ subject: Packaged-client qualification
 reason: The ledger records two intermittent failures and passing reruns.
 status: done 2026-11-30
 archived: 2026-11-30
-resolution: The cancellation test isolates caller scheduling and releases the blocked authority on failure. The live fixture waits for named listeners to close and reports any port still reachable at its five-second deadline. Focused runs and the full Release build and test suite passed. Commit e59fa59462b417a6530612909af64e5e5a96eadd. [Verification](spec-dw-8-stabilize-story-9-3-qualification-tests.md)
+resolution: The cancellation test isolates caller scheduling and releases the blocked authority on failure. The live fixture waits for named listeners to close and reports any port still reachable at its five-second deadline. Focused runs and the full Release build and test suite passed. Commit e59fa59462b417a6530612909af64e5e5a96eadd. [Verification](../implementation-artifacts/spec-dw-8-stabilize-story-9-3-qualification-tests.md)
 
 ### DW-10: Map the Builds dependency in the source enrollment fixture
 

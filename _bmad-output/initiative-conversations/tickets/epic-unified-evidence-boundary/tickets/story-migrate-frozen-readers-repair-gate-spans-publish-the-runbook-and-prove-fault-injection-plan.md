@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 1
 context:
 - '{project-root}/docs/runbooks/current-change-validation.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-10-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-10-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -77,7 +77,7 @@ context:
 - [x] `_bmad/scripts/tests/test_verify_evidence_boundary.py`, promotion tests and `tests/tooling/test_evidence_boundary_current.py` — add `complete_fault_matrix`/`evidence_gate_span_coupling`: named faults, signable/root faults, nested/duplicate/unterminated chains, reader/strength drift, exemptions and span displacement. Retain exact codes, nonempty ledgers and restoration digests.
 - [x] `docs/runbooks/evidence-boundary-validation.md` and `_bmad/custom/bmad-{build,build-auto,review}.toml` — bind current guidance, five sections and exact commands/codes; preserve history/routine policy. Test resolved renders and four guidance mutations.
 - [x] Generator, `_bmad/schemas/story-final-record-v2.schema.json` and generator tests — add closed 10.4 facts, twelve-root shape, eight measured receipts including AC-09, source/predecessor/publication/insertion verification. Derive AC-08 last.
-- [x] `_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json`, `_bmad/scripts/evidence_boundary_adoption.py`, `tests/Hexalith.Conversations.TestSupport.Runner/Program.cs`, generator/schema and their existing test files — bind the approved exact nine gitlink transitions independently, preserve baseline provenance, derive closed final-record facts, and prove rejection of missing/extra transitions, changed endpoints and raw-mode drift.
+- [x] `_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json`, `_bmad/scripts/evidence_boundary_adoption.py`, `tests/Hexalith.Conversations.TestSupport.Runner/Program.cs`, generator/schema and their existing test files — bind the approved exact nine gitlink transitions independently, preserve baseline provenance, derive closed final-record facts, and prove rejection of missing/extra transitions, changed endpoints and raw-mode drift.
 - [x] `artifacts/v9/10.4/` and `docs/release-evidence/story-10.4-final-record-v2.{json,md}` — commit sources, measure immutable candidate, publish receipts/pair together, insert verbatim and verify. Later source changes require fresh evidence. No push.
 
 **Acceptance Criteria:**
@@ -152,7 +152,7 @@ context:
 
 Preliminary rederivation evidence is retained under `/tmp/story104-reviewfix-r0jm5xtg/`: runtime start/wait/describe/stop passed with all eleven resources Running/Healthy; focused chain/output Python regressions passed 13 cases; native `AdoptionSeamTests` passed 12 cases, including a real 31-second orchestration, cancellation/output limits and deterministic moving HEAD; complete-receipt/closed-record parser regressions passed 23 cases; the real-Git atomic-publication/insertion regression passed, then rejected one changed inserted byte with `RECORD_CONTENT_DRIFT`. TestSupport and Conformance Debug builds passed with zero warnings/errors. The first insertion-fixture run correctly refused ignored receipt staging; explicit staging of only its contracted publication paths repaired the fixture. These preliminary checks do not substitute for the fresh committed-source measurements, complete current lane and final deterministic publication required below.
 
-2026-10-17 lifecycle-source regression: the real generator rejected the owned sprint transition with `working source differs: _bmad-output/implementation-artifacts/sprint-status.yaml`, although descendant verification already allowed it. The generator and scoped checker now reuse one predicate that permits only exact source bytes, checked spec lifecycle bytes, or the owned sprint transition equal to the consumer commit. `python3 -m pytest -q _bmad/scripts/tests/test_generate_story_record.py -k story104_committed_lifecycle_sprint` passed all three real-Git cases: owned transition passes, committed unrelated-row drift fails, and uncommitted date drift fails. Original native and exact AC-01..05 measurements at `b626227` passed; their logs/receipts and the intentionally interrupted current tooling run (500 passed, exit 2) are archived distinctly at `/tmp/story104-b626227-measurements/`. Fresh builds, lanes and acceptance receipts are required at the final source commit. Publication and insertion remain local to `fix/story-10.4-evidence-boundary` in this isolated clone, preserving concurrent external main/gitlink updates.
+2026-10-17 lifecycle-source regression: the real generator rejected the owned sprint transition with `working source differs: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`, although descendant verification already allowed it. The generator and scoped checker now reuse one predicate that permits only exact source bytes, checked spec lifecycle bytes, or the owned sprint transition equal to the consumer commit. `python3 -m pytest -q _bmad/scripts/tests/test_generate_story_record.py -k story104_committed_lifecycle_sprint` passed all three real-Git cases: owned transition passes, committed unrelated-row drift fails, and uncommitted date drift fails. Original native and exact AC-01..05 measurements at `b626227` passed; their logs/receipts and the intentionally interrupted current tooling run (500 passed, exit 2) are archived distinctly at `/tmp/story104-b626227-measurements/`. Fresh builds, lanes and acceptance receipts are required at the final source commit. Publication and insertion remain local to `fix/story-10.4-evidence-boundary` in this isolated clone, preserving concurrent external main/gitlink updates.
 
 2026-10-17 amendment checks: `python3 -m pytest -q tests/tooling/test_evidence_boundary_adoption.py _bmad/scripts/tests/test_generate_story_record.py -k 'approved_assertion_correction or story104'` passed 15 cases. The explicit correction is independently constrained; unapproved count changes, another changed assertion, correction-metadata drift and closed-record drift turn red. Fresh committed-candidate measurements use an isolated local shared clone at `/tmp/story104-approved-laacf8pj/checkout`, with twelve root-declared dependency clones checked out at the superproject's exact pinned commits. Concurrent user dependency checkout changes remain untouched. Isolation commands and source-bound results are retained under `/tmp/story104-approved-*`; no network or nested submodule initialization is used.
 | Blind 1: fault/blocker identity | high | patch | The receipt parser accepts each declared expected code and checks only the final fault-ID set. A wrong stable code can therefore certify the required fault. Pin every required pairing independently. |
@@ -341,8 +341,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-01#0008` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-01#0009` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0010` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-01#0011` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-01#0012` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0011` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0012` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0013` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-01#0014` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-01#0015` | `baseline:candidate::candidate` | `PASS` |
@@ -350,11 +350,11 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-01#0017` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-01#0018` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-01#0019` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-01#0020` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0020` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0021` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-01#0022` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-01#0023` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-01#0024` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0024` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-01#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-01#0027` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -374,7 +374,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-01#0041` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-01#0042` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-01#0043` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-01#0044` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0044` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0045` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-01#0046` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-01#0047` | `boundary:baseline::baseline` | `PASS` |
@@ -542,8 +542,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-01#0209` | `candidate:blob:tests/tooling/test_evidence_boundary_adoption.py::tests/tooling/test_evidence_boundary_adoption.py` | `PASS` |
 | `AC-10.4-01#0210` | `candidate:blob:tests/tooling/test_evidence_boundary_current.py::tests/tooling/test_evidence_boundary_current.py` | `PASS` |
 | `AC-10.4-01#0211` | `readers:approved-correction::artifacts/v9/10.4/reader-entry-v1.json` | `PASS` |
-| `AC-10.4-01#0212` | `readers:inventory::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
-| `AC-10.4-01#0213` | `readers:binding::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0212` | `readers:inventory::_bmad-output/initiative-conversations/v9/inventories/evidence-readers-v1.json` | `PASS` |
+| `AC-10.4-01#0213` | `readers:binding::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0214` | `entry:repository::repository` | `PASS` |
 | `AC-10.4-01#0215` | `entry:candidate::candidate` | `PASS` |
 | `AC-10.4-01#0216` | `entry:baseline::baseline` | `PASS` |
@@ -661,9 +661,9 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-01#0328` | `reader:project:Conformance.Portable.Tests::tests/Hexalith.Conversations.Conformance.Portable.Tests/Hexalith.Conversations.Conformance.Portable.Tests.csproj` | `PASS` |
 | `AC-10.4-01#0329` | `reader:project:Contracts.Tests::tests/Hexalith.Conversations.Contracts.Tests/Hexalith.Conversations.Contracts.Tests.csproj` | `PASS` |
 | `AC-10.4-01#0330` | `reader:project:IntegrationTests::tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj` | `PASS` |
-| `AC-10.4-01#0331` | `readers:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-01#0331` | `readers:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-01#0332` | `projection:scope::tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs` | `PASS` |
-| `AC-10.4-01#0333` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-01#0333` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-01#0334` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 
 ### `AC-10.4-02`
@@ -686,8 +686,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-02#0008` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-02#0009` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0010` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-02#0011` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-02#0012` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0011` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0012` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0013` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-02#0014` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-02#0015` | `baseline:candidate::candidate` | `PASS` |
@@ -695,11 +695,11 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-02#0017` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-02#0018` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-02#0019` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-02#0020` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0020` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0021` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-02#0022` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-02#0023` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-02#0024` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0024` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-02#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-02#0027` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -719,7 +719,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-02#0041` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-02#0042` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-02#0043` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-02#0044` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0044` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0045` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-02#0046` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-02#0047` | `boundary:baseline::baseline` | `PASS` |
@@ -887,8 +887,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-02#0209` | `candidate:blob:tests/tooling/test_evidence_boundary_adoption.py::tests/tooling/test_evidence_boundary_adoption.py` | `PASS` |
 | `AC-10.4-02#0210` | `candidate:blob:tests/tooling/test_evidence_boundary_current.py::tests/tooling/test_evidence_boundary_current.py` | `PASS` |
 | `AC-10.4-02#0211` | `readers:approved-correction::artifacts/v9/10.4/reader-entry-v1.json` | `PASS` |
-| `AC-10.4-02#0212` | `readers:inventory::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
-| `AC-10.4-02#0213` | `readers:binding::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0212` | `readers:inventory::_bmad-output/initiative-conversations/v9/inventories/evidence-readers-v1.json` | `PASS` |
+| `AC-10.4-02#0213` | `readers:binding::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0214` | `entry:repository::repository` | `PASS` |
 | `AC-10.4-02#0215` | `entry:candidate::candidate` | `PASS` |
 | `AC-10.4-02#0216` | `entry:baseline::baseline` | `PASS` |
@@ -1006,9 +1006,9 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-02#0328` | `reader:project:Conformance.Portable.Tests::tests/Hexalith.Conversations.Conformance.Portable.Tests/Hexalith.Conversations.Conformance.Portable.Tests.csproj` | `PASS` |
 | `AC-10.4-02#0329` | `reader:project:Contracts.Tests::tests/Hexalith.Conversations.Contracts.Tests/Hexalith.Conversations.Contracts.Tests.csproj` | `PASS` |
 | `AC-10.4-02#0330` | `reader:project:IntegrationTests::tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj` | `PASS` |
-| `AC-10.4-02#0331` | `readers:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-02#0331` | `readers:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-02#0332` | `projection:scope::tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs` | `PASS` |
-| `AC-10.4-02#0333` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-02#0333` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-02#0334` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 
 ### `AC-10.4-03`
@@ -1031,8 +1031,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-03#0008` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-03#0009` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0010` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-03#0011` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-03#0012` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0011` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0012` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0013` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-03#0014` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-03#0015` | `baseline:candidate::candidate` | `PASS` |
@@ -1040,11 +1040,11 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-03#0017` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-03#0018` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-03#0019` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-03#0020` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0020` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0021` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-03#0022` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-03#0023` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-03#0024` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0024` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-03#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-03#0027` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -1064,7 +1064,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-03#0041` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-03#0042` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-03#0043` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-03#0044` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0044` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0045` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-03#0046` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-03#0047` | `boundary:baseline::baseline` | `PASS` |
@@ -1232,8 +1232,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-03#0209` | `candidate:blob:tests/tooling/test_evidence_boundary_adoption.py::tests/tooling/test_evidence_boundary_adoption.py` | `PASS` |
 | `AC-10.4-03#0210` | `candidate:blob:tests/tooling/test_evidence_boundary_current.py::tests/tooling/test_evidence_boundary_current.py` | `PASS` |
 | `AC-10.4-03#0211` | `readers:approved-correction::artifacts/v9/10.4/reader-entry-v1.json` | `PASS` |
-| `AC-10.4-03#0212` | `readers:inventory::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
-| `AC-10.4-03#0213` | `readers:binding::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0212` | `readers:inventory::_bmad-output/initiative-conversations/v9/inventories/evidence-readers-v1.json` | `PASS` |
+| `AC-10.4-03#0213` | `readers:binding::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0214` | `entry:repository::repository` | `PASS` |
 | `AC-10.4-03#0215` | `entry:candidate::candidate` | `PASS` |
 | `AC-10.4-03#0216` | `entry:baseline::baseline` | `PASS` |
@@ -1351,9 +1351,9 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-03#0328` | `reader:project:Conformance.Portable.Tests::tests/Hexalith.Conversations.Conformance.Portable.Tests/Hexalith.Conversations.Conformance.Portable.Tests.csproj` | `PASS` |
 | `AC-10.4-03#0329` | `reader:project:Contracts.Tests::tests/Hexalith.Conversations.Contracts.Tests/Hexalith.Conversations.Contracts.Tests.csproj` | `PASS` |
 | `AC-10.4-03#0330` | `reader:project:IntegrationTests::tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj` | `PASS` |
-| `AC-10.4-03#0331` | `readers:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-03#0331` | `readers:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-03#0332` | `projection:scope::tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs` | `PASS` |
-| `AC-10.4-03#0333` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-03#0333` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-03#0334` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 
 ### `AC-10.4-04`
@@ -1376,8 +1376,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-04#0008` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-04#0009` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0010` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-04#0011` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-04#0012` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0011` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0012` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0013` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-04#0014` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-04#0015` | `baseline:candidate::candidate` | `PASS` |
@@ -1385,11 +1385,11 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-04#0017` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-04#0018` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-04#0019` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-04#0020` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0020` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0021` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-04#0022` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-04#0023` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-04#0024` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0024` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-04#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-04#0027` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -1409,7 +1409,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-04#0041` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-04#0042` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-04#0043` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-04#0044` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0044` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0045` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-04#0046` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-04#0047` | `boundary:baseline::baseline` | `PASS` |
@@ -1577,8 +1577,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-04#0209` | `candidate:blob:tests/tooling/test_evidence_boundary_adoption.py::tests/tooling/test_evidence_boundary_adoption.py` | `PASS` |
 | `AC-10.4-04#0210` | `candidate:blob:tests/tooling/test_evidence_boundary_current.py::tests/tooling/test_evidence_boundary_current.py` | `PASS` |
 | `AC-10.4-04#0211` | `readers:approved-correction::artifacts/v9/10.4/reader-entry-v1.json` | `PASS` |
-| `AC-10.4-04#0212` | `readers:inventory::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
-| `AC-10.4-04#0213` | `readers:binding::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0212` | `readers:inventory::_bmad-output/initiative-conversations/v9/inventories/evidence-readers-v1.json` | `PASS` |
+| `AC-10.4-04#0213` | `readers:binding::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0214` | `entry:repository::repository` | `PASS` |
 | `AC-10.4-04#0215` | `entry:candidate::candidate` | `PASS` |
 | `AC-10.4-04#0216` | `entry:baseline::baseline` | `PASS` |
@@ -1696,9 +1696,9 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-04#0328` | `reader:project:Conformance.Portable.Tests::tests/Hexalith.Conversations.Conformance.Portable.Tests/Hexalith.Conversations.Conformance.Portable.Tests.csproj` | `PASS` |
 | `AC-10.4-04#0329` | `reader:project:Contracts.Tests::tests/Hexalith.Conversations.Contracts.Tests/Hexalith.Conversations.Contracts.Tests.csproj` | `PASS` |
 | `AC-10.4-04#0330` | `reader:project:IntegrationTests::tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj` | `PASS` |
-| `AC-10.4-04#0331` | `readers:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-04#0331` | `readers:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-04#0332` | `projection:scope::tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs` | `PASS` |
-| `AC-10.4-04#0333` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-04#0333` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-04#0334` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 
 ### `AC-10.4-05`
@@ -1721,8 +1721,8 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-05#0008` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-05#0009` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-05#0010` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-05#0011` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-05#0012` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-05#0011` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-05#0012` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-05#0013` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-05#0014` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-05#0015` | `baseline:candidate::candidate` | `PASS` |
@@ -1730,11 +1730,11 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-05#0017` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-05#0018` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-05#0019` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-05#0020` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-05#0020` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-05#0021` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-05#0022` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-05#0023` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-05#0024` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-05#0024` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-05#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-05#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-05#0027` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -1754,7 +1754,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-05#0041` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-05#0042` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-05#0043` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-05#0044` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-05#0044` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-05#0045` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-05#0046` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-05#0047` | `boundary:baseline::baseline` | `PASS` |
@@ -1945,7 +1945,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net10.
 | `AC-10.4-05#0232` | `guidance:hash:_bmad/custom/bmad-review.toml::_bmad/custom/bmad-review.toml` | `PASS` |
 | `AC-10.4-05#0233` | `guidance:hash:docs/runbooks/current-change-validation.md::docs/runbooks/current-change-validation.md` | `PASS` |
 | `AC-10.4-05#0234` | `guidance:hash:docs/runbooks/evidence-boundary-validation.md::docs/runbooks/evidence-boundary-validation.md` | `PASS` |
-| `AC-10.4-05#0235` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-05#0235` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-05#0236` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 
 ### `AC-10.4-06`
@@ -2002,7 +2002,7 @@ Command: `python3 -m pytest -q _bmad/scripts/tests/test_verify_submodule_promoti
 
 ### `AC-10.4-08`
 
-Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/story-10.4-current-contract-v1.json --format bundle --output-json docs/release-evidence/story-10.4-final-record-v2.json --output-markdown docs/release-evidence/story-10.4-final-record-v2.md`
+Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/story-10.4-current-contract-v1.json --format bundle --output-json docs/release-evidence/story-10.4-final-record-v2.json --output-markdown docs/release-evidence/story-10.4-final-record-v2.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |
@@ -2016,7 +2016,7 @@ Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contra
 
 ### `AC-10.4-09`
 
-Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --current-binding _bmad-output/planning-artifacts/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate HEAD --verify-workflows --format json --output artifacts/v9/10.4/AC-10.4-09.json`
+Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/initiative-conversations/v9-authority-bundle-v1.json --current-binding _bmad-output/initiative-conversations/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate HEAD --verify-workflows --format json --output artifacts/v9/10.4/AC-10.4-09.json`
 
 | Bound output | SHA-256 |
 | --- | --- |
@@ -2033,8 +2033,8 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0007` | `initial:roots:tree::roots:tree` | `PASS` |
 | `AC-10.4-09#0008` | `initial:containment:_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0009` | `initial:containment:_bmad-output/planning-artifacts/v9-authority-bundle-v1.json::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
-| `AC-10.4-09#0010` | `binding:baseline::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
-| `AC-10.4-09#0011` | `binding:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0010` | `binding:baseline::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0011` | `binding:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0012` | `roots:independent::tests/Hexalith.Conversations.TestSupport.Runner/Program.cs` | `PASS` |
 | `AC-10.4-09#0013` | `baseline:repository::repository` | `PASS` |
 | `AC-10.4-09#0014` | `baseline:candidate::candidate` | `PASS` |
@@ -2042,11 +2042,11 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0016` | `baseline:diff::diff` | `PASS` |
 | `AC-10.4-09#0017` | `baseline:gitlinks::gitlinks` | `PASS` |
 | `AC-10.4-09#0018` | `baseline:roots:tree::roots:tree` | `PASS` |
-| `AC-10.4-09#0019` | `gitlinks:amendment::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0019` | `gitlinks:amendment::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0020` | `gitlinks:transitions::nine exact mode-160000 transitions` | `PASS` |
 | `AC-10.4-09#0021` | `gitlinks:provenance::twelve baseline root gitlinks` | `PASS` |
 | `AC-10.4-09#0022` | `gitlinks:candidate::nine approved and three unchanged roots` | `PASS` |
-| `AC-10.4-09#0023` | `provenance:membership::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0023` | `provenance:membership::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0024` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
 | `AC-10.4-09#0025` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-workflows-v2.json` | `PASS` |
 | `AC-10.4-09#0026` | `provenance:_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json::_bmad-output/planning-artifacts/v9/inventories/evidence-guidance-v2.json` | `PASS` |
@@ -2066,7 +2066,7 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0040` | `workflow:entry:.claude/skills/bmad-build/step-oneshot.md::.claude/skills/bmad-build/step-oneshot.md` | `PASS` |
 | `AC-10.4-09#0041` | `workflow:entry:.claude/skills/bmad-build-auto/step-04-review.md::.claude/skills/bmad-build-auto/step-04-review.md` | `PASS` |
 | `AC-10.4-09#0042` | `workflow:entry:.claude/skills/bmad-code-review/steps/step-04-present.md::.claude/skills/bmad-code-review/steps/step-04-present.md` | `PASS` |
-| `AC-10.4-09#0043` | `binding:exact-sources::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0043` | `binding:exact-sources::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0044` | `boundary:repository::repository` | `PASS` |
 | `AC-10.4-09#0045` | `boundary:candidate::candidate` | `PASS` |
 | `AC-10.4-09#0046` | `boundary:baseline::baseline` | `PASS` |
@@ -2234,8 +2234,8 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0208` | `candidate:blob:tests/tooling/test_evidence_boundary_adoption.py::tests/tooling/test_evidence_boundary_adoption.py` | `PASS` |
 | `AC-10.4-09#0209` | `candidate:blob:tests/tooling/test_evidence_boundary_current.py::tests/tooling/test_evidence_boundary_current.py` | `PASS` |
 | `AC-10.4-09#0210` | `readers:approved-correction::artifacts/v9/10.4/reader-entry-v1.json` | `PASS` |
-| `AC-10.4-09#0211` | `readers:inventory::_bmad-output/planning-artifacts/v9/inventories/evidence-readers-v1.json` | `PASS` |
-| `AC-10.4-09#0212` | `readers:binding::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0211` | `readers:inventory::_bmad-output/initiative-conversations/v9/inventories/evidence-readers-v1.json` | `PASS` |
+| `AC-10.4-09#0212` | `readers:binding::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0213` | `entry:repository::repository` | `PASS` |
 | `AC-10.4-09#0214` | `entry:candidate::candidate` | `PASS` |
 | `AC-10.4-09#0215` | `entry:baseline::baseline` | `PASS` |
@@ -2353,7 +2353,7 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0327` | `reader:project:Conformance.Portable.Tests::tests/Hexalith.Conversations.Conformance.Portable.Tests/Hexalith.Conversations.Conformance.Portable.Tests.csproj` | `PASS` |
 | `AC-10.4-09#0328` | `reader:project:Contracts.Tests::tests/Hexalith.Conversations.Contracts.Tests/Hexalith.Conversations.Contracts.Tests.csproj` | `PASS` |
 | `AC-10.4-09#0329` | `reader:project:IntegrationTests::tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj` | `PASS` |
-| `AC-10.4-09#0330` | `readers:exemptions::_bmad-output/planning-artifacts/story-10.4-current-binding-v1.json` | `PASS` |
+| `AC-10.4-09#0330` | `readers:exemptions::_bmad-output/initiative-conversations/story-10.4-current-binding-v1.json` | `PASS` |
 | `AC-10.4-09#0331` | `projection:scope::tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs` | `PASS` |
 | `AC-10.4-09#0332` | `guidance:present:bmad-build::_bmad/custom/bmad-build.toml` | `PASS` |
 | `AC-10.4-09#0333` | `guidance:content:bmad-build::_bmad/custom/bmad-build.toml` | `PASS` |
@@ -2543,7 +2543,7 @@ Command: `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --aut
 | `AC-10.4-09#0517` | `completion:parity_checks:19::render:.claude/skills/bmad-build/step-05-present.md::block-states-gate-contract` | `PASS` |
 | `AC-10.4-09#0518` | `completion:parity_checks:20::render:.claude/skills/bmad-build/step-oneshot.md::block-bytes-identical-across-surfaces` | `PASS` |
 | `AC-10.4-09#0519` | `completion:parity_checks:21::render:.claude/skills/bmad-build/step-oneshot.md::block-states-gate-contract` | `PASS` |
-| `AC-10.4-09#0520` | `authority:selection::_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | `PASS` |
+| `AC-10.4-09#0520` | `authority:selection::_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | `PASS` |
 | `AC-10.4-09#0521` | `predecessor:10.3::docs/release-evidence/story-10.3-final-record-v2.json` | `PASS` |
 | `AC-10.4-09#0522` | `output:contained::artifacts/v9/10.4/AC-10.4-09.json` | `PASS` |
 

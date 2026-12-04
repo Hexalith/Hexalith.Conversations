@@ -11,7 +11,7 @@ route: dispatch
 review_loop_iteration: 0
 context:
 - docs/runbooks/current-change-validation.md
-- _bmad-output/implementation-artifacts/epic-8-context.md
+- _bmad-output/initiative-conversations/archive-v6/epic-8-context.md
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -43,7 +43,7 @@ context:
 
 ## Code Map
 
-- `_bmad-output/planning-artifacts/v9/story-contracts/8.2.json`: frozen commands and inventory; its bytes match the authority bundle.
+- `_bmad-output/initiative-conversations/v9/story-contracts/8.2.json`: frozen commands and inventory; its bytes match the authority bundle.
 - `_bmad/scripts/generate_ux_preservation_disposition.py`: reuse schema, frozen IDs, derivation, renderer, and predecessor verification.
 - `tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs`: five positive facts; preserve source/row/provenance and Story 8.1 candidate checks.
 - `.github/workflows/ci.yml`: current conformance excludes retired historical inventory comparisons; all six UX facts remain enabled.
@@ -60,7 +60,7 @@ context:
 - [x] `_bmad/scripts/generate_story_record.py`, `_bmad/schemas/story-final-record-v2.schema.json`, `_bmad/scripts/tests/test_generate_story_record.py` — add an 8.2-only closed UX binding and observed ledger. Verify predecessor pair/candidate compatibility, committed inputs/inventories, exact faults, measured exit/blockers, restoration parity, and stamped nonempty results. Reject missing/stale/failed/empty evidence and altered bindings; preserve other stories.
 - [x] `docs/runbooks/story-final-record-generation.md` — document verification, Story 8.2 blockers, result properties, and candidate/build prerequisites.
 - [x] `.github/workflows/ci.yml`, `_bmad/scripts/generate_story_record.py`, `_bmad/scripts/tests/test_generate_story_record.py` — exclude the historical fixed-446 assertion comparison from current CI, permit that exact workflow path in Story 8.2 scope, and prove other workflows and product paths remain forbidden. Confirm both current validation lanes pass.
-- [x] `docs/release-evidence/story-8.2-final-record-v2.json`, `docs/release-evidence/story-8.2-final-record-v2.md`, this spec, `_bmad-output/implementation-artifacts/sprint-status.yaml` — run acceptance commands; generate, insert, and verify the record before done.
+- [x] `docs/release-evidence/story-8.2-final-record-v2.json`, `docs/release-evidence/story-8.2-final-record-v2.md`, this spec, `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` — run acceptance commands; generate, insert, and verify the record before done.
 
 **Acceptance Criteria:**
 
@@ -407,7 +407,7 @@ Command: `python3 -m pytest -q _bmad/scripts/tests/test_generate_ux_preservation
 
 ### `AC-8.2-11`
 
-Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/8.2.json --format bundle --output-json docs/release-evidence/story-8.2-final-record-v2.json --output-markdown docs/release-evidence/story-8.2-final-record-v2.md`
+Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/8.2.json --format bundle --output-json docs/release-evidence/story-8.2-final-record-v2.json --output-markdown docs/release-evidence/story-8.2-final-record-v2.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |
@@ -437,8 +437,8 @@ Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contra
 
 | Binding | Path | SHA-256 |
 | --- | --- | --- |
-| Source | `_bmad-output/planning-artifacts/ux-design-specification.md` | `948a5ac40a05fce510bffdd6818e3fcf3c871874b8779468954de57e452d8f18` |
-| Source | `_bmad-output/planning-artifacts/ux-requirement-map.md` | `5965394e662a3b708896f5df85d2b981798bc590ea68feb3a974f66300c2751f` |
+| Source | `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` | `948a5ac40a05fce510bffdd6818e3fcf3c871874b8779468954de57e452d8f18` |
+| Source | `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` | `5965394e662a3b708896f5df85d2b981798bc590ea68feb3a974f66300c2751f` |
 | `schema` | `docs/release-evidence/ux-preservation-disposition-v1.schema.json` | `d189f4dd1b1e701f683a4ff2ce7be54a1dba57290162555b9dd141bb832fe5dc` |
 | `json` | `docs/release-evidence/ux-preservation-disposition-v1.json` | `e359a97e19d3f021792006a4c14ba3d1ff42249c05e5c76fba0e43302aa4461f` |
 | `markdown` | `docs/release-evidence/ux-preservation-disposition-v1.md` | `330aff37565e46b3bbe5435c0c6c9ecabc814e54220f2102b7dc234de5abcbc1` |

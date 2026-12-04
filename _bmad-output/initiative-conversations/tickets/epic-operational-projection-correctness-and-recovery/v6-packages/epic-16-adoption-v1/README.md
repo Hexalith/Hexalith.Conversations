@@ -79,7 +79,7 @@ bindings; final review independently inspects the actual Git diff and untracked
 files against this scope. It does not claim to derive working-tree ownership
 from a self-authored allowlist.
 
-The [enrollment README](../../../module/README.md) links exact accepted 4.35.1
+The [enrollment README](../../../../../../module/README.md) links exact accepted 4.35.1
 ordinary/adoption commands and raw results. Ordinary manifest validation and
 both adoption modes fail: accepted 4.35.1 rejects the SDK APP_API_TOKEN key with
 two HXP002 field diagnostics. Adoption retains six PASS and fifteen FAIL rows,

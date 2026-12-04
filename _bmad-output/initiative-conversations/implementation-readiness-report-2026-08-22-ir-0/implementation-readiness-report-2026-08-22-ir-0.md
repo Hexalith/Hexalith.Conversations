@@ -33,7 +33,7 @@ assessment_snapshot:
   v9_validator_source_sha256: 9c19f705cab3864eca0d898c8c9a44ba20f34ab1d4a7704e518a06c6da01100c
   conformance_executable_sha256: 5f022b574d07a89d17879ff147100b716745ee49fde61fc59f2c61bf046e3e79
 bundle:
-  path: _bmad-output/planning-artifacts/v9-authority-bundle-v1.json
+  path: _bmad-output/initiative-conversations/v9-authority-bundle-v1.json
   file_sha256: 8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3
   digest: 159eec0cb13d2af422c46e9490e51432495ea61c0d034832a502c9598ff4f055
   artifact_rows: 101
@@ -45,11 +45,11 @@ authorities:
   architecture: conversations-architecture-2026-08-18-v14
   implementation_hold: ACTIVE
 sidecar:
-  path: _bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json
+  path: _bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json
   sha256: 14e95c44149594b87e5337b45fd546fdd48d58407fa0b61f3d4b94cba59da82d
   base_story_contract_sha256: 548294d8e9752ff3354897efbfc30a1920bf8cea6a3187ac719c0ca9df618d2e
 execution_graph:
-  path: _bmad-output/planning-artifacts/v9-execution-graph-v1.json
+  path: _bmad-output/initiative-conversations/v9-execution-graph-v1.json
   sha256: 989cea64a9f8bdcee5d69909d2c3f9662722e27ba19ba3d80e129fcab54c3747
   nodes: 38
   edges: 61
@@ -57,7 +57,7 @@ execution_graph:
   all_successors_downstream_of_ir0: true
 effective_hold: ACTIVE
 hold_decision:
-  path: _bmad-output/planning-artifacts/implementation-hold-v1.json
+  path: _bmad-output/initiative-conversations/implementation-hold-v1.json
   state: absent
   ir0_state: not-applicable
   ir0_effect: no-hold-lift-and-not-an-ir0-defect
@@ -218,7 +218,7 @@ command_ledger:
     exit_code: 0
     output: ''
   - id: IR0-C16
-    command: git diff --no-index --check -- /dev/null _bmad-output/planning-artifacts/implementation-readiness-report-2026-08-22-ir-0.md
+    command: git diff --no-index --check -- /dev/null _bmad-output/initiative-conversations/implementation-readiness-report-2026-08-22-ir-0/implementation-readiness-report-2026-08-22-ir-0.md
     state: PASS
     exit_code: 1
     interpretation: no-index difference-present exit; empty output proves no whitespace errors

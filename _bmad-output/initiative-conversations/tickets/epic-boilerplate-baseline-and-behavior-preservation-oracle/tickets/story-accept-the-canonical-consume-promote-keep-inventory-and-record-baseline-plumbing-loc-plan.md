@@ -151,7 +151,7 @@ Place it with its siblings under `docs/release-evidence/` (the established home 
   "plumbingBaselineLoc": 0,            // = Σ(Consume)+Σ(Promote); fill from derivation
   "plumbingBaselinePctOfSource": 0,    // sanity vs addendum ~50%
   "countingMethod": "find <paths> -name '*.cs' -not -path '*/obj/*' -not -path '*/bin/*' | xargs wc -l",
-  "addendumReference": "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#A",
+  "addendumReference": "_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#A",
   "fr2Governed": true,                 // the artifact FR-2 / Story 1.5 amends
   "sm1BaselineFor": "Story 5.3",
   "openQuestionsNotResolvedHere": ["OQ-1 landing zone", "OQ-2 SM-1 target", "OQ-3 promote-later boundary"],
@@ -202,15 +202,15 @@ Place it with its siblings under `docs/release-evidence/` (the established home 
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 1.4] — story statement + the four AC blocks (expanded above into AC1–AC5): every area once with single Consume/Promote/Keep + paths + LOC; Consume/Promote names the target capability; baseline plumbing-LOC derived + recorded (≈18,000 confirmed/corrected); marked accepted; the artifact FR-2 governs.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Requirements Inventory] — FR-1 (canonical inventory + baseline LOC), FR-2 (dispute-resolution / no unclassified-or-dual / reclassification logged), FR-19 (SM-2 — separate, Epic 4), SM-1..SM-4 baselines.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR Coverage Map] — the FR→Epic→owning-story mapping every Consume/Promote row cross-references (host 2.1, aggregate 2.2, query 2.3, read-model 2.4, projection 2.5, serialization 2.6, testing 2.7; client 3.1, tenant-access 3.2, telemetry 3.3, ServiceDefaults 3.4, Aspire 3.5, JSON-context 3.6).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#A] — the first-pass inventory (12 areas, LOC/files, class, target capability) this story confirms/corrects/accepts; total ≈35,769; plumbing ≈18,000 (~50%).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#B,#C,#D] — §B CONSUME surface (existing capabilities), §C PROMOTE candidates, §D GAPS — the capability-name source for AC2.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#E] — OQ-1 landing zones deferred to architecture (NOT decided here).
-- [Source: _bmad-output/implementation-artifacts/1-3-decouple-the-internal-coupled-tests-that-would-break-under-refactor.md] — the at-risk register evidence-artifact pattern + placement (`docs/release-evidence/*-v1.{json,md}`), the generator/validator test pattern to mirror, and the established projection/idempotency/aggregate split (which seeds the AC1 mixed-area resolution).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 1.5] — the dispute-resolution + reclassification escape-hatch that governs *this* artifact (so it must be a real, versioned, addressable artifact).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 5.3] — reads `plumbingBaselineLoc` from this artifact to compute SM-1 reduction (target ≥40%, OQ-2-open).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 1.4] — story statement + the four AC blocks (expanded above into AC1–AC5): every area once with single Consume/Promote/Keep + paths + LOC; Consume/Promote names the target capability; baseline plumbing-LOC derived + recorded (≈18,000 confirmed/corrected); marked accepted; the artifact FR-2 governs.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Requirements Inventory] — FR-1 (canonical inventory + baseline LOC), FR-2 (dispute-resolution / no unclassified-or-dual / reclassification logged), FR-19 (SM-2 — separate, Epic 4), SM-1..SM-4 baselines.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR Coverage Map] — the FR→Epic→owning-story mapping every Consume/Promote row cross-references (host 2.1, aggregate 2.2, query 2.3, read-model 2.4, projection 2.5, serialization 2.6, testing 2.7; client 3.1, tenant-access 3.2, telemetry 3.3, ServiceDefaults 3.4, Aspire 3.5, JSON-context 3.6).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#A] — the first-pass inventory (12 areas, LOC/files, class, target capability) this story confirms/corrects/accepts; total ≈35,769; plumbing ≈18,000 (~50%).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#B,#C,#D] — §B CONSUME surface (existing capabilities), §C PROMOTE candidates, §D GAPS — the capability-name source for AC2.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#E] — OQ-1 landing zones deferred to architecture (NOT decided here).
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-decouple-the-internal-coupled-tests-that-would-break-under-refactor-plan.md] — the at-risk register evidence-artifact pattern + placement (`docs/release-evidence/*-v1.{json,md}`), the generator/validator test pattern to mirror, and the established projection/idempotency/aggregate split (which seeds the AC1 mixed-area resolution).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 1.5] — the dispute-resolution + reclassification escape-hatch that governs *this* artifact (so it must be a real, versioned, addressable artifact).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 5.3] — reads `plumbingBaselineLoc` from this artifact to compute SM-1 reduction (target ≥40%, OQ-2-open).
 - [Source: docs/release-evidence/at-risk-test-register-v1.json] / [release-baseline-v1.json] / [oracle-blind-spot-analysis-v1.json] — the sibling release-evidence artifact shape (metadata block + array; `-v1`; `.json`+`.md`) this inventory matches.
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs] — the repo-root-discovery + deterministic-read + invariant-validate pattern to mirror if a validator test is added.
 - [Source: _bmad-output/project-context.md] — net10.0/CPM/warnings-as-errors; submodule rule (Conversations at repo root, siblings are submodules, never recurse); fail-closed/governance/redaction domain rules that mark governance & validation as Keep.
@@ -246,8 +246,8 @@ claude-opus-4-8 (1M context) — BMAD dev-story workflow
 - `docs/release-evidence/consume-promote-keep-inventory-v1.json` (new — the accepted inventory FR-2 governs / Story 5.3 reads)
 - `docs/release-evidence/consume-promote-keep-inventory-v1.md` (new — human-readable header/summary)
 - `tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs` (new — read-only structural validator; 7 facts)
-- `_bmad-output/implementation-artifacts/1-4-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc.md` (this story file — checkboxes, Dev Agent Record, Change Log, Status)
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (story 1-4: ready-for-dev → in-progress → review; `last_updated`)
+- `_bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc-plan.md` (this story file — checkboxes, Dev Agent Record, Change Log, Status)
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (story 1-4: ready-for-dev → in-progress → review; `last_updated`)
 
 ## Senior Developer Review (AI)
 

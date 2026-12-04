@@ -25,14 +25,14 @@ so that tenant isolation has one tested home instead of per-module copies that c
 Given the landing zone for FR-11 is resolved (Epic 3 OQ-1),
 When the duplicated tenant-access projection/update mechanics and the `AddXxxTenantAccess()` registration shape are promoted into a shared, domain-agnostic capability with module-owned tests,
 Then the helper lives in the chosen technical module, is additive/backward-compatible, and is parameterized so a domain module supplies only domain event/projection types, requirement mapping, denial mapping, and registration hooks.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.2]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.2]
 
 **AC-2 - Adopt in Conversations without weakening the live fail-closed contract.**
 Given the shared capability,
 When Conversations registers tenant access through it,
 Then the hand-written tenant-access implementation logic in `Server/TenantAccess` is removed or reduced to a thin adapter/facade,
 And the public/internal Conversations vocabulary used by command handlers, queries, diagnostics, and conformance stays stable unless every caller and guard test is deliberately updated.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.2; src/Hexalith.Conversations.Server/TenantAccess]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.2; src/Hexalith.Conversations.Server/TenantAccess]
 
 **AC-3 - Fail-closed states remain impossible to bypass.**
 Given missing, malformed, stale, unavailable, disabled, ambiguous, mismatched, insufficient, unmapped, gapped, rolled-back, or poisoned tenant state,
@@ -44,7 +44,7 @@ Then access denies before protected state is touched, using content-safe errors 
 Given the pre-promotion live Conversations implementation and the post-promotion shared implementation,
 When the same hostile tenant-binding and projection-state cases are run against both,
 Then the post-promotion result is identical or stricter: no case changes from deny to allow, no protected existence or Party/payload data appears in public errors, and retryability remains safe.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.2]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.2]
 
 **AC-5 - Replay, duplicate, out-of-order, and transient persistence tolerance are preserved.**
 Given duplicate, divergent duplicate, out-of-order, replayed, malformed, future-timestamp, concurrency-conflict, transient-persistence, or timeout tenant events,
@@ -54,7 +54,7 @@ Then watermark, replay-conflict, malformed-evidence, tombstone/configuration fil
 
 **AC-6 - NFR6, conformance, and submodule mechanics hold.**
 And dependent sibling modules compile green against the promoted API, the full Conversations conformance suite is monotonic at **>= 360**, the public-contract-shape baseline diff is empty, and any technical-module promotion is committed as a separate submodule commit plus a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md]
+[Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md]
 
 ## Tasks / Subtasks
 
@@ -114,17 +114,17 @@ Tenants.Client already owns the upstream local tenant projection primitives (`IT
 
 ### Previous story intelligence
 
-Story 3.1 ratified the promote -> test -> adopt -> delete -> conformance -> sibling build -> submodule pointer bump runbook. Apply the same pattern here. Critical carry-forward: Commons libraries need self-contained props when consumed from the umbrella, root-only submodule policy is mandatory, and submodule drift can make a build look green when a clean checkout would fail. Story 3.1 also proved thin facades are acceptable when literal symbol deletion would break dependent consumers. [Source: _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md; docs/release-evidence/promote-adopt-runbook.md]
+Story 3.1 ratified the promote -> test -> adopt -> delete -> conformance -> sibling build -> submodule pointer bump runbook. Apply the same pattern here. Critical carry-forward: Commons libraries need self-contained props when consumed from the umbrella, root-only submodule policy is mandatory, and submodule drift can make a build look green when a clean checkout would fail. Story 3.1 also proved thin facades are acceptable when literal symbol deletion would break dependent consumers. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md; docs/release-evidence/promote-adopt-runbook.md]
 
 Current recent commits show the same Epic 3 pipeline: `440fd19 feat(story-3.1): Promote-adopt the generic typed HttpClient registration`, preceded by Epic 2 consume stories. Use Story 3.1 as the closest implementation template, but do not copy its HTTP-specific API shape. [Source: git log --oneline -5]
 
 ### Architecture and product guardrails
 
-Tenant access fails closed before aggregate load, command dispatch, projection read, admin action, MCP/tool operation, export, verification detail access, or background work. Missing, stale, ambiguous, disabled, lagging, rolled-back, deleted, or unavailable tenant state denies. Unauthorized, nonexistent, and cross-tenant records stay indistinguishable unless an ADR permits disclosure. [Source: _bmad-output/planning-artifacts/architecture.md#Authentication & Security]
+Tenant access fails closed before aggregate load, command dispatch, projection read, admin action, MCP/tool operation, export, verification detail access, or background work. Missing, stale, ambiguous, disabled, lagging, rolled-back, deleted, or unavailable tenant state denies. Unauthorized, nonexistent, and cross-tenant records stay indistinguishable unless an ADR permits disclosure. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Authentication & Security]
 
-Public APIs expose Conversations contracts, not Tenants/EventStore internals. Failure responses must be content-safe and must not distinguish unauthorized from nonexistent cross-tenant resources. [Source: _bmad-output/planning-artifacts/architecture.md#API & Communication Patterns]
+Public APIs expose Conversations contracts, not Tenants/EventStore internals. Failure responses must be content-safe and must not distinguish unauthorized from nonexistent cross-tenant resources. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#API & Communication Patterns]
 
-Projection-backed reads expose freshness; absence must never imply authorization, freshness, successful hydration, or safety. [Source: _bmad-output/planning-artifacts/architecture.md#Format Patterns; _bmad-output/planning-artifacts/architecture.md#Blocking Freshness Rule]
+Projection-backed reads expose freshness; absence must never imply authorization, freshness, successful hydration, or safety. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Format Patterns; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Blocking Freshness Rule]
 
 Do not persist Party personal data, provider payloads, redacted text, or raw upstream problem details in events, projections, logs, telemetry, or test fixtures. Tenant access logs must remain metadata-only. [Source: _bmad-output/project-context.md#Critical Implementation Rules]
 
@@ -153,13 +153,13 @@ Do not upgrade framework or package versions as part of this story. The local re
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 3:441-447]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.2:471-499]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 3:441-447]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.2:471-499]
 - [Source: _bmad-output/planning-artifacts/prd.md#Tenant Access And Isolation]
-- [Source: _bmad-output/planning-artifacts/architecture.md#Authentication & Security]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Authentication & Security]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.md#Promote]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
-- [Source: _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md]
 - [Source: src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessService.cs]
 - [Source: src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessDecision.cs]
 - [Source: src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessGuard.cs]
@@ -228,8 +228,8 @@ Codex (GPT-5)
 - `Hexalith.Commons/test/Hexalith.Commons.TenantAccess.Tests/TenantAccessProjectionHandlerTest.cs`
 - `Hexalith.Commons/test/Hexalith.Commons.TenantAccess.Tests/TenantAccessProjectionHandlerReplayToleranceTest.cs` (review-added coverage; committed in Commons `feaf007` and pushed to `origin/main`)
 - `Hexalith.Conversations.slnx`
-- `_bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 - `docs/release-evidence/promote-adopt-runbook.md`
 - `src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj`
 - `src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessService.cs`

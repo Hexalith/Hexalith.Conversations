@@ -217,7 +217,7 @@ edit to a pending working-tree change. Two mechanical facts constrain it:
 |---|---|
 | Line 1 of 91 (V12 notice) | Returns mechanically via `render_sprint`. Re-greens the V8 hold assertion. |
 | Lines 2–91 (90 provenance lines) | Relocated **byte-exact** into a new committed ledger |
-| New ledger | `_bmad-output/implementation-artifacts/sprint-status-provenance-v1.md` |
+| New ledger | `_bmad-output/initiative-conversations/sprint-status-provenance-v1.md` |
 | Pointer | One `# PROVENANCE LEDGER: …` comment placed **after** the V12 notice |
 | Pin | Ledger `sha256` recorded in the V14 authority |
 | Status / action values | **UNCHANGED — 0 non-comment lines touched** |
@@ -225,8 +225,8 @@ edit to a pending working-tree change. Two mechanical facts constrain it:
 Recover the 90 lines from history, not by retyping:
 
 ```bash
-git show 1a7c08a:_bmad-output/implementation-artifacts/sprint-status.yaml > /tmp/prev.yaml
-diff /tmp/prev.yaml _bmad-output/implementation-artifacts/sprint-status.yaml  # the 91 deleted lines
+git show 1a7c08a:_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml > /tmp/prev.yaml
+diff /tmp/prev.yaml _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml  # the 91 deleted lines
 ```
 
 The pointer survives republication: `render_sprint` strips only lines matching
@@ -365,9 +365,9 @@ The twelve mirrored lifecycle routes, as `a232614` committed them.
 ### New files (8)
 
 ```
-_bmad-output/implementation-artifacts/sprint-status-provenance-v1.md
-_bmad-output/planning-artifacts/v14-current-candidate-authority-v1.json
-_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-18-e6-remediation-a3.md
+_bmad-output/initiative-conversations/sprint-status-provenance-v1.md
+_bmad-output/initiative-conversations/v14-current-candidate-authority-v1.json
+_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-18-e6-remediation-a3/sprint-change-proposal-2026-08-18-e6-remediation-a3.md
 _bmad/schemas/v14-current-candidate-authority-v1.schema.json
 _bmad/scripts/publish_v14_current_candidate_authority.py
 _bmad/scripts/verify_decision_chain.py
@@ -378,9 +378,9 @@ _bmad/scripts/verify_decision_chain.py
 ### Modified (9 + tests)
 
 ```
-_bmad-output/implementation-artifacts/sprint-status.yaml   # +notice +pointer; 0 value changes
-_bmad-output/implementation-artifacts/epic-6-retro-2026-08-03.md  # record N-1, N-2
-_bmad-output/implementation-artifacts/deferred-work.md     # compiled-fixture successor entry
+_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml   # +notice +pointer; 0 value changes
+_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/epic-prd-alignment-and-preservation-reconciliation-retrospective.md  # record N-1, N-2
+_bmad-output/initiative-conversations/deferred-work.md     # compiled-fixture successor entry
 _bmad/scripts/publish_v9_planning_authority.py             # + proposal in CANONICAL_PATHS
 _bmad/scripts/publish_v13_current_proof_authority.py       # pin 08d38fc0; derive A1 status
 _bmad/scripts/verify_epic_6_completion_supersession.py     # R2, R4, R5, R6
@@ -598,10 +598,10 @@ uv run --frozen python3 _bmad/scripts/publish_v13_current_proof_authority.py --c
 uv run --frozen python3 _bmad/scripts/publish_v14_current_candidate_authority.py --check
 uv run --frozen python3 _bmad/scripts/verify_decision_chain.py --repository .
 git diff --quiet "$BASE" -- \
-  _bmad-output/planning-artifacts/v13-current-proof-authority-v1.json && echo "V13 BYTE-FROZEN"
+  _bmad-output/initiative-conversations/v13-current-proof-authority-v1.json && echo "V13 BYTE-FROZEN"
 
 # 7 — sprint-status: zero non-comment change (expect: 0)
-git diff -U0 "$BASE" -- _bmad-output/implementation-artifacts/sprint-status.yaml \
+git diff -U0 "$BASE" -- _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml \
   | grep -E '^[+-]' | grep -vE '^[+-][+-]' | sed -E 's/^[+-]//' \
   | grep -vE '^\s*#' | grep -vE '^\s*$' | wc -l
 

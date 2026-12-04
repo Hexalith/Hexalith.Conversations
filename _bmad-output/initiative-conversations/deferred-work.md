@@ -228,11 +228,11 @@ re-deriving it. Conversations consumes the fix by advancing the EventStore gitli
   summary: Implement Story 7.4 to verify historical mode and the complete required fault-injection matrix.
   evidence: Split from the requested mechanical final-record outcome because v9 makes historical verification and non-vacuity proof a separate successor story after workflow integration.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md`
+- source_spec: `_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md`
   summary: Implement the additive deterministic v2 generator core, contract-mode CLI, paired JSON/Markdown outputs, and Story 7.1 final record.
   evidence: Split from the schema-contract slice after the 1922-token draft exceeded the workflow limit; published v9 currently couples both scopes, so execution requires an approved authority amendment that preserves the existing obligation mapping.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-schema-checkpoint-authority-publication.md`
+- source_spec: `_bmad-output/initiative-conversations/archive-v6/spec-7-1-schema-checkpoint-authority-publication.md`
   summary: Make managed planning publication crash-atomic for concurrent readers and process termination.
   evidence: Review confirmed the pre-existing multi-file replacement uses in-process rollback but cannot prevent readers from observing mixed generations or recover from process termination; redesigning publication storage exceeds this authority-only correction.
 
@@ -340,79 +340,79 @@ re-deriving it. Conversations consumes the fix by advancing the EventStore gitli
 - source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-v24-story-7-1-entry-authority-tooling-successor.md`
   summary: Define a repository-wide maximum size policy for prospective planning-tool input files.
   evidence: The pre-existing initial worktree reader is unbounded for an already oversized regular file; an approved maximum input size and compatibility audit would settle the safe cap without inventing one inside this story.
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-3.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-define-the-final-record-schema-and-deterministic-generator-core-plan.md`
   summary: The v2 generator binds JUnit results to the candidate only by mtime, so it misses partial or interrupted runs, results from another checkout, submodule worktree HEADs that differ from the gitlinks, and skip-worktree or ignored test inputs.
   evidence: Story 7.1 review (edge-case and blind hunters). The staleness check is `mtime_ns < %ct`, and the exit code is inferred from the JUnit content. Story 7.2 ("derive test, path, candidate, submodule, and gitlink facts") owns this derivation.
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-3.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-define-the-final-record-schema-and-deterministic-generator-core-plan.md`
   summary: The v2 generator copies the inventory digest and predecessors from the contract, never compares bundle rows to the candidate blobs, and does not consult the contract's resultSemantics exit-code classes.
   evidence: Story 7.1 review (blind hunter). The `record["inventory"]` and `record["predecessors"]` fields are passed through from the contract, and `v2_authority` checks only that the bundle digest matches the bundle itself. Story 7.2 should derive these.
 
 ## Deferred from: code review of spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-3.md (2026-09-23)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-3.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-define-the-final-record-schema-and-deterministic-generator-core-plan.md`
   summary: No test exercises the v2 check that a scenario's derived exit code must be in the contract's `resultSemantics.passExitCodes`.
   evidence: Chunk A+B review (verification gap). Removing the condition at `_bmad/scripts/generate_story_record.py:3517` still passes all 76 `v2_` tests, because every fixture uses the 7.1 contract, where `passExitCodes` is `[0]`. Add the test when the first contract with non-default `passExitCodes` lands.
 
 ## Deferred from: code review of spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md (2026-09-24)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Story 7.2 TRX freshness is mtime-only, so results from binaries not built from the candidate (for example `--no-build` runs or copied TRX files) are accepted.
   evidence: Story 7.2 review (blind and edge-case hunters). `v2_story_7_2_measurements` compares TRX mtimes with the candidate commit time and bound source mtimes only; the v1 route's `derive_test_build_manifest` binary-revision check is not reused.
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Story 7.2 never compares initialized submodule worktree HEADs with the candidate gitlinks, so tests compiled against a different submodule checkout are accepted as candidate measurements.
   evidence: Story 7.2 review (edge-case hunter). With `UseHexalithProjectReferences=true`, submodule worktrees are compile inputs. The story forbids traversing submodules, so an owner decision is needed on whether a read-only HEAD comparison is permitted.
 
 ## Deferred from: code review of spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md (2026-09-25)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Story 7.2 test-project selection and approved-skip handling are exercised only on idealized fixtures.
   evidence: Review pass 2 (verification gap). The fixture `.slnx` holds only `tests/` projects, while the real one also has seven `src/` projects and `File` entries. `allowed_skipped_tests` is always `[]`, and approved skips are tested only on the v1 route. Dropping the `startswith("tests/")` filter at `_bmad/scripts/generate_story_record.py:3993`, or mis-keying the skip lookup at `:4051`, would still pass every test. Add the fixtures when a contract first approves a skip.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Add a duplicate-path declaration regression test for the root submodule checker.
   evidence: The checker rejects duplicate .gitmodules paths, but its three current tests do not exercise that guard; a future removal could let CI accept an ambiguous declaration.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Restore CI coverage for still-current API and legal-rule assertions in the archived architecture conformance class.
   evidence: CI excludes the whole ArchitecturePlanningAuthorityValidationTest class although it still contains public API and legal-rule tests.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Add routine CI coverage for the current Story 7.2 generator tests.
   evidence: The default Python selection and CI tooling job select tests/tooling, omitting _bmad/scripts/tests/test_generate_story_record.py even though the suite validates the current generator.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Add an automated guard for current BMad workflow validation instructions.
   evidence: The pre-commit hook checks whitespace only, and the old conformance guard is excluded from CI, so removing current workflow instructions can escape those checks.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Validate staged .gitmodules and staged gitlinks from the same tree.
   evidence: The root checker reads .gitmodules from the worktree but gitlinks from the index; the local check can pass a staged tree different from the one it inspected.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Decide how the root submodule checker should verify gitlink target availability.
   evidence: Its current-tree check accepts any 40-hex mode-160000 index entry without proving that the referenced commit is available from the declared submodule.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Align generic BMad completion checks with the baseline requirement that all existing and new tests pass.
   evidence: The routine step-05 workflow allows completion after focused tests; it can miss an unrelated failing test even though this Story 7.2 run measured all eight root projects.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Define a machine-checkable completeness rule for per-project test results.
   evidence: The inherited TRX parser accepts a filtered nonempty run; Story 7.2's frozen contract requires nonempty results but supplies no authoritative full-suite enumeration.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-2-derive-test-path-candidate-submodule-and-gitlink-facts.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-derive-test-path-candidate-submodule-and-gitlink-facts-plan.md`
   summary: Align both `bmad-build/step-05-present.md` twins with the 2026-09-29 owner waiver of the Story 7.2 boundary, resolver, and Story 7.1 terminal `ACCEPTED` completion gates.
   evidence: Both twins still HALT before Mark Spec Done when those gates are absent and forbid retracting the committed pair; the runbook now records the waiver. The fix edits agent-context skill files, so the 2026-09-29 completion applied the waiver at step 05 by owner instruction.
 
 ## Deferred from: code review of spec-7-3-integrate-generation-into-every-blocking-completion-transition.md (2026-09-30)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-7-3-integrate-generation-into-every-blocking-completion-transition.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-integrate-generation-into-every-blocking-completion-transition-plan.md`
   summary: Harden the pre-existing generator pair and restoration writers against predictable temporary-file symlinks.
   evidence: Resumed Story 7.3 review reproduced an unrelated file overwrite through v2_write_outputs using a pre-created .<name>.<pid>.tmp symlink. The pair writer and restoration writer predate this story; use exclusive no-follow temporary creation and regression coverage in separately scoped work.
 
 ## Deferred from: code review of spec-7-3-integrate-generation-into-every-blocking-completion-transition.md (2026-10-01)
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-7-3-integrate-generation-into-every-blocking-completion-transition.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-reliable-mechanical-completion-records/tickets/story-integrate-generation-into-every-blocking-completion-transition-plan.md`
   summary: Correct the stale V14 header comment in `sprint-status.yaml`, which still says the global implementation hold is active, IR-0 was not run, and all successor stories remain backlog.
   evidence: Stories 7.1 and 7.2 are `done` and 7.3 is in `review` below that comment. The comment predates Story 7.3. Editing an unmasked sprint comment line after a committed pair makes candidate retention report `CANDIDATE_NOT_FINAL`, so correct it in separately scoped work or within a replacement candidate.
 
@@ -429,22 +429,22 @@ re-deriving it. Conversations consumes the fix by advancing the EventStore gitli
 
 Transferred after Story 8.1 reached `done`; the Story 8.1 candidate path set excluded this ledger until then.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: The successor xUnit `-method` selector rejects a `[Theory]` whose TRX `testName` carries an argument suffix (`generate_story_record.py`, successor xUnit route).
   evidence: Review 3, unverified medium. Settle by checking whether any declared `-method` selector in contracts 8–16 targets a `[Theory]` once those tests exist.
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: The successor Python verdict falls back to a domain `status` field and treats non-verdict values as failure.
   evidence: Reviews 3 and 4 (E13/B14, B4-4), unverified medium. Settle by checking whether any successor generator's declared JSON output carries a non-verdict `status` once those generators exist.
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: Solution build output paths assume a forward-slash `Path`, the default `AssemblyName`, and `net10.0`.
   evidence: Review 3 (E15), unverified medium. Settle against Story 11.2's fixture solution once it exists.
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: A partial successor Python summary that omits failure counters defaults them to zero.
   evidence: Review 4 (E4-3), unverified. Inspect concrete successor output shapes before requiring a universal summary shape.
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: Gate-executed successor builds may re-stamp assemblies, invalidating same-record TRX evidence or exceeding the 600 s command timeout (AC-9.2-03 rebuilds Conformance).
   evidence: Review 5 (B8, B3), unverified medium. Settle at Story 9.2's first gate run by confirming the gate's `dotnet build` is an incremental no-op after the documented prebuild. On a memory-starved host, a shared `VBCSCompiler` can stall builds; `-p:UseSharedCompilation=false -nr:false` bypassed it on 2026-10-03.
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`
   summary: The retained sprint-status mask hard-codes the `8-1-` key and Epic 7 retro items 30–32, so a successor lifecycle commit that closes other retro items is rejected with `CANDIDATE_NOT_FINAL`.
   evidence: Review 5 (E12), unverified medium. Settle when a successor spec requires closing retro items after its record commit.
 
@@ -452,22 +452,22 @@ Transferred after Story 8.1 reached `done`; the Story 8.1 candidate path set exc
 
 Recorded after Story 8.2 reached `done` at `5a7c422`; the Story 8.2 candidate path set excluded this ledger until then.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-enforce-the-52-decision-28-acceptance-zero-gap-validator.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-enforce-the-52-decision-28-acceptance-zero-gap-validator-plan.md`
   summary: No current CI check compares the exported `Hexalith.Conversations.Client` types with a reviewed inventory. CI-01 (`28bc212`) excluded all of `PreservationTraceabilityManifestValidationTest.PublicSurfacesAndConformanceAssertionsShouldHaveZeroGap`, which also held the rc.2 public-contract and public-client checks. `PublicContractShapeSnapshotGenerationTest` still covers Contracts.
   evidence: Review 4 (VG-1, AA-1, BH-1, BH-2, EC-4, EC-5), medium. The owner chose a current Client public-surface snapshot test modeled on the Contracts one, deferred until the in-flight Agents Client work is committed so its baseline captures the reviewed surface. `329e019` already pins the conformance exclusion list.
 
 ## Deferred from: code review of spec-9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals.md (2026-10-07)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals-plan.md`
   summary: The retained Story 9.1 evidence (`artifacts/v9/9.1/` pre-split capture, AC TRX files, `faults.xml`, approval proposal) is gitignored, exists only on the authoring machine, and has no defined archive location, although Story 9.2 needs the frozen pre-split TRX.
   evidence: Review 1 (B4), medium. `.gitignore:88` ignores `artifacts/`; without the capture, `--verify` falls back to the facts embedded in the disposition. Settle by archiving the capture under key `conformanceTiering.sourceRevisionId`, as the 9.1 runbook section directs, before any cleanup, and naming that location for Story 9.2.
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals-plan.md`
   summary: In the current conformance lane, `GenerateAndSaveContractShapeSnapshotFile` rewrites the protected `public-contract-shape-baseline-v1.json` mid-run, so `SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBindToSignedV1ContentAtItsDeclaredSourceIdentity` passes or fails depending on test order (GitHub CI failed 4 at `611a835`; the isolated serialized capture failed 3).
   evidence: Review 1 (B7), medium, pre-existing at `611a835`. The 9.1 capture records this as `trackedWritesObserved`. Settle by making the generation test write outside the protected path, or excluding it from the lane.
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals-plan.md`
   summary: Three conformance tests fail at the Story 9.1 freeze because the Agents work grew the public and command surface past the protected baselines: `GovernanceAuditPairingSafetyNetConformanceTest.AggregateGovernanceCommandSurfaceShouldMatchTheAuditPairedInventory`, `PublicContractShapeSnapshotGenerationTest.CurrentSnapshotShouldMatchCommittedBaselineWithoutWriting`, and `ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface`.
   evidence: Review 1 (B7), medium, pre-existing at `611a835`. The 9.1 disposition records the surface growth as `preExistingDrift` with `approvalClaimed: false`. Story 9.2 must resolve these before its monotonic tier-execution proof.
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals-plan.md`
   summary: Nine Story 8.2 tests in `_bmad/scripts/tests/test_generate_story_record.py` fail at the current HEAD because root gitlinks moved after Story 8.2's scope start, keeping `ci / repository` red.
   evidence: Review 1 (B7), medium, reported by the 9.1 implementation as failing identically on an untouched HEAD copy and not re-run during triage. Settle by running that file at a clean HEAD and re-anchoring or retiring the 8.2 retained-candidate cases.
 
@@ -509,154 +509,154 @@ public contracts or domain behavior during publication reconciliation.
   summary: Exercise the later participant HTTP endpoint and route/body identity rejection.
   evidence: VG-R2-02; both command API test files exercise only create, messages, and project routes; removing the participant registration leaves those requests and tests intact.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Read the managed AssemblyInformationalVersion attribute when binding test binaries to a source revision instead of searching arbitrary DLL bytes.
   evidence: Original-candidate review on 2026-10-08 appended `1.0.0+c44f6b7b116b17453aa213d39cd244a3e0cbe1dd` to Microsoft.TestPlatform.Utilities.dll; the shared matcher then reported that sole revision and the managed metadata validator still passed. The identical helper exists at baseline `51aa06b856bcb0aaf22013153cfe02a51b046156`; this is deferred shared-generator work, not a demonstrated complete final-record bypass. Probe: `artifacts/v9/9.2/resume-2026-10-08/review-guard-probes.json`.
 
-- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Debug structural verification compares a source-reference graph with the approved Release migration.
   evidence: The exact Debug --structure-only probe exits 1 with ASSERTION_STRENGTH_WEAKENED; helper/configuration behavior predates c44f6b7. Separate configuration evidence must preserve approved Release migration and Quality bindings.
-- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Ordinary execution verification accepts deliberately fabricated metadata-only managed binaries and matching synthetic TRX.
   evidence: A disposable unmocked root probe reports completePassingExecution=true for both c44f6b7 and 1275e5c; executable method/body/build provenance is not established by the managed-container and identity checks. Genuine acceptance used real candidate-stamped builds and emitted results.
-- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: TRX theory results can reuse one definition ID across distinct frozen case names.
   evidence: The disposable root probe accepts the reassigned testId at both c44f6b7 and 1275e5c while retaining 415 case names; the definition join is unchanged. Investigate per-case definition association without changing the frozen case floor.
-- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Static CI declarations do not reject execution-altering BASH_ENV hooks.
   evidence: The disposable root probe accepts a required-step BASH_ENV mapping at both c44f6b7 and 1275e5c; the actual approved workflow has no override. Validate relevant shell environment provenance in a separate correction.
-- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/home/administrator/projects/hexalith/conversations-story92-guards-8y20scx2/checkout/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Retained Story 9.2 generation lacks a regression test for suppressing commands through the real generator-to-scenario-reader boundary.
   evidence: The verification reviewer removed the execute_commands=False argument in a disposable mutant and the existing tests still passed. The generator and those tests predate the guard successor; add a boundary regression that fails on command launch and changed binary/result bytes or timestamps.
 
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Verify an authenticated command reaches a projected result through the production AppHost.
   evidence: Current Blind 4; the runtime boundary test intentionally expects fail-closed 422 without a command authority provider, while a separate gateway fixture tests admission. The integrated production AppHost path remains unverified.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Exercise a Keycloak-issued EventStore workload token against a protected Conversations route.
   evidence: Current Blind 5 and Verification Gap 1; the live AppHost test disables Keycloak and the enabled topology test checks references without a client-credentials exchange, so a realm secret mismatch could escape testing.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Register and test the configured deletion receipt verifier in the production host.
   evidence: Current Blind 6; ConversationAgentServiceCollectionExtensions registers UnavailableConversationDeletionReceiptVerifier, so production deletion receipts cannot be accepted through that composition.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Wire the deletion delivery pump and publication delivery to a production receiver and hosted execution path.
   evidence: Current Blind 7; the source types exist, but repository registration searches show no production host path invoking them.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Recheck the requested semantic release version immediately before publication.
   evidence: Current Blind 8; release.yml runs verify:release-plan in the early job but the release job reruns only verify-release-source, which checks source and destination state, before semantic-release.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Compute each TRX status from failures added while validating that TRX.
   evidence: Current Blind 9; Test-TrxResult reads the caller's shared Failures.Count, so an earlier unrelated failure marks a later green TRX as failed.
-- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `/tmp/story92-candidate-Rbx7zt/_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: Match the TRX contract test by exact identity.
   evidence: Current Blind 10; Test-TrxResult uses a wildcard substring match, allowing a different test with a longer name to satisfy the contract guard.
 
 ## Deferred from: code review of spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md (2026-10-10)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution-plan.md`
   summary: The AC-09 `approval-missing` fault deletes the v3 approval and calls the current-tree verifier, but the accepted AC-08 command auto-routes to the committed v4 scope and v7 Quality route. That route reports a missing v7 approval as `SUCCESSOR_INPUT_MISSING`, so the final record's `approval-missing` → `TIER_APPROVAL_MISSING` row describes a route acceptance did not use.
   evidence: Chunk A review, Acceptance Auditor finding 3, medium. The owner chose to record and defer it and keep the accepted `af51d8f` record. A missing v7 approval still blocks AC-08 through `pinned()` (`_bmad/scripts/verify_story92_successor_v2_acceptance.py:81`). Settle by adding a v7-approval-missing fault on the v4 route, mapped to `TIER_APPROVAL_MISSING`, the next time Story 9.2 evidence is regenerated or the tier verifier is extended.
 
 ## Deferred from: code review of spec-10-1-neutral-testsupport-and-safe-git-facts.md (2026-10-11)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-10-1-neutral-testsupport-and-safe-git-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner-plan.md`
   summary: The generic xUnit/TRX evidence route does not capture the executed assembly's digest at test time.
   evidence: Story 10.1 review L4-B10; `v2_successor_scenario_from_results` binds a candidate-stamped assembly by path and modification time, then hashes its current bytes, while TRX has no execution-time assembly digest. A replacement candidate-stamped binary with an earlier timestamp could evade that generic check; an execution-time receipt protocol is needed to close the gap for all successor stories.
-- source_spec: `_bmad-output/implementation-artifacts/spec-10-1-neutral-testsupport-and-safe-git-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner-plan.md`
   summary: Successor-story lifecycle verification still derives the sprint key from the spec filename for every story except 10.1.
   evidence: Blind Hunter, medium. `v2_retention_config` (`_bmad/scripts/generate_story_record.py:5076`) hardcodes the Story 10.1 tracker key and otherwise keeps the pre-existing `candidates[0].stem.removeprefix("spec-")` derivation. Stories 10.2–10.4 have tracker keys that differ from their likely spec slugs, so their retained-candidate verification will fail the same way L4-P01 did. Settle by resolving the tracked `development_status` row by story-number prefix in `sprint-status.yaml`, requiring exactly one match.
-- source_spec: `_bmad-output/implementation-artifacts/spec-10-1-neutral-testsupport-and-safe-git-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner-plan.md`
   summary: The Story 10.1 generator tests, including the committed-pair pin, never run in CI.
   evidence: Second review pass, Acceptance Auditor, medium, pre-existing. The `ci / repository` job fails at "Verify story completion gate surfaces" (`.github/workflows/ci.yml:117`; AC-7.3-01 `WORKFLOW_INTEGRATION_MISSING` on untouched `.agents` and `.claude` skill surfaces) before "Test BMAD repository tooling" runs, both in run 38125974793 and at baseline `2f2621a` (run 38074926653). `test_story101_*` and `test_story101_committed_pair_still_verifies` therefore run only locally. Settle by restoring the completion-gate blocks on those surfaces, or by running the tooling tests independently of the gate step.
-- source_spec: `_bmad-output/implementation-artifacts/spec-10-1-neutral-testsupport-and-safe-git-facts.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner-plan.md`
   summary: The `sprint-status.yaml` header comment still describes the global implementation hold as active and every successor story as backlog.
   evidence: Third review pass, Blind Hunter, low, pre-existing. Line 41 says the hold remains `ACTIVE`, IR-0 was not run, and all successor stories remain backlog, while the body has `epic-10: in-progress` and Story 10.1 in `review`. Story 10.1 did not touch that comment. Settle by refreshing or retiring the header comment in a sprint-tracking change outside any story candidate.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-10-2-implement-manifest-hash-ledger-exact-diff-and-gitlink-invariants.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-implement-manifest-hash-ledger-exact-diff-and-gitlink-invariants-plan.md`
   summary: Investigate concurrent symlink replacement between evidence containment checking and file reading (possible high impact, unverified).
   evidence: Review E4 observed separate containment and read operations but supplied no deterministic race probe. A fixture that swaps and restores a symlink during hashing, then proves whether external bytes can establish PASS, would settle the claim. Existing static symlink rejection tests pass.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-1-correct-and-validate-platform-hosted-thin-module-authoring-guidance.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-correct-and-validate-platform-hosted-thin-module-authoring-guidance-plan.md`
   summary: Harden Story 11.1 record route and guidance tooling (receipts bound to candidate identity, atomic JSON/MD writes, cross-binding recompute in pair verification, 6.2 disposition content check, duplicated inventories across generator/bundle/template/C#, load-bearing marker notes).
   evidence: Review layers raised these as plausible hardening; none breaks a spec acceptance criterion, and fixes add public surface or schema changes beyond the approved scope.
 
 ## Deferred from: code review of spec-11-1 (2026-10-18)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-1-correct-and-validate-platform-hosted-thin-module-authoring-guidance.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-correct-and-validate-platform-hosted-thin-module-authoring-guidance-plan.md`
   summary: Story 11.1 receipts are bound to the candidate only by mtime and name (medium, unverified end to end).
   evidence: Receipts such as `AC-11.1-05.json` carry only `{result: PASS}`; TRX identity uses `endswith`; `v2_11_1_pair_errors` does not cross-compare receipt, guidance and scenario digests; the mutation ledger sets `detected` and `restored` to True from `FAULT_EXPECTATIONS`, not from the JUnit. A stale receipt with a newer mtime would be accepted. Settle by embedding the candidate and bundle digests in each receipt and recomputing them in pair verification.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-1-correct-and-validate-platform-hosted-thin-module-authoring-guidance.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-correct-and-validate-platform-hosted-thin-module-authoring-guidance-plan.md`
   summary: Prohibition and ownership validation reads only the three marked tables of the authoring template (medium, owner-accepted for Checkpoint A).
   evidence: Prose in the checklist, authoring sequence and description columns can reintroduce module-owned ServiceDefaults or Aspire guidance without failing the generator. The C# test only checks a few strings. Settle with a scoped prose scan only if a real regression appears; reason for deferring: natural-language matching is brittle and the reviewer decision gates the template.
 
 ## Deferred from: code review of spec-11-2 (2026-10-19)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: No CI lane restores, builds and tests the minimal-module fixture, so the committed proof can go stale after a platform change.
   evidence: `ci.yml` has no fixture reference and checks out with `submodules: false`; the record path uses `rederive=False` and the fault matrix uses stub platform projects. Unverified severity medium; a lane with the EventStore submodule and Aspire toolchain would settle it.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The fixture pins xunit 4.0.x while the umbrella and sibling submodules share 3.2.2; nothing guards against the fixture leaking into the umbrella restore.
   evidence: Unverified; an umbrella restore with the fixture present would settle it.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The proof generator hashes the first matching stale DLL, compares the local dotnet version to the committed one, does not contain output paths, and accepts an empty Include in platform project references.
   evidence: Edge-case review of `generate_minimal_module_fixture_proof.py`; low severity local-lane robustness.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The AC-11.2-01 receipt carries neither the candidate commit nor the Story 11.1 predecessor digests, and the route takes the candidate from HEAD.
   evidence: Medium. This extends the owner-accepted Story 11.1 deferral that receipts bind to the candidate only by mtime and name; the route reuses `v2_11_1_read_receipt`. Settle by embedding the candidate and predecessor digests in the receipt and recomputing them in pair verification.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: Assembly hashes embed the absolute checkout path (no `ContinuousIntegrationBuild` or `PathMap`), so `rederive=True` cannot reproduce the proof at another path.
   evidence: Medium. Platform assemblies take the submodule's own props, which Story 11.2 may not edit; this follows the existing path-bound record convention and is settled with the deferred fixture CI lane.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The registration test never shows that the platform host discovered `ConversationAggregate`; command handling calls the aggregate directly.
   evidence: Medium, unverified. Settle by dispatching `CreateConversation` through the platform host's in-process command path in `MinimalModuleFixtureTests.cs`.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The planning text says the 13 fixture paths are in "ordinal order", but the frozen digest `4fa26d6f…` matches only the listed order (sorted order gives `49521de4…`).
   evidence: Low. The fix edits planning text in `epics.md`, and the frozen Story 11.2 spec repeats the wording; the code follows the digest.
 
 ## Deferred from: build review of spec-11-2 (2026-10-20)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: Restore the historical October 8 package-refresh validation profile independently of the current SDK/package pins.
   evidence: `python3 _bmad/scripts/check_package_refresh_environment.py --repository . --check` exits 1 with `REFRESH_SDK_DRIFT`; commit `7f67adb8bb67b668dd37d64e9d4795e37dcfb758` applies SDK 10.0.402 and servicing 10.0.13 to the accepted record's candidate using SDK 10.0.401 and servicing 10.0.12. This predates the current Story 11.2 repair; keep the accepted evidence unchanged and select a historical profile in a separate fix.
 
 ## Deferred from: code review of spec-11-2 (2026-10-20)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md`
   summary: The fixture's `ProjectReference` `ItemDefinitionGroup` makes `MinimalModule.Contracts` and `MinimalModule.Server` build twice in one solution build, risking concurrent writes to the same `obj` and `bin` paths.
   evidence: Medium. Moving `AdditionalProperties` to the four platform references (measured at `cb11f93`) misses the SDK's transitive references, which then built `Client`, `ServiceDefaults` and `Contracts` in Debug into the shared EventStore `bin/Debug`. The frozen 13-path inventory admits no build file that sets the policy globally. Settle by listing the platform projects in the fixture `.slnx`, if the thin-module recipe accepts it.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-6-4-conversations-resolution-metadata-prerequisite.md`
+- source_spec: `_bmad-output/initiative-conversations/archive-v6/spec-6-4-conversations-resolution-metadata-prerequisite.md`
   summary: Restore native EventStore default rebuild-plan rediscovery after process loss while preserving content-free query marker reads (high, pre-existing availability dependency).
   evidence: At EventStore source f6b545cd02632f662136d0b4b8e6952baa7afec3 (runtime source unchanged from c9f47dd5ba72918445dfd24a674a5b2c310589bd), legacy-handler coexistence makes BindRebuildBatch return an unretained default batch. A fresh DomainProjectionDispatcher retry after first proof installation, original request/dispatch ID only and clock advanced one hour, returns Failed/projection_handler_failure; envelope reads lack stable ETags and the original plan is not rediscovered. Metadata is withheld. The separate 28-boundary captured-plan tests prove immutable-plan resumption only. Native recovery must retain/recover original identity/ETags without a rich manifest becoming query-visible; no module workaround or production acceptance is claimed.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Validate the final native tenant sample timestamp before publishing resolution metadata.
   evidence: BH-F09 found that GetConversationResolutionMetadataDomainQueryHandler compares final identity/proof but omits the future-time check used by ConversationResolutionMetadataAuthorization; this production code predates the Story 11.3 continuation and belongs to the Story 6.4 native metadata prerequisite.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Repair missing or corrupt native owner-selection rows when a completed metadata dispatch is redelivered.
   evidence: EC-F01 found that GenerationIsDurableAsync omits ResolutionSelectionKey, allowing the completed fast path to leave ReadProjectionAsync unavailable after selection loss; this pre-existing production recovery behavior belongs to the Story 6.4 native metadata prerequisite.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Add a successful metadata query regression using native evidence in both authorization and the query handler.
   evidence: VG-F01 verified that successful fixture tests construct authorization without native evidence while native composition only tests unavailable output, so a null native permission version could escape detection; this pre-existing coverage gap belongs to the Story 6.4 native metadata prerequisite.
 
 ## Deferred from: Story 11.3 group-1 review completion (2026-10-21)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Restore compatibility between the Story 6.4 native metadata prerequisite and the root-pinned EventStore SDK so the native CI build lanes compile.
   evidence: Group-1 verification-gap finding, high, pre-existing (BH-F01). CS0246 for TenantReadAuthorityResult and ProjectionCurrentProof was observed in build-and-test and conformance at 75e9ddb and 339b2df. Story 11.3 forbids dependency/submodule changes; keep the Story 6.4 native metadata prerequisite's existing blocker explicit. This completion entry is included in the source candidate before the atomic publication boundary.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Generalize the closed Story 11.3 candidate verifier for the Story 12.1 contract and its PREDECESSOR_CANDIDATE_MISMATCH result.
   evidence: Group-1 verification-gap finding, low. verify_story_candidate.py currently accepts only the 11.3 contract and receipt; backlog AC-12.1-01 invokes it with a different contract and currently returns FAIL. Story 12.1 owns that extension. This completion entry is included in the source candidate before the atomic publication boundary.
 
 ## Deferred from: Story 11.3 completion review (2026-10-21)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Prove native rebuild restart rediscovery using original request and dispatch identity after proof installation.
   evidence: BH-R08, pre-existing Story 6.4 native metadata availability dependency. The prerequisite's retained verification records a fresh dispatcher returning Failed/projection_handler_failure after proof installation; captured-plan resumption does not prove restart rediscovery. Keep native delivery acceptance withheld until the upstream recovery path succeeds without a query-visible rich manifest.
-- source_spec: `_bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md`
   summary: Verify explicit null-label reclassification through event replay, persisted metadata completeness and a successful null-safe-label query result.
   evidence: VG-R01, pre-existing native metadata regression gap. The positive metadata-update replay uses a non-null label; null coverage only exercises creation, serialization or mismatch rejection. Parameterize ExplicitNativeMetadataReclassificationAdmitsALegacyLabelWithoutRewritingHistory for null/non-null and assert classification/purpose, persisted completeness and returned metadata. This belongs to the Story 6.4 native metadata prerequisite.
 
@@ -1116,7 +1116,7 @@ Review strengthens the same solution-context scope with native implicit Platform
   summary: Qualify an installed declarative tenant subscription for the retained clean AppHost topology.
   evidence: EC-01: discovery is disabled while no tenant subscription is supplied to the sidecar by the current topology. It predates this prerequisite; readiness-only observations do not qualify tenant delivery, which remains an owner/runtime gate.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Prepare published-artifact/Platform qualification and exact adoption-failure dispositions in the separate spec-epic-16-published-artifact-platform-qualification.md prerequisite.
   evidence: The user selected option 1 on 2026-10-28 to split this prerequisite from the long runtime draft; tooling v2 source checks pass, sixteen adoption failures and qualified-entry gates remain, and runtime stays held.
 
@@ -1124,55 +1124,55 @@ Review strengthens the same solution-context scope with native implicit Platform
   summary: An enabled deletion-runtime host requires a platform-admitted complete source for every `conversation` command, so it may deny ordinary commands for aggregates the installed EventStore complete-source authority does not cover.
   evidence: Unverified (would be high). `AddEventStoreCompleteCommandSourceVerification(platform, ["conversation"])` makes the SDK deny any conversation-domain request that has no `CompleteSource`. EventStore attaches one only when `ICompleteCommandSourceAuthority.Requires(identity)` is true. Settle this at installation by confirming the installed authority covers every conversation aggregate (all tenants) routed to this host, or by narrowing enforcement.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Prove that a live published tenant event and the EventStore gateway's range read of the same event produce identical MessageId, event type and payload SHA-256, with payload protection both on and off.
   evidence: Unverified (would be high). Every 16.1 history double copies the delivery envelope, so equality holds by construction. If the bytes differ, every older redelivery and recovery becomes terminal Corrupt. Settle it with an AppHost-lane test that publishes through EventPublisher and reads through StreamsController.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Add an operator repair or rebuild path for tenant projection records that are terminal Corrupt or stuck on a deterministic TransitionFailed or MalformedRecord.
   evidence: The 16.1 frozen intent makes Corrupt terminal and says Conversations never clears it. Today the only signals are a Warning log and denial, with no rebuild API, runbook, metric or alert.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Resolved the two EventStore Client DevelopmentRouteCatalogBuilderTests failures that appeared during Story 16.1 verification.
   evidence: The upstream EventStore checkout fixed these Routing test failures. The final mapped Debug EventStore Client run at the synced Story 16.1 tree passed 2308/2310; the only two not-run cases were the opt-in PendingBatchRecoveryLiveTests. No open Story 16.1 work remains for the DevelopmentRouteCatalogBuilderTests.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Bound the Pending evidence list of a gapped checkpointed record, and renew the recovery lease during multi-page history replay.
   evidence: Unverified (would be medium). MergeEvidence has no cap, and the 30 s lease is never refreshed, so a replay longer than the lease restarts forever with RecoveryLeaseLost. Settle it with a measured long-stream recovery.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Populate durable tenant-access records for tenants that existed before the durable projection was enabled and receive no new event.
   evidence: Pre-existing cold-start gap: the in-memory projection was empty after every start too. Once the gateway is wired, the first new event backfills from sequence 1, but idle pre-existing tenants stay denied until a backfill runs.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Re-bind or retire the Epic 16 tooling-v3 source binding. It pins the pre-16.1 module manifest and tool manifest hashes, so test_held_selected_v3_emits_no_runtime_outputs fails.
   evidence: The test already fails at baseline 0f068ad7 because of the earlier .config/dotnet-tools.json bump. Story 16.1's manifest inputs add a second drift. The tooling final pair was waived on 2026-11-01.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Define and automate rebuilding durable tenant-access records after a state-store restore, as part of the operational envelope.
   evidence: Story 16.1 decision (3) has no time-based staleness. After a restore, an older Healthy record keeps authorizing until it is rebuilt, and today the only coverage is a handoff checkbox.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Prove the local Keycloak conversations-tenant-access client's token passes the EventStore gateway's platform-scope stream read (`X-Hexalith-Scope: platform:tenants`, exactly one `tenants:read` permission) for the retained system/tenants history, in a Keycloak-enabled AppHost lane. Review pass 9 (2026-11-02) replaced the refused `system`/`tenants` StreamRead grant with this platform scope.
   evidence: Unverified (would be medium). Only the realm JSON is parsed. The boundary lane runs with Keycloak off, and the composition test stubs both the token and gateway responses.
 
 ## Deferred from: code review of spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Write release notes for the Story 16.1 public denial change. Every unsafe tenant-access state (missing, gapped, corrupt, malformed, stale, unavailable) now denies as non-retryable `tenant_isolation_violation`, not retryable `tenant_projection_stale`. The published `Hexalith.Conversations.Testing` conformance fixtures (`stale-projection`, `unavailable-projection`) changed their expected codes.
   evidence: The READMEs and the integration guide were updated, but there is no `docs/release-notes-*.md` entry (precedent: `docs/release-notes-1.3.1.md`). Write the notes when the release train publishes EventStore, then Tenants, then the Conversations package bump; the version is unknown until then.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Run the Story 16.1 release train so package-mode CI can compile. Publish EventStore with the `Checkpointed` projection types, then Tenants with the EventStore bump (inside the Tenants catalog SDK allow-list) and the durable projection, then bump the Conversations package versions in `Directory.Packages.props`.
   evidence: Decision 1 of the 2026-11-02 review. EventStore `4db51a968` and Tenants `0543a34a` were pushed, and root `6fc8c7fe` moved the gitlinks, which fixes CI checkout. CI builds with package references, and the pinned versions predate the new types, so the Story 16.1 C# tests cannot compile or run in CI until these packages publish.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: EventStore owner — regenerate the retained Development route catalog `deploy/dapr/eventstore-routing-catalog.json` for EventStore's nested Tenants pin once a Tenants package with the global-administrator audit route ships. This reopens the earlier "resolved" DevelopmentRouteCatalogBuilderTests entry for a new cause.
   evidence: Accepted 2026-11-03 (Jerome) as pre-existing drift outside Story 16.1. The run was at EventStore `5c59b7f55`, built in Debug against its nested Tenants `8506a69b`. Three tests fail: the two `DevelopmentRouteCatalogBuilderTests` file-tool cases and `DevelopmentRouteCatalogParityTests.CompiledOwnersGenerateStableDeclarationsMatchingRetainedCandidate`. The retained file has 29 routes (`c156ce0b…`) and the generated catalog has 30 (`2579a2d9…`). The file was last regenerated in `1d86b49eb` (2026-10-26). Tenants `c51fb03c` then added `GetGlobalAdministratorAuditQuery` and platform-admission declarations, and EventStore `e4a751e21`/`092bbf073` adopted that commit without regenerating. EventStore CI misses the drift for two reasons: its Release job builds with packaged Tenants, and its source-mode job runs only the AppHost launch-settings class. Regenerating now would turn the Release lane red until the Tenants package catches up.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: EventStore owner — give the platform-scope `system`/`tenants` stream read its own permission instead of the general `tenants:read`.
   evidence: Story 16.1 decision (8), 2026-11-03, review row 136. `StreamsController.IsAuthorizedTenantsPlatformRead` admits any authenticated holder of one `eventstore:permission=tenants:read` claim and skips the tenant and RBAC validators. Tenants also uses `tenants:read` as the platform permission of its cross-tenant queries (`TenantCatalogDeclarations.cs:112`), so any holder can read the raw history of every tenant: members, configuration and removed entries. Today only the Conversations `conversations-tenant-access` realm client holds it, and the handoff restricts the grant to that identity. The route shipped in the published EventStore 4.0.0.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Support platform-scope history reads on the EventStore gateway client's workload transport.
   evidence: Review row 133, 2026-11-03. When `UseWorkloadTransport` is set, `ReadStreamAsync` delegates to `ReadWorkloadStreamAsync`. That path sends no `X-Hexalith-Scope` header and rejects the `system` page answering `platform:tenants` (`result.Tenant == request.Tenant`). The gap predates the story (EventStore story 2.14), and decision (7) leaves the workload route as later hardening. No current consumer uses the workload transport for tenant history.
 
 ## Deferred from: code review of spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md (2026-11-03)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: Give quiet tenants a recovery driver when their durable tenant-access record is evicted, dropped or restored. Extends the existing rebuild-after-restore entry.
   evidence: Review pass 11, row 179 (carried decision (3), rows 18/78/156). Authorization never starts recovery, so a tenant with no new events denies until its next delivery. The pass-10 state-store contract forbids eviction, but no rebuild command or procedure exists.
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md`
   summary: EventStore owner — make `EventStoreGatewayClient.ReadStreamAsync` fail fast with a clear error when `UseWorkloadTransport` meets a platform-scope tenant, until the workload transport supports platform-scope reads. Extends the existing row-133 entry.
   evidence: Review pass 11, row 180. Today the request goes out without `X-Hexalith-Scope`, and the server answers an opaque 403. No Conversations source or configuration sets `UseWorkloadTransport`, and the refusal fails closed.
 
@@ -1192,11 +1192,11 @@ Review strengthens the same solution-context scope with native implicit Platform
   summary: Reference complete entry qualifications from the abbreviated Epic16 context note.
   evidence: The pre-existing user edit omits explicit provider/recovery/operator/capacity/SM-2 gate details; its ACTIVE hold and bytes were preserved.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md`
   summary: Adopt EventStore's tenant shared rebuild (`IAsyncDomainSharedProjectionRebuildHandler`, optionally with its completion handler) so operators can move a v1, missing or `Rebuilding` Conversation index to v2 `Ready` with a complete stream manifest and watermarks.
   evidence: The user deferred it on 2026-11-03 (16.2 decision 2). Conversations would be the protocol's first adopter, which roughly doubles the story and needs live-delivery and commit race handling. Until it lands, tenants created before 16.2 read `Rebuilding`/`Unavailable`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md`
   summary: Implement the AD-7 tenant erase lifecycle (`Ready -> Erasing -> Erased` tombstone, generation-scoped quarantine of late deliveries, index/detail/dispatch generation fencing, and an owner-authorized rebuild out of `Erased`).
   evidence: The user deferred it on 2026-11-03 (16.2 decision 3). No tenant-level projection erase trigger exists in Conversations or Platform, so those states would be unreachable in 16.2.
 
@@ -1204,19 +1204,19 @@ Review strengthens the same solution-context scope with native implicit Platform
   summary: Resolve Story 16.2's representable failure response when the actual generation instant precedes the replay anchor.
   evidence: Its concurrent draft matrix preserves the unclamped generation time and anchor, while ProjectionFreshnessV1.ValidateGeneratedAt rejects generation before last-applied time for every trust state. Choose a compatible failure envelope or reconcile that future story's intent without changing this maintenance release.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md`
   summary: Close the Story 16.2 race where a tenant becomes healthy before its Conversations index exists because a later tenant event arrived first and gap recovery replayed `TenantCreated` from history without running `ConversationTenantIndexInitializer`.
   evidence: EventStore `CheckpointedProjectionWriter.ApplyAsync` turns an out-of-order delivery into `Pending` and `RecoverAsync` folds `TenantCreated` from gateway history, so the Tenants record turns healthy while the initializer has not run; the list then reads `Unavailable` (missing index) until the `TenantCreated` delivery, or stays `Rebuilding` if a conversation lands first. Reads remain truthful; the natural fix rides with the deferred tenant shared-rebuild adoption (16.2 decision 2), which can rebuild such an index to `Ready`.
 
 ## Deferred from: code review of spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md (2026-11-04)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md`
   summary: Stop a redelivered `TenantCreated` from recreating a lost Conversations index as `Ready(empty)`. Today the list then reads `Current` and empty while the tenant's conversation details remain, which brings back limitation D3.
   evidence: Review pass 2, decision resolved by Jerome on 2026-11-04 (option 3), with the reason quoted from the spec bullet: "The guard belongs to the tenant shared-rebuild follow-up (decision 2). A Tenants-checkpoint guard would break the frozen 'Tenants state deciding emptiness' rule and stop a late `TenantCreated` from creating a missing index after E13 gap recovery. A Dapr marker store would narrow the hole host-wide without closing it." `ConversationTenantIndexInitializer` writes create-only with an empty ETag, and the host keeps EventStore's default `InMemoryEventStoreDomainEventMarkerStore`. A redelivery after a restart therefore runs the initializer again. The handoff owner action was corrected the same day.
 
 ## Resolved by Story 16.2 (2026-11-04)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md`
   summary: Resolved the sync-upgrade entry "Resolve Story 16.2's representable failure response when the actual generation instant precedes the replay anchor."
   evidence: Story 16.2 publishes that case as `Unavailable`/`metadata_contradictory`. The generation time is kept unclamped, `LastAppliedEventTimestamp` is the fixed `NoReplayAnchor` sentinel (Unix epoch), and the lag is null, so `ProjectionFreshnessV1.ValidateGeneratedAt` holds for every trust state. The anchor survives only in the internal `ReplayAnchorAt` (`ConversationProjectionMaterializer.CreateFreshness`). `ConversationReplayDeterminismTest.GenerationEarlierThanTheAnchorShouldBeContradictoryWithoutClamping` pins the envelope.
 
@@ -1224,7 +1224,7 @@ This resolution supersedes only the named entry. The original ledger entry stays
 
 ## Closed by Story 12.1 owner waiver (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-approve-derived-key-ownership-lifecycle-and-rollback.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-approve-derived-key-ownership-lifecycle-and-rollback-plan.md`
   summary: Closed as waived the Story 11.3 group-1 entry "Generalize the closed Story 11.3 candidate verifier for the Story 12.1 contract and its PREDECESSOR_CANDIDATE_MISMATCH result."
   evidence: The owner decision of 2026-11-16 waives AC-12.1-01 (the candidate-verifier route) and AC-12.1-06 (the v2 final pair). Both are recorded as waived, never PASS, in the Story 12.1 spec, the sprint row comment and `candidate.waivedScenarios` of `docs/release-evidence/derived-key-lifecycle-decision-v1.json`. `verify_story_candidate.py` stays untouched as a source of the Story 11.3 record. The decision generator binds the predecessor identities that route would have checked instead: the planning candidate, the Story 6.2 record and its candidate `2971ab79efcf3ef11d4fba7b9139d7cae457a3f9` (an ancestor of the planning candidate) and the three SM-C2 baseline v1 files, each byte-identical to its planning-candidate blob. Drift is `PREDECESSOR_CANDIDATE_MISMATCH`; unresolvable history is BLOCKED.
 
@@ -1232,95 +1232,95 @@ This closure supersedes only the named entry. The original ledger entry stays un
 
 ## Deferred from: Story 12.1 owner waiver (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-approve-derived-key-ownership-lifecycle-and-rollback.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-approve-derived-key-ownership-lifecycle-and-rollback-plan.md`
   summary: Story 12.2 must bind Story 12.1 by its done spec, its done sprint row, its commit and the approved decision pair, not by a Story 12.1 final record.
   evidence: The Story 12.2 contract's `candidateBinding` and AC-12.2-05 require the "Story 12.1 record". The owner decision of 2026-11-16 waived that record (AC-12.1-06, the v2 final pair), so it will not exist. Story 12.2 must instead bind the done 12.1 spec, its `sprint-status.yaml` row, the 12.1 commit and the approved `docs/release-evidence/derived-key-lifecycle-decision-v1.{json,md}` pair. The spec frontmatter alone is not enough: bmad-build sets it to `done` at build completion, while the sprint row stays `review` until code review closes (as with Story 16.3). A binder must require the row itself to read `done`.
 
 ## Deferred from: Story 12.1 review pass 1 (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-approve-derived-key-ownership-lifecycle-and-rollback.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-approve-derived-key-ownership-lifecycle-and-rollback-plan.md`
   summary: Run `DerivedKeyLifecycleAdrValidationTest.EventStoreShouldRemainOnlyWriteAuthority` in CI once the `ci / conformance` job builds again.
   evidence: Review finding VG-O1, pre-existing. At baseline `8da7f2bc` the `ci / conformance` job fails at "Prepare package build imports" (run 43831430224), so the internal Conformance assembly is never built in CI and the new derived-key guard runs only locally. The test is not in the job's `-class-` exclusions and reads files only, so it runs once package-mode CI is restored under `epic-16-retro-item-50-restore-package-mode-ci`. Locally it ran from `bin/Debug/net11.0` (source mode allows only Debug, HXW006).
 
 ## Deferred from: Story 12.1 code review, group 2 (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-approve-derived-key-ownership-lifecycle-and-rollback.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-approve-derived-key-ownership-lifecycle-and-rollback-plan.md`
   summary: Correct two prose gaps in ADR 0005 at its next digest-bound revision. The story-rollback list should name all three Story 12.1 `.gitattributes` lines, and the Verification section should list every generator blocker code.
   evidence: ADR 0005 `### Rollback` says "the two Story 12.1 lines in `.gitattributes`", but the story added one comment and two rules, so following it leaves the orphan comment "Story 12.1 hashes ADR 0005 …". `## Verification` lists four generator codes, but the generator also emits `PREDECESSOR_CANDIDATE_MISMATCH`, `ENTRY_INVENTORY_MISMATCH` and `EVIDENCE_FORMAT_DRIFT`. The ADR digest `2c946907…` is bound into the approved signable payload and pinned by `DerivedKeyLifecycleAdrValidationTest`. Editing the prose therefore changes both digests and needs a new owner approval, a regenerated pair and new C# pins. It is deferred rather than reopening the approval for two prose corrections.
 
 ## Deferred from: Story 12.2 measurement method (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: The v1 baseline reconstruction test still requires the current fixture to equal `1a43bacc98fb288a81578893679b6422e1088d1398722f89669f80058688d67b`.
   evidence: `SmC2BaselineReconstructionValidationTest.BaselineShouldRecordAnAuditableReconstructionMethod` compares the working fixture with that v1 hash; commit `eea3a88146d5d910be2fa17a5f71cdf7aecef978` changed the fixture to `f02c4b5d103c591656d4d78181269ef3981e9af6f757200632d13a4038697eff`. This pre-existing stale pin is outside 12.2; neither the test nor v1 evidence is repaired.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Story 12.4 must reconstruct the baseline and candidate as a fresh `sm-c2-envelope-v2` pair before any verdict.
   evidence: The old source `29def441408becfbbbdc5c59b9af14a7717cb21f` and EventStore `b2d3402552fbadf529c220fcc739da9d06d285fe` must build for net11.0, with SDK 11.0.100/runtime 11.0.0, Release, the shared `f02c4b5d…` fixture basis, and method repetition constants (APPEND 400, CREATE 1200, LIST/OPEN 200 per side over four B,C sessions). The contracted `--baseline` v1 input is immutable provenance only. Record the host/kernel/CPU/logical processors and controlled process/environment state before observation; prove approval precedes the first observation. The baseline Markdown/JSON fixture-hash disagreement remains open.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: AC-12.2-05 is owner-waived, never PASS; no Story 12.2 final-record pair is generated.
   evidence: Owner decision 2026-11-16 in the frozen spec. Story 12.3 must bind Story 12.2 through its done spec, done sprint row, commit and approved method JSON/Markdown pair.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Story 12.4 should bind and compare the runner version and each session's process lifecycle before observation (medium, unverified).
   evidence: Review finding BH-10. The approved method fixes runtime, SDK, configuration, host, concurrency, runner flags and fixture basis but does not separately enumerate the runner binary/version or session process lifecycle. No paired observation exists yet. Record the actual runner identity and exact B/C invocation process lifecycle and prove both sides use the same choices; an actual mismatch would settle the comparability concern. This does not alter the approved 12.2 payload or claim a measured defect.
 
 ## Deferred from: code review of spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: The shared `f02c4b5d…` fixture basis may not mean the same thing on the baseline source (medium, unverified).
   evidence: Commit `eea3a88146d5d910be2fa17a5f71cdf7aecef978` seeds a version 2 tenant index with `SchemaVersion`, `Lifecycle` and a 100-entry `Watermarks` map. `git grep Watermarks 29def441 -- src` finds nothing, so the baseline HP-LIST path would deserialize data its own code never writes. Before observation, Story 12.4 must compile the basis fixture against `29def441`, confirm that the baseline HP-LIST and HP-OPEN paths read the same documents, and either measure the extra watermark deserialization or show it immaterial.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: The approved environment rules are literal where Story 12.4 must interpret them (medium, unverified).
   evidence: `DOTNET_ROOT` is set on this host and matches the banned `DOTNET_` override prefix. The process name `dotnet` also covers the runner and build servers, and no process is named `Aspire`. Story 12.4 should run a paired session with `DOTNET_ROOT` unset and build servers shut down, recording the exact process set. If the runner cannot start that way, the owner must interpret the rule before observation.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Story 12.4 must bind the hot-path inventory `sm-c2-hot-path-inventory-v1` explicitly; the approved 12.2 method does not name it.
   evidence: The epic's Story 12.2 schema requires `inventoryVersion` and also names `SC-12.2` and project/result hashes, but the approved payload `7d6b2d7a…` contains none of them. It binds the hot-path inventory only through the immutable v1 baseline digest and the ordinal rows. Its `candidate.inventory` is the separate entry inventory `V9-12.2-ENTRY-v1`, so the pass-1 BH-01 rationale misidentified the inventory. Owner decision 2026-11-16: keep the approved payload rather than reopen its approval.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: The baseline build/runner overlay is verified to differ (upgrades the BH-10 runner entry above from unverified). Story 12.4 must declare and bind one identical overlay before observation.
   evidence: The baseline source `29def441` pins SDK 10.0.302 with no `test.runner`, while HEAD pins SDK 11.0.100 and `"test": {"runner": "Microsoft.Testing.Platform"}`. `Directory.Build.props`, `Directory.Packages.props` and the IntegrationTests project also differ. The approved `comparability.fixtureOverlayDifference` ("Only repetition constants differ between the two sides") under-declares this, because the per-side repetition counts are identical. Story 12.4 must record the exact baseline retarget overlay, the runner binary/version and the session process lifecycle, and prove both sides use them, before observing. Owner decision 2026-11-16: the existing ruling already applies the runtime change identically to both sides, so the approved payload stays unchanged.
 
 ## Deferred from: Story 12.2 build verification review (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Validate restricted detail response purpose and bounded shape when talking to older owners.
   evidence: BH-01; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`, outside this story's patches. `ConversationClient.GetConversationAsync` sends restriction flags but accepts a generic deserialized detail response, so an older owner can ignore the flags and return rich detail successfully. Test older-owner responses and enforce the requesting consumer's bounded response contract.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Reject malformed or repeated bounded-detail selectors before they fall through to rich detail.
   evidence: BH-02/EC-03; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`. `ConversationReadApi` treats anything except one exact `true` value as false. Duplicate values or `True` silently select ordinary rich hydration. Settle the parser's valid/invalid vocabulary and prove malformed selectors cannot expand the response.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Resolve the new advisory-detail adapter's dependency on native detail availability.
   evidence: BH-03; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`. `ConversationQueryHandler.GetAsync` performs the native read and missing/rebuilding gates before its advisory branch, even though `ReadAuthorizedAsync` uses an isolated metadata source. Verify the intended availability boundary with healthy advisory metadata and unavailable native detail before adjusting dispatch order.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Preserve advisory freshness instead of attaching unrelated native-detail freshness.
   evidence: BH-04/EC-02; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`. `GetConversationAdvisoryMetadataDomainQueryHandler.ReadAuthorizedAsync` accepts Stale metadata and omits its freshness from the result; the detail mapper constructs advisory details with the independently read native `source.Freshness`. Cover Stale advisory plus Current native data and preserve or validate the advisory generation/trust posture.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Confirm supported legacy authority-free HTTP detail dispatch (medium, unverified).
   evidence: BH-05; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`. The SDK dispatcher allows envelopes without caller authority, but the new detail adapter rejects them whenever HTTP context exists and no `VerifiedQueryCaller` is installed. The bounded-read owner must identify supported legacy callers and execute the real authenticated HTTP dispatch path to establish whether compatibility is required.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Confirm ordinary tenant Read behavior for global administrators (medium, unverified).
   evidence: BH-06; separate commit `f1a2b3da468760d4188f604045deb098af8ead52`. The new detail adapter rejects `IsGlobalAdmin` before normal tenant authorization outside the direct-call bypass. The owner's caller policy and a bound administrator request with ordinary tenant Read permission must determine whether this denies a supported read.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Add runtime coverage for the separately committed bounded-read behavior and admission boundaries.
   evidence: BH-07/VG-01–04; separate commit `f1a2b3da468760d4188f604045deb098af8ead52` adds only catalog shape assertions. `ConversationQueryHandlerTest` and `ConversationDomainQueryDispatchTest` must select native mode with a rich projection and prove purpose plus omitted fields; advisory detail consumers must accept complete metadata and reject incomplete/denied data; real-HTTP SDK dispatch must cover valid Projects authority and missing `projects.read`; `ConversationReadApiTest` must cover conflicting/repeated identity headers, conflicting aliases and matching aliases before any projection access. Existing default-mode and context-free fixtures bypass these branches.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Check the approved pooled bootstrap's independence assumptions before Story 12.4 observations (medium, unverified).
   evidence: BH-11. The method intentionally pools samples and independently resamples individual observations. Synthetic session clustering/ties can produce a zero point-percentile interval, but that does not by itself prove a defect in future paired evidence. Use a representative session/process experiment to assess serial or session dependence before observation; if a changed signal method is needed, obtain a new owner-approved payload rather than changing the frozen 12.2 algorithm.
 
 ## Closed by Story 12.2 review pass 3 (2026-11-16)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-2-freeze-the-benchmark-method-and-signal-quality-algorithm.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-freeze-the-benchmark-method-and-signal-quality-algorithm-plan.md`
   summary: Superseded the Story 12.1 review pass 1 entry "Run `DerivedKeyLifecycleAdrValidationTest.EventStoreShouldRemainOnlyWriteAuthority` in CI once the `ci / conformance` job builds again."
   evidence: Owner decision 2026-11-16 (Story 12.2 review pass 3): the class stays excluded from CI as BMAD evidence work, as decided in review pass 2. Its runtime key-format guard now runs in the CI unit lane as `tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadModelKeysTest.cs`, which pins all seven derived-key families to literal keys and checks tenant isolation without reading ADR or decision files. The ADR and decision digest pins and the undeclared-builder reflection check stay in the BMAD-only conformance lane.
 
@@ -1384,7 +1384,7 @@ These resolutions cover five findings from the Story 12.2 build verification rev
 
 ## Resolved by projection freshness and recovery follow-up (2026-11-23)
 
-These five dispositions concern the Epic 16 entries from `spec-sync-upgrade-and-release.md`. Implementation and verification are recorded in [the follow-up spec](spec-five-deferred-projection-freshness.md).
+These five dispositions concern the Epic 16 entries from `spec-sync-upgrade-and-release.md`. Implementation and verification are recorded in [the follow-up spec](../implementation-artifacts/spec-five-deferred-projection-freshness.md).
 
 - Mixed generations. The context distinguishes an unproven conversation on a partially readable page from contradictory tenant index metadata. The query handler tests cover the list and detail responses.
 - Stale and redacted responses. The context now describes freshness across accessible matches and redaction on individual previews and citations. The public states can vary independently.
@@ -1394,7 +1394,7 @@ These five dispositions concern the Epic 16 entries from `spec-sync-upgrade-and-
 
 ## Resolved by pilot API and client error fixes (2026-11-23)
 
-These five dispositions address the packaged-client review and its typed-error follow-up for Story 9.4. Verification is recorded in [the follow-up spec](spec-five-deferred-pilot-error-outcomes.md).
+These five dispositions address the packaged-client review and its typed-error follow-up for Story 9.4. Verification is recorded in [the follow-up spec](../implementation-artifacts/spec-five-deferred-pilot-error-outcomes.md).
 
 - The client preserves the HTTP 400 `idempotency_key_missing` and HTTP 409 `idempotency_outcome_unknown` envelopes. Non-seekable response tests and an isolated package consumer verify the wire status, correlation, code, retryability, and action.
 - Pilot validation returns a safe correlation from command metadata, a single request header, or the request trace. Server tests exercise malformed JSON and unsafe values and verify the original gateway submission correlation.
@@ -1404,7 +1404,7 @@ These five dispositions address the packaged-client review and its typed-error f
 
 ## Addressed by packaged-client qualification follow-up (2026-11-23)
 
-These five dispositions address the Story 9.3 qualification review. The [follow-up spec](spec-five-deferred-packaged-client-qualification.md) records the local checks and the live host limitation.
+These five dispositions address the Story 9.3 qualification review. The [follow-up spec](../implementation-artifacts/spec-five-deferred-packaged-client-qualification.md) records the local checks and the live host limitation.
 
 - The full runner requires an AppHost and fault API and reports success after the outage fixture verifies its observation. The guides distinguish full, partial, and build-only modes.
 - The outage relay ties the interrupted EventStore status GET to the message ID from the accepted gateway receipt. A loopback HTTP test exercises the matching and nonmatching requests.
@@ -1414,7 +1414,7 @@ These five dispositions address the Story 9.3 qualification review. The [follow-
 
 ## Addressed by pilot admission and replay qualification (2026-11-23)
 
-These five dispositions follow the Story 9.3 review. Local verification and the live qualification limit are recorded in the [follow-up spec](spec-five-deferred-pilot-admission-qualification.md).
+These five dispositions follow the Story 9.3 review. Local verification and the live qualification limit are recorded in the [follow-up spec](../implementation-artifacts/spec-five-deferred-pilot-admission-qualification.md).
 
 - The pilot returns the same HTTP 403 tenant denial for the gateway's verified pre-processing authority deferral and ordinary tenant denial. Unclassified failures and post-receipt failures preserve the unknown-outcome response.
 - The authenticated domain `/process` test observes HTTP 503, an empty body and exactly `before-processing-v1` on the private admission header after evaluating the tenant gate.
@@ -1424,7 +1424,7 @@ These five dispositions follow the Story 9.3 review. Local verification and the 
 
 ## Resolved by admission and read consistency follow-up (2026-11-23)
 
-The [follow-up spec](spec-five-deferred-admission-and-read-consistency.md) records the implementation and checks for these five dispositions.
+The [follow-up spec](../implementation-artifacts/spec-five-deferred-admission-and-read-consistency.md) records the implementation and checks for these five dispositions.
 
 - Story 12.2 BH-05. The supported pilot submits detail through the Platform-configured EventStore gateway, which binds the authenticated caller. The SDK HTTP test confirms that a workload-authenticated request without that binding is denied before tenant access or projection reads.
 - Story 12.2 BH-06. Ordinary detail uses the current tenant Read decision for a bound global administrator. The SDK HTTP tests cover authorized and denied tenant reads and verify that bounded and delegated requests still enforce their caller restrictions.
@@ -1434,7 +1434,7 @@ The [follow-up spec](spec-five-deferred-admission-and-read-consistency.md) recor
 
 ## Resolved by validation reliability follow-up (2026-11-23)
 
-The [follow-up spec](spec-five-deferred-validation-reliability.md) records these five dispositions.
+The [follow-up spec](../implementation-artifacts/spec-five-deferred-validation-reliability.md) records these five dispositions.
 
 - Epic 16 receipt failures. A failed or blocked publication clears measured counts, bindings and runtime qualification. Candidate identity and the assertion ledger remain available for diagnosis.
 - Epic 16 native counters. A passing TRX explicitly reports total, executed, passed, failed and not-executed counts. Informational warnings remain valid when the run completed and the counters agree.
@@ -1444,7 +1444,7 @@ The [follow-up spec](spec-five-deferred-validation-reliability.md) records these
 
 ## Addressed by Epic 16 verifier follow-up (2026-11-23)
 
-The [follow-up spec](spec-five-deferred-epic16-verifier-fixes.md) records the disposition of these five findings from the Story 5.4 installed-delivery review.
+The [follow-up spec](../implementation-artifacts/spec-five-deferred-epic16-verifier-fixes.md) records the disposition of these five findings from the Story 5.4 installed-delivery review.
 
 - The final pair derives runtime qualification from the five matching scenario results. The implementation hold and authority flags retain their independent meaning.
 - The retained TRX, capture manifests and binaries use the same contained descriptor for byte reads and link-count checks. Rechecks at publication also use that reader.
@@ -1454,7 +1454,7 @@ The [follow-up spec](spec-five-deferred-epic16-verifier-fixes.md) records the di
 
 ## Addressed by deferred verification follow-ups (2026-11-23)
 
-The [follow-up spec](spec-five-deferred-verification-followups.md) records the disposition of these five validation findings.
+The [follow-up spec](../implementation-artifacts/spec-five-deferred-verification-followups.md) records the disposition of these five validation findings.
 
 - Epic 16 prerequisite results. The dependent scenario recomputes every prerequisite and rejects native bytes that differ from the successful prerequisite result. The tooling-fixture regression exercises all five dependency edges.
 - Epic 16 capture inventory. A test now replaces the retained test DLL after scenario admission. The existing inventory guard detects the change and also rejects hardlink and symlink substitutions.
@@ -1464,7 +1464,7 @@ The [follow-up spec](spec-five-deferred-verification-followups.md) records the d
 
 ## Addressed by validation entry-point follow-up (2026-11-23)
 
-The [follow-up spec](spec-five-deferred-validation-entry-points.md) records verification for these five findings.
+The [follow-up spec](../implementation-artifacts/spec-five-deferred-validation-entry-points.md) records verification for these five findings.
 
 - Story 5.4 packet test portability. The external-packet test was retired in `ebf0f5f0ac9e1a61b7fed199ab66065c3596c17a`. The local `npm test` command now selects the two maintained package-mode unittest suites. The runbook documents where the delivery evidence was held.
 - Epic 16 candidate history. A disposable repository accepts a single-parent candidate and rejects a two-parent merge with identical source bytes as `CANDIDATE_MERGE`. This confirms the linear-history requirement.
@@ -1474,7 +1474,7 @@ The [follow-up spec](spec-five-deferred-validation-entry-points.md) records veri
 
 ## Deferred-work completion batch (2026-11-24)
 
-- **Done. July 30 Story 6.2 pass 8, uncommitted gitlink drift.** Live story record generation blocks an unrelated inspected dependency checkout whose revision differs from its candidate pin, and blocks a failed dependency inspection. The CLI regression exercises a matching pin, a behind checkout, and a corrupted submodule index. See [the implementation spec](spec-deferred-live-record-submodule-drift.md).
+- **Done. July 30 Story 6.2 pass 8, uncommitted gitlink drift.** Live story record generation blocks an unrelated inspected dependency checkout whose revision differs from its candidate pin, and blocks a failed dependency inspection. The CLI regression exercises a matching pin, a behind checkout, and a corrupted submodule index. See [the implementation spec](../implementation-artifacts/spec-deferred-live-record-submodule-drift.md).
 
 - source_spec: `spec-deferred-live-record-submodule-drift.md`
   summary: Bind live v1 measurements to dependency revisions at execution time.
@@ -1488,7 +1488,7 @@ The [follow-up spec](spec-five-deferred-validation-entry-points.md) records veri
 
 - **Done. September 25 Story 7.2, BMad completion checks.** The local Build customization and its runbook require a complete product build and test run before marking a product story done. Focused checks still support implementation and review.
 
-- **Done. July 31 Story 6.2 pass 9, dispatcher empty-rebuild coverage.** Both mapped rebuild receivers reject an empty non-erased history with HTTP 400. The erased-source control reaches the Conversations handler, and the test reads persisted metadata back after the refusals. See [the implementation spec](spec-deferred-rebuild-empty-history.md).
+- **Done. July 31 Story 6.2 pass 9, dispatcher empty-rebuild coverage.** Both mapped rebuild receivers reject an empty non-erased history with HTTP 400. The erased-source control reaches the Conversations handler, and the test reads persisted metadata back after the refusals. See [the implementation spec](../implementation-artifacts/spec-deferred-rebuild-empty-history.md).
 
 - **Done. October 8 Story 9.2, reused TRX definition IDs.** An executed case must match both the method and display name on its referenced definition. The regression reassigns the ID between two theory cases of one method and verifies that the verifier refuses the result.
 
@@ -1611,10 +1611,10 @@ The 20 groups below combine duplicate reports and related validation steps. They
 - **Qualify a status-retention change on an existing pilot deployment.** The Dapr store applies the TTL at each status write. An existing shorter-lived status remains on its old TTL after reconfiguration. The Story 9.3 qualification profile uses a fresh store.
 - **Verify effective gateway retention for custom qualification launches.** The runner reads the AppHost resource environment. Gateway command-line options can override it. The documented qualification template sets both retention values through the resource environment.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Fix pre-existing `ConversationTenantIndexInitializerTest.IndexFailureShouldKeepTheTenantUnhealthyUntilTheRedeliveryInitializesIt` failure caused by `FailingIndexStore` not implementing `IReadModelConditionalEraser`.
   evidence: During Story 12.3 verification, `Hexalith.Conversations.Server.Tests` passed 1,805/1,806 with only this pre-existing Story 16.2 test failing (`RetryableInProgress` instead of `Processed`) because its test double lacks `IReadModelConditionalEraser` needed by current EventStore lease cleanup; unrelated to Story 12.3 changes.
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Regenerate `docs/release-evidence/derived-key-correctness-proof-v1.{json,md}` (`AC-12.3-06`) against the committed Story 12.3 `HEAD` before Story 12.4 consumes it.
   evidence: During Story 12.3 build/review no commit is created, so the working-tree proof binds pre-Story-12.3 `HEAD` (`f8d81ca843c855cd5b87677617600e97bdcdee2f`) while hashing Story 12.3's uncommitted production files; re-running `AC-12.3-06` after committing Story 12.3 binds `headCommit` to the exact Story 12.3 commit.
   resolution: The tracked proof pair was regenerated from committed source `d89ed076f174583100447629d5b3a31fa3f6f44c` with matching double renders and a green fault matrix.
@@ -1623,22 +1623,22 @@ The 20 groups below combine duplicate reports and related validation steps. They
 
 - The existing tenant initializer redelivery test failure was reproduced in isolation again during review pass 3. The Debug/net11.0 test exited `1` with `RetryableInProgress` instead of `Processed`. See the existing Story 12.3 deferral above for the conditional deletion test-double defect.
 
-- source_spec: _bmad-output/implementation-artifacts/spec-11-4-restore-package-qualification-and-maintainer-commands.md
+- source_spec: _bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-restore-package-qualification-and-maintainer-commands-plan.md
   summary: Isolate a retained package consumer workspace from build imports inherited from its ancestors.
   evidence: The existing explicit `--work-directory` accepts a descendant of the module root, where SDK evaluation inherits the root's mapped-build requirement. The default consumer workspace is outside the repository and passes independently.
   resolution: Closed as [DW-14](#dw-14-isolate-package-consumer-workspace-imports).
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Prove that package qualification rejects an exact-version package restored from the wrong feed.
   evidence: All four consumer qualification tests passed with the provenance verifier replaced by a no-op. Add a wrong-source restore fixture and require rejection before build. The gap was present in the package-tooling change at aaabc916.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Verify dispatch-route ledger acquisition and completion through the live Dapr and Redis adapter.
   evidence: The live List and Open fault tests inject failures at the tenant-index and detail writes. The integration lane exercises the canonical route separately. A combined test would observe acquire and complete through the same live adapter.
 
 ## Story 9.3 deferred-work batch (2026-11-30)
 
-The Story 9.3 family covers mutation timing and recovery, detail presentation, and packaged-client qualification. These batch IDs index existing review findings in priority order. The first seven item commits passed the mapped Release build and all 11 maintained .NET test projects. The Python tooling, packaged-client runner, package consumers, and isolated minimal-module qualification also passed. [Batch spec](spec-deferred-story-9-3-follow-ups.md)
+The Story 9.3 family covers mutation timing and recovery, detail presentation, and packaged-client qualification. These batch IDs index existing review findings in priority order. The first seven item commits passed the mapped Release build and all 11 maintained .NET test projects. The Python tooling, packaged-client runner, package consumers, and isolated minimal-module qualification also passed. [Batch spec](../implementation-artifacts/spec-deferred-story-9-3-follow-ups.md)
 
 The ledger tracks 25 open follow-up groups. The count combines the 20 previously confirmed groups, one open entry in this batch, and four unresolved notes recorded after that inventory outside Story 9.3. The older review sections retain their original reports.
 
@@ -1707,7 +1707,7 @@ archived: 2026-11-30
 
 ## Epic 12 deferred-work batch (2026-11-30)
 
-Live projection dispatch recovery was the highest-priority eligible finding. The batch completed two items and exhausted the eligible findings from Epic 12. [Batch spec](spec-deferred-epic-12-follow-ups.md)
+Live projection dispatch recovery was the highest-priority eligible finding. The batch completed two items and exhausted the eligible findings from Epic 12. [Batch spec](../implementation-artifacts/spec-deferred-epic-12-follow-ups.md)
 
 The ledger now tracks 22 open follow-up groups. Two implementations and one previously resolved finding close three of the 25 groups counted at the Story 9.3 checkpoint.
 
@@ -1740,7 +1740,7 @@ archived: 2026-11-30
 
 ## Epic 11 deferred-work batch (2026-11-30)
 
-The Story 11.4 package workspace issue was the highest-priority eligible finding. Closing it exhausted the eligible Epic 11 work at one of seven requested items. The ledger now tracks 21 open follow-up groups. [Batch spec](spec-deferred-epic-11-follow-ups.md)
+The Story 11.4 package workspace issue was the highest-priority eligible finding. Closing it exhausted the eligible Epic 11 work at one of seven requested items. The ledger now tracks 21 open follow-up groups. [Batch spec](../implementation-artifacts/spec-deferred-epic-11-follow-ups.md)
 
 ### DW-14: Isolate package consumer workspace imports
 
@@ -1759,7 +1759,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
 
 ## Story 8.3 review follow-up
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-8-3-isolate-browser-evidence-from-reviewed-baselines.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-isolate-browser-evidence-from-reviewed-baselines-plan.md`
   summary: Have the test Admin Web host report an OS-assigned bound port.
   evidence: The existing AdminWebHostFixture releases its chosen port before the child starts, so the health probe can reach a competing process during a bind race.
 
@@ -1771,11 +1771,11 @@ resolution: Both consumers use workspace-local import files. The command clears 
 
 ## Story 9.3 review follow-up
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-prove-the-packaged-conversation-client-against-its-supported-host-plan.md`
   summary: Replace deprecated -xml and -p:NuGetAudit=false in ext-conv-ai-1-deletion-conformance-receiver.md and update stale net10.0 paths in active runbooks.
   evidence: Verified in docs/implementation/ext-conv-ai-1-deletion-conformance-receiver.md:135-143 (retains -xml and -p:NuGetAudit=false) and active docs tests/README.md, docs/runbooks/evidence-boundary-validation.md, docs/runbooks/story-final-record-generation.md referencing net10.0. Pre-existing outside Story 9.3.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-3-prove-the-packaged-conversation-client-against-its-supported-host.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-prove-the-packaged-conversation-client-against-its-supported-host-plan.md`
   summary: Extend the MSBuild container check to Server and DeletionConformance.
   status: done
   resolution: Commit a7a9fc99 updated both image pins. The follow-up test now evaluates the base registry, repository, framework tag and user for API, Server and DeletionConformance.
@@ -1784,7 +1784,7 @@ resolution: Both consumers use workspace-local import files. The command clears 
 
 - **Trim volatile qualification pins from `epic-9-context.md`.** The 9.4 rewrite embeds Platform `v2.14.0` `3740f949`, EventStore `37b6df55`, candidate `2.2.4-story93.1` and date `2026-12-01` in an epic-level context, replaces the concrete telemetry/conformance-status suite membership with the undefined term "denominator-suite manifest membership", and refers to an "explicit disposition" for deprecated/unsupported boundaries without naming who records it or where.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-5-bind-discovery-compatibility-to-shipped-package-versions.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/tickets/story-bind-discovery-compatibility-to-shipped-package-versions-plan.md`
   summary: Align contributor build preparation with the delivered Builds producer.
   evidence: The manifest-selected CLI 6.12.1 returns HXW009 on prepare-build. The CI-selected 6.12.4 CLI succeeds with the same module manifest in both package and source mode.
 
@@ -1792,58 +1792,58 @@ resolution: Both consumers use workspace-local import files. The command clears 
 
 - Recheck List tenant entitlement before disclosing the page. Both `f8d81ca8` and `b59bd9f9` authorize List before reading but do not repeat the entitlement check before returning. Open has a post-read check. A local probe with the existing access test double returned 25 List rows and a cursor after one check while the next access decision would deny. Confirm the intended List policy and, if it requires a disclosure check, add a revocation case.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Preserve the distinction between invalid and unsupported for large semantic-version components.
   evidence: The Story 9.5 compatibility parser uses Int32 for each numeric component, so a well-formed version such as `2147483648.0.0` is rejected before the supported-version comparison.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Expose the source revision of a selected Story 8.3 browser baseline run.
   evidence: Baseline preparation verifies both passing lane manifests, their common run ID and file digests. The manifests cannot distinguish an intentional historical selection from applying an older run to the wrong candidate.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Enforce domain-clock occurrence bounds on CreateConversation, AddParticipant, and ReassignConversationProject.
   evidence: Verified in ConversationAggregate.OccurrenceBounds.cs:16-118 (introduced in commit bf928f8e outside Story 12.3); those three commands lack clock-bounded Handle overloads and allow future caller timestamps to advance ConversationState.LastEventAt past _clock.GetUtcNow().
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Align BoundedConversationDetailResponse with the server's tightened NativeMembershipOnly active-project invariant.
   evidence: Verified at BoundedConversationDetailResponse.cs:36-38 vs ConversationQueryHandler.cs:155 (tightened in commit 9e8f7ffd outside Story 12.3); the client validator still accepts NativeMembershipOnly responses with null ProjectId or non-Open LifecycleState.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Implement full SemVer 2.0.0 pre-release precedence in SemanticVersion.CompareTo.
   evidence: Verified at ContractCompatibilityMetadata.cs:706-709 (Story 9.5 commits 9d3e0070/276c0ffc outside Story 12.3); CompareTo returns 0 for distinct pre-releases with equal major/minor/patch, breaking IComparable ordering and Equals consistency.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Tighten ConversationClient full-detail and list response decoders for lifecycle vocabulary, nested freshness duplicate properties, and page-size bounds.
   evidence: Verified at ConversationClient.cs:408,457-495 (Story 9.4 commits 49549aad/f3d0f6cf outside Story 12.3); decoders check only non-whitespace LifecycleState, skip duplicate-property checks on nested freshness, and omit Conversations.Count <= query.Page.PageSize.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Restore repository-root cwd handling in scripts/validate-built-packages.py and tests/compatibility/MinimalModule/run_compatibility.py.
   evidence: Verified at validate-built-packages.py:24-26 and run_compatibility.py:74-75 (commit cad112d4 outside Story 12.3); both compute ROOT-anchored paths yet pass cwd="." with repo-relative paths and fail outside the repository root.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Harden package-qualification scripts for +metadata SemVer parsing, candidate_feed.resolve(), and full MSBuild/NuGet environment isolation.
   evidence: Verified at validate-consumer-package-references.py:159,238,267 and validate-package-compatibility-discovery.py:591 (Story 9.5 commits b6123365/276c0ffc outside Story 12.3).
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Add automated tests for scripts/prepare-browser-baseline-update.py and the BrowserEvidencePaths manifest contract.
   evidence: Pre-verified gap in Story 8.3 commit fb8e2008 outside Story 12.3; zero tests execute prepare_baseline_patch or validate BrowserEvidencePaths.MarkPassed manifests and rejection branches.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Fix documentation command and test-name inaccuracies in ext-conv-ai-1 docs and current-change-validation.md.
   evidence: Verified in ext-conv-ai-1-deletion-conformance-receiver.md:135,143 (-p:NuGetAudit=false), ext-conv-ai-1-runtime-qualification.md:331 (wrong PackageContractTests method name), and current-change-validation.md:68 (mapped() heredoc redirects stdin; commits a7a9fc99, fb8e2008, c00958dd outside Story 12.3).
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Add Development vs non-Development aspire.dev.internal execution tests for AddConversationDeletionRuntimeHost.
   evidence: Pre-verified gap at ConversationDeletionRuntimeHostExtensions.cs:53-114 (commit 1bb8cfe0 outside Story 12.3); existing tests call only the 2-argument overload without IHostEnvironment.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Run tests/tooling/test_minimal_module_frozen_fixture.py in .github/actions/after-unit-tests/action.yml.
   evidence: Pre-verified gap (commit aaabc916 outside Story 12.3); the action filters explicit test files and omits test_minimal_module_frozen_fixture.py, leaving the four checkpoint-B packages.lock.json files unchecked in CI.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Keep malformed JSON property names inside ConversationClient's safe response fallback.
   evidence: The .NET 11 review probe showed that accessing JsonProperty.Name can throw after successful JSON parsing. ConversationClient.cs:579–584 accesses it outside the decoding catches introduced by Story 9.4 commit 49549aad.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md`
+- source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Distinguish invalid result lookalikes from ambiguous valid results in Story 9.4 client decoding.
   evidence: ConversationClient.cs:350–364 can report MatchedShape for a deserialized receipt that failed scope or schema validation, causing SendAsync to substitute a generic fallback for an otherwise valid structured error. The affected decoder behavior is outside the List/Open projection optimization.

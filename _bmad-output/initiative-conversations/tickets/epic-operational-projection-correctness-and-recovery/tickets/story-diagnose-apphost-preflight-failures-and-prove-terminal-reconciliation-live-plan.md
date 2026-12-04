@@ -190,7 +190,7 @@ Rejected (pass 2):
 
 At `ed6eedc146b493bfbf7250af7356fd3b20d8333f`, ran:
 
-`run-with-temp python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-01 --candidate HEAD`
+`run-with-temp python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-01 --candidate HEAD`
 
 Repeated with `epic-16-tooling-v3`. Both: FAIL/1, `SOURCE_DRIFT` on `.config/dotnet-tools.json`, zero runtime tests/receipts. Hold ACTIVE; flags false. V2 remains selected; V3 was diagnostic only.
 

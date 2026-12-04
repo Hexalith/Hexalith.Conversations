@@ -10,7 +10,7 @@ implementation remains held and Story 16.1 remains draft/backlog.
 
 ## Current prerequisites
 
-The committed [AppHost retry](../../module/validation/epic-16-tooling-qualification-v2/attempt-20261028-apphost-baseline-02/README.md)
+The committed [AppHost retry](../../../../../module/validation/epic-16-tooling-qualification-v2/attempt-20261028-apphost-baseline-02/README.md)
 records successful mapped Development/Debug resource readiness, followed by
 exact-target stop and an empty session list. It clears the earlier launch
 blocker. All 54 retained command-stream sizes and hashes recompute. The baseline
@@ -19,7 +19,7 @@ errors remain disclosed. Readiness does not establish functional correctness,
 durable tenant access, production parity, artifact qualification or SM-2.
 This investigation did not start another AppHost.
 
-The [tooling prerequisite spec](spec-epic-16-tooling-qualification-and-binding-refresh.md)
+The [tooling prerequisite spec](../../../../implementation-artifacts/spec-epic-16-tooling-qualification-and-binding-refresh.md)
 is in-progress; its implementation notes record prior approval and a stop
 before execution. Its earlier failed-baseline note is historical. Neither
 `_bmad-output/planning-artifacts/epic-16-tooling-v2/` nor
@@ -36,7 +36,7 @@ result does not accept a published release/source/catalog tuple or align pins.
 
 ## Verification
 
-[results.json](../../module/validation/epic-16-entry-2026-10-28/results.json)
+[results.json](../../../../../module/validation/epic-16-entry-2026-10-28/results.json)
 retains all ten exact argument lists, working directories, timestamps, bounded
 durations, exits, separate stdout/stderr sizes and SHA-256 hashes, full candidate
 and tree, raw root gitlinks and checkout identities. Each command had a

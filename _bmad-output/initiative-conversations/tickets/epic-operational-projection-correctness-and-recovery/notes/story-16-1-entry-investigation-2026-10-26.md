@@ -7,14 +7,14 @@ evidence, owner acceptance or a hold lift. Story 16.1 remains draft/backlog.
 
 ## Current state
 
-The [prerequisite implementation spec](spec-epic-16-prerequisite-implementation.md)
+The [prerequisite implementation spec](../../../../implementation-artifacts/spec-epic-16-prerequisite-implementation.md)
 is **done**. Its final review records 3,047 combined, 72 legacy and 43 focused
 passing tests; those are retained prior results, not tests rerun here. Successor
 generator dispatch and all fifteen measured scenario consumers now exist in
 `_bmad/scripts/verify_story_16_{1,2,3}.py` and `epic16_tooling.py`. The old
 runtime draft's unavailable-tooling tasks were therefore stale.
 
-`_bmad-output/planning-artifacts/epic-16-tooling-v1/binding.json` still has
+`_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v1/binding.json` still has
 `entry: null`; `epic16_tooling.py` has empty `TRUSTED_ENTRIES`. Runtime entry
 requires independently pinned owner evidence for `platformTool`, `adoption`,
 `operationalEnvelope`, `providerParity`, `recoveryDrill`, `operatorCoverage`,
@@ -22,7 +22,7 @@ requires independently pinned owner evidence for `platformTool`, `adoption`,
 ancestor authorization revision and the exact preserved predecessors. A draft
 approval, fixture PASS, or self-nominated JSON decision cannot establish trust.
 
-The retained [isolated qualification](../../module/validation/epic-16-prerequisite-implementation/qualification.json)
+The retained [isolated qualification](../../../../../module/validation/epic-16-prerequisite-implementation/qualification.json)
 measured CLI `4.38.0+e171c5a788eab183b32683431b084198c9b8d373`:
 ordinary validation passed, all 36 malformed-key controls rejected, and adoption
 reported seven passing and seventeen failing rows. Overall qualification is
@@ -33,7 +33,7 @@ enrollment qualification remain required before changing those pins.
 
 ## Verification
 
-[results.json](../../module/validation/epic-16-entry-2026-10-26/results.json)
+[results.json](../../../../../module/validation/epic-16-entry-2026-10-26/results.json)
 retains all ten exact commands, exit codes, durations, separate raw stdout/stderr
 paths and SHA-256 hashes. These commands inspect declarations and evidence;
 they do not start the AppHost or execute a product runtime scenario.
@@ -117,7 +117,7 @@ inspect each repository's effective guidance before modifying its sources.
   subscription qualification and owner disposition of scanner findings. Preserve
   public behavior, accepted records and frozen hosting inventory.
 - Architect/Runtime must qualify
-  `_bmad-output/planning-artifacts/production-operational-envelope-v1.md`, which
+  `_bmad-output/initiative-conversations/production-operational-envelope-v1.md`, which
   remains an owner-review draft. Bind provider/environment identities, parity,
   recovery drills, named operator/deputy coverage, telemetry, resource bounds and
   Release-owned capacity/waiver disposition to measured evidence.

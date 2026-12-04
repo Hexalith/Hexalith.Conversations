@@ -2,7 +2,7 @@
 
 - **Reviewer lens:** ad-hoc authority-chain integrity (marker mechanics, discovery, sidecar consistency, git state)
 - **Date:** 2026-08-18
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (150,505 bytes, worktree clean, last touched by commit `1355a10` "feat(planning): authorize V12 remediation checkpoint")
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (150,505 bytes, worktree clean, last touched by commit `1355a10` "feat(planning): authorize V12 remediation checkpoint")
 - **Worktree HEAD:** `29c56fa` "docs(planning): rebind V14 candidate after A3 remediation"
 
 ## Verdict
@@ -82,7 +82,7 @@ reusable-guidance projection", l. 2139–2140; V11 additive checkpoint; V12 addi
 | v14 → `pointInTimePredecessor` (v13 sidecar) sha | `f2f02115502d42d6e74f1e34351eeda1e1d778b35e2dee485821ac53e448138f` | worktree v13 identical | **MATCH** |
 | v13 → `currentProofContract` sha | `de1a21c11f84f0…ab2de9` | worktree contract identical | **MATCH** |
 | v12 sidecar → `supersessionContract` sha | `69e220a0a6ff49…588bf4` | worktree contract identical | **MATCH** |
-| v14 → `provenanceLedger` sha (`_bmad-output/implementation-artifacts/sprint-status-provenance-v1.md`) | `d60236386b2934…14f9d2` | worktree ledger identical | **MATCH** |
+| v14 → `provenanceLedger` sha (`_bmad-output/initiative-conversations/sprint-status-provenance-v1.md`) | `d60236386b2934…14f9d2` | worktree ledger identical | **MATCH** |
 | v13 `planningCandidate` `08d38fc0…` | — | exists: commit "test(planning): fix retrospective status-fault mutation syntax" | **OK** |
 | v12/v14/bundle `planningCandidate` `151f9651…` | — | exists: `HEAD~1`, "fix(planning): restore context safeguards and rebind A3 candidate" | **OK** |
 
@@ -107,11 +107,11 @@ frontmatter.
 - True current authority is no longer V12. It is carried by sidecars and proposals **never named
   anywhere in architecture.md** (`grep -in 'v13|v14|current-proof|current-candidate|E6-CURRENT'`
   over the document returns zero hits):
-  - `_bmad-output/planning-artifacts/v13-current-proof-authority-v1.json` — checkpoint
+  - `_bmad-output/initiative-conversations/v13-current-proof-authority-v1.json` — checkpoint
     `E6-CURRENT-PROOF`, predecessor `E6-REMEDIATION`, action A1 `status: done`, resolved by the
     independent decision `epic-6-completion-supersession-current-proof-decision-v1.json`
     (`ACCEPTED`, 2026-08-09, release owner).
-  - `_bmad-output/planning-artifacts/v14-current-candidate-authority-v1.json` — checkpoint
+  - `_bmad-output/initiative-conversations/v14-current-candidate-authority-v1.json` — checkpoint
     `E6-CURRENT-CANDIDATE`, predecessors `E6-REMEDIATION` and `E6-CURRENT-PROOF`, current planning
     candidate `151f96519a30f1b16530851e73e51ac5ad74b355`, sprint-status provenance-ledger
     relocation pinned by digest.

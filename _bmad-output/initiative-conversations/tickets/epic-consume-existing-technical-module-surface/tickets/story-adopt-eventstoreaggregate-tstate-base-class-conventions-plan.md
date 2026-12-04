@@ -291,9 +291,9 @@ recorded; the local copy (the dead bridge) deleted; no test deleted without a re
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.2] — story statement + ACs + standing gate.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-7 → Epic 2 (remove-and-replace).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#A row 12] — Aggregate scaffolding → Consume `EventStoreAggregate<TState>` reflection dispatch (FR-7). #B — EventStore.Client surface.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.2] — story statement + ACs + standing gate.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-7 → Epic 2 (remove-and-replace).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#A row 12] — Aggregate scaffolding → Consume `EventStoreAggregate<TState>` reflection dispatch (FR-7). #B — EventStore.Client surface.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Aggregates/EventStoreAggregate.cs:20-199] — base-class dispatch (`ProcessAsync`/`DiscoverHandleMethods`) + replay (`Replay`).
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Aggregates/AggregateReplayer.cs:16-209] — public replay engine; sequence/duplicate/version guards.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Handlers/DomainProcessorStateRehydrator.cs:12-340] — `internal` Apply discovery (why the verifier switch cannot delegate).
@@ -303,7 +303,7 @@ recorded; the local copy (the dead bridge) deleted; no test deleted without a re
 - [Source: src/Hexalith.Conversations.Server/CommandHandlers/IdempotentConversationCommandExecutor.cs] — the genuine idempotency contract (Keep, AC-3).
 - [Source: src/Hexalith.Conversations/Replay/ConversationReplayVerifier.cs] — domain replay verifier (Keep, AC-3).
 - [Source: docs/release-evidence/at-risk-test-register-v1.md:35,57] — seeded "Story 2.2 (FR-7)" row; `projectReferenceDisposition` (2.2 is NOT the last owner → keep the Conformance→Server ref).
-- [Source: _bmad-output/implementation-artifacts/2-1-wire-conversations-onto-the-shared-two-line-domain-service-host.md] — prior story; "aggregate already extends `EventStoreAggregate<ConversationState>`; do not re-touch it [that's 2.2]"; gate at 351; P1/P2/A1/A2 carry-forwards.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-wire-conversations-onto-the-shared-two-line-domain-service-host-plan.md] — prior story; "aggregate already extends `EventStoreAggregate<ConversationState>`; do not re-touch it [that's 2.2]"; gate at 351; P1/P2/A1/A2 carry-forwards.
 
 ## Developer Context
 

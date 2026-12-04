@@ -134,10 +134,10 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.6] — story statement + ACs + the `NameTypeMapper`-internal / FR-14 micro-promote clause + standing gate (epics labels FR-8 "remove-and-replace; may need `NameTypeMapper` micro-promote — see FR-14").
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-8] — Serialization via shared converters / type registration; generic ruleless converters replaced; only domain-rule converters remain; serialized shapes byte/shape-compatible.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-14] / [#Story-3.6] — shared source-gen JSON-context base / polymorphic registration helper (Epic 3, greenfield-adopt); the `NameTypeMapper` public micro-promote surfaced in 2.6 is its dependency.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Additional-Requirements] — "Confirmed capability GAPS to build only if Conversations consumes them in-pilot: … polymorphic JSON registration helper / publicize `TypeMapper` (FR-14)…" — confirms the FR-8 shared target is a GAP, not consumable surface.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.6] — story statement + ACs + the `NameTypeMapper`-internal / FR-14 micro-promote clause + standing gate (epics labels FR-8 "remove-and-replace; may need `NameTypeMapper` micro-promote — see FR-14").
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-8] — Serialization via shared converters / type registration; generic ruleless converters replaced; only domain-rule converters remain; serialized shapes byte/shape-compatible.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-14] / [#Story-3.6] — shared source-gen JSON-context base / polymorphic registration helper (Epic 3, greenfield-adopt); the `NameTypeMapper` public micro-promote surfaced in 2.6 is its dependency.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Additional-Requirements] — "Confirmed capability GAPS to build only if Conversations consumes them in-pilot: … polymorphic JSON registration helper / publicize `TypeMapper` (FR-14)…" — confirms the FR-8 shared target is a GAP, not consumable surface.
 - [Source: Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/TypeMapper.cs] — public static; `GetMap<TMappable>() : FrozenDictionary<string, TMappable> where TMappable : IMappableType`.
 - [Source: Hexalith.Commons/src/libraries/Hexalith.Commons/Reflections/NameTypeMapper{TMappable}.cs] — **`internal`** static (the publicize micro-promote tracked to FR-14/3.6).
 - [Source: src/Hexalith.Conversations.Contracts/Serialization/ConversationStringValueJsonConverter.cs, ConversationIntValueJsonConverter.cs] — the two genuinely-ruleless base skeletons (the FR-14/3.6 deletion target).
@@ -149,8 +149,8 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 - [Source: docs/release-evidence/at-risk-test-register-v1.{json,md}] — FR-20 ledger; `storyNNStructuralDispositions` idiom (entry shape `{subject, change, ac, rationale, owningStory, greenAfterChange}`); regenerate via the generation test, never hand-edit.
 - [Source: docs/release-evidence/classification-change-procedure-v1.md] — Story 1.5 escape hatch; append-only `changeLog`; reclassification vs disposition distinction.
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json] — 196-type baseline; serialization changes must keep the diff empty.
-- [Source: _bmad-output/implementation-artifacts/2-5-implement-projections-against-the-sdk-projection-seam.md] — prior story; gate at 355; `storyNNStructuralDispositions` idiom; submodule-drift + count-drift hazards; the "if a map entry is missing, that's a 2.6 finding" handoff.
-- [Source: _bmad-output/implementation-artifacts/2-4-persist-read-models-via-the-shared-store-write-policy.md] — the precedent for an epics-label-vs-reality disposition correction recorded via the Story 1.5 escape hatch.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-implement-projections-against-the-sdk-projection-seam-plan.md] — prior story; gate at 355; `storyNNStructuralDispositions` idiom; submodule-drift + count-drift hazards; the "if a map entry is missing, that's a 2.6 finding" handoff.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-persist-read-models-via-the-shared-store-write-policy-plan.md] — the precedent for an epics-label-vs-reality disposition correction recorded via the Story 1.5 escape hatch.
 
 ## Developer Context
 
@@ -258,7 +258,7 @@ Release build: **0 warnings, 0 errors**.
 - `docs/release-evidence/at-risk-test-register-v1.json` — **regenerated** by the test (now carries `story26StructuralDispositions`).
 - `docs/release-evidence/at-risk-test-register-v1.md` — added the Story 2.6 dispositions section + the Owning-stories 2.6 line (companion to the regenerated JSON).
 - `docs/release-evidence/consume-promote-keep-inventory-v1.json` — appended changeLog entry `CL-generic-serialization-converters-challenge-1` (append-only; no `approxLoc`/area mutated).
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` — story 2.6 `ready-for-dev → in-progress → review`.
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` — story 2.6 `ready-for-dev → in-progress → review`.
 
 _No `src/` files changed — verify-record-defer story (FR-8 Consume target re-scoped to FR-14/Story 3.6). The only code added is a **test-only** negative-path characterization oracle (`GenericValueConverterSkeletonTest.cs`) reinforcing AC-4; production behavior is unchanged._
 

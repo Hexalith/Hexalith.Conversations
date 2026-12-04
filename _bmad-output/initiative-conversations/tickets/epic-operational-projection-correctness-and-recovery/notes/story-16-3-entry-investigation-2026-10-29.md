@@ -14,17 +14,17 @@ The runtime directory and both final-record paths remained absent. These are
 fresh entry-gate observations; no native runtime test executed.
 
 The selected contract is
-[`epic-16-tooling-v2/story-contracts/16.3.json`](../planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json).
+[`epic-16-tooling-v2/story-contracts/16.3.json`](../v6-packages/epic-16-tooling-v2/story-contracts/16.3.json).
 Its command array supplies the following exact invocations, run from the
 repository root:
 
 ```bash
-python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-01 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-01.json
-python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-02 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-02.json
-python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-03 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-03.json
-python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-04 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-04.json
-python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-05 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-05.json
-python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.3.json --format bundle --output-json docs/release-evidence/story-16.3-final-record-v2.json --output-markdown docs/release-evidence/story-16.3-final-record-v2.md
+python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-01 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-01.json
+python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-02 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-02.json
+python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-03 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-03.json
+python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-04 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-04.json
+python3 _bmad/scripts/verify_story_16_3.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --scenario AC-16.3-05 --candidate HEAD --output artifacts/epic16-runtime/16.3/AC-16.3-05.json
+python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.3.json --format bundle --output-json docs/release-evidence/story-16.3-final-record-v2.json --output-markdown docs/release-evidence/story-16.3-final-record-v2.md
 ```
 
 `HEAD` resolved to the full revision above. Exit 2 is an entry blocker, not a
@@ -35,7 +35,7 @@ publication are **not-applicable to this planning refresh**.
 
 ## Entry facts and unresolved choices
 
-- [Sprint status](sprint-status.yaml) still lists 16.1, 16.2 and 16.3 as backlog;
+- [Sprint status](../../../archive-v6/sprint-status.yaml) still lists 16.1, 16.2 and 16.3 as backlog;
   no accepted Story 16.1/16.2 final-record pairs exist in `docs/release-evidence/`.
   Preserve `7.4, IR-0 -> 16.1 -> 16.2 -> 16.3`.
 - Tooling-v2 `binding.json` has `entry: null`;
@@ -47,13 +47,13 @@ publication are **not-applicable to this planning refresh**.
   story identity, an ancestor authorization revision, explicit authority, and
   exact hashed predecessor files for 16.2. A chat choice alone cannot supply
   those qualification records.
-- The [latest Platform handoff](../../module/platform-handoff.md) records actual
+- The [latest Platform handoff](../../../../../module/platform-handoff.md) records actual
   4.38.1 artifact/source/CI/schema/catalog checks and 36 malformed-key controls
   passing. Adoption remains six PASS/sixteen FAIL; the Platform catalog mismatch
   is FAIL. Package preparation/action export and owner/native qualifications
   remain BLOCKED. The completed collector prerequisite supplies measurements,
   not runtime acceptance.
-- [The operational envelope](../planning-artifacts/production-operational-envelope-v1.md)
+- [The operational envelope](../../../production-operational-envelope-v1.md)
   remains a draft for owner review. Architect/Runtime owns acceptance; Release
   alone accepts applicable capacity/parity waivers.
 - `module/hosting-inventory.json` still freezes both AppHosts with pending

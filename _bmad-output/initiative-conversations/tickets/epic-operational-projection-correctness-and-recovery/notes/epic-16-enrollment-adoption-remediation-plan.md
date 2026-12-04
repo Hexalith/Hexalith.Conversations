@@ -11,7 +11,7 @@ acceptance remain outside its scope.
 Bring active Conversations build/configuration consumers into the declared
 Platform conventions while preserving accepted fixtures and showing every
 remaining enrollment blocker. The implementation spec is
-[the separate draft](spec-epic-16-enrollment-adoption-remediation.md).
+[the separate draft](../../../../implementation-artifacts/spec-epic-16-enrollment-adoption-remediation.md).
 
 The 2026-10-26 accepted-CLI report contains 24 failures. **Fourteen** are
 eligible for this first slice: eleven build/helper selectors and three Dapr
@@ -24,7 +24,7 @@ files unchanged. A dependency-only freeze amendment needs an explicit scope.
 
 ## Complete observed failure inventory
 
-Source: [raw accepted-tool report](../../module/validation/epic-16-entry-2026-10-26/adoption-json.stdout.txt).
+Source: [raw accepted-tool report](../../../../../module/validation/epic-16-entry-2026-10-26/adoption-json.stdout.txt).
 No new native observation was made on 2026-10-27.
 
 | Requirement | Exact path | Planned disposition |

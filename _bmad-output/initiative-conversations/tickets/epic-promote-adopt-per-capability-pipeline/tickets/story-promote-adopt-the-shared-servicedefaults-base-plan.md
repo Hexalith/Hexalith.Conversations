@@ -25,7 +25,7 @@ so that observability, health, resilience, and service discovery have one home i
 Given Epic 3 OQ-1 has already been ratified as "Commons, all Epic-3",
 When the shared ServiceDefaults capability is promoted,
 Then it lives in a new additive `Hexalith.Commons.ServiceDefaults` library under `Hexalith.Commons`, uses self-contained build props like Stories 3.1-3.3, and exposes a reusable base for OpenTelemetry, health checks, service discovery, and HTTP resilience with module-specific hooks.
-[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md#Previous story intelligence]
+[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md#Previous story intelligence]
 
 **AC-2 - Preserve the existing Conversations runtime ServiceDefaults path.**
 Given `src/Hexalith.Conversations.Server/Program.cs` currently calls `builder.AddEventStoreDomainService(...)`,
@@ -50,7 +50,7 @@ Then those Conversations-visible route paths, status-code mappings, liveness/rea
 Given NFR4 requires metric names, dimensions, health endpoints, and dashboard/alert contracts to keep working,
 When OpenTelemetry registration runs through the shared base,
 Then it preserves JSON console logging, OpenTelemetry logging scopes/formatted-message behavior, ASP.NET Core/HTTP/runtime instrumentation, OTLP exporter activation via `OTEL_EXPORTER_OTLP_ENDPOINT`, health-probe trace exclusion, and content-safe bounded telemetry conventions established in Story 3.3.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-10; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20; _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md#Metric contract to preserve]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-10; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md#Metric contract to preserve]
 
 **AC-6 - Generalization handles known sibling variance without forcing sibling rewrites.**
 Given Folders, Memories, Parties, Projects, and EventStore carry near-identical ServiceDefaults code with real differences,
@@ -60,7 +60,7 @@ Then the base supports module service name/resource naming, custom activity sour
 
 **AC-7 - Release gates, sibling compatibility, and submodule mechanics hold.**
 And the promoted helper module tests pass, Conversations Server tests pass, the full Conversations conformance suite is monotonic at **>= 361**, the public-contract-shape baseline diff is empty, dependent sibling builds are green against the promoted API, and the Commons promotion is committed as a separate submodule commit plus a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md#Completion Notes List; docs/release-evidence/promote-adopt-runbook.md#Ordered checklist copy per story]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md#Completion Notes List; docs/release-evidence/promote-adopt-runbook.md#Ordered checklist copy per story]
 
 ## Tasks / Subtasks
 
@@ -149,17 +149,17 @@ Memories adds Redis/FalkorDB tracing hooks and keyed `IConnectionMultiplexer` gu
 
 ### Architecture and product guardrails
 
-ServiceDefaults owns composition, observability, and hosting defaults only; it must not import domain decisions, authorization logic, projection replay logic, or public contract vocabulary. [Source: _bmad-output/planning-artifacts/architecture.md#Project boundary guardrails]
+ServiceDefaults owns composition, observability, and hosting defaults only; it must not import domain decisions, authorization logic, projection replay logic, or public contract vocabulary. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Project boundary guardrails]
 
-Runtime configuration lives under `Server/Configuration`, `AppHost`, and `ServiceDefaults`; ServiceDefaults owns shared OpenTelemetry, health, discovery, and resilience defaults. [Source: _bmad-output/planning-artifacts/architecture.md#Development Workflow Integration]
+Runtime configuration lives under `Server/Configuration`, `AppHost`, and `ServiceDefaults`; ServiceDefaults owns shared OpenTelemetry, health, discovery, and resilience defaults. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Development Workflow Integration]
 
-FR-10 is greenfield-adopt for Conversations. Do not manufacture a delete just to satisfy FR-17; record that no local copy exists and adoption is by adding real hooks over the shared base. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.4; docs/release-evidence/consume-promote-keep-inventory-v1.json#service-defaults-greenfield]
+FR-10 is greenfield-adopt for Conversations. Do not manufacture a delete just to satisfy FR-17; record that no local copy exists and adoption is by adding real hooks over the shared base. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.4; docs/release-evidence/consume-promote-keep-inventory-v1.json#service-defaults-greenfield]
 
-No UI/UX redesign applies. The PRD explicitly says this is an internal developer-platform refactor and existing generated admin behavior is preserved under FR-20. Ignore unrelated UX-map rows that mention Story 3.4 unless a later approved story changes scope. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#UX/UI Requirements]
+No UI/UX redesign applies. The PRD explicitly says this is an internal developer-platform refactor and existing generated admin behavior is preserved under FR-20. Ignore unrelated UX-map rows that mention Story 3.4 unless a later approved story changes scope. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#UX/UI Requirements]
 
 ### Previous story intelligence
 
-Story 3.1 established the promote -> test -> adopt -> delete/facade -> conformance -> sibling-build -> submodule-commit -> root-gitlink-bump pipeline. Story 3.2 reinforced "delete duplicated mechanics, not domain vocabulary." Story 3.3 ratified Commons for all Epic-3 promotions and ended with conformance 361 green, so this story's monotonic gate is `>= 361`. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md; _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md; _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md]
+Story 3.1 established the promote -> test -> adopt -> delete/facade -> conformance -> sibling-build -> submodule-commit -> root-gitlink-bump pipeline. Story 3.2 reinforced "delete duplicated mechanics, not domain vocabulary." Story 3.3 ratified Commons for all Epic-3 promotions and ended with conformance 361 green, so this story's monotonic gate is `>= 361`. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md]
 
 The recurring failure pattern is stale story metadata, missed submodule commit/pointer mechanics, and assuming nested Commons submodules are initialized. Keep the Commons library self-contained and generate the Dev Agent Record last. [Source: docs/release-evidence/promote-adopt-runbook.md#Build-infrastructure caveat discovered in 3.1 read before promoting into Commons again]
 
@@ -180,10 +180,10 @@ The repository already pins the relevant service-defaults package family through
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.4]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-10]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20]
-- [Source: _bmad-output/planning-artifacts/architecture.md#Development Workflow Integration]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.4]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-10]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Development Workflow Integration]
 - [Source: _bmad-output/project-context.md#Development Workflow Rules]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json#service-defaults-greenfield]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
@@ -237,8 +237,8 @@ GPT-5 Codex
 - tests/Hexalith.Conversations.Server.Tests/Diagnostics/TelemetryTestHelpers.cs (review fix: meter-instance-scoped listener ownership)
 - tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationConformanceTelemetryTest.cs (review fix: scope MeterListener to own factory)
 - tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationTelemetryGuardsTest.cs (review fix: scope MeterListener to own factory)
-- _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md
-- _bmad-output/implementation-artifacts/sprint-status.yaml
+- _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md
+- _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml
 - Hexalith.Commons (gitlink 17820f8 -> c76c1fe; dev commit 6adbf2b superseded by review fix c76c1fe)
 - Hexalith.Commons/Directory.Packages.props
 - Hexalith.Commons/src/libraries/Hexalith.Commons.ServiceDefaults/Directory.Build.props

@@ -3,14 +3,14 @@
 Investigated clean Conversations `main` at
 `c9c55d5a4033bfd7b22a4cf2298467b8e3549dac`, tree
 `56a572699adbcdc850e92a3ecfe626ecb09e87aa`. The separate
-[tooling prerequisite](spec-epic-16-tooling-qualification-and-binding-refresh.md)
+[tooling prerequisite](../../../../implementation-artifacts/spec-epic-16-tooling-qualification-and-binding-refresh.md)
 is done. The [earlier investigation](story-16-1-entry-investigation-2026-10-28.md)
 predates that completion; its absent-v2 and twelve-failure observations remain
 historical. This report refreshes planning facts without granting runtime entry.
 
 ## Verification
 
-[Fresh captures](../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/results.json)
+[Fresh captures](../../../../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/results.json)
 retain all fifteen exact argument arrays, working directory, timestamps,
 durations, exits and separate stdout/stderr sizes and SHA-256 hashes. Commands
 were bounded to 60 seconds and monitored against an 8 MiB per-stream limit;
@@ -33,7 +33,7 @@ invoked root revision independently. Every command left the five runtime
 receipt paths and both final-record paths absent. Runtime publication is
 **not-applicable**, distinct from the **BLOCKED** entry result.
 
-[Source recomputation](../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/source-bindings.json)
+[Source recomputation](../../../../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/source-bindings.json)
 used the existing contained reader. All **81 v2 rows match**. V1 has seven
 mismatches among 71 rows: the tool manifest, root attributes and five shared
 executables (`epic16_tooling.py`, `generate_story_record.py` and the three
@@ -41,7 +41,7 @@ executables (`epic16_tooling.py`, `generate_story_record.py` and the three
 completed additive tooling work; v1 remains preserved history, not a refresh
 target. Both binding documents retain null entry and false authority.
 
-[Adoption delta](../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/adoption-delta.json)
+[Adoption delta](../../../../../module/validation/epic-16-entry-2026-10-28-post-tooling-01/adoption-delta.json)
 compares exact failure identities and reasons with the earlier observation.
 All twelve previous failures remain; four dependency-selector findings are
 added, all below

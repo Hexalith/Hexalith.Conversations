@@ -8,15 +8,15 @@ stepsCompleted:
   - step-06-final-assessment
 filesIncluded:
   prd:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
   architecture:
-    - _bmad-output/planning-artifacts/architecture.md
+    - _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
   epics:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md
   ux:
-    - _bmad-output/planning-artifacts/ux-design-specification.md
-    - _bmad-output/planning-artifacts/ux-requirement-map.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md
 type: "implementation-readiness"
 title: "implementation-readiness-report-2026-08-01"
 created: "2026-08-01"
@@ -31,27 +31,27 @@ created: "2026-08-01"
 
 ### PRD
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md` (85,089 bytes; modified 2026-07-14 20:36 CEST)
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md` (13,775 bytes; modified 2026-07-14 20:34 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md` (85,089 bytes; modified 2026-07-14 20:36 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md` (13,775 bytes; modified 2026-07-14 20:34 CEST)
 
 These nested documents are the confirmed PRD assessment inputs. The reconciliation, editorial-review, decision-log, and memory-log files in the same folder are supporting artifacts rather than selected PRD authority.
 
 ### Architecture
 
-- `_bmad-output/planning-artifacts/architecture.md` (113,510 bytes; modified 2026-08-01 10:21 CEST)
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (113,510 bytes; modified 2026-08-01 10:21 CEST)
 
 No sharded architecture version was found.
 
 ### Epics and Stories
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` (107,483 bytes; modified 2026-08-01 10:21 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` (107,483 bytes; modified 2026-08-01 10:21 CEST)
 
 This nested file is the confirmed canonical epic and story plan. The filename-matched `sprint-change-proposal-2026-07-14-epic-5-final-record-check.md` is not selected as a competing epic plan.
 
 ### UX Design
 
-- `_bmad-output/planning-artifacts/ux-design-specification.md` (117,645 bytes; modified 2026-05-31 09:30 CEST)
-- `_bmad-output/planning-artifacts/ux-requirement-map.md` (8,825 bytes; modified 2026-05-31 09:30 CEST)
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` (117,645 bytes; modified 2026-05-31 09:30 CEST)
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` (8,825 bytes; modified 2026-05-31 09:30 CEST)
 
 These files are confirmed as complementary UX inputs.
 
@@ -687,8 +687,8 @@ This statistic measures traceability coverage only. It does not establish that t
 
 Found and fully reviewed:
 
-- `_bmad-output/planning-artifacts/ux-design-specification.md` — completed UX specification with 52 UX decisions and explicit safety, responsive, accessibility, leakage, mobile, and performance acceptance criteria.
-- `_bmad-output/planning-artifacts/ux-requirement-map.md` — 52-row UX-DR mapping artifact.
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` — completed UX specification with 52 UX decisions and explicit safety, responsive, accessibility, leakage, mobile, and performance acceptance criteria.
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` — 52-row UX-DR mapping artifact.
 
 The UX specification is a preserved product-design reference. The current boilerplate-reduction PRD does not activate production UI work and explicitly preserves, rather than redesigns, FrontComposer-generated behavior.
 
@@ -726,7 +726,7 @@ The scope relationship is also explicit: these UX obligations constrain FR-20 pr
 ### Warnings
 
 - Do not implement or redesign production UI from the UX roadmap during this refactor. Story 6.4 authorizes governance/provenance repair only.
-- Do not use `_bmad-output/planning-artifacts/ux-requirement-map.md` as current story authority until its mappings are replaced or explicitly dispositioned under Story 6.4.
+- Do not use `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` as current story authority until its mappings are replaced or explicitly dispositioned under Story 6.4.
 - If future release scope activates any preserved UX capability, the FrontComposer trust-component ADR, canonical trust vocabulary, permission-safe DTOs, and leakage/accessibility gates must be completed before that UI story starts.
 
 ### UX Alignment Conclusion

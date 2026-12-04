@@ -11,8 +11,8 @@ approval: approved
 approvedBy: Jerome
 approvedOn: 2026-08-02
 triggerReports:
-  - _bmad-output/planning-artifacts/implementation-readiness-report-2026-08-01-rerun.md
-  - _bmad-output/planning-artifacts/implementation-readiness-report-2026-08-02.md
+  - _bmad-output/initiative-conversations/implementation-readiness-report-2026-08-01-rerun/implementation-readiness-report-2026-08-01-rerun.md
+  - _bmad-output/initiative-conversations/implementation-readiness-report-2026-08-02/implementation-readiness-report-2026-08-02.md
 type: "sprint-change-proposal"
 title: "sprint-change-proposal-2026-08-02"
 created: "2026-08-02"
@@ -143,7 +143,7 @@ Publish an append-only v9 planning correction that:
 
 ### 4.1 Canonical epic authority
 
-**Artifact:** `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 **OLD — active v8 execution model:**
 
@@ -279,7 +279,7 @@ The v9 planning validator must reject a story missing any field, any referenced 
 
 ### 4.6 Architecture
 
-**Artifact:** `_bmad-output/planning-artifacts/architecture.md`
+**Artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 **OLD:** v8 records the correct system invariants and a global `NOT READY` hold but projects the remaining work through the current Epic 6 graph.
 
@@ -326,7 +326,7 @@ The v9 planning validator must reject a story missing any field, any referenced 
 
 ### 4.9 Sprint status
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 **OLD:** Epic 6 is `in-progress`; 6.3 and 6.8 are `in-progress`; 6.12 is `ready-for-dev`; the other unfinished 6.x stories are `backlog`; comments state that all are held.
 

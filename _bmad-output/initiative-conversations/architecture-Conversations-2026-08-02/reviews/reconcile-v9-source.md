@@ -1,8 +1,8 @@
 # V9 Architecture Overlay — Approved-Source Reconciliation
 
-**Reviewed artifact:** `_bmad-output/planning-artifacts/architecture.md`, appended block at lines 1802–1991  
-**Load-bearing source:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-02.md`  
-**Review date:** 2026-08-02  
+**Reviewed artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, appended block at lines 1802–1991
+**Load-bearing source:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-02/sprint-change-proposal-2026-08-02.md`
+**Review date:** 2026-08-02
 **Verdict:** **NOT SOURCE-COMPLETE — two blockers and two material contract gaps remain.**
 
 The appended block correctly preserves the v8 technical design, maps every Story 6.x disposition to the approved successor epic, reproduces the Epic 7–15 outcome graph, and keeps the implementation hold fail-closed through IR-0 plus the release-owner decision. It is not yet mechanically usable as the current v9 Architecture authority because the enclosing artifact still advertises v8/v1 metadata and the overlay does not bind a concrete publication candidate or digest.

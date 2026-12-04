@@ -9,7 +9,7 @@ route: oneshot
 review_loop_iteration: 0
 context:
 - docs/runbooks/current-change-validation.md
-- _bmad-output/implementation-artifacts/epic-8-context.md
+- _bmad-output/initiative-conversations/archive-v6/epic-8-context.md
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

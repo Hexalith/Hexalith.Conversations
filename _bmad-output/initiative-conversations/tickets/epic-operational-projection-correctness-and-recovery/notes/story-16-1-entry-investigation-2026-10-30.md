@@ -26,7 +26,7 @@ The recorded direct root selections are:
 | EventStore | `7b1df62102efb19da03553a890c62eb5ad6aeafe` |
 | Tenants | `0d469d7c8fedc383f6258cbf2798e62cf9847304` |
 
-The [entry state](../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/entry-state.json)
+The [entry state](../../../../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/entry-state.json)
 retains all twelve raw mode-160000 gitlinks, direct checkout identities, protected
 input digests and index digest. No nested dependencies were initialized or updated.
 
@@ -35,7 +35,7 @@ separate source/4.38.1 measurement scopes. The latter's sixteen adoption failure
 and catalog disagreement remain historical failures; its unavailable owner/native
 gates remain blocked. Those completed tasks do not qualify today's tuple.
 
-The [October 30 handoff](../../module/platform-handoff.md) already selects
+The [October 30 handoff](../../../../../module/platform-handoff.md) already selects
 prerequisite-first execution and the AppHost exemption proposal. Keep that
 sequence; do not ask the user to choose it again. The outstanding choice is
 whether to prepare a separate current-tuple qualification/source-binding plan
@@ -44,7 +44,7 @@ exemption still lacks named acceptance and concerns Story 16.3 entry.
 
 ## Fresh command results
 
-[commands.json](../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/commands.json)
+[commands.json](../../../../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/commands.json)
 records exact argument arrays, working directories, process bounds, native exits,
 durations and separate stdout/stderr sizes and SHA-256 hashes. Capture reused the
 existing qualification collector's bounded Runner; each product/check command
@@ -69,7 +69,7 @@ All five runtime receipts and both final records remain absent.
 
 Independent rehashing of every bound source finds seven mismatches among v1's
 71 rows and one among v2's 81 rows. The complete rows are in
-[source-bindings.json](../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/source-bindings.json).
+[source-bindings.json](../../../../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/source-bindings.json).
 For v2, the root tool manifest expects
 `5b826b67ce6520bba1fa80ef3982e56cc71b38d7ced437c0aaf5b1697339b411`
 and measures
@@ -77,7 +77,7 @@ and measures
 The other eighty v2 source rows still agree. Preserve accepted v1/v2 bytes;
 overwriting their hashes would not qualify entry.
 
-The [adoption delta](../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/adoption-delta.json)
+The [adoption delta](../../../../../module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/adoption-delta.json)
 compares ordered human/JSON rows exactly and preserves multiplicity against
 collection-05's earlier 22-row result. All sixteen previous failure rows remain
 unchanged. Five new failures concern the retained 4.38.1 package's

@@ -1,7 +1,7 @@
 # Runtime Reconciliation — V15 AD-5 Through AD-8
 
 - **Date:** 2026-09-16
-- **Target reviewed:** `_bmad-output/planning-artifacts/architecture.md`, V15 AD-5 through AD-8
+- **Target reviewed:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, V15 AD-5 through AD-8
 - **Inputs:** Epic 16 in the PRD epics; current `references/Hexalith.Tenants` tenant projection; current Conversations projection, query, rebuild, and AppHost code; required Hexalith LLM/state baselines
 - **Mutation policy:** review only; `architecture.md` was not edited
 
@@ -253,7 +253,7 @@ emits `Unavailable/metadata_contradictory` deterministically.
 
 ### RT-7 — GATE — AD-5 and the AppHost deferral correctly block Epic 16 today
 
-`_bmad-output/planning-artifacts/production-operational-envelope-v1.md` is absent.
+`_bmad-output/initiative-conversations/production-operational-envelope-v1.md` is absent.
 AD-5 makes it a hard entry condition for Story 16.1
 (`architecture.md:2831-2847`), and Epic 16 orders `16.1 -> 16.2 -> 16.3`
 (`epics.md:4381-4387,4415-4417,4447-4449`). No Epic 16 story may therefore enter

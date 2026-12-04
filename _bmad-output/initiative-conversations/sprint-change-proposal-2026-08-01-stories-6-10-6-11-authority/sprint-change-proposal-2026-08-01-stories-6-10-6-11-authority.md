@@ -11,7 +11,7 @@ created: "2026-08-01"
 **Mode:** Incremental
 **Status:** Approved for implementation
 **Raised by:** Implementation-readiness assessment
-**Trigger report:** `_bmad-output/planning-artifacts/implementation-readiness-report-2026-08-01.md`
+**Trigger report:** `_bmad-output/initiative-conversations/implementation-readiness-report-2026-08-01/implementation-readiness-report-2026-08-01.md`
 **Proposed overlay:** `epic-6-authority-2026-08-01-v8`
 **Proposed architecture:** `conversations-architecture-2026-08-01-v8`
 

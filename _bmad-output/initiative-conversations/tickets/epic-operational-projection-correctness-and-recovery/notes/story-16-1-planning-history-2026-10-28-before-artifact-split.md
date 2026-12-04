@@ -13,7 +13,7 @@ status: 'draft'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-16-context.md'
+  - '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-16-context.md'
   - '{project-root}/docs/runbooks/current-change-validation.md'
 ---
 
@@ -60,7 +60,7 @@ context:
 
 [Post-tooling investigation](story-16-1-entry-investigation-post-tooling-2026-10-28.md): current candidate declaration PASS, adoption six PASS/sixteen FAIL. All 81 v2 source hashes match; six v2 commands reach BLOCKED/ENTRY_QUALIFICATION_PENDING. V1 retains seven source mismatches and six FAIL/SOURCE_DRIFT results. Entry remains null, trust empty. The earlier investigation's twelve-failure inventory predates the completed prerequisite.
 
-The [approved prerequisite](spec-epic-16-tooling-qualification-and-binding-refresh.md) now supplies additive tooling-v2 with exact package selection. [Fresh evidence](../../module/validation/epic-16-tooling-qualification-v2/attempt-20261028-implementation-03/) records source preparation/readiness and held commands: v1 FAIL/SOURCE_DRIFT; v2 BLOCKED/ENTRY_QUALIFICATION_PENDING. Both routes measure zero runtime tests and leave all seven outputs absent. Runtime entry remains null, independent trust empty and the hold ACTIVE.
+The [approved prerequisite](../../../../implementation-artifacts/spec-epic-16-tooling-qualification-and-binding-refresh.md) now supplies additive tooling-v2 with exact package selection. [Fresh evidence](../../../../../module/validation/epic-16-tooling-qualification-v2/attempt-20261028-implementation-03) records source preparation/readiness and held commands: v1 FAIL/SOURCE_DRIFT; v2 BLOCKED/ENTRY_QUALIFICATION_PENDING. Both routes measure zero runtime tests and leave all seven outputs absent. Runtime entry remains null, independent trust empty and the hold ACTIVE.
 
 ## Tasks & Acceptance
 
@@ -92,7 +92,7 @@ The [approved prerequisite](spec-epic-16-tooling-qualification-and-binding-refre
 
 2026-10-26: prerequisite implementation is done. Refreshed planning and retained ten command observations; no runtime implementation, dependency update or lifecycle transition. Entry route remains unresolved.
 
-2026-10-27: the user selected the separate remediation-planning route. See [the new draft](spec-epic-16-enrollment-adoption-remediation.md); implementation and runtime entry remain unapproved.
+2026-10-27: the user selected the separate remediation-planning route. See [the new draft](../../../../implementation-artifacts/spec-epic-16-enrollment-adoption-remediation.md); implementation and runtime entry remain unapproved.
 
 2026-10-27 later investigation: the separate remediation is now done; producer preparation is present. Fresh commands fail source binding before entry. Runtime remains held.
 

@@ -126,11 +126,11 @@ Pick (1) unless the architecture explicitly mandates the symbol's removal; recor
 - **Detected variance / conflict:** Conversations' client validation shape differs from the Folders/Projects pattern the helper is generalized from (eager vs lazy; `Endpoint` vs `BaseAddress`; +scheme check). Rationale: the helper must be a superset — parameterize the endpoint selector and offer both eager and lazy validation, defaulting Conversations to its current (stronger) behavior.
 
 ### References
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.1:449-469]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 3 intro & gate:441-447]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR Coverage Map FR-12/FR-17:138,143; NFR6:85]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#4.3 FR-12:179-186; #4.5 FR-20:254-263; #9 Constraints:323; #12 OQ-1:344]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#C duplication table:53]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.1:449-469]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 3 intro & gate:441-447]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR Coverage Map FR-12/FR-17:138,143; NFR6:85]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#4.3 FR-12:179-186; #4.5 FR-20:254-263; #9 Constraints:323; #12 OQ-1:344]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#C duplication table:53]
 - [Source: src/Hexalith.Conversations.Client/ConversationClientServiceCollectionExtensions.cs:21-48]
 - [Source: src/Hexalith.Conversations.Client/ConversationClientOptions.cs:11-17]
 - [Source: src/Hexalith.Conversations.Client/Hexalith.Conversations.Client.csproj]

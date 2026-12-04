@@ -94,7 +94,7 @@ Risk level: Low. The only notable risk is accidentally changing package versions
 
 ### Architecture Change
 
-Artifact: `_bmad-output/planning-artifacts/architecture.md`
+Artifact: `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 Section: Build Process Structure
 
@@ -121,7 +121,7 @@ Rationale: Captures the actual source-of-truth rule and prevents future stories 
 
 ### PRD Change
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md`
+Artifact: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md`
 
 Section: NFR7, optional clarification
 
@@ -141,7 +141,7 @@ Rationale: Keeps PRD scope unchanged while making the dependency-version governa
 
 ### Story / Sprint Status Change
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 Section: `action_items`
 

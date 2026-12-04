@@ -1,6 +1,6 @@
 # Rubric Review — architecture.md (Good-Spine Checklist)
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,359 lines, frontmatter v8, overlays through V12; V13/V14 authority in sidecar JSON)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,359 lines, frontmatter v8, overlays through V12; V13/V14 authority in sidecar JSON)
 - **Reviewer lens:** good-spine rubric (8 items) + discoverability assessment
 - **Date:** 2026-08-18
 - **Gate context:** implementation hold ACTIVE; append-only authority document

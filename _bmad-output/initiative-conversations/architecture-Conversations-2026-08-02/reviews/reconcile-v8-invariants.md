@@ -1,8 +1,8 @@
 # V9 Execution Overlay — V8 Invariant Reconciliation
 
-**Reviewed:** 2026-08-02  
-**Target:** `_bmad-output/planning-artifacts/architecture.md`  
-**Baseline:** `references/Hexalith.AI.Tools/hexalith-llm-instructions.md`  
+**Reviewed:** 2026-08-02
+**Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+**Baseline:** `references/Hexalith.AI.Tools/hexalith-llm-instructions.md`
 **Verdict:** **BLOCKED FOR V9 PUBLICATION; IMPLEMENTATION HOLD REMAINS ACTIVE.**
 
 The overlay does not expressly weaken the EventStore authority, fail-closed tenant boundary, preservation denominators, no-UI boundary, SM-C2 gate, completed-history immutability, or platform/runtime ownership split. Its hold is stricter than v8 in requiring the same candidate and authority, an explicit release-owner hold lift, and reassessment after drift. However, the appended state is not mechanically coherent enough to become current v9 authority, and two inherited rules conflict or become ambiguous.

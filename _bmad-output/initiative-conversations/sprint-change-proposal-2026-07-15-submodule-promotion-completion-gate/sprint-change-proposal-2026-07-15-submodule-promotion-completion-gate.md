@@ -122,7 +122,7 @@ Use a direct, append-only adjustment within the already-approved corrective Epic
 
 ### 4.1 Append-only Epic 6 Story 6.7
 
-**Artifact:** `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Preserve the completed Epic 3 text. Append the following story to Epic 6 when the approved Epic 6 plan is materialized in `epics.md`:
 
@@ -146,7 +146,7 @@ Add an Epic 6 sequencing note: Story 6.7 follows Story 6.1 and must complete bef
 
 ### 4.2 Sprint tracking
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 Preserve all Epic 1–5 entries, including:
 
@@ -168,7 +168,7 @@ Add a dated reconciliation comment. Keep A2 `open` until Story 6.7 passes indepe
 
 ### 4.3 Architecture invariant
 
-**Coordinating artifacts:** the approved Story 6.1 architecture rebaseline and `_bmad-output/planning-artifacts/architecture.md`
+**Coordinating artifacts:** the approved Story 6.1 architecture rebaseline and `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 Add this invariant while Story 6.1 rewrites `Development Workflow Integration → Build Process Structure`:
 

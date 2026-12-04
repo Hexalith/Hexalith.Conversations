@@ -28,7 +28,7 @@ assessment_snapshot:
   conformance_executable_size: 78256
   conformance_executable_mtime: '2026-08-04 12:34:42.816177494 +0200'
 bundle:
-  path: _bmad-output/planning-artifacts/v9-authority-bundle-v1.json
+  path: _bmad-output/initiative-conversations/v9-authority-bundle-v1.json
   file_sha256: 73b4242a6134b9e733e80acd71370be2d149892b868271065b9d9530d7ef960e
   digest: 2c5e45b07b3d58dca1f1baca18dea6e98ba1ad37db682517a6f09ed15caaa3c4
   artifact_rows: 61
@@ -37,20 +37,20 @@ bundle:
   candidate_gitlinks: 10
 authorities:
   epic: epic-6-authority-2026-08-04-v11
-  epic_path: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md
+  epic_path: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md
   epic_marker_bytes: 5474
   epic_marker_sha256: 6c9bd7164ef35e4093d69226a5988fe73f5400aab3049911a3298b0987d79f19
   architecture: conversations-architecture-2026-08-04-v11
-  architecture_path: _bmad-output/planning-artifacts/architecture.md
+  architecture_path: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
   architecture_marker_bytes: 3042
   architecture_marker_sha256: a97385c11b92fb95f1acf7f4ba370404c4781855581c81a427ed6895a5a4c4d1
 sidecar:
-  path: _bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json
+  path: _bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json
   sha256: fd9215f06daf8999a08e075c5057172ec6f73fb6909b4d5c529247c3363df40b
   base_story_contract_sha256: 7cf7a79732d863a07f5962c65940be8bed749bd1efccc9ca6586783d0edc6900
   amendment_section_sha256: 0913a4568c5491cf406dc5bca237b0b12f13fcd1c14b3ef89f85e9ca8448c9fe
 execution_graph:
-  path: _bmad-output/planning-artifacts/v9-execution-graph-v1.json
+  path: _bmad-output/initiative-conversations/v9-execution-graph-v1.json
   sha256: 6b8969d286127f21f854aa0f39cf4bf9c4daeeb474652d30dcb96be8899be3c8
   nodes: 32
   edges: 49
@@ -59,7 +59,7 @@ execution_graph:
   all_successors_downstream_of_ir0: true
 effective_hold: ACTIVE
 hold_decision:
-  path: _bmad-output/planning-artifacts/implementation-hold-v1.json
+  path: _bmad-output/initiative-conversations/implementation-hold-v1.json
   state: absent
   ir0_state: NOT_APPLICABLE
   ir0_effect: not-an-ir0-defect
@@ -191,22 +191,22 @@ blockers:
 evidence_ledger:
   - id: IR0-A01
     state: FAIL
-    path: _bmad-output/implementation-artifacts/epic-6-retro-2026-08-03.md
+    path: _bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/epic-prd-alignment-and-preservation-reconciliation-retrospective.md
     lines: 99-107
     fact: Epic 6 acceptance is rejected against declared criteria.
   - id: IR0-A02
     state: BLOCKED
-    path: _bmad-output/implementation-artifacts/epic-6-retro-2026-08-03.md
+    path: _bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/epic-prd-alignment-and-preservation-reconciliation-retrospective.md
     lines: 90-111
     fact: No accepted additive completion-supersession record is declared; action A1 and its pre-entry-versus-descendant route remain open.
   - id: IR0-A03
     state: BLOCKED
-    path: _bmad-output/implementation-artifacts/sprint-status.yaml
+    path: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml
     lines: 329-334
     fact: The authoritative corrective ledger still declares the current review/done route gate repair open.
   - id: IR0-A04
     state: BLOCKED
-    path: _bmad-output/implementation-artifacts/sprint-status.yaml
+    path: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml
     lines: 335-340
     fact: The authoritative corrective ledger still declares fail-closed planning verification and its non-vacuous preflight open.
   - id: IR0-R01
@@ -283,7 +283,7 @@ command_ledger:
     interpretation: no-index difference-present exit; empty output proves no whitespace errors
     output: ''
   - id: IR0-C09
-    command: git diff --no-index --check -- /dev/null _bmad-output/planning-artifacts/implementation-readiness-report-2026-08-04-ir-0.md
+    command: git diff --no-index --check -- /dev/null _bmad-output/initiative-conversations/implementation-readiness-report-2026-08-04-ir-0/implementation-readiness-report-2026-08-04-ir-0.md
     state: PASS
     exit_code: 1
     interpretation: no-index difference-present exit; empty output proves no whitespace errors
@@ -292,7 +292,7 @@ command_ledger:
     command: git status --short
     state: PASS
     exit_code: 0
-    output: '?? _bmad-output/implementation-artifacts/spec-ir-0-v11-independent-readiness-assessment.md; ?? _bmad-output/planning-artifacts/implementation-readiness-report-2026-08-04-ir-0.md'
+    output: '?? _bmad-output/implementation-artifacts/spec-ir-0-v11-independent-readiness-assessment.md; ?? _bmad-output/initiative-conversations/implementation-readiness-report-2026-08-04-ir-0/implementation-readiness-report-2026-08-04-ir-0.md'
   - id: IR0-C11
     command: python3 -c '<seven-path absence plus Story 7.1 blocked/backlog boundary audit>'
     exact_command_section: Boundary verification
@@ -475,7 +475,7 @@ from pathlib import Path
 
 import yaml
 
-report_path = Path("_bmad-output/planning-artifacts/implementation-readiness-report-2026-08-04-ir-0.md")
+report_path = Path("_bmad-output/initiative-conversations/implementation-readiness-report-2026-08-04-ir-0/implementation-readiness-report-2026-08-04-ir-0.md")
 text = report_path.read_text(encoding="utf-8")
 match = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
 assert match, "frontmatter delimiters missing"
@@ -533,9 +533,9 @@ for section in ("bundle", "sidecar", "execution_graph"):
     digest_field = "file_sha256" if section == "bundle" else "sha256"
     assert hashlib.sha256(Path(entry["path"]).read_bytes()).hexdigest() == entry[digest_field]
 for field, rel in {
-    "epic_6_retrospective_sha256": "_bmad-output/implementation-artifacts/epic-6-retro-2026-08-03.md",
-    "sprint_status_sha256": "_bmad-output/implementation-artifacts/sprint-status.yaml",
-    "epic_6_context_sha256": "_bmad-output/implementation-artifacts/epic-6-context.md",
+    "epic_6_retrospective_sha256": "_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/epic-prd-alignment-and-preservation-reconciliation-retrospective.md",
+    "sprint_status_sha256": "_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml",
+    "epic_6_context_sha256": "_bmad-output/initiative-conversations/archive-v6/epic-6-context.md",
     "architecture_validator_source_sha256": "tests/Hexalith.Conversations.Conformance.Tests/ArchitecturePlanningAuthorityValidationTest.cs",
     "conformance_executable_sha256": "tests/Hexalith.Conversations.Conformance.Tests/bin/Release/net10.0/Hexalith.Conversations.Conformance.Tests",
 }.items():
@@ -578,7 +578,7 @@ IR0_REPORT_MACHINE_CHECK_OK result=BLOCKED blockers=6 commands=13 evidence=8 mat
 `IR0-C11` was executed from the repository root with this exact command:
 
 ```bash
-python3 -c 'from pathlib import Path; absent=["_bmad-output/planning-artifacts/implementation-hold-v1.json","_bmad/schemas/v9-acceptance-result-v1.schema.json","_bmad/schemas/v9-frozen-inventory-v1.schema.json","_bmad/schemas/story-final-record-v2.schema.json","artifacts/v9/schema-slice/v2-schema-contract.xml","docs/release-evidence/story-7.1-final-record-v2.json","docs/release-evidence/story-7.1-final-record-v2.md"]; present=[p for p in absent if Path(p).exists()]; spec=Path("_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md").read_text(); sprint=Path("_bmad-output/implementation-artifacts/sprint-status.yaml").read_text(); ok=(not present and "status: '\''blocked'\''" in spec and "7-1-define-the-final-record-schema-and-deterministic-generator-core: backlog" in sprint); print("IR0_BOUNDARY_OK absent=7 story_spec=blocked sprint=backlog" if ok else f"IR0_BOUNDARY_FAIL present={present}"); raise SystemExit(0 if ok else 1)'
+python3 -c 'from pathlib import Path; absent=["_bmad-output/initiative-conversations/implementation-hold-v1.json","_bmad/schemas/v9-acceptance-result-v1.schema.json","_bmad/schemas/v9-frozen-inventory-v1.schema.json","_bmad/schemas/story-final-record-v2.schema.json","artifacts/v9/schema-slice/v2-schema-contract.xml","docs/release-evidence/story-7.1-final-record-v2.json","docs/release-evidence/story-7.1-final-record-v2.md"]; present=[p for p in absent if Path(p).exists()]; spec=Path("_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md").read_text(); sprint=Path("_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml").read_text(); ok=(not present and "status: '\''blocked'\''" in spec and "7-1-define-the-final-record-schema-and-deterministic-generator-core: backlog" in sprint); print("IR0_BOUNDARY_OK absent=7 story_spec=blocked sprint=backlog" if ok else f"IR0_BOUNDARY_FAIL present={present}"); raise SystemExit(0 if ok else 1)'
 ```
 
 Observed stdout:

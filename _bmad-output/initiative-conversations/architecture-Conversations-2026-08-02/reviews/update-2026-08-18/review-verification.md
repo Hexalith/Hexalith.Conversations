@@ -1,6 +1,6 @@
 # Final Verification Review — Revised V13 Overlay (Post-Gate-Recheck)
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md`, revised block
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, revised block
   `ARCHITECTURE-EXECUTION-OVERLAY-V13` (worktree lines 2360–2619; the block was
   revised after the gate recheck and is currently **worktree-only** — see NV-1).
 - **Prior findings verified against:** `review-rubric.md` (F1–F11) and
@@ -77,7 +77,7 @@ describes the remaining temporal fields (`LastAppliedEventTimestamp`,
   `sidecar-head=v14-current-candidate-authority-v1.json` and
   `sidecar-head-sha256=e96c34dfdf7f2cd8619b75abc42aad40ab0d8606d3ab798bf2b9b58fac83da7f`. **CONFIRMED.**
 - **END marker (line 2619)** carries the same two attributes. **CONFIRMED.**
-- **`sha256sum _bmad-output/planning-artifacts/v14-current-candidate-authority-v1.json`**
+- **`sha256sum _bmad-output/initiative-conversations/v14-current-candidate-authority-v1.json`**
   = `e96c34dfdf7f2cd8619b75abc42aad40ab0d8606d3ab798bf2b9b58fac83da7f`.
   **MATCH** (file is committed and unmodified).
 - **Marker attribute sentence vs actual markers:** the declared BEGIN set
@@ -140,7 +140,7 @@ citation-hygiene residual (NV-5), not a defect requiring rework.
 ### NV-1 — MEDIUM — The gate-FAILED prior block is what is actually staged; the revised block exists only in the worktree
 
 `git status --porcelain` shows `architecture.md` as `MM` (staged **and**
-unstaged changes). `git show :_bmad-output/planning-artifacts/architecture.md`
+unstaged changes). `git show :_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 contains **zero** occurrences of `sidecar-head=` and its V13 END marker is the
 old four-attribute form — i.e. the index still holds the pre-revision block
 that FAILED the rubric and adversarial gate. The revised block's own sanction
@@ -148,7 +148,7 @@ sentence — "the staged state carrying this overlay is the sanctioned
 transition" — is therefore currently false of the git index: the staged state
 carries the *prior* overlay. A publication commit made from the index as-is
 would publish the defective version and permanently freeze the F1/R2 defects.
-**Fix:** `git add _bmad-output/planning-artifacts/architecture.md` (staging the
+**Fix:** `git add _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (staging the
 revised worktree bytes) before the publication commit; nothing in the document
 text needs to change.
 

@@ -10,7 +10,7 @@
 - Source result: FAIL
 - Successor disposition: pass-with-approved-amendment
 - Source commit: 8f8f14fd6e842eeb19b7410554366a93f8a93ce5
-- Corrective amendment: _bmad-output/implementation-artifacts/tests/epic-5-final-record-corrective-amendment-2026-08-22.md
+- Corrective amendment: _bmad-output/initiative-conversations/tests/epic-5-final-record-corrective-amendment-2026-08-22.md
 - Limitation: The predecessor failure and exact bytes are preserved. The amendment disposes the named historical discrepancy; it does not reconstruct the former uncommitted working tree.
 
 ## Live Final Working Tree

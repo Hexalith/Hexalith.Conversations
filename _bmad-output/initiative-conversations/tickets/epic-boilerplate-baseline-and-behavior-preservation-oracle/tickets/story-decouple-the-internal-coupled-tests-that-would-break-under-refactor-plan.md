@@ -175,14 +175,14 @@ Each entry: `file`, `coupling` (type/namespace), `classification`, `rationale`, 
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 1.3] — story statement + the four AC blocks (expanded above into AC1–AC5); `GovernanceAuditPairingSafetyNet` classified "re-express, never delete"; the register seeds the FR-20 ledger.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero role; "the three internal-coupled tests decoupled/re-expressed against public surface before any refactor."
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; every removed test justified as plumbing-only; no conformance test silently dropped (Story 5.2 reconciles this story's register).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 2.2] — FR-7 `EventStoreAggregate<TState>` base / idempotency-bridge shims = owning move for the idempotency executor plumbing.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 2.5] — FR-6 SDK projection seam ("Promote orchestration, Keep logic") = owning move for the projection materializer; explicitly references "the `ConversationProjectionMaterializerTest` triaged in Story 1.3."
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.2 / Story 3.3] — FR-11 tenant-access / FR-15 telemetry = owning moves for the tenant-access and telemetry/diagnostics couplings in the oracle suites.
-- [Source: _bmad-output/implementation-artifacts/1-1-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape.md] — AC3 oracle-survivability hand-off: `TelemetryCardinalityConformanceSuiteTest`, `TelemetryRedactionConformanceSuiteTest`, the `ConformanceStatusConformanceSuiteTest` engine/fixtures discrepancy, `TelemetryDisclosureConformanceFixtures.cs`, and the `Conformance.Tests → Server` project reference.
-- [Source: _bmad-output/implementation-artifacts/1-2-measure-the-oracles-blind-spots-and-backfill-characterization-tests.md] — the Live* characterization tests (do not duplicate; retarget-in-owning-story); the internal-governance-audit-gate carry-forward; the recorded test-parallelism race.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 1.3] — story statement + the four AC blocks (expanded above into AC1–AC5); `GovernanceAuditPairingSafetyNet` classified "re-express, never delete"; the register seeds the FR-20 ledger.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero role; "the three internal-coupled tests decoupled/re-expressed against public surface before any refactor."
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; every removed test justified as plumbing-only; no conformance test silently dropped (Story 5.2 reconciles this story's register).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 2.2] — FR-7 `EventStoreAggregate<TState>` base / idempotency-bridge shims = owning move for the idempotency executor plumbing.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 2.5] — FR-6 SDK projection seam ("Promote orchestration, Keep logic") = owning move for the projection materializer; explicitly references "the `ConversationProjectionMaterializerTest` triaged in Story 1.3."
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.2 / Story 3.3] — FR-11 tenant-access / FR-15 telemetry = owning moves for the tenant-access and telemetry/diagnostics couplings in the oracle suites.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape-plan.md] — AC3 oracle-survivability hand-off: `TelemetryCardinalityConformanceSuiteTest`, `TelemetryRedactionConformanceSuiteTest`, the `ConformanceStatusConformanceSuiteTest` engine/fixtures discrepancy, `TelemetryDisclosureConformanceFixtures.cs`, and the `Conformance.Tests → Server` project reference.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-measure-the-oracles-blind-spots-and-backfill-characterization-tests-plan.md] — the Live* characterization tests (do not duplicate; retarget-in-owning-story); the internal-governance-audit-gate carry-forward; the recorded test-parallelism race.
 - [Source: tests/Hexalith.Conversations.Server.Tests/Governance/GovernanceAuditPairingSafetyNetTest.cs] — the reflection-coupled safety net to re-express (AC1).
 - [Source: tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionMaterializerTest.cs] — the materializer test to triage (AC2).
 - [Source: tests/Hexalith.Conversations.Server.Tests/Idempotency/IdempotentConversationCommandExecutorTest.cs] — the executor test to triage (AC2).
@@ -224,8 +224,8 @@ claude-opus-4-8 (1M context) — BMAD dev-story workflow
 - `tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs` (new) — AC5 register generator/validator.
 - `docs/release-evidence/at-risk-test-register-v1.json` (new) — the committed at-risk register (FR-20 ledger seed).
 - `docs/release-evidence/at-risk-test-register-v1.md` (new) — human-readable register header.
-- `_bmad-output/implementation-artifacts/1-3-decouple-the-internal-coupled-tests-that-would-break-under-refactor.md` (modified) — checkboxes, Dev Agent Record, Status → review.
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified) — story 1.3 status → review.
+- `_bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-decouple-the-internal-coupled-tests-that-would-break-under-refactor-plan.md` (modified) — checkboxes, Dev Agent Record, Status → review.
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (modified) — story 1.3 status → review.
 - **Note:** the original `tests/Hexalith.Conversations.Server.Tests/Governance/GovernanceAuditPairingSafetyNetTest.cs`, `.../Projections/ConversationProjectionMaterializerTest.cs`, and `.../Idempotency/IdempotentConversationCommandExecutorTest.cs` are intentionally **unchanged** (no deletion in this story; triaged in the register).
 
 ### Change Log

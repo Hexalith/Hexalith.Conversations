@@ -379,9 +379,9 @@ justification. [Source: epics.md#Epic-2 standing-conformance-gate]
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.3] — story statement + ACs + standing gate.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-4 → Epic 2 (remove-and-replace).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#row-1] — Queries/cursor/hydration boundary → SDK `IDomainQueryHandler`/`IQueryCursorCodec`/`QueryCursorScope`; keep filters/response shapes. #B EventStore.Client surface.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.3] — story statement + ACs + standing gate.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-4 → Epic 2 (remove-and-replace).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#row-1] — Queries/cursor/hydration boundary → SDK `IDomainQueryHandler`/`IQueryCursorCodec`/`QueryCursorScope`; keep filters/response shapes. #B EventStore.Client surface.
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.{md,json}] — `query-cursor-orchestration` (Consume) vs `query-filters-response-shapes` (Keep); 2,076-LOC area; frozen `approxLoc`.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Queries/IQueryCursorCodec.cs:21-46] — codec seam (Encode/TryDecode, Data Protection, failure reasons).
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Queries/QueryCursorScope.cs:23-90] — scope builder (escaping, segment format).
@@ -395,7 +395,7 @@ justification. [Source: epics.md#Epic-2 standing-conformance-gate]
 - [Source: src/Hexalith.Conversations.Server/Program.cs] — host already scans Server assembly; anticipates Story 2.3 `IDomainQueryHandler` (no host change).
 - [Source: tests/Hexalith.Conversations.Server.Tests/Queries/ConversationQueryHandlerTest.cs:1136-1470] — cursor fail-closed tests + `ForgeCursorWithOffset` to re-express.
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json:17868-17973] — `ConversationListResult`/`ConversationPageMetadata` in the 196-type public baseline (cursor is opaque `string`; diff must stay empty).
-- [Source: _bmad-output/implementation-artifacts/2-2-adopt-eventstoreaggregate-tstate-base-class-conventions.md] — prior story; gate at 352; ledger `StoryNNStructuralDispositions` idiom; submodule-drift CRITICAL; P1/P2 count-drift hazard.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-eventstoreaggregate-tstate-base-class-conventions-plan.md] — prior story; gate at 352; ledger `StoryNNStructuralDispositions` idiom; submodule-drift CRITICAL; P1/P2 count-drift hazard.
 
 ## Developer Context
 

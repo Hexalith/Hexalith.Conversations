@@ -1,7 +1,7 @@
 # Reality / Currentness Review — `architecture.md` through V14
 
 - **Review date:** 2026-09-16
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,698 lines; last
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,698 lines; last
   changed by commit `fe3f6fa`, the V14 publication)
 - **Repository state reviewed:** `main` at `fd3dd58`, initially clean and aligned
   with `origin/main`

@@ -17,7 +17,7 @@ created: "2026-09-19"
 
 ## 1. Issue Summary
 
-`bmad-build` discovers `_bmad-output/planning-artifacts/epics.md` as the whole
+`bmad-build` discovers `_bmad-output/initiative-conversations/archive-v6/epics.md` as the whole
 epics document, but that file is an unfinished extraction draft. Its frontmatter
 is `draft-non-authoritative`, its overview says it does not amend V14, its
 additional requirements select V14 architecture, and it ends with the unresolved
@@ -25,7 +25,7 @@ additional requirements select V14 architecture, and it ends with the unresolved
 does not contain an Epic 7 title, goal, or story list from which
 `compile-epic-context.md` can regenerate `epic-7-context.md`.
 
-The cached `_bmad-output/implementation-artifacts/epic-7-context.md` is also
+The cached `_bmad-output/initiative-conversations/archive-v6/epic-7-context.md` is also
 stale. It correctly names the Epic 7 backlog authority
 `epic-6-authority-2026-08-18-v14`, but incorrectly pairs it with
 `conversations-architecture-2026-08-18-v14`. The last complete architecture
@@ -44,7 +44,7 @@ complete Epic 7 slice while preserving every V1-V21 authority and evidence byte.
 - Root epics draft before any correction: 28,871 bytes, SHA-256
   `11b4678fc7298c8e1fef8c3c729436be6efed20c5115eda29cb42bb73f3520b6`.
 - Immutable backlog carrier:
-  `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`,
+  `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`,
   SHA-256
   `7098e7355522f503e136dc8c5e84ce5c873cb5bad08b92aa54495811c54853b6`.
 - Exact V14 epic block: 11,093 bytes, SHA-256
@@ -58,14 +58,14 @@ complete Epic 7 slice while preserving every V1-V21 authority and evidence byte.
   `85c7418ca55b1c67be90eed78e280c792ce92360e0cf2817237e41a3bcdfccbe`,
   measured with the same marker-slice convention.
 - Planning-candidate evidence:
-  `_bmad-output/planning-artifacts/v9-authority-bundle-v1.json`, SHA-256
+  `_bmad-output/initiative-conversations/v9-authority-bundle-v1.json`, SHA-256
   `8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3`.
 - V15-selected execution/checkpoint evidence:
-  `_bmad-output/planning-artifacts/v21-story-7.1-authority-correction-v1.json`,
+  `_bmad-output/initiative-conversations/v21-story-7.1-authority-correction-v1.json`,
   SHA-256
   `296b0307bdaea35dbe62972000693de4f244b4af36bdc440bbda2e74e3963636`.
 - Sprint projection:
-  `_bmad-output/implementation-artifacts/sprint-status.yaml`, SHA-256
+  `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`, SHA-256
   `3cb6d1e745d78b9c1b34eba3382e577e33af6179583299a0cb7e78c35f9a9833`.
   It links to the immutable backlog carrier and keeps Epic 7 and Stories
   7.1-7.4 at `backlog`.
@@ -91,11 +91,11 @@ qualified by V15 and receives no execution authority from this correction.
 
 | Artifact | Conflict | Required disposition |
 | --- | --- | --- |
-| `_bmad-output/planning-artifacts/epics.md` | Draft, non-authoritative, stale V14 architecture statement, missing Epic 7 because placeholders remain | Append one complete, delimited Epic 7 route-correction block; do not rewrite the 28,871-byte prefix |
-| `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` | None; it is the immutable V14 backlog carrier | Preserve byte-identically |
-| `_bmad-output/planning-artifacts/architecture.md` | None; V15 is current | Preserve byte-identically and cite its exact identity and current gate semantics |
-| `_bmad-output/implementation-artifacts/epic-7-context.md` | Stale V14 architecture identity and stale candidate-lift interpretation | Do not hand-edit in this correction; invalidate it by the exact identity mismatch and let `bmad-build` regenerate it from the repaired epics authority |
-| `_bmad-output/implementation-artifacts/sprint-status.yaml` | Its V14 comment is historical and its source path points to the immutable carrier, but its Epic 7 lifecycle rows are correct | Preserve byte-identically; bind the correction to the exact existing keys and `backlog` values |
+| `_bmad-output/initiative-conversations/archive-v6/epics.md` | Draft, non-authoritative, stale V14 architecture statement, missing Epic 7 because placeholders remain | Append one complete, delimited Epic 7 route-correction block; do not rewrite the 28,871-byte prefix |
+| `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` | None; it is the immutable V14 backlog carrier | Preserve byte-identically |
+| `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` | None; V15 is current | Preserve byte-identically and cite its exact identity and current gate semantics |
+| `_bmad-output/initiative-conversations/archive-v6/epic-7-context.md` | Stale V14 architecture identity and stale candidate-lift interpretation | Do not hand-edit in this correction; invalidate it by the exact identity mismatch and let `bmad-build` regenerate it from the repaired epics authority |
+| `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` | Its V14 comment is historical and its source path points to the immutable carrier, but its Epic 7 lifecycle rows are correct | Preserve byte-identically; bind the correction to the exact existing keys and `backlog` values |
 | V1-V21 overlays, sidecars, evidence, completed records, signed evidence | Immutable history | Preserve byte-identically; treat V15-V21 sidecar effects as point-in-time evidence under V15 AD-3 |
 
 ### PRD, architecture, and UX impact
@@ -137,7 +137,7 @@ not appropriate because product scope is unchanged.
 
 ### 4.1 Designated Epic 7 planning route
 
-**Artifact:** `_bmad-output/planning-artifacts/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/epics.md`
 
 **OLD:** The file ends with unresolved `{{requirements_coverage_map}}` and
 `{{epics_list}}` placeholders and contains no Epic 7 definition. Its earlier
@@ -154,7 +154,7 @@ supplies those without rewriting V1-V21 or creating a second backlog authority.
 
 ### 4.2 Generated Epic 7 context
 
-**Artifact:** `_bmad-output/implementation-artifacts/epic-7-context.md`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/epic-7-context.md`
 
 **OLD frontmatter:**
 
@@ -177,7 +177,7 @@ hand-edit or pre-generate that cache.
 
 ### 4.3 Sprint status
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 **OLD and NEW:** byte-identical. The following existing linkage is required and
 must remain exact:
@@ -194,7 +194,7 @@ history.
 ## 5. Exact Append-Only Correction
 
 Upon approval, append the following text verbatim after the current final line
-of `_bmad-output/planning-artifacts/epics.md`:
+of `_bmad-output/initiative-conversations/archive-v6/epics.md`:
 
 ````markdown
 <!-- EPIC-7-PLANNING-AUTHORITY-ROUTE-CORRECTION:BEGIN correction-id=epic-7-planning-route-2026-09-19 source-prefix-bytes=28871 source-prefix-sha256=11b4678fc7298c8e1fef8c3c729436be6efed20c5115eda29cb42bb73f3520b6 overlay-version=epic-6-authority-2026-08-18-v14 architecture-version=conversations-architecture-2026-09-16-v15 hold=ACTIVE -->
@@ -210,11 +210,11 @@ remains immutable and is bound by SHA-256
 `11b4678fc7298c8e1fef8c3c729436be6efed20c5115eda29cb42bb73f3520b6`.
 
 **Epic/backlog authority:** `epic-6-authority-2026-08-18-v14`, carried by
-`_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`.
+`_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`.
 That carrier remains immutable and is not replaced or narrowed by this route.
 
 **Architecture authority:** `conversations-architecture-2026-09-16-v15`, the
-last complete marker in `_bmad-output/planning-artifacts/architecture.md`, plus
+last complete marker in `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, plus
 every earlier invariant it does not explicitly supersede.
 
 **Required compiled-context frontmatter:**
@@ -282,7 +282,7 @@ true at the evaluated protected candidate:
    preserves `ACTIVE` and grants no Story 7.1 execution authority.
 3. The current workflow-route inventory, generic marker resolver, and Quality
    conformance gate required by V15 AD-9 exist and pass.
-4. `_bmad-output/planning-artifacts/production-operational-envelope-v1.md`
+4. `_bmad-output/initiative-conversations/production-operational-envelope-v1.md`
    exists and its V15 AD-5 gate passes; any waiver is explicit, current, and
    accepted by the Release owner.
 5. A later owner-approved AD-4 successor authority enters
@@ -312,7 +312,7 @@ Story 7.1 is **not authorized** and the effective hold remains `ACTIVE`.
 
 ### Sprint-status linkage
 
-`_bmad-output/implementation-artifacts/sprint-status.yaml` remains the lifecycle
+`_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` remains the lifecycle
 projection and continues to link `source_epics` to the immutable V14 backlog
 carrier. Its canonical Epic 7 keys are:
 

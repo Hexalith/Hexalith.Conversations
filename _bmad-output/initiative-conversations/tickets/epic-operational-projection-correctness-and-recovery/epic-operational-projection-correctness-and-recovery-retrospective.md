@@ -14,8 +14,8 @@ Status: **final.** Verdict `accepted-with-open-items`, confirmed by Jerome on 20
 ## Epic summary
 
 - **Epic:** 16, Operational projection correctness and recovery
-  (`_bmad-output/planning-artifacts/epic-16-prerequisites-v1/epic.md`,
-  `_bmad-output/implementation-artifacts/epic-16-context.md`).
+  (`_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-prerequisites-v1/epic.md`,
+  `_bmad-output/initiative-conversations/archive-v6/epic-16-context.md`).
 - **Stories:** 16.1, 16.2 and 16.3. `detect-epic --epic 16` returned `story_count: 3`, `pending_stories: []`.
 - **Completeness caveat:** the `done` status of 16.3 exists only in the **uncommitted** working tree.
   `HEAD` (`ad31afd6`) still records `16-3-…: review`. The pass-2 review resolutions are also uncommitted,

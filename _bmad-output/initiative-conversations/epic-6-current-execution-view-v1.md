@@ -3,16 +3,16 @@ artifact: epic-6-current-execution-view-v1
 generated: '2026-08-01'
 generator_version: '1.0.0'
 generation_command: 'python3 _bmad/scripts/generate_epic_6_current_execution_view.py'
-source_epics: '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md'
+source_epics: '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md'
 source_marker: 'EPIC-6-AUTHORITY-OVERLAY-AMENDMENT-V8:BEGIN'
 overlay_version: 'epic-6-authority-2026-08-01-v8'
 architecture_version: 'conversations-architecture-2026-08-01-v8'
-status_source: '_bmad-output/implementation-artifacts/sprint-status.yaml'
+status_source: '_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml'
 source_epics_sha256: '37b85c3e6af62f8a5968480939783aa6bbb7558bebc61f57f4ebca1c44bd1908'
 source_v8_block_sha256: '2b944155c2d893489a44feddcedfcc055d5c2df34020a465074b38f58bcbc353'
 source_architecture_sha256: 'ced930531c6b0638dbf8253a0c766a146c66748f2f2ee13f64f4259ef9b667eb'
 source_sprint_status_sha256: '3ef082f8b11a9eb9b33e11516e72ac4b7b43d0d817da7d9f86a532ffcc190ee1'
-completed_story_6_2_record: '_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md'
+completed_story_6_2_record: '_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md'
 completed_story_6_2_record_sha256: '1b87966f2b48d18c1f1d642e679febca26bbc591e8f270e6deb96393ea39034e'
 completed_story_6_2_evidence:
   - path: 'docs/release-evidence/consume-promote-keep-story-6-2-disposition-v1.json'
@@ -49,7 +49,7 @@ Hand editing or semantic drift is a conformance failure.
 
 ### Immutable completed-history bindings
 
-- **6.2-R:** [`_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md`](../implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md) — `sha256:1b87966f2b48d18c1f1d642e679febca26bbc591e8f270e6deb96393ea39034e`
+- **6.2-R:** [`_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md`](tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md) — `sha256:1b87966f2b48d18c1f1d642e679febca26bbc591e8f270e6deb96393ea39034e`
 - **6.2-E1:** [`docs/release-evidence/consume-promote-keep-story-6-2-disposition-v1.json`](../../docs/release-evidence/consume-promote-keep-story-6-2-disposition-v1.json) — `sha256:d18d81286e171f4df1330677bc236ecdc388764ff58a0ed4be32111fdba31b76`
 - **6.2-E2:** [`docs/release-evidence/projection-read-store-population-proof-v2.json`](../../docs/release-evidence/projection-read-store-population-proof-v2.json) — `sha256:b4bcdb5b181be66780f251ad8a3b563b7554e34e0fb4d255d46a3a17addfaf7c`
 - **6.2-E3:** [`docs/release-evidence/sm-c2-hot-path-baseline-v1.json`](../../docs/release-evidence/sm-c2-hot-path-baseline-v1.json) — `sha256:4cb4e66744b26ead0a79a218aed662005f14007e8e103dd019836761569118ea`

@@ -218,7 +218,7 @@ gitlink movement is not retroactive evidence tampering.
 
 Explicitly protected byte set:
 
-- `_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md`
+- `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md`
 - `docs/release-evidence/projection-read-store-population-proof-v2.json`
 - `docs/release-evidence/projection-read-store-population-proof-v2.md`
 - `docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml`
@@ -324,9 +324,9 @@ that silently substitutes `HEAD` is testing a different proposition.
 
 Artifacts:
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
-- `_bmad-output/planning-artifacts/architecture.md`
-- `_bmad-output/implementation-artifacts/epic-6-context.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+- `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md`
 
 OLD:
 
@@ -357,7 +357,7 @@ while making the new ownership and completion gate explicit.
 ### 4.5 Story 6.3 status and acceptance
 
 Artifact:
-`_bmad-output/implementation-artifacts/spec-6-3-create-complete-preservation-traceability-manifest.md`
+`_bmad-output/initiative-conversations/archive-v6/spec-6-3-create-complete-preservation-traceability-manifest.md`
 
 OLD:
 
@@ -386,7 +386,7 @@ corrected.
 
 ### 4.6 Sprint status
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 OLD:
 

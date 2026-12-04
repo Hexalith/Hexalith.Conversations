@@ -1,7 +1,7 @@
 # Adversarial Divergence Review — `architecture.md` through V14
 
 - **Review date:** 2026-09-16
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,698 lines)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,698 lines)
 - **Effective architecture/epic overlay:** `conversations-architecture-2026-08-18-v14` / `epic-6-authority-2026-08-18-v14`
 - **Intent:** validation only; the target was not changed
 - **Lens:** construct two units one level down that can each follow every applicable live rule yet still produce incompatible authority, state, data, or operational behavior

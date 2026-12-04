@@ -240,7 +240,7 @@ Create one atomic, regular-file-only V25 transaction with exactly these source
 paths, all mode `100644`, and no rename, symlink, dependency, submodule, or
 gitlink change:
 
-1. `_bmad-output/planning-artifacts/v25-story-7.1-preservation-evidence-tooling-successor-v1.json`
+1. `_bmad-output/initiative-conversations/v25-story-7.1-preservation-evidence-tooling-successor-v1.json`
 2. `_bmad/schemas/v25-story-7.1-preservation-evidence-tooling-successor-v1.schema.json`
 3. `_bmad/scripts/publish_story_7_1_preservation_evidence_successor.py`
 4. `_bmad/scripts/tests/test_publish_story_7_1_preservation_evidence_successor.py`
@@ -272,7 +272,7 @@ stable nonempty diagnostics.
 No edit is proposed to:
 
 - `_bmad-output/implementation-artifacts/spec-v24-story-7-1-entry-authority-tooling-successor.md`;
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` before successful
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` before successful
   final-record generation;
 - the PRD, architecture, epics, UX artifacts, V23/V24 records/schemas/tooling,
   any rc.1/rc.2 evidence, product/runtime source, package/dependency files,

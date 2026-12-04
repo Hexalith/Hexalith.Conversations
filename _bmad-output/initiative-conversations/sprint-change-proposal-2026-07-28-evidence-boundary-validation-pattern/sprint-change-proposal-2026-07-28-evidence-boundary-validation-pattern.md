@@ -33,7 +33,7 @@ than during development.
 ### How it was discovered
 
 This is not a new finding. It is a standing Epic 5 retrospective action item in
-`_bmad-output/implementation-artifacts/sprint-status.yaml` (epic 5, owner
+`_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (epic 5, owner
 `Dev workflow`, status `open`):
 
 > "Promote the Story 5.3 evidence-boundary validation pattern into reusable
@@ -311,7 +311,7 @@ that nothing invokes is inert.
 
 ### 4.1 Authority chain
 
-#### 4.1.1 `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+#### 4.1.1 `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Append after the v5 block's `:END` marker at line 1216 (document is currently
 1,216 lines / 88,922 bytes). Do not modify the v1, v2, v3, v4, or v5 blocks: the
@@ -374,7 +374,7 @@ other way would either rewrite frozen authority or leave the story ungoverned.
 The new marker family is required because the conformance test asserts the
 document *ends* with the active block's `:END`.
 
-#### 4.1.2 `_bmad-output/planning-artifacts/architecture.md`
+#### 4.1.2 `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 ```
 Line 7
@@ -385,7 +385,7 @@ Line 8 (supersededAuthorityVersions) — prepend:
 NEW:   - 'conversations-architecture-2026-07-28-v5'
 
 correctionAuthority — append:
-NEW:   - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md'
+NEW:   - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md'
 
 New subsection after the Conformance Oracle Tiering amendment section:
 NEW: ### 2026-07-28 Evidence-Boundary Consolidation Amendment
@@ -413,7 +413,7 @@ NEW: … the same sentence, extended so Story 6.10 follows 6.8 and 6.9 and
 version and architecture version; drift between them is itself a conformance
 failure per `epic-6-context.md:14`.
 
-#### 4.1.3 `_bmad-output/implementation-artifacts/epic-6-context.md`
+#### 4.1.3 `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md`
 
 Regenerate at v6: frontmatter `overlay_version` / `architecture_version` /
 `supersedes_overlay_version`; add a `### 6.10` entry; extend the Binding Sequence

@@ -11,7 +11,7 @@ This records approval to prepare the additive acceptance contract and checker de
 | Reused investigation | [Story 7.2 completion-resume audit](story-7-2-completion-resume-2026-09-27.md) |
 | Audit exact-byte SHA-256 | `3d578336bb2502e423e0baaf75c4a5ffcd61279702c8d5d7ccf08c09fd2659dc` |
 | Observed repository tip | `aefe4003cc94f49021e942adb9cbb8ca9ccf86cd` on `main` |
-| Current work | [AD-4 readiness contract and inspector](spec-ad4-acceptance-readiness.md) |
+| Current work | [AD-4 readiness contract and inspector](../../../../implementation-artifacts/spec-ad4-acceptance-readiness.md) |
 
 The first implementation is a read-only readiness inspector and staged contract. Its result distinguishes observed committed inputs from missing or unverified evidence and cannot authorize a transition, even when files contain self-declared approvals. This is preparation for the eventual protected acceptance checker, not that checker's adoption.
 
@@ -24,9 +24,9 @@ The implementation hold remains `ACTIVE`. Story 7.2 remains `in-progress`. Histo
 ## Preparation evidence — 2026-09-27
 
 The additive [readiness inspector](../../_bmad/scripts/inspect_story_7_1_acceptance.py),
-[closed result schema](../../_bmad/schemas/story-7.1-ad4-readiness-result-v1.schema.json),
+[closed result schema](../../../../../_bmad/schemas/story-7.1-ad4-readiness-result-v1.schema.json),
 [focused tests](../../tests/tooling/test_ad4_acceptance_readiness.py), and
-[staged contract](../../docs/runbooks/story-7.1-ad4-acceptance.md) now implement the
+[staged contract](../../../../../docs/runbooks/story-7.1-ad4-acceptance.md) now implement the
 approved preparation. The spec retains exact verification commands and the review
 log; no independent review approval or terminal-tooling adoption is implied by
 this receipt.

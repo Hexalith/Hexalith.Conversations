@@ -12,7 +12,7 @@ created: "2026-11-20"
 
 The 20 November audit of main at `1bc8a18f25a7aa511246bbfbcc7d4dc03d90b143` found three risks that affect whether a consumer can use the module as documented. The minimal-module package check fails before compilation. The published client's ordinary conversation routes lack a demonstrated production host. A restarted service can report a populated tenant as Current and empty after index loss and event redelivery. The Release solution build and much of the domain and conformance coverage passed, making these specific package, integration and recovery boundaries the first places to spend engineering time. [Technical audit](https://chatgpt.com/space/page_a9c298c24f6c81918322141fa7947213) · [Failing CI job](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/44724234817/job/136247463908)
 
-The trigger spans the package fixture in Story 11.2, the conformance tiers in 9.2 and the projection lifecycle in 16.2. Seven new backlog stories and two additions to existing acceptance criteria cover all ten findings. Use the current sprint supplement for the full story text. [Canonical epics and acceptance criteria](prds/prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026) · [Sprint tracker](../implementation-artifacts/sprint-status.yaml)
+The trigger spans the package fixture in Story 11.2, the conformance tiers in 9.2 and the projection lifecycle in 16.2. Seven new backlog stories and two additions to existing acceptance criteria cover all ten findings. Use the current sprint supplement for the full story text. [Canonical epics and acceptance criteria](../prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026) · [Sprint tracker](../archive-v6/sprint-status.yaml)
 
 ## Impact on the product and plan
 
@@ -24,7 +24,7 @@ The trigger spans the package fixture in Story 11.2, the conformance tiers in 9.
 | Release, CI and operations | Consumers need a reproducible package graph. Operators need to see read-model freshness. | Story 11.4 qualifies packages and commands. Story 16.5 exercises production meter registration and export. For shared workflow or tool changes, coordinate with CiCd or Builds owners. |
 | Other epics | Epics 13–15 consume proof and release inputs. Epic 10 already owns evidence conventions. | Their scope and order stand. Use current, verified evidence from these stories when a later claim depends on it. Historical results and retrospectives retain their original scope. |
 
-Use the current-change runbook for routine development. The sprint supplement sits after the archived V14 block. Existing story-specific acceptance and recorded waivers retain their original scope. [Current validation policy](../../docs/runbooks/current-change-validation.md) · [Derived-key lifecycle ADR](../../docs/adrs/0005-conversation-derived-key-lifecycle.md)
+Use the current-change runbook for routine development. The sprint supplement sits after the archived V14 block. Existing story-specific acceptance and recorded waivers retain their original scope. [Current validation policy](../../../docs/runbooks/current-change-validation.md) · [Derived-key lifecycle ADR](../../../docs/adrs/0005-conversation-derived-key-lifecycle.md)
 
 ## Approach and sequence
 

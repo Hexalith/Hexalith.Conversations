@@ -14,7 +14,7 @@ created: "2026-08-18"
 # Sprint Change Proposal — Map Epic 6 A4–A6 to Approved Successor Work
 
 - **Author:** Dev workflow (`bmad-correct-course`), for Jerome
-- **Trigger:** `_bmad-output/planning-artifacts/implementation-readiness.md` finding 3
+- **Trigger:** `_bmad-output/initiative-conversations/implementation-readiness-conversations/implementation-readiness-conversations.md` finding 3
 - **Baseline:** root `HEAD` `29c56fa0b587636c00c72d44ebfc24b3cde35e34`; existing working-tree changes are preserved and are not part of this proposal
 - **Mode:** Batch, continuing Jerome's same-day Correct Course preference
 - **Scope classification:** **Moderate** — backlog and execution-graph reorganization with architecture coordination; no PRD, MVP, or UX-scope change
@@ -106,7 +106,7 @@ Story 16.1 establishes the durable tenant lifecycle/freshness checkpoint needed 
 
 ### CP-1 — Append Epic 16 successor authority to `epics.md`
 
-**Artifact:** `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 **OLD (effective V12 disposition):**
 
@@ -286,7 +286,7 @@ The V9 numeric-order sentence is superseded only for Epic 16: append-only number
 
 ### CP-4 — Append architecture V14
 
-**Artifact:** `_bmad-output/planning-artifacts/architecture.md`
+**Artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 **OLD:** architecture V13 preserves V12's statement that A4–A6 need separately approved successor authority and names an unpublished epic V13.
 
@@ -301,7 +301,7 @@ The V9 numeric-order sentence is superseded only for Epic 16: append-only number
 
 ### CP-5 — Regenerate tracking only after approval and authority publication
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 **OLD:** no Epic 16 entries; A4–A6 open.
 

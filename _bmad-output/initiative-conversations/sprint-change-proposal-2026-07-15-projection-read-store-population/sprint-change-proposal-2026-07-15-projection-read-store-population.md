@@ -178,7 +178,7 @@ valid only for its immutable bound scope and cannot satisfy Epic 6 readiness.
 
 ### 5.2 Story 6.2 acceptance criteria
 
-**Artifact:** `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Keep existing criteria 1-3 and append:
 
@@ -201,7 +201,7 @@ Keep existing criteria 1-3 and append:
 
 ### 5.3 Story 6.6 acceptance criteria
 
-**Artifact:** `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+**Artifact:** `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Keep existing criteria 1-3 and append:
 
@@ -212,7 +212,7 @@ Keep existing criteria 1-3 and append:
 
 ### 5.4 Architecture additions
 
-**Artifact:** `_bmad-output/planning-artifacts/architecture.md`
+**Artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 Add ADR 0003 to the decision authority and record these invariants:
 
@@ -229,7 +229,7 @@ Add ADR 0003 to the decision authority and record these invariants:
 
 ### 5.5 Sprint tracking
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 Add a dated reconciliation comment linking this proposal and ADR 0003.
 Mark only the Epic 5 decision action A3 `done`; its done-when condition is then satisfied

@@ -24,9 +24,9 @@ authority:
   architecture: conversations-architecture-2026-07-27-v3
 context:
 - '{project-root}/_bmad-output/project-context.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-6-context.md'
-- '{project-root}/_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md'
-- '{project-root}/_bmad-output/planning-artifacts/architecture.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-6-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md'
+- '{project-root}/_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md'
 ---
 
 # Story 6.7: Mechanically block incomplete submodule promotions from completion
@@ -41,7 +41,7 @@ so that **dirty submodules and uncaptured umbrella gitlinks cannot reach `done`*
 
 ## Acceptance Criteria
 
-Binding source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` → *Story 6.7* (overlay `epic-6-authority-2026-07-27-v3`; v3 disposition for 6.7 is "No change"). The four binding ACs below are verbatim; the lettered sub-criteria are the approved detail from `sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md` §4.1 that `epics.md` compressed. Both are approved authority — satisfy both.
+Binding source: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` → *Story 6.7* (overlay `epic-6-authority-2026-07-27-v3`; v3 disposition for 6.7 is "No change"). The four binding ACs below are verbatim; the lettered sub-criteria are the approved detail from `sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md` §4.1 that `epics.md` compressed. Both are approved authority — satisfy both.
 
 **AC1.** Promotion-bearing work declares exact root `references/...` paths and whether remote commit availability is required; affected scope also includes gitlinks changed since baseline.
 
@@ -129,7 +129,7 @@ Binding source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-
   - [x] Record a Boundary Confirmation: which files this story changed and which it did not.
 
 - [x] **T10 — Sprint tracking** (AC: 5)
-  - [x] `_bmad-output/implementation-artifacts/sprint-status.yaml` — Epic 3 action item A2 ("Add a blocking completion gate for submodule promotions so dirty submodules or uncaptured root gitlinks cannot reach done.") flips `open` → `done` **only after** independent verification in T9 passes. Preserve all Epic 1–5 entries, comments, STATUS DEFINITIONS, and WORKFLOW NOTES.
+  - [x] `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` — Epic 3 action item A2 ("Add a blocking completion gate for submodule promotions so dirty submodules or uncaptured root gitlinks cannot reach done.") flips `open` → `done` **only after** independent verification in T9 passes. Preserve all Epic 1–5 entries, comments, STATUS DEFINITIONS, and WORKFLOW NOTES.
   - [x] Do not modify any other `action_items` entry.
 
 ### Review Findings
@@ -393,7 +393,7 @@ diff -rq .agents/skills .claude/skills   # expect: only "Only in .agents/skills:
 | `bmad-dev-story/SKILL.md` | step 9, before `<action>Update the story Status to: "review"</action>` | Gate → stay `in-progress` (T7) |
 | `bmad-dev-story/checklist.md` | validation list | Add the gate item (T7) |
 | `docs/runbooks/submodule-promotion-completion-gate.md` | new live operational runbook | Add the three approved items + command/exits/remediation while preserving signed-v1 evidence (T8; owner-approved 2026-07-27) |
-| `_bmad-output/implementation-artifacts/sprint-status.yaml` | `action_items` → Epic 3 A2 | `open` → `done` after T9 (T10) |
+| `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` | `action_items` → Epic 3 A2 | `open` → `done` after T9 (T10) |
 
 ### Baseline field-name divergence — handle both
 
@@ -420,11 +420,11 @@ The four gated workflows do **not** agree on the frontmatter key:
 - **Trap coverage:** add a fixture per T-1, T-2, T-3, T-4. These are the cases that pass green under a plausible-looking implementation.
 - **No dotnet impact expected.** This story adds no C# and changes no guarded planning artifact, so the conformance suite should be unaffected. Confirm rather than assume: `ArchitecturePlanningAuthorityValidationTest` hashes and parses `architecture.md` and `epics.md` byte-for-byte (see it assert `mode-\`160000\` gitlink` and `root \`.gitmodules\`` at `ArchitecturePlanningAuthorityValidationTest.cs:595-602`). **Do not edit `architecture.md` or `epics.md` in this story** — 6.1 already placed the invariant, and any edit there breaks frozen hashes.
 
-  **Addendum (2026-07-27, expanded-scope authorization — code-review reconciliation):** this prohibition was overridden mid-implementation. Per the Dev Agent Record ("Final regression HALT" and "Expanded-scope authorization" entries), the definition-of-done regression run failed five pre-existing `ArchitecturePlanningAuthorityValidationTest` cases against v3 planning-authority drift unrelated to this story's own checker work. Jerome explicitly authorized reconciling `architecture.md`, `epics.md` (append-only), `epic-6-context.md`, and the Conformance test's authority class to resolve it, per `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-27.md` (`trigger: "Human clarification during the paused Story 6.2 bmad-loop resolution"`) and its predecessor `sprint-change-proposal-2026-07-26.md`. This is a real, out-of-band authorization, not self-declared by this story — but it was never reconciled with the prohibition above at the time, and this story's own Dev Notes gave no carve-out for it. See Boundary Confirmation and File List for the full disclosed scope.
+  **Addendum (2026-07-27, expanded-scope authorization — code-review reconciliation):** this prohibition was overridden mid-implementation. Per the Dev Agent Record ("Final regression HALT" and "Expanded-scope authorization" entries), the definition-of-done regression run failed five pre-existing `ArchitecturePlanningAuthorityValidationTest` cases against v3 planning-authority drift unrelated to this story's own checker work. Jerome explicitly authorized reconciling `architecture.md`, `epics.md` (append-only), `epic-6-context.md`, and the Conformance test's authority class to resolve it, per `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-27/sprint-change-proposal-2026-07-27.md` (`trigger: "Human clarification during the paused Story 6.2 bmad-loop resolution"`) and its predecessor `sprint-change-proposal-2026-07-26.md`. This is a real, out-of-band authorization, not self-declared by this story — but it was never reconciled with the prohibition above at the time, and this story's own Dev Notes gave no carve-out for it. See Boundary Confirmation and File List for the full disclosed scope.
 
 ### Previous story intelligence (Story 6.1, `done` 2026-07-26 after two review passes)
 
-Story 6.1 is the direct predecessor and its review pass 2 is the single most useful input here. Load `_bmad-output/implementation-artifacts/spec-6-1-rebaseline-architecture-and-planning-authority.md` if you need detail. The carry-forward lessons:
+Story 6.1 is the direct predecessor and its review pass 2 is the single most useful input here. Load `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-rebaseline-architecture-and-planning-authority-plan.md` if you need detail. The carry-forward lessons:
 
 - **A gate that cannot fail is worse than no gate.** Pass 1 reported 401/401 green while 14 semantic mutations to the guarded artifacts passed. The replacement historical binding was a tautology comparing a declared hash against the commit it was computed from — measured 19/19 artifacts where the branch could never fail. *Apply to 6.7:* every fixture must include a mutation that the check is supposed to catch, and you must observe it fail before you observe it pass.
 - **Zero-assertion green passes.** Unresolvable git history silently skipped every assertion in two tests, including `ShouldNotContain("160000")` — "the exact gitlink-exclusion invariant Story 6.7 must mechanize". Fixed with `Assert.Skip` plus a positive executed-path counter. *Apply to 6.7:* T-4 above; and in the fixtures, assert the code path actually executed, not just that nothing raised.
@@ -455,7 +455,7 @@ Relevant signals:
 
 ### Downstream consumer — Story 6.2 is blocked on this
 
-`_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` has `status: blocked`, and its **Block If** clause reads *"Story 6.7's mechanical promotion gate is not complete"*. Its **Always** clause requires updating affected root submodules and exact mode-`160000` gitlinks *through the Story 6.7 gate*. Binding order is `6.1 → 6.7 → 6.2`. 6.2 will be the first real promotion-bearing consumer: it declares EventStore/Commons paths and bumps their gitlinks. Design the CLI so that story can call it unchanged.
+`_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` has `status: blocked`, and its **Block If** clause reads *"Story 6.7's mechanical promotion gate is not complete"*. Its **Always** clause requires updating affected root submodules and exact mode-`160000` gitlinks *through the Story 6.7 gate*. Binding order is `6.1 → 6.7 → 6.2`. 6.2 will be the first real promotion-bearing consumer: it declares EventStore/Commons paths and bumps their gitlinks. Design the CLI so that story can call it unchanged.
 
 ### Project Structure Notes
 
@@ -466,14 +466,14 @@ Relevant signals:
 
 ### References
 
-- [Source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 6.7`] — binding ACs, overlay `epic-6-authority-2026-07-27-v3`
-- [Source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Binding Dependency Order`] — `6.1 → 6.7 → 6.2 → 6.5 → 6.6`
-- [Source: `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md`] — approved by Jerome 2026-07-15; §2 technical impact, §4.1–4.10 detailed change proposals, §5 completion evidence and final success criterion
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Promotion Completion Invariant`] — the declarative invariant this story mechanizes
-- [Source: `_bmad-output/implementation-artifacts/epic-6-context.md#Technical Decisions`] — root-only discovery, never traverse nested submodules
-- [Source: `_bmad-output/implementation-artifacts/spec-6-1-rebaseline-architecture-and-planning-authority.md#Review Pass 2 Corrections`] — tautological-gate and zero-assertion-pass precedents
-- [Source: `_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md`] — downstream consumer, currently `blocked`
-- [Source: `_bmad-output/implementation-artifacts/sprint-status.yaml`] — Epic 3 action item A2, `open`
+- [Source: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 6.7`] — binding ACs, overlay `epic-6-authority-2026-07-27-v3`
+- [Source: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Binding Dependency Order`] — `6.1 → 6.7 → 6.2 → 6.5 → 6.6`
+- [Source: `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md`] — approved by Jerome 2026-07-15; §2 technical impact, §4.1–4.10 detailed change proposals, §5 completion evidence and final success criterion
+- [Source: `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Promotion Completion Invariant`] — the declarative invariant this story mechanizes
+- [Source: `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md#Technical Decisions`] — root-only discovery, never traverse nested submodules
+- [Source: `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-rebaseline-architecture-and-planning-authority-plan.md#Review Pass 2 Corrections`] — tautological-gate and zero-assertion-pass precedents
+- [Source: `_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting.md`] — downstream consumer, currently `blocked`
+- [Source: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`] — Epic 3 action item A2, `open`
 - [Source: `docs/release-evidence/promote-adopt-runbook.md`] — immutable signed-v1 historical evidence retained byte-identically
 - [Source: `docs/runbooks/submodule-promotion-completion-gate.md`] — owner-approved live operational replacement for T8
 - [Source: `tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:492-500`] — mode-column parsing precedent
@@ -589,15 +589,15 @@ Codex (GPT-5)
 - `.claude/skills/bmad-quick-dev/step-05-present.md` (modified)
 - `.claude/skills/bmad-quick-dev/step-oneshot.md` (modified)
 - `docs/runbooks/submodule-promotion-completion-gate.md` (new)
-- `_bmad-output/implementation-artifacts/6-7-mechanically-block-incomplete-submodule-promotions-from-completion.md` (modified)
-- `_bmad-output/implementation-artifacts/deferred-work.md` (modified by the code-review commit; deferred findings ledger)
-- `_bmad-output/implementation-artifacts/epic-6-context.md` (modified)
-- `_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` (new in the implementation candidate; unrelated downstream story artifact disclosed by the completion audit)
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified)
-- `_bmad-output/planning-artifacts/architecture.md` (modified; owner-authorized v3 authority)
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` (modified; append-only v3 amendment)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-26.md` (new; approved superseded authority provenance)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-27.md` (new; approved v3 authority)
+- `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-mechanically-block-incomplete-submodule-promotions-from-completion-plan.md` (modified)
+- `_bmad-output/initiative-conversations/deferred-work.md` (modified by the code-review commit; deferred findings ledger)
+- `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md` (modified)
+- `_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` (new in the implementation candidate; unrelated downstream story artifact disclosed by the completion audit)
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (modified)
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (modified; owner-authorized v3 authority)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` (modified; append-only v3 amendment)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-26/sprint-change-proposal-2026-07-26.md` (new; approved superseded authority provenance)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-27/sprint-change-proposal-2026-07-27.md` (new; approved v3 authority)
 - `tests/Hexalith.Conversations.Conformance.Tests/ArchitecturePlanningAuthorityValidationTest.cs` (modified)
 - `references/Hexalith.Builds` (gitlink; **declared** promotion scope since review pass 2 — clean, remotely available, matches submodule `HEAD`)
 - `references/Hexalith.EventStore` (gitlink; **declared** promotion scope since review pass 2 — 4 commits ahead of the Dev Notes drift table, clean, remotely available, matches submodule `HEAD`)

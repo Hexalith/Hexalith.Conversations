@@ -28,14 +28,14 @@ Given Epics 2 through 4 are complete,
 When the final release-gate conformance suite runs for tenant isolation, idempotency, contract validation, redaction replay, provider portability, projection freshness, and governance audit-pairing,
 Then the conformance lane passes 100% green.
 And the final evidence records exact command(s), execution method, total test count, pass/fail/skipped count, timestamp, commit/worktree reference, environment limitations, and toolchain versions.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-51-Final-full-module-conformance-run--consolidated-public-contract-shape-diff; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved; docs/release-evidence/release-baseline-v1.md#AC1--Oracle-proven-green-on-unmodified-main]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-51-Final-full-module-conformance-run--consolidated-public-contract-shape-diff; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved; docs/release-evidence/release-baseline-v1.md#AC1--Oracle-proven-green-on-unmodified-main]
 
 **AC-2 - Confirm this is a final confirmation, not first discovery.**
 Given every Epic 2 through 4 story carried a standing conformance/contract-shape gate,
 When final evidence is assembled,
 Then it explicitly records that Story 5.1 confirms the gate held across the initiative rather than discovering green for the first time.
 And if the final full suite is the first green run or contradicts any prior story's gate evidence, the story stops and records the per-story gate failure instead of producing sign-off evidence.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic-5-Behavior-Preservation-Attestation--Sign-off; _bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md#Behavior-preservation-held; _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md#Next-Epic-Preview]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic-5-Behavior-Preservation-Attestation--Sign-off; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/epic-promote-adopt-per-capability-pipeline-retrospective.md#Behavior-preservation-held; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md#Next-Epic-Preview]
 
 **AC-3 - Produce a consolidated public-contract-shape diff without overwriting the baseline.**
 Given Story 1.1 committed `docs/release-evidence/public-contract-shape-baseline-v1.json`,
@@ -50,7 +50,7 @@ Given Story 5.3 needs machine-readable inputs,
 When this story completes,
 Then create `docs/release-evidence/final-conformance-contract-diff-v1.json` and `docs/release-evidence/final-conformance-contract-diff-v1.md`.
 And the JSON exposes stable fields for Story 5.3: `artifact`, `version`, `status`, `story`, `generatedAtUtc`, `commit`, `worktreeState`, `toolchain`, `conformanceRun`, `releaseGateBehaviors`, `contractShapeDiff`, `baselineReferences`, `priorGateEvidence`, `environmentLimitations`, and `story5Reference`.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-53-Assemble-the-success-metric-report-and-signable-attestation; _bmad-output/planning-artifacts/architecture.md#File-Organization-Patterns; docs/release-evidence/release-baseline-v1.md]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-53-Assemble-the-success-metric-report-and-signable-attestation; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#File-Organization-Patterns; docs/release-evidence/release-baseline-v1.md]
 
 **AC-5 - Add drift-prevention validation for the final evidence.**
 Given the final evidence becomes a release-attestation input,
@@ -64,7 +64,7 @@ When implementation is complete,
 Then no production source behavior, public contract shape, package version, AppHost topology, generated FrontComposer output, or sibling submodule source is changed.
 And `git diff -- docs/release-evidence/public-contract-shape-baseline-v1.json` remains empty.
 And any existing dirty sibling submodule state is recorded as pre-existing/out-of-scope rather than reset or folded into this story.
-[Source: _bmad-output/project-context.md#Development-Workflow-Rules; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#NFR1-Behavior-preservation-dominant-gate; _bmad-output/implementation-artifacts/sprint-status.yaml#action_items]
+[Source: _bmad-output/project-context.md#Development-Workflow-Rules; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#NFR1-Behavior-preservation-dominant-gate; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#action_items]
 
 ## Tasks / Subtasks
 
@@ -120,7 +120,7 @@ Expected file changes are:
 - New or updated focused validation test under `tests/Hexalith.Conversations.Conformance.Tests/`
 - This story file and `sprint-status.yaml`
 
-Do not change product runtime source under `src/`, public Conversations contracts, package versions, AppHost topology, generated FrontComposer output, or sibling submodule source. This story is the final evidence capture for FR-20 / SM-C1, not a repair story. If the final run exposes a behavior or contract regression, stop and record it rather than fixing it inside this story without a follow-up decision. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved]
+Do not change product runtime source under `src/`, public Conversations contracts, package versions, AppHost topology, generated FrontComposer output, or sibling submodule source. This story is the final evidence capture for FR-20 / SM-C1, not a repair story. If the final run exposes a behavior or contract regression, stop and record it rather than fixing it inside this story without a follow-up decision. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved]
 
 ### Critical contract-diff guardrail
 
@@ -130,9 +130,9 @@ Do not change product runtime source under `src/`, public Conversations contract
 
 ### Current evidence anchors
 
-Story 1.1 produced the immutable baseline evidence: `release-baseline-v1.json`, `release-baseline-v1.md`, and `public-contract-shape-baseline-v1.json`. At baseline, the conformance oracle had 14 suite classes, 214 suite tests, 248 project tests, and the public contract snapshot had 196 exported public types. These values are baseline facts, not final expected counts; final counts may be higher because later stories added release-evidence validation tests. [Source: docs/release-evidence/release-baseline-v1.md; _bmad-output/implementation-artifacts/1-1-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape.md]
+Story 1.1 produced the immutable baseline evidence: `release-baseline-v1.json`, `release-baseline-v1.md`, and `public-contract-shape-baseline-v1.json`. At baseline, the conformance oracle had 14 suite classes, 214 suite tests, 248 project tests, and the public contract snapshot had 196 exported public types. These values are baseline facts, not final expected counts; final counts may be higher because later stories added release-evidence validation tests. [Source: docs/release-evidence/release-baseline-v1.md; _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape-plan.md]
 
-Story 4.2's latest verified non-Admin release lanes were: Conversations 185/185, Client 29/29, Contracts 618/618, ServiceDefaults 7/7, AppHost 7/7, Server 610/610, Conformance 361/361, Integration 8/8. Admin Web remained environment-limited by socket permission during local port allocation. Treat these as previous-story intelligence only; Story 5.1 must rerun and record its own final conformance counts. [Source: _bmad-output/implementation-artifacts/4-2-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline.md#Verification-Results]
+Story 4.2's latest verified non-Admin release lanes were: Conversations 185/185, Client 29/29, Contracts 618/618, ServiceDefaults 7/7, AppHost 7/7, Server 610/610, Conformance 361/361, Integration 8/8. Admin Web remained environment-limited by socket permission during local port allocation. Treat these as previous-story intelligence only; Story 5.1 must rerun and record its own final conformance counts. [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline-plan.md#Verification-Results]
 
 ### Evidence artifact shape
 
@@ -160,7 +160,7 @@ The Markdown artifact should summarize the same data for human reviewers and poi
 
 The repository uses .NET SDK `10.0.300`, target `net10.0`, Central Package Management, xUnit v3 `3.2.2`, Shouldly `4.3.0`, and Microsoft.NET.Test.Sdk `18.7.0`. Use the versions pinned in the repo; do not chase newer package versions for this evidence story. [Source: global.json; Directory.Packages.props; _bmad-output/project-context.md#Technology-Stack--Versions]
 
-VSTest may fail in this sandbox due to socket or named-pipe restrictions. The accepted fallback is: build the affected test project, then run the compiled xUnit v3 executable directly, and record both facts. Story 4.2 used this pattern successfully. [Source: _bmad-output/implementation-artifacts/4-2-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline.md#Verification-guidance; _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md#Test-fallback-became-operational-practice]
+VSTest may fail in this sandbox due to socket or named-pipe restrictions. The accepted fallback is: build the affected test project, then run the compiled xUnit v3 executable directly, and record both facts. Story 4.2 used this pattern successfully. [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline-plan.md#Verification-guidance; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md#Test-fallback-became-operational-practice]
 
 ### Carry-forward risks to record, not silently close
 
@@ -172,7 +172,7 @@ Epic 5 still has adjacent carry-forwards that Story 5.1 must not overclaim:
 - The projection read-store population gap needs proof or accepted deferral before final attestation; Story 5.1 can report the conformance evidence it ran, but should not claim that architectural thread is resolved unless directly proven.
 - Final record counts and file lists must be derived after final verification to avoid the stale-count failures seen in Stories 4.1 and 4.2.
 
-[Source: _bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md#Action-Items; _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md#Action-Items; _bmad-output/implementation-artifacts/sprint-status.yaml#action_items]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/epic-promote-adopt-per-capability-pipeline-retrospective.md#Action-Items; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md#Action-Items; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#action_items]
 
 ### Project Structure Notes
 
@@ -188,10 +188,10 @@ No external web research is required for this story. The implementation should u
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-51-Final-full-module-conformance-run--consolidated-public-contract-shape-diff]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#SM-C1--Behaviorcontract-stability-inviolable]
-- [Source: _bmad-output/planning-artifacts/architecture.md#File-Organization-Patterns]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-51-Final-full-module-conformance-run--consolidated-public-contract-shape-diff]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#SM-C1--Behaviorcontract-stability-inviolable]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#File-Organization-Patterns]
 - [Source: docs/release-evidence/release-baseline-v1.md]
 - [Source: docs/release-evidence/release-baseline-v1.json]
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json]
@@ -199,9 +199,9 @@ No external web research is required for this story. The implementation should u
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/ConformanceManifestValidationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/ReleaseConformanceArtifactGenerationTest.cs]
-- [Source: _bmad-output/implementation-artifacts/4-2-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline.md]
-- [Source: _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md]
-- [Source: _bmad-output/implementation-artifacts/sprint-status.yaml]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline-plan.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md]
+- [Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ## Dev Agent Record
 
@@ -212,7 +212,7 @@ GPT-5 Codex
 ### Debug Log References
 
 - 2026-06-26: Task 0 boundary captured before implementation. Read `release-baseline-v1.md`, `release-baseline-v1.json`, and the public contract shape baseline; confirmed Story 1.1 baseline values of 14 suite classes, 214 baseline suite tests, 248 baseline project tests, and 196 exported public contract types.
-- 2026-06-26: Pre-implementation root worktree showed `_bmad-output/implementation-artifacts/sprint-status.yaml` modified and the Story 5.1 file untracked. `git submodule status` showed root submodules not initialized in this checkout (`-` prefix), so no sibling submodule state was reset or folded into this story.
+- 2026-06-26: Pre-implementation root worktree showed `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` modified and the Story 5.1 file untracked. `git submodule status` showed root submodules not initialized in this checkout (`-` prefix), so no sibling submodule state was reset or folded into this story.
 - 2026-06-26: Task 1 Release build passed with `dotnet build tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj -c Release --no-restore /nr:false /m:1` (0 warnings, 0 errors).
 - 2026-06-26: `dotnet test tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj -c Release --no-build /nr:false` aborted before test execution because VSTest socket creation failed with `System.Net.Sockets.SocketException (13): Permission denied`.
 - 2026-06-26: xUnit v3 executable fallback succeeded: `tests/Hexalith.Conversations.Conformance.Tests/bin/Release/net10.0/Hexalith.Conversations.Conformance.Tests` reported Total 361, Errors 0, Failed 0, Skipped 0, Not Run 0 at 2026-06-26T14:41:06Z.
@@ -230,7 +230,7 @@ GPT-5 Codex
 - 2026-06-26: Final `git submodule status` still showed root submodules not initialized in this checkout (`-` prefix); no root or nested submodules were initialized, reset, cleaned, or modified.
 - 2026-06-26 (Senior Developer Review, auto-fix): Re-ran the compiled xUnit v3 executable and independently confirmed 365/365 (0 errors/failed/skipped/not-run) full conformance and 14 `*ConformanceSuiteTest` classes; focused Story 5.1 validation 4/4; `git diff -- docs/release-evidence/public-contract-shape-baseline-v1.json` empty; public contract baseline `typeCount: 196` unchanged. Verified the cited governance tests (`GovernanceAuditPairingSafetyNetConformanceTest`, `GovernanceAuditSinkFailClosedConformanceTest`) actually exist.
 - 2026-06-26 (Senior Developer Review, auto-fix): Fixed evidence temporal inconsistency — `generatedAtUtc` was `2026-06-26T14:45:14Z`, earlier than the reported `conformanceRun.executedAtUtc` of `2026-06-26T14:49:36Z`. Aligned `generatedAtUtc` (JSON + Markdown `**Generated:**`) to `2026-06-26T14:49:36Z` so the artifact no longer attests to a run that postdates its own generation.
-- 2026-06-26 (Senior Developer Review, auto-fix): Recorded `_bmad-output/implementation-artifacts/tests/test-summary.md` — it was rewritten from Story 4.2 to Story 5.1 content by this story but was absent from the File List and the evidence `worktreeState.intendedStoryChanges`. Added it to both for AC-6 worktree-state accuracy.
+- 2026-06-26 (Senior Developer Review, auto-fix): Recorded `_bmad-output/initiative-conversations/tests/test-summary.md` — it was rewritten from Story 4.2 to Story 5.1 content by this story but was absent from the File List and the evidence `worktreeState.intendedStoryChanges`. Added it to both for AC-6 worktree-state accuracy.
 - 2026-06-26 (Senior Developer Review, auto-fix): Strengthened `FinalConformanceContractDiffEvidenceValidationTest` drift prevention — the suite-name check now asserts the 14 `suiteClassNames` are unique and each ends with `ConformanceSuiteTest`, catching a silently renamed/dropped suite. Release build 0 warnings/0 errors; full conformance remained 365/365 and focused validation 4/4 after the change.
 
 ### Completion Notes List
@@ -249,9 +249,9 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- `_bmad-output/implementation-artifacts/tests/test-summary.md`
+- `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-final-full-module-conformance-run-consolidated-public-contract-shape-diff-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tests/test-summary.md`
 - `docs/release-evidence/final-conformance-contract-diff-v1.json`
 - `docs/release-evidence/final-conformance-contract-diff-v1.md`
 - `tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs`

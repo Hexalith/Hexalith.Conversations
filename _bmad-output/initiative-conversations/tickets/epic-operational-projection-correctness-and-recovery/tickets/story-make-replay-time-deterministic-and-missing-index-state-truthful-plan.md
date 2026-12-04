@@ -266,7 +266,7 @@ The `TenantCreated` initializer runs before the Tenants handler, because the pro
 - The snapshot baselines under `docs/` are unchanged.
 - `python3 scripts/check-root-submodules.py --repository .` passed, `git diff --check` is clean, and no gitlink moved from `61711c3a`.
 - The evidence-boundary gate is **not-applicable**: this spec requires no evidence-boundary verification, so the routine current-change checks apply.
-- The v9 story completion gate (`_bmad-output/planning-artifacts/v9/story-contracts/16.2.json`) is **waived** by 2026-11-03 decision 1 (native xUnit proof only). It was not run, and no final-record pair was generated or inserted. It is recorded as waived, never as PASS.
+- The v9 story completion gate (`_bmad-output/initiative-conversations/v9/story-contracts/16.2.json`) is **waived** by 2026-11-03 decision 1 (native xUnit proof only). It was not run, and no final-record pair was generated or inserted. It is recorded as waived, never as PASS.
 
 **Results (2026-11-04, after review pass 2):** These lanes ran from directly invoked Debug assemblies in source-mapped mode (mapping hash `84b68a30…`), each with a TRX file. Every lane passed with zero failed and zero skipped:
 

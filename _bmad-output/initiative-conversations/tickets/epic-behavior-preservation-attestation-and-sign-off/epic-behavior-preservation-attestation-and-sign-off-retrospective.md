@@ -185,7 +185,7 @@ Candidate documentation reviewed after the retrospective:
 | `docs/release-evidence/contract-compatibility-policy.md` | Compared "later stories" wording against existing Epic 5 evidence artifacts. | Updated to point at the current Epic 5 evidence boundary and unsigned attestation state. |
 | `tests/README.md` | Checked whether the VSTest socket fallback was already documented. | No update needed; current guidance matches the implemented fallback pattern. |
 | `docs/responsibility-boundaries.md` | Checked responsibility-boundary references against conformance tests and `conformance-manifest-v1-fixture.json`. | No update needed; provider-portability and platform-evidence references are backed by current conformance artifacts. |
-| `_bmad-output/planning-artifacts/architecture.md` | Checked release-evidence guidance against current implementation. | No update needed; the architecture remains directionally correct and is not the release-attestation source of truth. |
+| `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` | Checked release-evidence guidance against current implementation. | No update needed; the architecture remains directionally correct and is not the release-attestation source of truth. |
 
 ## 12. Readiness Assessment
 
@@ -213,7 +213,7 @@ Epic 4 action A1 and Epic 5 action A5 were completed after the retrospective thr
 
 - `tests/Test-StoryFinalRecord.ps1` now checks final TRX counts, the completion record's exact File List, tracked/staged/baseline-relative/untracked paths, changed evidence identities and pairs, frozen pre-existing files/gitlinks, and full public-contract-shape state.
 - `tests/Test-StoryFinalRecord.Tests.ps1` passes eight disposable-repository scenarios covering the green path and injected count, path, evidence, dirty-state, gitlink, and contract drift.
-- `_bmad-output/implementation-artifacts/tests/epic-5-final-record-check.json` is the authoritative live/historical result; its Markdown companion is rendered from the JSON facts.
+- `_bmad-output/initiative-conversations/tests/epic-5-final-record-check.json` is the authoritative live/historical result; its Markdown companion is rendered from the JSON facts.
 - Historical Story 5.1, 5.2, and 5.3 record consistency is checked at 365 / 365, 374 / 374, and 384 / 384 respectively. Story 5.2's omitted `test-summary.md` path is recorded through a separate approved amendment so the hash-bound story and signed Story 5.3 evidence remain byte-identical.
 - The current Release conformance tree passes 389 / 389 with the new non-mutating full public-contract comparison. Concurrent OQ-2 work and root gitlink state are exact-hash/identity exclusions, not attributed to this correction.
 

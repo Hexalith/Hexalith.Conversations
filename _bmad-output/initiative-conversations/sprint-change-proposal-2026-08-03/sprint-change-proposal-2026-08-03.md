@@ -173,7 +173,7 @@ The correction must:
 ### 4.1 Canonical epic authority — Story 10.3 workflow inventory
 
 **Artifact:**
-`_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+`_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 **OLD:** `V9-EVIDENCE-WORKFLOWS-v1` freezes twelve paths from the prior workflow
 generation. Six are now absent:
@@ -364,7 +364,7 @@ The runbook is guidance, not a substitute for the verifier or acceptance tests.
 
 ### 4.5 Architecture authority
 
-**Artifact:** `_bmad-output/planning-artifacts/architecture.md`
+**Artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 Append a narrow successor correction; do not edit the v8 prefix or v9 block.
 It must state:

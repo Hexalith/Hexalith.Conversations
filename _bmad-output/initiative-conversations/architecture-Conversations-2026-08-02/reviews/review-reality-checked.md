@@ -1,11 +1,11 @@
 # V9 Execution Overlay — Reality-Checked Decision Review
 
-**Reviewed artifact:** `_bmad-output/planning-artifacts/architecture.md`,
-`ARCHITECTURE-EXECUTION-OVERLAY-V9` block at lines 1802–2027  
+**Reviewed artifact:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`,
+`ARCHITECTURE-EXECUTION-OVERLAY-V9` block at lines 1802–2027
 **Lens:** Verify that committed decisions and named-technology/current-state
 claims are grounded in the approved proposal, the repository, or the required
-Hexalith baseline; flag training-data assertions and potentially stale claims.  
-**Review date:** 2026-08-02  
+Hexalith baseline; flag training-data assertions and potentially stale claims.
+**Review date:** 2026-08-02
 **Verdict:** **CONDITIONAL PASS — the execution-only decisions are grounded and
 no new technology/version claim depends on training data, but current machine
 readers do not yet implement the overlay-discovery rule and the preserved v1

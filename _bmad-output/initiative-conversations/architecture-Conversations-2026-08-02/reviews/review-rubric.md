@@ -1,9 +1,9 @@
 # Architecture Reviewer Gate — Rubric Walker
 
-**Reviewed:** 2026-08-02  
-**Target:** `_bmad-output/planning-artifacts/architecture/architecture-Conversations-2026-08-02/ARCHITECTURE-SPINE.md`  
-**Focus:** appended V9 Execution Overlay and inherited v8 constraints  
-**Approved source:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-02.md`  
+**Reviewed:** 2026-08-02
+**Target:** `_bmad-output/initiative-conversations/architecture-Conversations-2026-08-02/architecture-Conversations-2026-08-02.md`
+**Focus:** appended V9 Execution Overlay and inherited v8 constraints
+**Approved source:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-02/sprint-change-proposal-2026-08-02.md`
 **Verdict:** **NEEDS REVISION FOR SOURCE-COMPLETE V9 AUTHORITY; V8 TECHNICAL INVARIANTS AND THE GLOBAL IMPLEMENTATION HOLD ARE PRESERVED.**
 
 The overlay correctly replaces only the non-ready v8 execution graph, keeps completed history immutable, preserves the v8 system boundary, and strengthens the hold with same-candidate validation, outcome-neutral IR-0, explicit owner lift, and drift-triggered reassessment. It still leaves two high-severity divergence points in the cross-story contract and inherits one unresolved repository-authority conflict. No implementation is authorized: `publication-candidate=UNBOUND` is an intentional fail-closed state, not a passable placeholder.
@@ -11,7 +11,7 @@ The overlay correctly replaces only the non-ready v8 execution graph, keeps comp
 ## Gate Evidence
 
 - Deterministic spine lint passed with zero findings:
-  `uv run .agents/skills/bmad-architecture/scripts/lint_spine.py --workspace _bmad-output/planning-artifacts/architecture/architecture-Conversations-2026-08-02`.
+  `uv run .agents/skills/bmad-architecture/scripts/lint_spine.py --workspace _bmad-output/initiative-conversations/architecture-Conversations-2026-08-02`.
 - The begin marker's `v8-prefix-sha256` is correct: the bytes before the marker hash to `7fd33168f34bb7d3326b4abb0eb79999270c11fefc7f50ec3acdd62fb1b86df5`.
 - The overlay's authority-discovery rule explicitly freezes the historical v8 frontmatter and resolves current authority from the last complete overlay marker (lines 1833–1839); this is coherent with append-only publication, provided every v9 consumer and validator implements that rule.
 - The v9 candidate remains deliberately unbound because its companion epics, maps, stories, projections, and validators are not yet published (lines 1841–1848). The overlay correctly prevents IR-0 and hold lift in this state.
@@ -97,7 +97,7 @@ The requested append-only overlay succeeds at preserving v8 technical invariants
 
 ## Recheck Addendum — Latest Shared Architecture
 
-**Rechecked:** 2026-08-02  
+**Rechecked:** 2026-08-02
 **Latest verdict (supersedes the original high-finding verdict above):** **PASS FOR THE THREE RECHECKED HIGH FINDINGS.** R-1 and R-2 are resolved; R-3 is now explicitly and correctly deferred without weakening either v8 or the Hexalith baseline. No critical/high rubric finding remains from this review. This does not lift the separately binding implementation hold.
 
 - **R-1 — Resolved.** Lines 2021–2058 now bind the complete shared atomic-acceptance contract: one outcome per scenario, exact `Given`/`When`/`Then` inputs and semantics, frozen baselines, rollback immutability, fault injection, before/after strength digests, measured final records, and the high-risk-catalogue non-substitution rule. The common Epic 7 generator owns final-record shape, while each story must bind its exact output schema and required fields; this prevents per-story drift without bloating the spine with the full seed schema.

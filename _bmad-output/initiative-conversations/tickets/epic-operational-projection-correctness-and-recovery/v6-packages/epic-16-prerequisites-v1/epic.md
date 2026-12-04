@@ -21,7 +21,7 @@ The checker is read-only. Exit 0 means draft consistency `PASS`, exit 1 means
 consistent draft reports `entryReadiness=BLOCKED`, hold `ACTIVE`, and four false
 authority flags. It never runs the legacy acceptance command strings.
 
-Review the [operational envelope](../production-operational-envelope-v1.md) and
+Review the [operational envelope](../../../../production-operational-envelope-v1.md) and
 the seven pending qualification/adoption items in [package.json](package.json).
 Infrastructure selection is resolved: the user chose **Hexalith.Platform**.
 The package also
@@ -35,11 +35,11 @@ routine changes or certify a later checkout.
 The preserved outcome is durable tenant authorization, deterministic projection
 truth derived from event history, and diagnosable live reconciliation across
 restart and multiple replicas. The source remains the immutable V14 Epic 16 block
-in [the published epic carrier](../prds/prd-Conversations-2026-06-02/epics.md), the
-three [historical story contracts](../v9/story-contracts/16.1.json), and their
+in [the published epic carrier](../../../../prd-Conversations-2026-06-02/epics.md), the
+three [historical story contracts](../../../../v9/story-contracts/16.1.json), and their
 ordered entry inventories in the
-[2026-08-18 proposal](../sprint-change-proposal-2026-08-18.md). The
-[architecture](../architecture.md) retains its current marker and inherited
+[2026-08-18 proposal](../../../../sprint-change-proposal-2026-08-18/sprint-change-proposal-2026-08-18.md). The
+[architecture](../../../../architecture-conversations/architecture-conversations.md) retains its current marker and inherited
 AD-5, AD-6, AD-7, and AD-8 requirements. This draft adds no active authority
 marker and rewrites none of those sources.
 
@@ -84,7 +84,7 @@ module recovery inventory. A new component role is unnecessary unless Platform
 requires distinct isolation/classification.
 
 AD-5 assigns the
-[production operational envelope](../production-operational-envelope-v1.md) to
+[production operational envelope](../../../../production-operational-envelope-v1.md) to
 Architect/Runtime. It must resolve local, CI, staging, and production parity;
 providers and infrastructure responsibilities; state, pub/sub, secret, and
 identity dependencies; health and telemetry; backup, rebuild, disaster recovery,
@@ -196,7 +196,7 @@ effective successor contracts, inventory/graph bindings, exact executable
 commands, compatible generator/schema handling, appropriate current scoped
 verification, and owner decisions without altering accepted historical bytes.
 
-The [current-change policy](../../../docs/runbooks/current-change-validation.md)
+The [current-change policy](../../../../../../docs/runbooks/current-change-validation.md)
 retires routine V19–V29 authority publication/resolver gates. This draft does not
 restart them or repair their historical diagnostics. Product safety entry
 requirements, explicit story evidence obligations, and the independent Story

@@ -171,10 +171,10 @@ contract validation → `Versioning.*`, `Conformance.ContractValidation*`, `Erro
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 1.1] — story statement + the three AC blocks (reproduced/expanded above).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero oracle role; FR-1/FR-2 plus the non-FR oracle work FR-20 depends on; relation to Stories 1.2 (blind spots) and 1.3 (decouple coupled tests).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; public contract shapes unchanged or explicitly approved; no conformance test silently dropped.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#A] — boilerplate inventory; areas the later epics will move (queries/cursor, projections, diagnostics/telemetry, tenant-access).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 1.1] — story statement + the three AC blocks (reproduced/expanded above).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero oracle role; FR-1/FR-2 plus the non-FR oracle work FR-20 depends on; relation to Stories 1.2 (blind spots) and 1.3 (decouple coupled tests).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; public contract shapes unchanged or explicitly approved; no conformance test silently dropped.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#A] — boilerplate inventory; areas the later epics will move (queries/cursor, projections, diagnostics/telemetry, tenant-access).
 - [Source: _bmad-output/project-context.md#Testing Rules] — "Keep conformance-style tests explicit and named; tenant isolation, audit pairing, idempotency, and redaction replay are release-gate concerns"; xUnit v3 / Shouldly / NSubstitute / Testcontainers.
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/ReleaseConformanceArtifactGenerationTest.cs] — repo-root discovery + deterministic write-into-`docs/release-evidence/` + re-validate pattern to mirror for the snapshot generator.
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj] — project references (Contracts/Client/Testing/**Server**) backing the AC3 survivability finding.
@@ -209,8 +209,8 @@ claude-opus-4-8 (Claude Opus 4.8, 1M context)
 - `docs/release-evidence/public-contract-shape-baseline-v1.json` (new) — AC2 deterministic public-contract-shape snapshot (196 types); Story 5.1 diff baseline.
 - `docs/release-evidence/release-baseline-v1.json` (new) — AC1 named FR-20 baseline run record + AC3 oracle-survivability classification.
 - `docs/release-evidence/release-baseline-v1.md` (new) — AC4 self-describing header for the above + Story 1.3 coupling hand-off.
-- `_bmad-output/implementation-artifacts/1-1-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape.md` (modified) — `baseline_commit` frontmatter, task checkboxes, Dev Agent Record, File List, Change Log, Status → review.
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified) — story 1-1 status `ready-for-dev` → `in-progress` → `review`.
+- `_bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape-plan.md` (modified) — `baseline_commit` frontmatter, task checkboxes, Dev Agent Record, File List, Change Log, Status → review.
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (modified) — story 1-1 status `ready-for-dev` → `in-progress` → `review`.
 
 ## Senior Developer Review (AI)
 

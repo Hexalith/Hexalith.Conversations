@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 1
 context:
 - docs/runbooks/current-change-validation.md
-- _bmad-output/implementation-artifacts/epic-8-context.md
+- _bmad-output/initiative-conversations/archive-v6/epic-8-context.md
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -40,7 +40,7 @@ context:
 
 ## Code Map
 
-- `_bmad-output/planning-artifacts/v9/story-contracts/8.1.json`, `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md:2550`: frozen contract and blockers.
+- `_bmad-output/initiative-conversations/v9/story-contracts/8.1.json`, `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md:2550`: frozen contract and blockers.
 - `_bmad-output/planning-artifacts/ux-requirement-map.md:25`, `_bmad-output/planning-artifacts/ux-design-specification.md:1323`: ordered inventory and source text; read only.
 - `_bmad/scripts/publish_v9_planning_authority.py:187`, `_bmad/scripts/generate_preservation_traceability_manifest.py:432`: frozen IDs/parity and extraction patterns.
 - `_bmad/scripts/generate_story_record.py:2799,5532,5830`: replace Story 7 retention and Python/xUnit rejection with contract-derived behavior; `_bmad/schemas/story-final-record-v2.schema.json` owns record shape.
@@ -56,7 +56,7 @@ context:
 - [x] `_bmad/scripts/generate_ux_preservation_disposition.py`, `docs/release-evidence/ux-preservation-disposition-v1.schema.json` — derive closed, deterministic, source-bound dispositions and blockers. Verify every authority field and the predecessor PASS record/pair; reject malformed authority shape with `UX_SCHEMA_INVALID`. Write the three files as one recoverable transaction. Use resolvable source anchors and render all required row fields to Markdown.
 - [x] `_bmad/scripts/tests/test_generate_ux_preservation_disposition.py` — cover deterministic output, exact CLI exit and three output bytes, drift, activation, malformed authority, partial-write rollback, and fixture restoration.
 - [x] `tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs`, `tests/Hexalith.Conversations.Conformance.Tests/PlanningAuthorityV8ValidationTest.cs` — implement AC-02–06 and preserve historical assertions. Compare every decision and acceptance rationale and historical mapping with its canonical source row. Reject candidate paths outside the explicit Story 8.1 planning, tooling, tests, and evidence file set, including runtime configuration and workflow paths.
-- [x] `docs/release-evidence/{ux-preservation-disposition-v1,story-8.1-final-record-v2}.{json,md}`, `_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md`, `_bmad-output/implementation-artifacts/sprint-status.yaml` — produce evidence, insert the record, and close A-1–A-3 tracking only on proof. The final gate compares candidate schema, every disposition row and authority field, and exact rendered Markdown with deterministic derivation from the canonical committed inputs.
+- [x] `docs/release-evidence/{ux-preservation-disposition-v1,story-8.1-final-record-v2}.{json,md}`, `_bmad-output/initiative-conversations/tickets/epic-preserved-ux-governance/tickets/story-generate-the-versioned-ux-disposition-contract-plan.md`, `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` — produce evidence, insert the record, and close A-1–A-3 tracking only on proof. The final gate compares candidate schema, every disposition row and authority field, and exact rendered Markdown with deterministic derivation from the canonical committed inputs.
 
 **Acceptance Criteria:**
 
@@ -90,7 +90,7 @@ Review 3 (2026-10-02; baseline `92638b8`; reviewed `92638b8..35121ca`, scoped to
 - [x] [Review][Defer] Successor Python verdict falls back to a domain `status` field and treats non-verdict values as failure [_bmad/scripts/generate_story_record.py:5835] — deferred: unverified medium; settle by checking whether any successor generator's declared JSON output carries a non-verdict `status` once those generators exist (E13, B14)
 - [x] [Review][Defer] Solution build output paths assume forward-slash `Path`, default `AssemblyName`, and `net10.0` [_bmad/scripts/generate_story_record.py:5896] — deferred: unverified medium; settle against Story 11.2's fixture solution once it exists (E15)
 
-Ledger transfer pending: `_bmad-output/implementation-artifacts/deferred-work.md` is outside the Story 8.1 candidate path set (`V2_8_1_ALLOWED_PATHS`, `AllowedCandidatePaths`). Committing it before the record fails AC-8.1-06 and the final gate with `UX_PRODUCTION_CHANGE_FORBIDDEN`, and committing it after the record breaks candidate retention. Append the three deferrals above to that ledger once Story 8.1 reaches `done`.
+Ledger transfer pending: `_bmad-output/initiative-conversations/deferred-work.md` is outside the Story 8.1 candidate path set (`V2_8_1_ALLOWED_PATHS`, `AllowedCandidatePaths`). Committing it before the record fails AC-8.1-06 and the final gate with `UX_PRODUCTION_CHANGE_FORBIDDEN`, and committing it after the record breaks candidate retention. Append the three deferrals above to that ledger once Story 8.1 reaches `done`.
 
 Rejected:
 
@@ -131,7 +131,7 @@ Review 5 (2026-10-03; baseline `92638b8`; reviewed `92638b8..8fd5774`, scoped to
 - [x] [Review][Defer] Retro-status mask is hard-coded to `8-1-` and items 30–32 [_bmad/scripts/generate_story_record.py:4695] — deferred: unverified medium; settle when a successor spec requires closing retro items after its record (E12)
 - [x] [Review][Defer] Re-raised Review 3 deferrals for the `[Theory]` testName suffix, `.slnx` output layout, and domain `status` verdict [_bmad/scripts/generate_story_record.py:5826] — deferred: already recorded above with their settling evidence (E5, E6, E7)
 
-Ledger transfer pending (updated by Review 5): once Story 8.1 reaches `done`, append to `_bmad-output/implementation-artifacts/deferred-work.md` the three Review 3 deferrals, Review 4's B4-4 and E4-3, and Review 5's two new deferrals, for the same path-set reason stated above.
+Ledger transfer pending (updated by Review 5): once Story 8.1 reaches `done`, append to `_bmad-output/initiative-conversations/deferred-work.md` the three Review 3 deferrals, Review 4's B4-4 and E4-3, and Review 5's two new deferrals, for the same path-set reason stated above.
 
 Rejected (Review 5):
 
@@ -325,7 +325,7 @@ Generated by `_bmad/scripts/generate_story_record.py` from the committed candida
 
 ### `AC-8.1-01`
 
-Command: `python3 _bmad/scripts/generate_ux_preservation_disposition.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/8.1.json --output-schema docs/release-evidence/ux-preservation-disposition-v1.schema.json --output-json docs/release-evidence/ux-preservation-disposition-v1.json --output-markdown docs/release-evidence/ux-preservation-disposition-v1.md`
+Command: `python3 _bmad/scripts/generate_ux_preservation_disposition.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/8.1.json --output-schema docs/release-evidence/ux-preservation-disposition-v1.schema.json --output-json docs/release-evidence/ux-preservation-disposition-v1.json --output-markdown docs/release-evidence/ux-preservation-disposition-v1.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |
@@ -379,7 +379,7 @@ Command: `dotnet tests/Hexalith.Conversations.Conformance.Tests/bin/Release/net1
 
 ### `AC-8.1-07`
 
-Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/8.1.json --format bundle --output-json docs/release-evidence/story-8.1-final-record-v2.json --output-markdown docs/release-evidence/story-8.1-final-record-v2.md`
+Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/8.1.json --format bundle --output-json docs/release-evidence/story-8.1-final-record-v2.json --output-markdown docs/release-evidence/story-8.1-final-record-v2.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |
@@ -399,7 +399,7 @@ Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contra
 
 ## Story 8.1 UX disposition
 
-- Contract: `_bmad-output/planning-artifacts/v9/story-contracts/8.1.json`
+- Contract: `_bmad-output/initiative-conversations/v9/story-contracts/8.1.json`
 - Contract SHA-256: `51daf31859c8bf01c6bb7960b1ff3ba7c3e47eb121ed6da7966e59a285d3ed28`
 - Story 7.4 record SHA-256: `1739a8daf93955fe31050b659151f1d45a8555ff58fe3a130b8a389c049d8290`
 - Build SourceRevisionId: `7f91d33ea366edca7aca8fa0a31b386409126799`
@@ -407,8 +407,8 @@ Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contra
 
 | Bound input/output | Path | SHA-256 |
 | --- | --- | --- |
-| Source | `_bmad-output/planning-artifacts/ux-design-specification.md` | `948a5ac40a05fce510bffdd6818e3fcf3c871874b8779468954de57e452d8f18` |
-| Source | `_bmad-output/planning-artifacts/ux-requirement-map.md` | `5965394e662a3b708896f5df85d2b981798bc590ea68feb3a974f66300c2751f` |
+| Source | `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` | `948a5ac40a05fce510bffdd6818e3fcf3c871874b8779468954de57e452d8f18` |
+| Source | `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` | `5965394e662a3b708896f5df85d2b981798bc590ea68feb3a974f66300c2751f` |
 | `schema` | `docs/release-evidence/ux-preservation-disposition-v1.schema.json` | `d189f4dd1b1e701f683a4ff2ce7be54a1dba57290162555b9dd141bb832fe5dc` |
 | `json` | `docs/release-evidence/ux-preservation-disposition-v1.json` | `e359a97e19d3f021792006a4c14ba3d1ff42249c05e5c76fba0e43302aa4461f` |
 | `markdown` | `docs/release-evidence/ux-preservation-disposition-v1.md` | `330aff37565e46b3bbe5435c0c6c9ecabc814e54220f2102b7dc234de5abcbc1` |

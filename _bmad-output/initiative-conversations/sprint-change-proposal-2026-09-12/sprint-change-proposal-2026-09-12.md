@@ -14,7 +14,7 @@ prepublicationCorrection: approved
 correctionApprovedOn: 2026-09-13
 failedPrepublicationCandidate: 596cee6fa5ae12a7ff6e8ac35960f60863b55a27
 triggerStory: 7-1-define-the-final-record-schema-and-deterministic-generator-core
-triggerArtifact: _bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md
+triggerArtifact: _bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md
 affectedAuthority: V11 checkpoint scope, V17 scoped lift, and V18 active full-story hold
 type: "sprint-change-proposal"
 title: "sprint-change-proposal-2026-09-12"
@@ -55,7 +55,7 @@ The human-approved resolution classifies `596cee6...` as a failed
 prepublication candidate, preserves the committed amended semantic source, and
 corrects the unpublished V20 bindings before either authority transaction. The
 exact correction record is
-`_bmad-output/planning-artifacts/v20-story-7.1-prepublication-correction-v1.md`,
+`_bmad-output/initiative-conversations/v20-story-7.1-prepublication-correction-v1.md`,
 raw SHA-256
 `de18a6b0ca87ca4712bb338c474abdadda1f3578a021d9badc6b5ef0d7d53fac`.
 
@@ -78,9 +78,9 @@ entries and path-list SHA-256
 `be68d84d11534579092215b1f8a758cefb4edfd56644b046cb6687468e5a8212`:
 
 ```text
-_bmad-output/implementation-artifacts/deferred-work.md
-_bmad-output/implementation-artifacts/epic-7-context.md
-_bmad-output/implementation-artifacts/spec-7-1-schemas.md
+_bmad-output/initiative-conversations/deferred-work.md
+_bmad-output/initiative-conversations/archive-v6/epic-7-context.md
+_bmad-output/initiative-conversations/archive-v6/spec-7-1-schemas.md
 _bmad/schemas/story-final-record-v2.schema.json
 _bmad/schemas/v9-acceptance-result-v1.schema.json
 _bmad/schemas/v9-frozen-inventory-v1.schema.json
@@ -131,7 +131,7 @@ UX disposition, release criterion, story number, or downstream predecessor.
 - Do not amend, revert, squash, or otherwise rewrite Git history.
 - Do not certify `b819a7c` or the current ignored JUnit XML as conforming.
 - Do not change
-  `_bmad-output/implementation-artifacts/sprint-status.yaml`.
+  `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`.
 - Do not create a story final record, acceptance-result sidecar, release
   decision, release/push authorization, or bmad-loop resolution marker.
 - Do not edit the approved semantic specification named in the frontmatter.
@@ -145,9 +145,9 @@ retain their original meaning:
 
 | Evidence | Exact identity | Raw SHA-256 or Git identity | Preserved interpretation |
 | --- | --- | --- | --- |
-| V17 authority | `_bmad-output/planning-artifacts/v17-implementation-hold-decision-authority-v1.json` | `1444f76dad9495d4c17354a9f2f5d3ce9f456cfd254c66d4a6e77e5abf446e50` | Valid point-in-time authority that lifted only `7.1-SCHEMAS` |
-| V18 authority | `_bmad-output/planning-artifacts/v18-package-environment-authority-v1.json` | `24891d990b399fd9526f864c3e8be2b188db728a398f09d9129731d3169f1d94` | Valid point-in-time package/tooling authority that kept full Story 7.1 `ACTIVE` and unresolved |
-| Hold record | `_bmad-output/planning-artifacts/implementation-hold-v1.json` | `2c594075e8b212c7db05b00fa9bb3f1c626845437dc819c7f0e39460f5d80b12` | Valid scoped decision with `unlocks: [7.1-SCHEMAS]` and `global: false` |
+| V17 authority | `_bmad-output/initiative-conversations/v17-implementation-hold-decision-authority-v1.json` | `1444f76dad9495d4c17354a9f2f5d3ce9f456cfd254c66d4a6e77e5abf446e50` | Valid point-in-time authority that lifted only `7.1-SCHEMAS` |
+| V18 authority | `_bmad-output/initiative-conversations/v18-package-environment-authority-v1.json` | `24891d990b399fd9526f864c3e8be2b188db728a398f09d9129731d3169f1d94` | Valid point-in-time package/tooling authority that kept full Story 7.1 `ACTIVE` and unresolved |
+| Hold record | `_bmad-output/initiative-conversations/implementation-hold-v1.json` | `2c594075e8b212c7db05b00fa9bb3f1c626845437dc819c7f0e39460f5d80b12` | Valid scoped decision with `unlocks: [7.1-SCHEMAS]` and `global: false` |
 | Historical transaction | commit `b819a7c43a7024295abaabd418a74f5f64cb5af0` | parent `73bcee6f04479d4743d5a65ce929728e22687d7d`; tree `89baa263615d1e510d15410be7f47b09bff30aca` | Actual mixed transaction; preserved with a new additive nonconformance finding |
 
 V19 must pin all four rows verbatim. It may add a finding about their relation;
@@ -258,7 +258,7 @@ completion. Neither authority marks Story 7.1 done or unlocks Story 7.2.
 `hexalith.conversations.story-7.1-checkpoint-completion-authority.v1`
 
 **New authority path:**
-`_bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json`
+`_bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json`
 
 The schema must be Draft 2020-12, recursively closed, and require at least:
 
@@ -267,18 +267,18 @@ schemaVersion: hexalith.conversations.story-7.1-checkpoint-completion-authority.
 authorityId: V19-STORY-7.1-CHECKPOINT-COMPLETION
 predecessor:
   authorityId: V18-PACKAGE-ENVIRONMENT-AUTHORITY
-  path: _bmad-output/planning-artifacts/v18-package-environment-authority-v1.json
+  path: _bmad-output/initiative-conversations/v18-package-environment-authority-v1.json
   sha256: 24891d990b399fd9526f864c3e8be2b188db728a398f09d9129731d3169f1d94
 preservedEvidence: <the exact four immutable rows in section 2>
 planningAuthority:
   planningCandidate: 1e9a61126d3b7a55b514b7c7c8942d5af03355e5
-  bundlePath: _bmad-output/planning-artifacts/v9-authority-bundle-v1.json
+  bundlePath: _bmad-output/initiative-conversations/v9-authority-bundle-v1.json
   bundleRawSha256: 8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3
   bundleDigest: 159eec0cb13d2af422c46e9490e51432495ea61c0d034832a502c9598ff4f055
 v11Authority:
   epic: epic-6-authority-2026-08-04-v11
   architecture: conversations-architecture-2026-08-04-v11
-  sidecarPath: _bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json
+  sidecarPath: _bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json
   sidecarRawSha256: 14e95c44149594b87e5337b45fd546fdd48d58407fa0b61f3d4b94cba59da82d
 historicalTransaction:
   commit: b819a7c43a7024295abaabd418a74f5f64cb5af0
@@ -386,7 +386,7 @@ of schema-checkpoint completion; it does not supersede Git history.
 `hexalith.conversations.story-7.1-release-owner-authority.v1`
 
 **New authority path:**
-`_bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json`
+`_bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json`
 
 V20 is a separate, release-owner-authored decision after a committed, valid
 V19. It must be recursively closed and require at least:
@@ -396,7 +396,7 @@ schemaVersion: hexalith.conversations.story-7.1-release-owner-authority.v1
 authorityId: V20-STORY-7.1-RELEASE-OWNER-AUTHORITY
 predecessor:
   authorityId: V19-STORY-7.1-CHECKPOINT-COMPLETION
-  path: _bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json
+  path: _bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json
   sha256: <raw committed V19 SHA-256>
 ownerDecision:
   owner: Release owner
@@ -423,20 +423,20 @@ storyWorkBaseline:
   resolution: unique-single-parent-authority-publication
   parent: <the exact entryCandidate above>
   exactChangedPaths:
-    - _bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json
+    - _bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json
   resolvedAtSc: true
 authorityBundle:
-  path: _bmad-output/planning-artifacts/v9-authority-bundle-v1.json
+  path: _bmad-output/initiative-conversations/v9-authority-bundle-v1.json
   rawSha256: 8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3
   bundleDigest: 159eec0cb13d2af422c46e9490e51432495ea61c0d034832a502c9598ff4f055
 v11Authority: <the exact V11 binding from V19>
 frozenInputs:
-  inventoryPath: _bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json
+  inventoryPath: _bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json
   inventorySha256: <raw committed inventory SHA-256>
   schemaPath: _bmad/schemas/v20-story-7.1-input-inventory-v1.schema.json
   schemaSha256: <raw committed schema SHA-256>
 semanticSource:
-  path: _bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md
+  path: _bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md
   sha256: eeee633e7045d9636d4babe62b6bca9744c8137b490da2304fcc9192f84fbaf5
   mode: '100644'
   preservedUnchanged: true
@@ -489,7 +489,7 @@ The effective hold rule after V20 is fail-closed:
 `hexalith.conversations.story-7.1-input-inventory.v1`
 
 **New inventory path:**
-`_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json`
+`_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json`
 
 The inventory schema is recursively closed. It must encode the canonical NFC
 UTF-8 LF rule—one repository-relative path per line, in listed order, with one
@@ -546,9 +546,9 @@ requires a new approved additive authority; it is not silently accepted:
 
 | Path | Role | Current raw SHA-256 |
 | --- | --- | --- |
-| `_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` | V9 authority index | `8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3` |
-| `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json` | Six-scenario Story 7.1 contract | `548294d8e9752ff3354897efbfc30a1920bf8cea6a3187ac719c0ca9df618d2e` |
-| `_bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json` | Exact checkpoint scope | `14e95c44149594b87e5337b45fd546fdd48d58407fa0b61f3d4b94cba59da82d` |
+| `_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` | V9 authority index | `8af7ba3bdbc5efe80c9534463089013d8408b5aa0f291f3c00b3dcd36f953ef3` |
+| `_bmad-output/initiative-conversations/v9/story-contracts/7.1.json` | Six-scenario Story 7.1 contract | `548294d8e9752ff3354897efbfc30a1920bf8cea6a3187ac719c0ca9df618d2e` |
+| `_bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json` | Exact checkpoint scope | `14e95c44149594b87e5337b45fd546fdd48d58407fa0b61f3d4b94cba59da82d` |
 | `_bmad/schemas/v9-story-contract-v1.schema.json` | Story-contract schema | `33f0b5dc21f56811b8b4307e52f900f2431e31b5ec0301c314c23f47464dabb0` |
 | `_bmad/schemas/v9-acceptance-result-v1.schema.json` | Acceptance-result schema, pre-V19 observation | `3a0f417edaf9979d3d3ce3f7f06095c89a78cd42b1df20b1529e10f339c67cf9` |
 | `_bmad/schemas/v9-frozen-inventory-v1.schema.json` | Frozen-inventory schema, pre-V19 observation | `3741bc4455d34fb0a0b575321eb3d5e909320bb5e17f185ce5cac15d0f992970` |
@@ -556,8 +556,8 @@ requires a new approved additive authority; it is not silently accepted:
 | `_bmad/scripts/generate_story_record.py` | Legacy v1 generator baseline | `150a293948ef760173fb7cef7b386e6bd81bfcfdeb9862fa761e0d2286addd8c` |
 | `_bmad/scripts/tests/test_generate_story_record.py` | Generator/schema tests, pre-V19 observation | `ef9c5c9d13d0d70f01b02f2f1093be7a11de5201cf4f1cd662cc809113f2155b` |
 | `docs/runbooks/story-final-record-generation.md` | Generator runbook baseline | `3068c63dcc3f8cf517634c10dfba7eaf4dae7cc469a7143994bda448a2c213c1` |
-| `_bmad-output/planning-artifacts/v20-story-7.1-prepublication-correction-v1.md` | Failed prepublication candidate correction | `de18a6b0ca87ca4712bb338c474abdadda1f3578a021d9badc6b5ef0d7d53fac` |
-| `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md` | Approved semantic source | `eeee633e7045d9636d4babe62b6bca9744c8137b490da2304fcc9192f84fbaf5` |
+| `_bmad-output/initiative-conversations/v20-story-7.1-prepublication-correction-v1.md` | Failed prepublication candidate correction | `de18a6b0ca87ca4712bb338c474abdadda1f3578a021d9badc6b5ef0d7d53fac` |
+| `_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md` | Approved semantic source | `eeee633e7045d9636d4babe62b6bca9744c8137b490da2304fcc9192f84fbaf5` |
 
 The three checkpoint-owned schema/test digests are observations before the
 fresh V19 transaction and are expected to receive new candidate-bound values.
@@ -580,12 +580,12 @@ The existing Story entry obligation inventory remains unchanged:
 Every inventory below includes the same eight-path authority prefix:
 
 ```text
-_bmad-output/planning-artifacts/v9-authority-bundle-v1.json
-_bmad-output/planning-artifacts/v9/story-contracts/7.1.json
-_bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json
-_bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json
-_bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json
-_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json
+_bmad-output/initiative-conversations/v9-authority-bundle-v1.json
+_bmad-output/initiative-conversations/v9/story-contracts/7.1.json
+_bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json
+_bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json
+_bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json
+_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json
 _bmad/schemas/v9-story-contract-v1.schema.json
 _bmad/schemas/v20-story-7.1-input-inventory-v1.schema.json
 ```
@@ -664,7 +664,7 @@ generator, test, and XML digests are derived at the committed story candidate.
 ### 5.7 Approved Story 7.1 semantics preserved
 
 The semantic source at
-`_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md`
+`_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core-2.md`
 remains byte-identical at SHA-256
 `eeee633e7045d9636d4babe62b6bca9744c8137b490da2304fcc9192f84fbaf5`.
 Those are the first committed bytes containing the human-approved separate
@@ -773,7 +773,7 @@ stable blocker and restore its fixture byte-identically.
 This correction workflow is complete only when:
 
 ```text
-git diff --check -- _bmad-output/planning-artifacts/sprint-change-proposal-2026-09-12.md
+git diff --check -- _bmad-output/initiative-conversations/sprint-change-proposal-2026-09-12/sprint-change-proposal-2026-09-12.md
 ```
 
 passes and a final worktree audit proves the proposal is the only new change

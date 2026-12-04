@@ -27,7 +27,7 @@ This is a documentation and release-evidence story. It must measure the minimal 
 Given the Story 4.1 template,
 When the minimal do-nothing-but-valid module is measured,
 Then create `docs/release-evidence/minimal-module-authoring-cost-sm2-baseline-v1.json` and `docs/release-evidence/minimal-module-authoring-cost-sm2-baseline-v1.md` recording file count, LOC, counting method, included/excluded categories, and traceability to the template.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline; docs/domain-module-authoring-template.md#Minimal-Project-Skeleton; docs/release-evidence/thin-authoring-template-validation-v1.md#Story-42-handoff]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline; docs/domain-module-authoring-template.md#Minimal-Project-Skeleton; docs/release-evidence/thin-authoring-template-validation-v1.md#Story-42-handoff]
 
 **AC-2 - Measure only the accepted minimal boundary.**
 Given the Story 4.1 handoff,
@@ -41,20 +41,20 @@ Given the recorded measurement,
 When a reviewer reads the artifact,
 Then it contains the exact file list or manifest rows used for the count, category for each counted file, per-file LOC, totals, and commands or deterministic steps sufficient to re-run the count.
 And the method ignores `bin/`, `obj/`, generated output, package caches, and local machine paths.
-[Source: docs/release-evidence/consume-promote-keep-inventory-v1.md#Counting-method; _bmad-output/implementation-artifacts/1-4-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc.md#Ground-truth-LOC-map]
+[Source: docs/release-evidence/consume-promote-keep-inventory-v1.md#Counting-method; _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc-plan.md#Ground-truth-LOC-map]
 
 **AC-4 - Compare against the pre-initiative equivalent without overstating certainty.**
 Given SM-2 compares the template baseline against a pre-initiative equivalent,
 When the comparison is recorded,
 Then the artifact records the pre-initiative basis, file count, LOC, confidence level, and whether the value is measured or estimated.
 And if no exact pre-template minimal skeleton can be reconstructed from accepted artifacts, the comparison explicitly marks that limitation and keeps OQ-2's numeric target unconfirmed rather than presenting an estimate as a fact.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#SM-2-New-module-authoring-cost; _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#Major-Issues-go-forward-readiness]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#SM-2-New-module-authoring-cost; _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#Major-Issues-go-forward-readiness]
 
 **AC-5 - Record the baseline for Epic 5 consumption.**
 Given Epic 5 assembles the success-metric report,
 When Story 4.2 completes,
 Then the JSON artifact exposes stable fields that Story 5.3 can read for SM-2: template minimal file count, template minimal LOC, comparison values, reduction percentages, target assumption, OQ-2 status, measurement date, and source artifact references.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-53-Assemble-the-success-metric-report-and-signable-attestation]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-53-Assemble-the-success-metric-report-and-signable-attestation]
 
 **AC-6 - Add drift-prevention validation.**
 Given the measurement becomes release evidence,
@@ -145,7 +145,7 @@ The paired `.md` should explain the method, list the totals, state the compariso
 
 ### Pre-initiative comparison guardrail
 
-The PRD's SM-2 target is currently an assumption: `>=50% fewer files for a minimal module`; OQ-2 remains open. Story 4.2 must compare against the pre-initiative equivalent, but it must not turn an unverified reconstruction into a false fact. If the pre-template minimal equivalent is derived from accepted baseline artifacts rather than measured from an actual buildable skeleton, record the basis and confidence explicitly. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#Success-Metrics; _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#Major-Issues-go-forward-readiness]
+The PRD's SM-2 target is currently an assumption: `>=50% fewer files for a minimal module`; OQ-2 remains open. Story 4.2 must compare against the pre-initiative equivalent, but it must not turn an unverified reconstruction into a false fact. If the pre-template minimal equivalent is derived from accepted baseline artifacts rather than measured from an actual buildable skeleton, record the basis and confidence explicitly. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#Success-Metrics; _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#Major-Issues-go-forward-readiness]
 
 Story 1.4 is the model for measurement honesty: it corrected the first-pass `~18,000 LOC / ~50%` estimate down to `13,289 LOC / 37.15%` with a recorded rationale instead of rounding to flatter the metric. Use the same discipline for SM-2. [Source: docs/release-evidence/consume-promote-keep-inventory-v1.md#Plumbing-derivation]
 
@@ -172,9 +172,9 @@ git diff -- docs/release-evidence/public-contract-shape-baseline-v1.json
 
 ### Previous story intelligence
 
-Story 4.1 completed the template and validation evidence, added six focused documentation tests, and preserved public contract shape. Its senior review fixed stale test-count notes, so update Dev Agent Record last and use exact command results. [Source: _bmad-output/implementation-artifacts/4-1-document-the-thin-authoring-template-validated-against-post-refactor-conversations.md#Senior-Developer-Review-AI]
+Story 4.1 completed the template and validation evidence, added six focused documentation tests, and preserved public contract shape. Its senior review fixed stale test-count notes, so update Dev Agent Record last and use exact command results. [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-document-the-thin-authoring-template-validated-against-post-refactor-conversations-plan.md#Senior-Developer-Review-AI]
 
-Epic 3 retrospective carry-forward specifically says Story 4.2 must execute against the accepted Story 4.1 measurement boundary without adding optional surfaces into SM-2. Sprint status repeats that action item. [Source: _bmad-output/implementation-artifacts/sprint-status.yaml#action_items]
+Epic 3 retrospective carry-forward specifically says Story 4.2 must execute against the accepted Story 4.1 measurement boundary without adding optional surfaces into SM-2. Sprint status repeats that action item. [Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#action_items]
 
 Current working tree note at story creation time: `Hexalith.Commons` is already modified and `_bmad-output/story-automator/` is untracked. Treat those as existing out-of-scope state; do not reset or fold them into this story. [Source: git status --short]
 
@@ -188,21 +188,21 @@ Current working tree note at story creation time: `Hexalith.Commons` is already 
 
 ### Latest Technical Specifics
 
-No external web research is required for this story. The implementation uses local repository-pinned conventions and documentation artifacts: .NET `10.0`, nullable/implicit usings/warnings-as-errors, central package management, xUnit v3 `3.2.2`, Shouldly `4.3.0`, and the already validated Story 4.1 template/evidence. [Source: _bmad-output/project-context.md#Technology-Stack--Versions; _bmad-output/implementation-artifacts/4-1-document-the-thin-authoring-template-validated-against-post-refactor-conversations.md#Latest-Technical-Specifics]
+No external web research is required for this story. The implementation uses local repository-pinned conventions and documentation artifacts: .NET `10.0`, nullable/implicit usings/warnings-as-errors, central package management, xUnit v3 `3.2.2`, Shouldly `4.3.0`, and the already validated Story 4.1 template/evidence. [Source: _bmad-output/project-context.md#Technology-Stack--Versions; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-document-the-thin-authoring-template-validated-against-post-refactor-conversations-plan.md#Latest-Technical-Specifics]
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-19-New-module-authoring-cost-is-measured]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#SM-2-New-module-authoring-cost]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-19-New-module-authoring-cost-is-measured]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#SM-2-New-module-authoring-cost]
 - [Source: docs/domain-module-authoring-template.md]
 - [Source: docs/release-evidence/thin-authoring-template-validation-v1.md]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.md]
 - [Source: docs/release-evidence/release-baseline-v1.md]
 - [Source: tests/Hexalith.Conversations.Contracts.Tests/Documentation/DomainModuleAuthoringTemplateValidationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs]
-- [Source: _bmad-output/implementation-artifacts/4-1-document-the-thin-authoring-template-validated-against-post-refactor-conversations.md]
-- [Source: _bmad-output/implementation-artifacts/sprint-status.yaml]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-document-the-thin-authoring-template-validated-against-post-refactor-conversations-plan.md]
+- [Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ## Dev Agent Record
 
@@ -234,8 +234,8 @@ GPT-5 Codex
 - `docs/release-evidence/minimal-module-authoring-cost-sm2-baseline-v1.md`
 - `tests/Hexalith.Conversations.Contracts.Tests/Documentation/MinimalModuleAuthoringCostBaselineValidationTest.cs`
 - `tests/Hexalith.Conversations.IntegrationTests/ScaffoldSmokeTest.cs`
-- `_bmad-output/implementation-artifacts/4-2-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 ### Change Log
 

@@ -52,9 +52,9 @@ context:
 
 ## Code Map
 
-Use the [runtime source map](story-16-1-entry-investigation-2026-10-28.md#runtime-code-map-after-qualified-entry). The [separate prerequisite](spec-epic-16-published-artifact-platform-qualification.md) owns artifact/Platform qualification and adoption dispositions. Entry remains BLOCKED.
+Use the [runtime source map](story-16-1-entry-investigation-2026-10-28.md#runtime-code-map-after-qualified-entry). The [separate prerequisite](../../../../implementation-artifacts/spec-epic-16-published-artifact-platform-qualification.md) owns artifact/Platform qualification and adoption dispositions. Entry remains BLOCKED.
 
-The [published 4.38.1 observation](../../module/validation/epic-16-published-artifact-qualification/parent-review-20261028/README.md)
+The [published 4.38.1 observation](../../../../../module/validation/epic-16-published-artifact-qualification/parent-review-20261028/README.md)
 now measures artifact/source/CI/catalog identities and all 36 malformed-key
 controls successfully. Its overall qualification remains FAIL: the sixteen
 adoption failures and Platform catalog identity disagreement remain explicit.
@@ -83,8 +83,8 @@ and human acceptance remain pending. No runtime task is qualified to start.
 [Prior planning history](story-16-1-planning-history-2026-10-28-before-artifact-split.md) preserves all earlier notes verbatim. On 2026-10-28 the user selected the separate prerequisite plan; no runtime task started.
 
 2026-10-28 artifact prerequisite implementation: retain the measured
-[qualification ledger](../../module/validation/epic-16-published-artifact-qualification/attempt-20261028-implementation-01/collection-05/qualification-ledger.json)
-and [held-command matrix](../../module/validation/epic-16-published-artifact-qualification/attempt-20261028-implementation-01/held-command-matrix-v2.json).
+[qualification ledger](../../../../../module/validation/epic-16-published-artifact-qualification/attempt-20261028-implementation-01/collection-05/qualification-ledger.json)
+and [held-command matrix](../../../../../module/validation/epic-16-published-artifact-qualification/attempt-20261028-implementation-01/held-command-matrix-v2.json).
 The fresh Debug AppHost readiness observation grants no runtime-entry credit.
 V1 remains FAIL/SOURCE_DRIFT; v2 remains BLOCKED/ENTRY_QUALIFICATION_PENDING.
 Entry is null, independent trust empty, all seven outputs absent and all four

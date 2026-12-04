@@ -8,15 +8,15 @@ stepsCompleted:
   - step-06-final-assessment
 filesIncluded:
   prd:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
   architecture:
-    - _bmad-output/planning-artifacts/architecture.md
+    - _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
   epics:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md
   ux:
-    - _bmad-output/planning-artifacts/ux-design-specification.md
-    - _bmad-output/planning-artifacts/ux-requirement-map.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md
 type: "implementation-readiness"
 title: "implementation-readiness-report-2026-08-01-rerun"
 created: "2026-08-01"
@@ -31,25 +31,25 @@ created: "2026-08-01"
 
 ### PRD
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md` (85,089 bytes; modified 2026-07-14 20:36 CEST)
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md` (13,775 bytes; modified 2026-07-14 20:34 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md` (85,089 bytes; modified 2026-07-14 20:36 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md` (13,775 bytes; modified 2026-07-14 20:34 CEST)
 
 The nested PRD documents are the confirmed assessment inputs. Reconciliation and editorial-review files in the same folder are supporting artifacts rather than selected PRD authority.
 
 ### Architecture
 
-- `_bmad-output/planning-artifacts/architecture.md` (119,264 bytes; modified 2026-08-01 18:53 CEST)
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (119,264 bytes; modified 2026-08-01 18:53 CEST)
 
 ### Epics and Stories
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` (140,511 bytes; modified 2026-08-01 19:12 CEST)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` (140,511 bytes; modified 2026-08-01 19:12 CEST)
 
 The root `epic-6-current-execution-view-v1.md` is treated as a supporting execution view, not canonical epic authority.
 
 ### UX Design
 
-- `_bmad-output/planning-artifacts/ux-design-specification.md` (118,861 bytes; modified 2026-08-01 18:53 CEST)
-- `_bmad-output/planning-artifacts/ux-requirement-map.md` (15,824 bytes; modified 2026-08-01 18:55 CEST)
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` (118,861 bytes; modified 2026-08-01 18:53 CEST)
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md` (15,824 bytes; modified 2026-08-01 18:55 CEST)
 
 The HTML design-directions artifact is supporting material rather than a selected UX authority document.
 
@@ -677,8 +677,8 @@ No unknown FR identifier appears in current authority. Stories 6.7–6.12 are en
 
 **Found and fully reviewed:**
 
-- `_bmad-output/planning-artifacts/ux-design-specification.md`
-- `_bmad-output/planning-artifacts/ux-requirement-map.md`
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md`
+- `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md`
 
 The UX map inventories 52 decisions (`UX-DR1` through `UX-DR52`) and 28 explicit acceptance-criterion identifiers: 8 safety, 15 responsive, 2 accessibility, 1 leakage, 1 mobile, and 1 performance-safety criterion. Both documents identify their current disposition as `preserved-not-activated`; separate approved release authority is required to activate product UI implementation.
 
@@ -876,5 +876,5 @@ Implementation readiness nevertheless fails because the current executable work 
 
 This assessment identifies 12 findings across two principal categories: 3 UX/governance execution gaps and 9 epic/story-quality issues (3 critical, 3 major, and 3 minor). The absence of missing FR coverage does not offset the critical execution-plan defects. Correct the decomposition before implementation resumes.
 
-**Assessment date:** 2026-08-01  
+**Assessment date:** 2026-08-01
 **Assessor:** Codex — BMAD Implementation Readiness workflow

@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 0
 context:
 - '{project-root}/docs/runbooks/current-change-validation.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-12-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-12-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

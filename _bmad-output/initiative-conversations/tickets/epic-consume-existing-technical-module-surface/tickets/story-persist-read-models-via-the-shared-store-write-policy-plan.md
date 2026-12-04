@@ -154,9 +154,9 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.4] — story statement + ACs + standing gate (note: epics labels "remove-and-replace"; corrected to greenfield-adopt here per verified reality + Story 1.5 escape hatch).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-5 → Epic 2.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#B] — EventStore.Client `IReadModelStore` (+ETag) + `ReadModelWritePolicy` (reload-merge/optimistic-concurrency/retries) → FR-5.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.4] — story statement + ACs + standing gate (note: epics labels "remove-and-replace"; corrected to greenfield-adopt here per verified reality + Story 1.5 escape hatch).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-5 → Epic 2.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#B] — EventStore.Client `IReadModelStore` (+ETag) + `ReadModelWritePolicy` (reload-merge/optimistic-concurrency/retries) → FR-5.
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.{md,json}] — no FR-5 area; `projection-orchestration` (Promote→2.5) vs `projection-field-selection-freshness-shape` (Keep); frozen `approxLoc`.
 - [Source: docs/release-evidence/classification-change-procedure-v1.md] — Story 1.5 escape hatch; append-only `changeLog`; reclassification vs disposition distinction (no inventory relabel needed here).
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.Client/Projections/IReadModelStore.cs:1-80] — store seam (Get/Save/TrySave, `ReadModelEntry<T>`, ETag).
@@ -173,7 +173,7 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 - [Source: src/Hexalith.Conversations.Server/Queries/ConversationQueryServiceCollectionExtensions.cs:86] — `AddConversationQueriesCore` (where to register store + read-store).
 - [Source: src/Hexalith.Conversations.Server/Program.cs:22-31] — host; add `AddDaprClient()`/store reg.
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json] — `ConversationSummaryProjectionV1`/`ConversationDetailProjectionV1` in the 196-type baseline (diff must stay empty).
-- [Source: _bmad-output/implementation-artifacts/2-3-adopt-the-sdk-query-handler-cursor-codec-remove-hand-rolled-hmac-cursor.md] — prior story; gate at 353; deferred read-store binding; `StoryNNStructuralDispositions` idiom; submodule-drift CRITICAL; P1/P2 count-drift hazard.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-the-sdk-query-handler-cursor-codec-remove-hand-rolled-hmac-cursor-plan.md] — prior story; gate at 353; deferred read-store binding; `StoryNNStructuralDispositions` idiom; submodule-drift CRITICAL; P1/P2 count-drift hazard.
 
 ## Developer Context
 

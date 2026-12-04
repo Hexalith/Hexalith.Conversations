@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 4
 context:
 - docs/runbooks/current-change-validation.md
-- _bmad-output/implementation-artifacts/epic-10-context.md
+- _bmad-output/initiative-conversations/archive-v6/epic-10-context.md
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -40,7 +40,7 @@ context:
 
 ## Code Map
 
-- `_bmad-output/planning-artifacts/v9/story-contracts/10.1.json` and `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` (Story 10.1) -- exact AC commands, output pair, predecessor and rollback contract.
+- `_bmad-output/initiative-conversations/v9/story-contracts/10.1.json` and `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` (Story 10.1) -- exact AC commands, output pair, predecessor and rollback contract.
 - `Directory.Build.props`, `tests/Directory.Build.props`, `Directory.Packages.props`, `global.json`, and `Hexalith.Conversations.slnx` -- existing .NET 10 test conventions and explicit solution list; no root `.editorconfig` exists.
 - `tests/Hexalith.Conversations.Conformance.Tests/RepositoryEvidencePathResolver.cs` and `PackageEnvironmentAuthorityV18ValidationTest.cs` -- repository-root intent and raw Git precedent; avoid their weaker process/config paths.
 - `_bmad/scripts/generate_story_record.py`, `_bmad/schemas/story-final-record-v2.schema.json`, and `_bmad/scripts/tests/test_generate_story_record.py` -- generic successor recording exists, but 10.1-specific predecessor digest and artifact bindings need support.
@@ -540,7 +540,7 @@ Every patch below changes a path outside the retained-candidate whitelist. Commi
 
 **Commands:**
 - `dotnet restore Hexalith.Conversations.slnx` and `dotnet build Hexalith.Conversations.slnx --configuration Release` -- both new projects build.
-- Run the exact AC-10.1-01 through AC-10.1-07 commands in `_bmad-output/planning-artifacts/v9/story-contracts/10.1.json` -- each exits `0` with the contracted evidence.
+- Run the exact AC-10.1-01 through AC-10.1-07 commands in `_bmad-output/initiative-conversations/v9/story-contracts/10.1.json` -- each exits `0` with the contracted evidence.
 - `uv run --frozen --no-sync python3 -m pytest -q -p no:cacheprovider _bmad/scripts/tests/test_generate_story_record.py -k story101` -- focused Story 10.1 generator behavior passes.
 
 <!-- STORY-FINAL-RECORD:BEGIN -->
@@ -682,7 +682,7 @@ Command: `dotnet tests/Hexalith.Conversations.TestSupport.Tests/bin/Release/net1
 
 ### `AC-10.1-07`
 
-Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/10.1.json --format bundle --output-json docs/release-evidence/story-10.1-final-record-v2.json --output-markdown docs/release-evidence/story-10.1-final-record-v2.md`
+Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/10.1.json --format bundle --output-json docs/release-evidence/story-10.1-final-record-v2.json --output-markdown docs/release-evidence/story-10.1-final-record-v2.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |

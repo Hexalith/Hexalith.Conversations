@@ -6,12 +6,12 @@ activationAuthority: separate-approved-release-authority-required
 updated: 2026-09-16
 proposedTestStatus: identifiers-reserved-not-implemented-or-executed
 sources:
-  - _bmad-output/planning-artifacts/ux-requirement-map.md
-  - _bmad-output/planning-artifacts/ux-design-specification.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-  - _bmad-output/planning-artifacts/architecture.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/DESIGN.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/EXPERIENCE.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+  - _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/DESIGN.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/EXPERIENCE.md
 ---
 
 # Hexalith.Conversations UX Traceability
@@ -22,7 +22,7 @@ sources:
 
 - `DESIGN.md` owns visual decisions; `EXPERIENCE.md` owns behavior, state, interaction, accessibility, and flows.
 - `OD-01` through `OD-10` are the stable provisional identifiers in the current [`EXPERIENCE.md` Open Decisions](EXPERIENCE.md#open-decisions) table. They are phase blockers, not implementation choices.
-- `Architecture V15` means the final, hold-active `conversations-architecture-2026-09-16-v15` amendment in [`architecture.md`](../../architecture.md#2026-09-16-v15-current-authority-and-runtime-convergence-amendment). It supersedes the map's V14 architecture binding only for an exact rule named below; it does not activate UX.
+- `Architecture V15` means the final, hold-active `conversations-architecture-2026-09-16-v15` amendment in [`architecture.md`](../architecture-conversations/architecture-conversations.md#2026-09-16-v15-current-authority-and-runtime-convergence-amendment). It supersedes the map's V14 architecture binding only for an exact rule named below; it does not activate UX.
 - `Not product UX` keeps refactor/tooling/runtime work outside the product spines. It does not discard the upstream engineering requirement.
 - A proposed test ID is supporting evidence for its row, not a second disposition.
 
@@ -66,7 +66,7 @@ sources:
 | UX-DR19 | [`EXPERIENCE.md` → Component Patterns → `Trust Posture Strip`](EXPERIENCE.md#component-patterns) | UX-TST-STATE-002 |
 | UX-DR20 | [`EXPERIENCE.md` → Component Patterns → `Evidence Detail Drawer`](EXPERIENCE.md#component-patterns) | UX-TST-STATE-003; UX-TST-FOCUS-001 |
 | UX-DR21 | [`EXPERIENCE.md` → Component Patterns → `Tenant-scoped Find Pane`](EXPERIENCE.md#component-patterns) | UX-TST-TENANT-001 |
-| UX-DR22 | Superseded by exact [`Architecture V15` → AD-8 public freshness semantics](../../architecture.md#ad-8--replay-identity-time-and-canonical-bytes) | UX-TST-STATE-002 |
+| UX-DR22 | Superseded by exact [`Architecture V15` → AD-8 public freshness semantics](../architecture-conversations/architecture-conversations.md#ad-8--replay-identity-time-and-canonical-bytes) | UX-TST-STATE-002 |
 | UX-DR23 | [`EXPERIENCE.md` → Accessibility Floor → Leak Sentinel coverage](EXPERIENCE.md#accessibility-floor) | UX-TST-LEAK-001 |
 | UX-DR24 | [`EXPERIENCE.md` → Component Patterns](EXPERIENCE.md#component-patterns) | UX-TST-STATE-004 |
 | UX-DR25 | [`EXPERIENCE.md` → Flow 1, Governed investigation](EXPERIENCE.md#flow-1--governed-investigation-sarah-compliance-operator-reviewing-a-disputed-exchange) | UX-TST-A11Y-001; UX-TST-TENANT-001 |
@@ -143,7 +143,7 @@ Group labels and ranges are references only; the PRD remains authoritative for t
 | Feature-FR13–Feature-FR18 — Participant Attribution | [`EXPERIENCE.md` → Component Patterns → `Participant Identity Marker`](EXPERIENCE.md#component-patterns) | UX-TST-LEAK-001 |
 | Feature-FR19–Feature-FR25 — Business Context And References | [`EXPERIENCE.md` → Flow 6, Stable-reference continuity](EXPERIENCE.md#flow-6--stable-reference-continuity-naomi-cross-product-owner-reviewing-an-upstream-lifecycle-change) | UX-TST-STATE-004 |
 | Feature-FR26–Feature-FR32 — Tenant Access And Isolation | [`EXPERIENCE.md` → Public vocabulary and V15 normative target mapping](EXPERIENCE.md#public-vocabulary-and-v15-normative-target-mapping) | UX-TST-TENANT-001 |
-| Feature-FR33–Feature-FR41 — Event Sourcing, Projections, And Publication | Superseded by exact [`Architecture V15` → AD-7/AD-8 runtime and public-state authority](../../architecture.md#ad-7--conversations-lifecycle-and-watermark-authority) | UX-TST-STATE-001; UX-TST-STATE-002 |
+| Feature-FR33–Feature-FR41 — Event Sourcing, Projections, And Publication | Superseded by exact [`Architecture V15` → AD-7/AD-8 runtime and public-state authority](../architecture-conversations/architecture-conversations.md#ad-7--conversations-lifecycle-and-watermark-authority) | UX-TST-STATE-001; UX-TST-STATE-002 |
 | Feature-FR42–Feature-FR55 — Governance And Audit | Open Decision OD-06 | UX-TST-CMD-001; UX-TST-CMD-002; UX-TST-CMD-003 |
 | Feature-FR56–Feature-FR69 — Operator And Compliance Workflows | [`EXPERIENCE.md` → Key Flows](EXPERIENCE.md#key-flows) | UX-TST-A11Y-001; UX-TST-FOCUS-001 |
 | Feature-FR70–Feature-FR80 — Consumer Contracts And Developer Experience | [`EXPERIENCE.md` → Flow 3, Typed adopter integration](EXPERIENCE.md#flow-3--typed-adopter-integration-diego-adopter-developer-proving-the-minimal-path) | — |
@@ -156,7 +156,7 @@ Group labels and ranges are references only; the PRD remains authoritative for t
 | Feature-NFR22–Feature-NFR29 — Reliability, Resilience, And Recovery | [`EXPERIENCE.md` → Surface-state closure](EXPERIENCE.md#surface-state-closure) | UX-TST-STATE-004 |
 | Feature-NFR30–Feature-NFR37 — Scalability, Capacity, And Cost | Not product UX | Runtime capacity, SLO, and release evidence remain upstream-owned; UX consumes only source-owned state. |
 | Feature-NFR38–Feature-NFR43 — Data Integrity And Event Sourcing | [`EXPERIENCE.md` → Flow 7, Post-harm testimony](EXPERIENCE.md#flow-7--post-harm-testimony-daniel-operations-leader-reconstructing-what-happened) | UX-TST-STATE-002 |
-| Feature-NFR44–Feature-NFR48 — Projection Freshness | Superseded by exact [`Architecture V15` → AD-7 public mapping and AD-8 freshness semantics](../../architecture.md#ad-7--conversations-lifecycle-and-watermark-authority) | UX-TST-STATE-001; UX-TST-STATE-002 |
+| Feature-NFR44–Feature-NFR48 — Projection Freshness | Superseded by exact [`Architecture V15` → AD-7 public mapping and AD-8 freshness semantics](../architecture-conversations/architecture-conversations.md#ad-7--conversations-lifecycle-and-watermark-authority) | UX-TST-STATE-001; UX-TST-STATE-002 |
 | Feature-NFR49–Feature-NFR54 — Integration And Compatibility | [`EXPERIENCE.md` → Flow 3, Typed adopter integration](EXPERIENCE.md#flow-3--typed-adopter-integration-diego-adopter-developer-proving-the-minimal-path) | — |
 | Feature-NFR55–Feature-NFR61 — Operability And Observability | [`EXPERIENCE.md` → Flow 5, Audit-sink degradation](EXPERIENCE.md#flow-5--audit-sink-degradation-marcus-sre-diagnosing-an-incident) | UX-TST-LEAK-001 |
 | Feature-NFR62–Feature-NFR68 — Compliance, Retention, And Release Evidence | [`EXPERIENCE.md` → Flow 4, Evidence-based acceptance](EXPERIENCE.md#flow-4--evidence-based-acceptance-julian-platform-owner-and-helen-security-reviewer-evaluating-release-evidence) | UX-TST-CMD-001 |

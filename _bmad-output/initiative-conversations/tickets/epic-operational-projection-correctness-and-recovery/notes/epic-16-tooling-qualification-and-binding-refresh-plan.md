@@ -2,7 +2,7 @@
 
 Prepared 2026-10-27 at Conversations
 `26298b31eb4d362f88e008246ac3acb160128330`. The user selected planning only.
-The [separate draft](spec-epic-16-tooling-qualification-and-binding-refresh.md)
+The [separate draft](../../../../implementation-artifacts/spec-epic-16-tooling-qualification-and-binding-refresh.md)
 controls any later implementation. Story 16.1 remains draft/backlog and held.
 
 The user subsequently selected the normal AppHost baseline before code edits.
@@ -24,7 +24,7 @@ entry, and it does not extend the earlier remediation's exception.
 | Runtime trust | Entry null; independent trusted entries empty |
 
 The [entry investigation](story-16-1-entry-investigation-2026-10-27.md) and its
-[twelve command observations](../../module/validation/epic-16-entry-2026-10-27/results.json)
+[twelve command observations](../../../../../module/validation/epic-16-entry-2026-10-27/results.json)
 remain unchanged. Existing dirty root documentation and untracked observations
 belong to that investigation; preserve them. No dependency work or fresh native
 qualification was performed while preparing this plan.
@@ -238,7 +238,7 @@ remain explicit qualification inputs.
 
 Add the following root-owned files:
 
-- `_bmad-output/planning-artifacts/epic-16-tooling-v2/README.md`,
+- `_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/README.md`,
   `binding.json`, and `story-contracts/{16.1,16.2,16.3}.json`.
 - `_bmad/schemas/epic-16-tooling-v2.schema.json`.
 - `_bmad/scripts/epic16_trust_v2.py`, `_bmad/scripts/epic16_packages.py`.

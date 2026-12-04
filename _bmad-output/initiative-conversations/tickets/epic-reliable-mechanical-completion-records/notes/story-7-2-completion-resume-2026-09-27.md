@@ -20,7 +20,7 @@ All eight TRX SHA-256 values matched the committed record before invocation. A s
 ```bash
 /home/administrator/projects/hexalith/conversations/.venv/bin/python3 _bmad/scripts/generate_story_record.py \
   --repository . \
-  --contract _bmad-output/planning-artifacts/v9/story-contracts/7.2.json \
+  --contract _bmad-output/initiative-conversations/v9/story-contracts/7.2.json \
   --format bundle \
   --output-json docs/release-evidence/story-7.2-final-record-v2.json \
   --output-markdown docs/release-evidence/story-7.2-final-record-v2.md
@@ -42,7 +42,7 @@ Before editing, ran:
 ```bash
 uv run --frozen --no-sync python3 _bmad/scripts/generate_story_record.py \
   --repository . \
-  --contract _bmad-output/planning-artifacts/v9/story-contracts/7.2.json \
+  --contract _bmad-output/initiative-conversations/v9/story-contracts/7.2.json \
   --format bundle \
   --output-json docs/release-evidence/story-7.2-final-record-v2.json \
   --output-markdown docs/release-evidence/story-7.2-final-record-v2.md

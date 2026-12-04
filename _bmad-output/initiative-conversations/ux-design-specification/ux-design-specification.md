@@ -18,8 +18,8 @@ lastStep: 14
 workflowStatus: complete
 completedAt: 2026-05-13
 inputDocuments:
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
   - _bmad-output/planning-artifacts/product-brief-Hexalith.Conversations.md
   - _bmad-output/planning-artifacts/product-brief-Hexalith.Conversations-distillate.md
   - _bmad-output/planning-artifacts/research/technical-hexalith-frontcomposer-administration-ui-for-hexalith-conversations-research-2026-05-10.md
@@ -785,7 +785,7 @@ The interface should feel like a quiet case file: dense enough for expert review
 
 ### Design Directions Explored
 
-Six design directions were explored in the interactive showcase at `_bmad-output/planning-artifacts/ux-design-directions.html`:
+Six design directions were explored in the interactive showcase at `_bmad-output/initiative-conversations/ux-design-specification/ux-design-directions.html`:
 
 - Case File Console
 - Split Investigation Lens

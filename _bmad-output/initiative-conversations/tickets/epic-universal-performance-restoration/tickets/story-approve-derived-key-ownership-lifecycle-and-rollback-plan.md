@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 0
 context:
 - '{project-root}/docs/runbooks/current-change-validation.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-12-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-12-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -79,7 +79,7 @@ context:
 - `tests/Hexalith.Conversations.Conformance.Tests/EvidenceBoundaryAdoptionValidationTest.cs`: const pins and `ReleaseEvidenceArtifactCollection`. A new `.cs` file with no csproj edit compiles internal-only and can see Server types.
 - Predecessor digests for the decision payload:
   - PC `1e9a61126d3b7a55b514b7c7c8942d5af03355e5`.
-  - Story 6.2 record `_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md`, with candidate `2971ab79…`. Do not use the disposition's `b261fe20…`, which is a deletion proof only.
+  - Story 6.2 record `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md`, with candidate `2971ab79…`. Do not use the disposition's `b261fe20…`, which is a deletion proof only.
   - Baseline v1: `docs/release-evidence/sm-c2-hot-path-baseline-v1.{json,md,xunit.xml}`.
   - The contract's inventory rows recompute to its sha.
 - Leave `verify_story_candidate.py` and `generate_story_record.py` untouched. `verify_story_candidate.py` is a source of the 11.3 record.

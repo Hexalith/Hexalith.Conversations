@@ -260,14 +260,14 @@ ledger justification. [Source: epics.md#Epic-2 standing-conformance-gate]
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.1] — story statement + ACs + standing gate.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-3 → Epic 2, greenfield slot.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#B] — `AddEventStoreDomainService(...)`/`UseEventStoreDomainService()` two-line host; assembly scan; DI/ServiceCollection row #9 (Promote/Consume, FR-3).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.1] — story statement + ACs + standing gate.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-3 → Epic 2, greenfield slot.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#B] — `AddEventStoreDomainService(...)`/`UseEventStoreDomainService()` two-line host; assembly scan; DI/ServiceCollection row #9 (Promote/Consume, FR-3).
 - [Source: Hexalith.EventStore/CLAUDE.md#Domain-Module-Authoring] — canonical two-line host shape + domain-module rules.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.DomainService/EventStoreDomainServiceExtensions.cs:46-228] — overloads, core registration, route mapping.
 - [Source: Hexalith.EventStore/samples/Hexalith.EventStore.Sample/Program.cs:1-38] — reference host.
 - [Source: docs/release-evidence/at-risk-test-register-v1.md] — Story 2.1 owns the governance structural re-registration + the residual internal audit gate (carry-forward #1 / T3).
-- [Source: _bmad-output/implementation-artifacts/epic-1-retro-2026-06-03.md §7] — P1/P2 (generate record last), T1 (parallelism race), T3 (audit gate → 2.1), A2 (ledger entry per removed test).
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/epic-boilerplate-baseline-and-behavior-preservation-oracle-retrospective.md §7] — P1/P2 (generate record last), T1 (parallelism race), T3 (audit gate → 2.1), A2 (ledger entry per removed test).
 - [Source: src/Hexalith.Conversations.Server/Program.cs] — current `NotImplementedException` greenfield slot.
 - [Source: src/Hexalith.Conversations/Aggregates/ConversationAggregate.cs] — the one discoverable `IDomainProcessor` (already on `EventStoreAggregate<ConversationState>`; do not refactor here — that's 2.2).
 - [Source: src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj] — submodule-conditional ProjectReference pattern to copy.

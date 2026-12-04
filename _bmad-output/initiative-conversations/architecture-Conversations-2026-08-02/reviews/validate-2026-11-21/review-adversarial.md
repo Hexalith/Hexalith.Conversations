@@ -4,7 +4,7 @@
 
 **Verdict — Changes needed.** Three high and two medium findings affect how independent operators, route owners and SDK consumers apply the November decisions. The examples below are static comparisons of the architecture, current implementation, test assertions and operator documentation. No runtime incident or new test result is claimed.
 
-The review target is `ARCHITECTURE-SPINE.md`, the workspace link to `_bmad-output/planning-artifacts/architecture.md`. Spine references below use its line numbers. Other paths are relative to the repository root.
+The review target is `ARCHITECTURE-SPINE.md`, the workspace link to `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`. Spine references below use its line numbers. Other paths are relative to the repository root.
 
 ## High
 

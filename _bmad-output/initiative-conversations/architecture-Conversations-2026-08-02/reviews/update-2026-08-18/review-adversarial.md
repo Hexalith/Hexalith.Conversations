@@ -1,7 +1,7 @@
 # Adversarial Review — V13 Authority-Relocation And Divergence-Closure Amendment
 
 - **Review date:** 2026-08-18
-- **Target:** `_bmad-output/planning-artifacts/architecture.md`, block `ARCHITECTURE-EXECUTION-OVERLAY-V13` (lines 2360–2569, currently **staged, not committed**)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, block `ARCHITECTURE-EXECUTION-OVERLAY-V13` (lines 2360–2569, currently **staged, not committed**)
 - **Prior review under attack-closure test:** `reviews/validate-2026-08-18/review-adversarial.md` (A1–A18)
 - **Lens (configured):** for each closure DC-1..DC-11 plus the new discovery rule, construct two units one level down that obey the amended document to the letter — including the DC — and still build incompatibly. Every construction below was verified against committed bytes, shipped source, the sidecar JSONs, and the actual validator code; none is hypothetical.
 - **Severity rule:** critical = the closure fails or creates a worse hole on currently-authorized or Wave-1 work; high = residual two-valued reading; medium/low = smaller.

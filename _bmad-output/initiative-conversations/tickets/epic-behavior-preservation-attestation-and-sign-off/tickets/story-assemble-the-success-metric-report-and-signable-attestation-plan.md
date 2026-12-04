@@ -29,7 +29,7 @@ When Story 5.3 completes,
 Then create `docs/release-evidence/success-metric-report-and-attestation-v1.json` and `docs/release-evidence/success-metric-report-and-attestation-v1.md`.
 And the JSON exposes stable fields: `artifact`, `version`, `status`, `story`, `generatedAtUtc`, `baselineCommit`, `sourceArtifacts`, `successMetrics`, `behaviorPreservation`, `removedTestLedger`, `residualRisks`, `attestation`, `validation`, `environmentLimitations`, and `story5Reference`.
 And the Markdown summarizes the same facts for human approval and names the JSON as authoritative.
-[Source: _bmad-output/implementation-artifacts/sprint-status.yaml#development_status; docs/release-evidence/final-conformance-contract-diff-v1.md; docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.md]
+[Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#development_status; docs/release-evidence/final-conformance-contract-diff-v1.md; docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.md]
 
 **AC-2 - Compute and report SM-1 honestly from the accepted inventory.**
 Given `docs/release-evidence/consume-promote-keep-inventory-v1.json` is the accepted SM-1 decision spine,
@@ -39,7 +39,7 @@ And it reports row-level disposition for every Consume/Promote area: consumed, p
 And it computes `currentModuleOwnedPlumbingLoc`, `removedOrExternalizedPlumbingLoc`, and `reductionPercentage` from traceable repository/evidence data, not from rounded or estimated prose.
 And it preserves the inventory `changeLog` entries and does not rewrite accepted inventory rows, paths, or frozen LOC values.
 And if OQ-2 remains unconfirmed, the report may show directional target comparison but must mark target interpretation as `unknown-accepted` or `unconfirmed`, not `pass`.
-[Source: docs/release-evidence/consume-promote-keep-inventory-v1.json; docs/release-evidence/consume-promote-keep-inventory-v1.md#Plumbing-derivation; docs/release-evidence/classification-change-procedure-v1.md; _bmad-output/implementation-artifacts/1-4-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc.md]
+[Source: docs/release-evidence/consume-promote-keep-inventory-v1.json; docs/release-evidence/consume-promote-keep-inventory-v1.md#Plumbing-derivation; docs/release-evidence/classification-change-procedure-v1.md; _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc-plan.md]
 
 **AC-3 - Report SM-2 using the Story 4.2 baseline without overstating OQ-2.**
 Given `docs/release-evidence/minimal-module-authoring-cost-sm2-baseline-v1.json` is accepted,
@@ -66,14 +66,14 @@ Then it includes a residual-risk table for at least: OQ-2 target confirmation, p
 And each risk has `status`, `owner`, `decision`, `evidence`, and `requiredBefore` or `acceptedBy` fields.
 And the `attestation` section includes the exact evidence bundle being signed, a deterministic hash or content manifest over the report inputs, signable decision fields, and `signatureStatus`.
 And the artifact must not claim human sign-off, CISO sign-off, SOC2/ISO 27001 attestation, vulnerability-disclosure approval, pen-test approval, or platform-level compliance approval unless a real approved source is present.
-[Source: _bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md#Action-Items; _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md#Next-Epic-Preview; _bmad-output/planning-artifacts/prd.md#Compliance-Retention-And-Release-Evidence; _bmad-output/planning-artifacts/prd.md#Domain-Specific-Open-Questions-pending-decision-before-v1-sign-off]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/epic-promote-adopt-per-capability-pipeline-retrospective.md#Action-Items; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md#Next-Epic-Preview; _bmad-output/planning-artifacts/prd.md#Compliance-Retention-And-Release-Evidence; _bmad-output/planning-artifacts/prd.md#Domain-Specific-Open-Questions-pending-decision-before-v1-sign-off]
 
 **AC-6 - Add focused validation for the final report.**
 Given the final report becomes the release-review input,
 When tests run,
 Then add `tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs` or an equivalent focused validation test.
 And the test validates the JSON and Markdown artifact pair exists, root fields are present, source artifact paths exist and are repository-relative, SM-1/SM-2 numeric facts match source JSON, Story 5.1/5.2 conformance and contract facts match their authoritative JSON files, residual risks include the required unresolved items, the attestation does not claim a fake signature, and evidence strings do not cite `bin/`, `obj/`, generated output, local absolute paths, or mutable working directories as source-of-truth evidence.
-[Source: tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs; tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs; _bmad-output/planning-artifacts/architecture.md#Testing-And-Release-Evidence]
+[Source: tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs; tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Testing-And-Release-Evidence]
 
 **AC-7 - Preserve evidence boundaries and module behavior.**
 Given this story is final release evidence,
@@ -81,7 +81,7 @@ When implementation is complete,
 Then no product runtime source behavior, public contract shape, package version, AppHost topology, generated FrontComposer output, accepted baseline artifact, or sibling submodule source is changed.
 And `git diff -- docs/release-evidence/public-contract-shape-baseline-v1.json` remains empty.
 And any pre-existing dirty working-tree or submodule state is recorded as out-of-scope rather than reset, cleaned, initialized recursively, or folded into this story.
-[Source: _bmad-output/project-context.md#Development-Workflow-Rules; Hexalith.AI.Tools/hexalith-llm-instructions.md; _bmad-output/planning-artifacts/architecture.md#File-Organization-Patterns]
+[Source: _bmad-output/project-context.md#Development-Workflow-Rules; Hexalith.AI.Tools/hexalith-llm-instructions.md; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#File-Organization-Patterns]
 
 ## Tasks / Subtasks
 
@@ -166,7 +166,7 @@ Expected file changes are:
 - New focused validation test under `tests/Hexalith.Conversations.Conformance.Tests/`
 - This story file and `sprint-status.yaml`
 
-No `src/` product runtime change is expected. Do not change public contract shape, package versions, AppHost topology, generated FrontComposer output, accepted baseline evidence, or sibling submodule source. If evidence exposes a true blocker, stop and record the blocker instead of fixing product behavior inside this final attestation story. [Source: _bmad-output/project-context.md#Critical-Don't-Miss-Rules; _bmad-output/planning-artifacts/architecture.md#Testing-And-Release-Evidence]
+No `src/` product runtime change is expected. Do not change public contract shape, package versions, AppHost topology, generated FrontComposer output, accepted baseline evidence, or sibling submodule source. If evidence exposes a true blocker, stop and record the blocker instead of fixing product behavior inside this final attestation story. [Source: _bmad-output/project-context.md#Critical-Don't-Miss-Rules; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Testing-And-Release-Evidence]
 
 ### Source artifacts to load
 
@@ -184,12 +184,12 @@ Load these files directly; JSON is authoritative where a JSON/Markdown pair exis
 - `docs/release-evidence/release-baseline-v1.json`
 - `docs/release-evidence/public-contract-shape-baseline-v1.json`
 - `docs/domain-module-authoring-template.md`
-- `_bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md`
-- `_bmad-output/implementation-artifacts/5-2-reconcile-the-removed-test-justification-ledger.md`
-- `_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md`
-- `_bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md`
+- `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-final-full-module-conformance-run-consolidated-public-contract-shape-diff-plan.md`
+- `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-reconcile-the-removed-test-justification-ledger-plan.md`
+- `_bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/epic-promote-adopt-per-capability-pipeline-retrospective.md`
+- `_bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md`
 - `_bmad-output/planning-artifacts/prd.md`
-- `_bmad-output/planning-artifacts/architecture.md`
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 ### Known input facts
 
@@ -249,11 +249,11 @@ Do not set `signatureStatus` to `signed` unless a real signer and approval refer
 
 ### Previous story intelligence
 
-Story 5.1 established the final conformance and contract-diff evidence pattern. It also recorded the accepted VSTest fallback: build the Release conformance project, then run the compiled xUnit v3 executable if socket creation prevents `dotnet test`. Reuse that exact operational pattern and record both runner attempts. [Source: _bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md]
+Story 5.1 established the final conformance and contract-diff evidence pattern. It also recorded the accepted VSTest fallback: build the Release conformance project, then run the compiled xUnit v3 executable if socket creation prevents `dotnet test`. Reuse that exact operational pattern and record both runner attempts. [Source: _bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-final-full-module-conformance-run-consolidated-public-contract-shape-diff-plan.md]
 
-Story 5.2 established the ledger-reconciliation validation pattern and ended with full conformance 374/374. Its artifact deliberately retains residual `Conformance.Tests -> Server` coupling rather than falsely claiming closure. Story 5.3 must carry that as a residual risk or record a separate approved resolution; do not silently drop it from the attestation. [Source: _bmad-output/implementation-artifacts/5-2-reconcile-the-removed-test-justification-ledger.md]
+Story 5.2 established the ledger-reconciliation validation pattern and ended with full conformance 374/374. Its artifact deliberately retains residual `Conformance.Tests -> Server` coupling rather than falsely claiming closure. Story 5.3 must carry that as a residual risk or record a separate approved resolution; do not silently drop it from the attestation. [Source: _bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-reconcile-the-removed-test-justification-ledger-plan.md]
 
-Epic 3 and Epic 4 retros both carry the projection read-store population gap into final attestation. Story 5.3 must prove it, defer it with an owner/decision, or block sign-off; it cannot disappear from the final report. [Source: _bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md; _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md]
+Epic 3 and Epic 4 retros both carry the projection read-store population gap into final attestation. Story 5.3 must prove it, defer it with an owner/decision, or block sign-off; it cannot disappear from the final report. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/epic-promote-adopt-per-capability-pipeline-retrospective.md; _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md]
 
 ### Git intelligence
 
@@ -288,15 +288,15 @@ No external web research is required for this story. The implementation should c
 
 - [Source: _bmad-output/planning-artifacts/prd.md#Technical-Success]
 - [Source: _bmad-output/planning-artifacts/prd.md#Compliance-Retention-And-Release-Evidence]
-- [Source: _bmad-output/planning-artifacts/architecture.md#Testing-And-Release-Evidence]
-- [Source: _bmad-output/planning-artifacts/architecture.md#File-Organization-Patterns]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Testing-And-Release-Evidence]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#File-Organization-Patterns]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json]
 - [Source: docs/release-evidence/minimal-module-authoring-cost-sm2-baseline-v1.json]
 - [Source: docs/release-evidence/final-conformance-contract-diff-v1.json]
 - [Source: docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.json]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs]
-- [Source: _bmad-output/implementation-artifacts/sprint-status.yaml]
+- [Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ## Dev Agent Record
 
@@ -330,8 +330,8 @@ GPT-5 Codex
 - `docs/release-evidence/success-metric-report-and-attestation-v1.json`
 - `docs/release-evidence/success-metric-report-and-attestation-v1.md`
 - `tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs`
-- `_bmad-output/implementation-artifacts/5-3-assemble-the-success-metric-report-and-signable-attestation.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-assemble-the-success-metric-report-and-signable-attestation-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 ## Change Log
 

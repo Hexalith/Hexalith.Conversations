@@ -160,9 +160,9 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-2.5] — story statement + ACs + standing gate (note: epics frames FR-6 as "remove-and-replace orchestration, keep logic"; the inventory's **Promote** label is corrected to **Consume** here per verified reality — the SDK seam pre-exists — using the Story 1.5 escape hatch).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-6] — Projection handling via SDK projection seam; generic replay/dispatch delegated; field selection/freshness/evidence stay; rebuild/freshness conformance passes.
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-6 → Epic 2.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-2.5] — story statement + ACs + standing gate (note: epics frames FR-6 as "remove-and-replace orchestration, keep logic"; the inventory's **Promote** label is corrected to **Consume** here per verified reality — the SDK seam pre-exists — using the Story 1.5 escape hatch).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-6] — Projection handling via SDK projection seam; generic replay/dispatch delegated; field selection/freshness/evidence stay; rebuild/freshness conformance passes.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-Coverage-Map] — FR-6 → Epic 2.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.DomainService/IDomainProjectionHandler.cs] — the seam (Domain + `Project`), stateless full-replay; read-model store is a separate capability.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.DomainService/DomainProjectionDispatcher.cs] — domain-name routing + `/project` dispatch.
 - [Source: Hexalith.EventStore/src/Hexalith.EventStore.DomainService/EventStoreDomainServiceExtensions.cs] — `AddDomainProjectionHandlers` discovery + `/project` mapping; Server-assembly scan already in place (Story 2.1).
@@ -181,8 +181,8 @@ Suite 100% green on the branch; public contract-shape diff vs the Story 1.1 snap
 - [Source: docs/release-evidence/at-risk-test-register-v1.{json,md}] — FR-20 ledger; `StoryNNStructuralDispositions` idiom; the 1.3 register rows mapping these tests to 2.5.
 - [Source: docs/release-evidence/classification-change-procedure-v1.md] — Story 1.5 escape hatch; append-only `changeLog`; reclassification vs disposition distinction.
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json] — 196-type baseline; `Contracts.Projections.*` DTOs must stay shape-unchanged (empty diff).
-- [Source: _bmad-output/implementation-artifacts/1-3-decouple-the-internal-coupled-tests-that-would-break-under-refactor.md] — triage of the materializer + live tests → owning Story 2.5.
-- [Source: _bmad-output/implementation-artifacts/2-4-persist-read-models-via-the-shared-store-write-policy.md] — prior story; gate at 354; read-store writer built but unwired (earmarked 2.5); `StoryNNStructuralDispositions` idiom; submodule-drift + count-drift hazards.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-decouple-the-internal-coupled-tests-that-would-break-under-refactor-plan.md] — triage of the materializer + live tests → owning Story 2.5.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-persist-read-models-via-the-shared-store-write-policy-plan.md] — prior story; gate at 354; read-store writer built but unwired (earmarked 2.5); `StoryNNStructuralDispositions` idiom; submodule-drift + count-drift hazards.
 
 ## Developer Context
 

@@ -1,6 +1,6 @@
 # Reality-Checked Review — V13 Authority-Relocation And Divergence-Closure Amendment
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md`, block between
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, block between
   `ARCHITECTURE-EXECUTION-OVERLAY-V13:BEGIN` (line 2360) and `:END` (line 2569),
   version `conversations-architecture-2026-08-18-v13`.
 - **Reviewer lens:** every committed factual claim reality-checked against the

@@ -24,7 +24,7 @@ Temporary analysis artifacts: `/tmp/epic11-retro-x92n5v7u/epic.diff`, `claims.tx
 | Evidence | Primary source |
 | --- | --- |
 | Epic exit and story acceptance | `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md:2984`; immutable `v9/story-contracts/11.{1,2,3}.json` |
-| Effective ownership and scope | `_bmad-output/implementation-artifacts/epic-11-context.md`; architecture `:333`, `:365`; three `spec-11-{1,2,3}-*.md` owner-decision blocks |
+| Effective ownership and scope | `_bmad-output/initiative-conversations/archive-v6/epic-11-context.md`; architecture `:333`, `:365`; three `spec-11-{1,2,3}-*.md` owner-decision blocks |
 | Checkpoint A | `thin-authoring-guidance-v2.{json,md}`, `story-11.1-final-record-v2.{json,md}`, `artifacts/v9/11.1/` |
 | Checkpoint B | `thin-module-fixture-proof-v1.{json,md}`, `story-11.2-final-record-v2.{json,md}`, frozen fixture, `artifacts/v9/11.2/` |
 | Checkpoint C | `minimal-module-authoring-cost-sm2-v2.{json,md}`, `story-11.3-final-record-v2.{json,md}`, `artifacts/v9/11.3/` |
@@ -99,7 +99,7 @@ Reproduction commands (run from the repository root; temporary receipts preserve
 ```bash
 python3 _bmad/scripts/verify_thin_authoring_guidance.py --repository . --evidence docs/release-evidence/thin-authoring-guidance-v2.json --markdown docs/release-evidence/thin-authoring-guidance-v2.md --require-review-decision
 python3 _bmad/scripts/verify_sm2_evidence.py --repository . --evidence docs/release-evidence/minimal-module-authoring-cost-sm2-v2.json --markdown docs/release-evidence/minimal-module-authoring-cost-sm2-v2.md --require-oq2-decision
-python3 _bmad/scripts/verify_story_candidate.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --contract _bmad-output/planning-artifacts/v9/story-contracts/11.3.json --candidate 2fec61f840b0e62b539d7225a5a0471e3bb7b349
+python3 _bmad/scripts/verify_story_candidate.py --repository . --authority-bundle _bmad-output/initiative-conversations/v9-authority-bundle-v1.json --contract _bmad-output/initiative-conversations/v9/story-contracts/11.3.json --candidate 2fec61f840b0e62b539d7225a5a0471e3bb7b349
 dotnet restore tests/fixtures/Hexalith.Conversations.MinimalModule/Hexalith.Conversations.MinimalModule.slnx --locked-mode -p:NuGetAudit=false
 dotnet build tests/fixtures/Hexalith.Conversations.MinimalModule/Hexalith.Conversations.MinimalModule.slnx --configuration Debug --no-restore --nologo -m:1 -p:NuGetAudit=false -p:MinVerVersionOverride=1.0.0
 dotnet tests/fixtures/Hexalith.Conversations.MinimalModule/tests/Hexalith.Conversations.MinimalModule.Tests/bin/Debug/net10.0/Hexalith.Conversations.MinimalModule.Tests.dll -automated sync -failSkips -parallel none -trx /tmp/epic11-retro-x92n5v7u/fixture-current.trx
@@ -109,7 +109,7 @@ python3 -m pytest -q -p no:cacheprovider _bmad/scripts/tests/test_thin_authoring
 The clean-checkout insertion command uses the exact story-specific contract/spec at each revision listed above:
 
 ```bash
-python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/11.3.json --verify-inserted-record _bmad-output/implementation-artifacts/spec-11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2.md
+python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/11.3.json --verify-inserted-record _bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md
 ```
 
 ## Previous-retro follow-through

@@ -9,7 +9,7 @@ created: "2026-08-18"
 - **Date:** 2026-08-18
 - **Author:** Dev workflow (bmad-correct-course), for Jerome
 - **Trigger:** Readiness gate **FAIL** at `29c56fa0b587636c00c72d44ebfc24b3cde35e34`
-- **Amends:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-18-e6-remediation-a3.md` §7 (AC-10, AC-11) and §8 (F-10)
+- **Amends:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-18-e6-remediation-a3/sprint-change-proposal-2026-08-18-e6-remediation-a3.md` §7 (AC-10, AC-11) and §8 (F-10)
 - **Scope classification:** **Moderate** — amends acceptance criteria inside an already-APPROVED
   proposal (AC-11 count handling was one of its four release-owner-approved decisions), so it
   requires release-owner re-approval before Dev executes.
@@ -193,7 +193,7 @@ its frozen intent.
 
 ### CP-1 — Strengthen AC-10 (state-independence + controlled dirt)
 
-**Artifact:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
+**Artifact:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-18-e6-remediation-a3/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
 **Section:** §7 Acceptance criteria, AC-10 (lines 483–484)
 
 **OLD:**
@@ -228,7 +228,7 @@ suite can satisfy. Consistent with `v14` `resultSemantics.skipsAllowed: false`, 
 
 ### CP-2 — Correct AC-11 (close the phantom A2 discrepancy)
 
-**Artifact:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
+**Artifact:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-18-e6-remediation-a3/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
 **Section:** §7 Acceptance criteria, AC-11 (lines 486–488)
 
 **OLD:**
@@ -259,7 +259,7 @@ conflict was a cross-record transcription error, not a coverage gap.
 
 ### CP-3 — Tighten the F-10 fault-injection row
 
-**Artifact:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
+**Artifact:** `_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-18-e6-remediation-a3/sprint-change-proposal-2026-08-18-e6-remediation-a3.md`
 **Section:** §8 Fault injections (line 516)
 
 **OLD:**

@@ -132,7 +132,7 @@ Rationale: A dedicated decision artifact makes current interpretation machine-re
 
 ### PRD Success Metrics
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md`, §7
+Artifact: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md`, §7
 
 OLD:
 
@@ -174,7 +174,7 @@ Also update PRD `updated` metadata to `2026-07-14`.
 
 ### Epic/Story Clarifications
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+Artifact: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Representative OLD:
 
@@ -192,7 +192,7 @@ Update the Story 4.2 and Story 5.3 OQ-2 parentheticals similarly. Do not rewrite
 
 ### Decision Log
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/.decision-log.md`
+Artifact: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/.decision-log.md`
 
 Append a dated entry that records the exact thresholds, inclusive comparison, SM-2 decisive/supporting dimensions, evidence-confidence label, current results, and preservation of the earlier signed evidence boundary.
 
@@ -214,7 +214,7 @@ Rationale: The decision is part of release evidence and needs a mechanical guard
 
 ### Sprint Status
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 OLD:
 

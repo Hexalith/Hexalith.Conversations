@@ -1,8 +1,8 @@
 # Validation Report — Conversations
 
-- **UX specification:** `_bmad-output/planning-artifacts/ux-design-specification.md` (legacy format; no `DESIGN.md` / `EXPERIENCE.md` pair exists)
-- **UX requirement map:** `_bmad-output/planning-artifacts/ux-requirement-map.md`
-- **Design directions:** `_bmad-output/planning-artifacts/ux-design-directions.html`
+- **UX specification:** `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md` (legacy format; no `DESIGN.md` / `EXPERIENCE.md` pair exists)
+- **UX requirement map:** `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md`
+- **Design directions:** `_bmad-output/initiative-conversations/ux-design-specification/ux-design-directions.html`
 - **Run at:** 2026-09-16T18:08:45+02:00
 - **Lenses:** rubric walker · authority alignment · downstream consumability · accessibility
 

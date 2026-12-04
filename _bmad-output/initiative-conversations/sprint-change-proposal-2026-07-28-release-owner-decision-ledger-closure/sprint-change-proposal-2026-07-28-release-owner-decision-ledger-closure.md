@@ -6,7 +6,7 @@ status: "approved"
 changeScope: "minor"
 mode: "batch"
 trigger: "bmad-correct-course invoked with the verbatim text of the open Epic 5 action item at sprint-status.yaml:223"
-affectedArtifact: "_bmad-output/implementation-artifacts/sprint-status.yaml (one action-item status line plus one log comment)"
+affectedArtifact: "_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml (one action-item status line plus one log comment)"
 supersedesProposalScope: "none — closes the ledger entry for sprint-change-proposal-2026-07-14.md, which remains the authoritative decision record"
 type: "sprint-change-proposal"
 created: "2026-07-28"
@@ -152,7 +152,7 @@ Alternatives considered and rejected:
 
 ### Sprint status ledger
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 Section: `action_items`, Epic 5 entry at lines 222–225.
 
 OLD:

@@ -3,7 +3,7 @@ title: Architecture V15 reconciliation
 date: 2026-09-16
 status: reconciled
 activation: preserved-not-activated
-source: _bmad-output/planning-artifacts/architecture.md
+source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
 sourceAuthority: conversations-architecture-2026-09-16-v15
 ---
 
@@ -11,10 +11,10 @@ sourceAuthority: conversations-architecture-2026-09-16-v15
 
 Citation keys:
 
-- `ARCH` — `_bmad-output/planning-artifacts/architecture.md`
-- `ARCH-RUN` — `_bmad-output/planning-artifacts/architecture/architecture-Conversations-2026-08-02`
-- `UX-LEGACY` — `_bmad-output/planning-artifacts/ux-design-specification.md`
-- `UX-MAP` — `_bmad-output/planning-artifacts/ux-requirement-map.md`
+- `ARCH` — `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+- `ARCH-RUN` — `_bmad-output/initiative-conversations/architecture-Conversations-2026-08-02`
+- `UX-LEGACY` — `_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md`
+- `UX-MAP` — `_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md`
 
 ## Outcome
 

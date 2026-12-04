@@ -28,14 +28,14 @@ Given the Story 1.3 at-risk register and per-story disposition records from Epic
 When the ledger is reconciled,
 Then create `docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.json` and `docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.md`.
 And the JSON exposes stable Story 5.3 fields: `artifact`, `version`, `status`, `story`, `generatedAtUtc`, `sourceArtifacts`, `removedTests`, `reexpressedNeverDeleteTests`, `conformanceSuiteContinuity`, `projectReferenceDisposition`, `inventoryChangeLogReconciliation`, `contractShapeImpact`, `validation`, `environmentLimitations`, and `story5Reference`.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-52-Reconcile-the-removed-test-justification-ledger; docs/release-evidence/at-risk-test-register-v1.md#Role]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-52-Reconcile-the-removed-test-justification-ledger; docs/release-evidence/at-risk-test-register-v1.md#Role]
 
 **AC-2 - Reconcile every removed test or removed assertion group.**
 Given the per-story removed-test justifications and the at-risk register,
 When the ledger is reconciled,
 Then every removed test or removed assertion group is represented with its source file or assertion group, owning story, classification, rationale, replacement or offset evidence, green-after-change proof, and whether it was actually removed, retained, re-expressed, or retargeted.
 And every actual removal is justified as `plumbing-only-retire` or equivalent dead-plumbing disposition; no behavior-bearing test is listed as removed without a re-expression.
-[Source: docs/release-evidence/at-risk-test-register-v1.md#Classifications; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved]
+[Source: docs/release-evidence/at-risk-test-register-v1.md#Classifications; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved]
 
 **AC-3 - Confirm "re-express, never delete" tests are present.**
 Given any test classified `re-express, never delete`,
@@ -57,7 +57,7 @@ When Story 5.2 evaluates structural survivability,
 Then either remove the project reference only if all live release-gate behavior remains green without weakening or relocating hidden assertions,
 Or record an explicit residual-coupling disposition in the reconciliation artifact with exact remaining Server-bound files/namespaces, rationale, risk, and follow-up path.
 And the story must not claim the reference is closed while the conformance project still depends on Server-owned types.
-[Source: docs/release-evidence/at-risk-test-register-v1.md#Project-reference-disposition; _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md#Completion-Notes-List; _bmad-output/implementation-artifacts/sprint-status.yaml#action_items]
+[Source: docs/release-evidence/at-risk-test-register-v1.md#Project-reference-disposition; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md#Completion-Notes-List; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#action_items]
 
 **AC-6 - Preserve append-only evidence governance.**
 Given the accepted inventory and classification change procedure,
@@ -77,7 +77,7 @@ Given this story is reconciliation evidence,
 When implementation is complete,
 Then no production source behavior, public contract shape, package version, AppHost topology, generated FrontComposer output, or sibling submodule source is changed.
 And `git diff -- docs/release-evidence/public-contract-shape-baseline-v1.json` remains empty.
-[Source: _bmad-output/project-context.md#Development-Workflow-Rules; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#SM-C1--Behaviorcontract-stability-inviolable]
+[Source: _bmad-output/project-context.md#Development-Workflow-Rules; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#SM-C1--Behaviorcontract-stability-inviolable]
 
 ## Tasks / Subtasks
 
@@ -186,9 +186,9 @@ VSTest may fail in this sandbox because socket creation is blocked. The accepted
 
 ### Previous story intelligence
 
-Story 5.1 created final conformance and contract-shape evidence: 365/365 full conformance, 14 unique `*ConformanceSuiteTest` classes, 196 exported public contract types, and an empty public-contract-shape diff. It explicitly left removed-test ledger reconciliation and retained `Conformance.Tests -> Server` reference reconciliation to Story 5.2. [Source: _bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md; docs/release-evidence/final-conformance-contract-diff-v1.json]
+Story 5.1 created final conformance and contract-shape evidence: 365/365 full conformance, 14 unique `*ConformanceSuiteTest` classes, 196 exported public contract types, and an empty public-contract-shape diff. It explicitly left removed-test ledger reconciliation and retained `Conformance.Tests -> Server` reference reconciliation to Story 5.2. [Source: _bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-final-full-module-conformance-run-consolidated-public-contract-shape-diff-plan.md; docs/release-evidence/final-conformance-contract-diff-v1.json]
 
-Epic 4 retrospective and sprint status carry forward two Story 5.2 obligations: reconcile the retained Conformance.Tests-to-Server reference and keep final-record evidence mechanical enough to prevent stale count/file-list drift. Generate the Dev Agent Record after verification, not before. [Source: _bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md; _bmad-output/implementation-artifacts/sprint-status.yaml#action_items]
+Epic 4 retrospective and sprint status carry forward two Story 5.2 obligations: reconcile the retained Conformance.Tests-to-Server reference and keep final-record evidence mechanical enough to prevent stale count/file-list drift. Generate the Dev Agent Record after verification, not before. [Source: _bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/epic-thin-authoring-template-and-authoring-cost-proof-retrospective.md; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml#action_items]
 
 Recent commit context: `5afc695 feat(story-5.1): Final full-module conformance run + consolidated public-contract-shape diff` added the final conformance evidence pair and `FinalConformanceContractDiffEvidenceValidationTest`. Reuse that artifact-validation pattern for Story 5.2. [Source: git log --oneline -5; tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs]
 
@@ -206,9 +206,9 @@ No external web research is required for this story. The implementation should u
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-52-Reconcile-the-removed-test-justification-ledger]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#SM-C1--Behaviorcontract-stability-inviolable]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-52-Reconcile-the-removed-test-justification-ledger]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#SM-C1--Behaviorcontract-stability-inviolable]
 - [Source: docs/release-evidence/at-risk-test-register-v1.json]
 - [Source: docs/release-evidence/at-risk-test-register-v1.md]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json]
@@ -217,9 +217,9 @@ No external web research is required for this story. The implementation should u
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs]
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj]
-- [Source: _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md]
-- [Source: _bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md]
-- [Source: _bmad-output/implementation-artifacts/sprint-status.yaml]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-final-full-module-conformance-run-consolidated-public-contract-shape-diff-plan.md]
+- [Source: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ## Dev Agent Record
 
@@ -229,7 +229,7 @@ GPT-5 Codex
 
 ### Debug Log References
 
-- 2026-06-26: `git status --short` before implementation showed pre-existing Story 5.2 setup state: modified `_bmad-output/implementation-artifacts/sprint-status.yaml` and untracked story file.
+- 2026-06-26: `git status --short` before implementation showed pre-existing Story 5.2 setup state: modified `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` and untracked story file.
 - 2026-06-26: `git submodule status` showed root submodules with leading `-`; no root or nested submodules were initialized, reset, cleaned, checked out, or modified.
 - 2026-06-26: Preferred focused runner `dotnet test tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj -c Release --filter "FullyQualifiedName~RemovedTestJustificationLedgerReconciliationValidationTest" /nr:false` aborted before executing tests due sandbox socket creation failure.
 - 2026-06-26: Release build command `dotnet build tests/Hexalith.Conversations.Conformance.Tests/Hexalith.Conversations.Conformance.Tests.csproj -c Release --no-restore /nr:false /m:1` passed with 0 warnings and 0 errors.
@@ -247,8 +247,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/5-2-reconcile-the-removed-test-justification-ledger.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/tickets/story-reconcile-the-removed-test-justification-ledger-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 - `docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.json`
 - `docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.md`
 - `tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs`
@@ -277,4 +277,4 @@ GPT-5 Codex
 
 - **MEDIUM — imprecise source on the one actual removal (fixed):** `structural-actual-removal-001` cited `tests/.../...IdempotencyBridgeTest.cs`. For the only `actuallyRemoved: true` row in an audit ledger, the exact path matters. Recovered from git (`48160d6`) and corrected to `tests/Hexalith.Conversations.Server.Tests/EventStore/EventStoreCommandStatusIdempotencyBridgeTest.cs`, with `removedShimSource` and `removedInCommit` added.
 - **LOW — implicit count reconciliation (fixed):** The 374 full-suite total appeared only under `validation`. Added explicit `fullConformanceTotal` / `deltaFromStory51` / `deltaExplanation` (JSON) and a Markdown sentence tying 365 -> 374 to the nine new validation facts, strengthening AC-4 evidence.
-- **LOW — transparency note (no action):** `_bmad-output/implementation-artifacts/tests/test-summary.md` is modified in the working tree but not in the story File List. It is automation-generated and lives under the excluded `_bmad-output/` tree; out of review scope.
+- **LOW — transparency note (no action):** `_bmad-output/initiative-conversations/tests/test-summary.md` is modified in the working tree but not in the story File List. It is automation-generated and lives under the excluded `_bmad-output/` tree; out of review scope.

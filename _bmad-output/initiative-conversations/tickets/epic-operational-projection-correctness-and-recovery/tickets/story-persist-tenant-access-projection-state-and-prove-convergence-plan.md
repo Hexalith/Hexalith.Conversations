@@ -131,7 +131,7 @@ Paths below are relative to each owning repository: `references/Hexalith.EventSt
 
 ## Implementation Notes
 
-Prior planning notes, entry facts and the complete earlier change log are preserved verbatim in [history](story-16-1-planning-history-2026-11-01-before-runtime-plan.md).
+Prior planning notes, entry facts and the complete earlier change log are preserved verbatim in [history](../notes/story-16-1-planning-history-2026-11-01-before-runtime-plan.md).
 
 Baselines (2026-11-01): Conversations `0f068ad765c1bd004df332f19f05df5cfdc1865f`; EventStore `main` `269451340a87609a0a3c76fbc213022b01fd9cde`; Tenants `main` `2d3fa6da2312c1b5cf7f5c9461cc2d0ffc995b43`. Both submodule checkouts were clean and on `main`.
 
@@ -178,7 +178,7 @@ Completion (2026-11-02):
 - `_bmad/scripts/tests` lane: 5608 passed, 65 failed, 57 errors, 17 deselected. 61 failures and all 57 errors match the pre-review run: package-refresh environment, story104 receipts, the Epic 6 supersession and `test_held_selected_v3_emits_no_runtime_outputs`. Four failures are new:
   - `test_round13_defaults_validate_selected_kind_encoding_and_complete_blob[truncated-constant]` failed during a build in the full lane and passes 9/9 alone.
   - Three `test_verify_epic_16_adoption.py` cases report `ARTIFACT_BYTES_DRIFT`. That v1 verifier pins the pre-runtime digest of `module/hexalith.module-manifest.v2.json`, which this story changes. `conftest.py` retires the v1 suite (131 cases) the same way it retires v2; name the file to reproduce it. Routine collection is now 5599 selected and 17 deselected.
-- Story completion gate (v9): `_bmad-output/planning-artifacts/v9/story-contracts/16.1.json` exists, but the owner waived the gate under Open Question 3 (native xUnit proof only). Observed results:
+- Story completion gate (v9): `_bmad-output/initiative-conversations/v9/story-contracts/16.1.json` exists, but the owner waived the gate under Open Question 3 (native xUnit proof only). Observed results:
   - The exact v9 commands exit 2 (usage: `--contract` required).
   - The tooling-v3 AC-16.1-01 command returns `FAIL`, exit 1 and `SOURCE_DRIFT`, with 0 tests and `runtimeQualified: false`.
   - No final-record pair was generated or inserted.
@@ -202,7 +202,7 @@ Completion (2026-11-02):
 
 2026-10-30 decision: recorded the user's prerequisite-planning choice and removed the answered scope question. KEEP runtime tasks, draft/backlog and ACTIVE hold.
 
-2026-11-01 runtime plan: archived the prior draft verbatim in [history](story-16-1-planning-history-2026-11-01-before-runtime-plan.md) and regenerated Code Map, tasks and ACs from fresh EventStore `26945134`, Tenants `2d3fa6da` and Conversations investigation. Added entry, cross-repo and evidence questions; root tool now 4.41.1. KEEP frozen intent verbatim and draft/backlog until answered.
+2026-11-01 runtime plan: archived the prior draft verbatim in [history](../notes/story-16-1-planning-history-2026-11-01-before-runtime-plan.md) and regenerated Code Map, tasks and ACs from fresh EventStore `26945134`, Tenants `2d3fa6da` and Conversations investigation. Added entry, cross-repo and evidence questions; root tool now 4.41.1. KEEP frozen intent verbatim and draft/backlog until answered.
 
 2026-11-01 answers: recorded the entry-waiver, cross-repo and native-evidence decisions in the frozen block and removed Open Questions. KEEP task order and native-only proof.
 
@@ -713,7 +713,7 @@ The implementation agent removed `scope.Count == 1` as a mutation: only the new 
 `check-root-submodules.py`: **PASS**. `git diff --check`, unstaged and staged: clean in all three repositories. `test_story_16_1_warning_removal.py`: 2/2. Receipts are in the scratchpad `verify/r2/` directory.
 Coordinator rerun: the EventStore Server.Tests standalone source build (`UseHexalithProjectReferences=true`, `HexalithEventStoreVersion=3.133.0`) had 0 warnings and 0 errors. `StreamsControllerTests` passed **92/92**, including `multi-valued-scope`, with 0 not run.
 
-**Completion (2026-11-03):** The evidence-boundary gate is **not-applicable**: this spec requires no evidence-boundary verification, and the routine current-change checks above apply. The v9 story completion gate (`_bmad-output/planning-artifacts/v9/story-contracts/16.1.json`) is **waived** by the 2026-11-01 owner decision (native xUnit proof only). It was not run, no final-record pair was generated or inserted, and it is recorded as waived, never as PASS. The spec is `done` and the sprint row is `review`.
+**Completion (2026-11-03):** The evidence-boundary gate is **not-applicable**: this spec requires no evidence-boundary verification, and the routine current-change checks above apply. The v9 story completion gate (`_bmad-output/initiative-conversations/v9/story-contracts/16.1.json`) is **waived** by the 2026-11-01 owner decision (native xUnit proof only). It was not run, no final-record pair was generated or inserted, and it is recorded as waived, never as PASS. The spec is `done` and the sprint row is `review`.
 
 **Push rebase, 2026-11-03:** EventStore `d2f6ce513` was replayed onto upstream as `bc9b16bd5`, and Tenants `2a7ed64b` as `e403b993`. `git range-diff` reports identical patches. The root gitlinks now move EventStore `653124dce..bc9b16bd5` (23 upstream commits plus the story commits) and Tenants `da5dcf68..e403b993` (71 upstream commits, including the EventStore 4.0.3/4.0.4 qualification). The rerun at those heads used a fresh 4.43.2 source mapping; mapped and standalone Debug builds had 0 warnings and 0 errors. Native runs, each with 0 skipped or not run:
 - Tenants Client: **98/98**

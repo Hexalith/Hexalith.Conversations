@@ -1,6 +1,6 @@
 # Good-Spine Rubric Review — Architecture V14
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md`
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 - **Effective scope reviewed:** frozen V8 prefix; append-only V9–V14 overlays; V14-pinned bundle, graph, epic authority, and checkpoint sidecars; later repository authority records V15–V21 where they affect discovery, precedence, or a V14 invariant
 - **Intent:** validation only; no target or authority artifact was changed
 - **Date:** 2026-09-16

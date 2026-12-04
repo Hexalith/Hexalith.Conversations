@@ -25,13 +25,13 @@ so that AppHost/Aspire and Dapr sidecar topology are attached through one tested
 Given Epic 3 OQ-1 was ratified as "Commons, all Epic-3",
 When Story 3.5 starts,
 Then the FR-13 hosting capability is recorded in `docs/release-evidence/promote-adopt-runbook.md` as a new additive Commons library, recommended name `Hexalith.Commons.Aspire`, with self-contained build props like Stories 3.1-3.4 so umbrella builds do not require nested Commons submodules.
-[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md#Previous story intelligence]
+[Source: docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md#Previous story intelligence]
 
 **AC-2 - Promote the shared Aspire/Dapr domain-module topology base.**
 Given `FoldersAspireModule` and `ProjectsAspireModule` carry structurally similar module topology code,
 When the shared base is promoted,
 Then it supports domain-neutral app IDs, resource names, Dapr state-store and pub/sub component names, shared vs isolated infrastructure modes, sidecar config paths, Dapr resource paths, placement/scheduler host addresses, optional app health check path, `WaitFor`/`WithReference` composition, and project-resource records without depending on Conversations contracts or domain logic.
-[Source: Hexalith.Folders/src/Hexalith.Folders.Aspire/FoldersAspireModule.cs; Hexalith.Projects/src/Hexalith.Projects.Aspire/ProjectsAspireModule.cs; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#C-Cross-module-duplication-PROMOTE-candidates-FR-10FR-15]
+[Source: Hexalith.Folders/src/Hexalith.Folders.Aspire/FoldersAspireModule.cs; Hexalith.Projects/src/Hexalith.Projects.Aspire/ProjectsAspireModule.cs; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#C-Cross-module-duplication-PROMOTE-candidates-FR-10FR-15]
 
 **AC-3 - Preserve and clarify the EventStore.Aspire boundary.**
 Given `Hexalith.EventStore.Aspire` already exposes `AddHexalithEventStore(...)`, `AddHexalithEventStoreGatewayProject(...)`, and `AddEventStoreDomainModule(...)` with shared-vs-isolated Dapr semantics,
@@ -43,7 +43,7 @@ Then EventStore's existing public helpers remain additive/backward-compatible an
 Given `src/Hexalith.Conversations.AppHost/Program.cs` currently only adds `conversations-admin-web`, and the server project reference is marked `IsAspireProjectResource="false"`,
 When Conversations adopts the shared capability,
 Then the AppHost models the Conversations server as an Aspire project resource, attaches the Conversations Dapr sidecar through the shared base with stable Conversations app/component names, wires the admin web to the server via `WithReference`/`WaitFor`, and composes the required local EventStore/Dapr resources without inventing a new transport, persistence model, or provider.
-[Source: src/Hexalith.Conversations.AppHost/Program.cs; src/Hexalith.Conversations.AppHost/Hexalith.Conversations.AppHost.csproj; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-13-Shared-AspireDapr-domain-module-hosting-base]
+[Source: src/Hexalith.Conversations.AppHost/Program.cs; src/Hexalith.Conversations.AppHost/Hexalith.Conversations.AppHost.csproj; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-13-Shared-AspireDapr-domain-module-hosting-base]
 
 **AC-5 - Promote/adopt the publication transport marshaling base without moving domain failure taxonomy.**
 Given the accepted inventory assigns `publication-transport-marshaling` to FR-13/Story 3.5 and keeps `publication-failure-taxonomy` local,
@@ -65,7 +65,7 @@ Then package versions remain in Central Package Management, `.csproj` files keep
 
 **AC-8 - Release gates, sibling compatibility, and submodule mechanics hold.**
 And the promoted Commons helper tests pass, Conversations AppHost/topology and publication tests pass, the full Conversations conformance suite is monotonic at **>= 361**, the public-contract-shape baseline diff is empty, dependent sibling modules compile green against the additive API, and every touched submodule is committed separately with a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md#Completion Notes List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; _bmad-output/project-context.md#Development-Workflow-Rules]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md#Completion Notes List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; _bmad-output/project-context.md#Development-Workflow-Rules]
 
 ## Tasks / Subtasks
 
@@ -136,25 +136,25 @@ The publication promote area is six files: `ConversationPublicationMapper`, `Con
 
 ### Architecture and product guardrails
 
-AppHost, Aspire, and ServiceDefaults are composition/observability/hosting concerns only. They must not import authorization logic, projection replay logic, aggregate behavior, public contract vocabulary, or UI trust decisions. [Source: _bmad-output/planning-artifacts/architecture.md#Project-boundary-guardrails]
+AppHost, Aspire, and ServiceDefaults are composition/observability/hosting concerns only. They must not import authorization logic, projection replay logic, aggregate behavior, public contract vocabulary, or UI trust decisions. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Project-boundary-guardrails]
 
-FR-13 does not authorize a new persistence model, transport, provider, or orchestration runtime. Keep EventStore/Dapr as the substrate and preserve Conversations' public contract boundary. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-13-Shared-AspireDapr-domain-module-hosting-base; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#9-Constraints--Guardrails]
+FR-13 does not authorize a new persistence model, transport, provider, or orchestration runtime. Keep EventStore/Dapr as the substrate and preserve Conversations' public contract boundary. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-13-Shared-AspireDapr-domain-module-hosting-base; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#9-Constraints--Guardrails]
 
-Dapr pub/sub is at-least-once. Publication consumers and projection/event handlers must tolerate duplicates and replay; cross-tenant leakage through topics, headers, diagnostics, logs, or metadata is forbidden. [Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#NFR24]
+Dapr pub/sub is at-least-once. Publication consumers and projection/event handlers must tolerate duplicates and replay; cross-tenant leakage through topics, headers, diagnostics, logs, or metadata is forbidden. [Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#NFR24]
 
-No UI/UX redesign applies. This is an internal developer-platform refactor; the generated/admin behavior is preserved under FR-20, not redesigned. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#UX-Design-Requirements]
+No UI/UX redesign applies. This is an internal developer-platform refactor; the generated/admin behavior is preserved under FR-20, not redesigned. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#UX-Design-Requirements]
 
 ### Previous story intelligence
 
-Story 3.1 established the promote -> test -> adopt -> delete/facade -> conformance -> sibling-build -> submodule-commit -> root-gitlink-bump runbook. Story 3.2 reinforced "delete duplicated mechanics, not domain vocabulary." Story 3.3 ratified Commons for all Epic-3 promotions. Story 3.4 closed with the conformance floor at 361, self-contained Commons build props, and the warning that runtime composition must avoid double-registering shared infrastructure. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md#Completion Notes List]
+Story 3.1 established the promote -> test -> adopt -> delete/facade -> conformance -> sibling-build -> submodule-commit -> root-gitlink-bump runbook. Story 3.2 reinforced "delete duplicated mechanics, not domain vocabulary." Story 3.3 ratified Commons for all Epic-3 promotions. Story 3.4 closed with the conformance floor at 361, self-contained Commons build props, and the warning that runtime composition must avoid double-registering shared infrastructure. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md#Completion Notes List]
 
-Carry forward the recurring hazards: stale Dev Agent Record counts, uncommitted submodule promotions, root gitlinks not bumped, nested Commons `Hexalith.Builds` assumptions, and out-of-scope submodule drift. Generate final story metadata after gates pass. [Source: docs/release-evidence/promote-adopt-runbook.md#Build-infrastructure-caveat-discovered-in-31-read-before-promoting-into-Commons-again; _bmad-output/implementation-artifacts/sprint-status.yaml]
+Carry forward the recurring hazards: stale Dev Agent Record counts, uncommitted submodule promotions, root gitlinks not bumped, nested Commons `Hexalith.Builds` assumptions, and out-of-scope submodule drift. Generate final story metadata after gates pass. [Source: docs/release-evidence/promote-adopt-runbook.md#Build-infrastructure-caveat-discovered-in-31-read-before-promoting-into-Commons-again; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ### Latest technical specifics
 
 Aspire's AppHost model is code-first orchestration: resource references establish dependencies and startup order, and `Build().Run()` starts the modeled distributed app. Use this to test resource relationships without requiring a live production deployment. [Source: https://aspire.dev/get-started/app-host/]
 
-Aspire health guidance distinguishes AppHost resource checks from service endpoint checks; readiness is `/health`, liveness is `/alive`, and default endpoint behavior comes from service-defaults methods. Story 3.5 must not undo the Story 3.4 health endpoint contract (`/health`, `/alive`, `/ready`) while adding AppHost topology. [Source: https://aspire.dev/fundamentals/health-checks/; _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md#Acceptance-Criteria]
+Aspire health guidance distinguishes AppHost resource checks from service endpoint checks; readiness is `/health`, liveness is `/alive`, and default endpoint behavior comes from service-defaults methods. Story 3.5 must not undo the Story 3.4 health endpoint contract (`/health`, `/alive`, `/ready`) while adding AppHost topology. [Source: https://aspire.dev/fundamentals/health-checks/; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md#Acceptance-Criteria]
 
 Aspire 13.4 introduced broader AppHost and app-model changes and includes breaking changes. This repository already pins the relevant Aspire family centrally, so do not upgrade packages as a hidden part of FR-13; version changes need explicit rationale and compatibility proof. [Source: https://aspire.dev/whats-new/aspire-13-4/; Directory.Packages.props]
 
@@ -171,10 +171,10 @@ Current local package/version context: root `Directory.Packages.props` pins `Asp
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-35-Promote--adopt-the-shared-AspireDapr-domain-module-hosting-base-greenfield-adopt--FR-17-NA]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-13-Shared-AspireDapr-domain-module-hosting-base]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md#C-Cross-module-duplication-PROMOTE-candidates-FR-10FR-15]
-- [Source: _bmad-output/planning-artifacts/architecture.md#Development-Workflow-Integration]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-35-Promote--adopt-the-shared-AspireDapr-domain-module-hosting-base-greenfield-adopt--FR-17-NA]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-13-Shared-AspireDapr-domain-module-hosting-base]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md#C-Cross-module-duplication-PROMOTE-candidates-FR-10FR-15]
+- [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Development-Workflow-Integration]
 - [Source: _bmad-output/project-context.md#Critical-Dont-Miss-Rules]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json#publication-transport-marshaling]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json#publication-failure-taxonomy]

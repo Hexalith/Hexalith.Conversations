@@ -5,7 +5,7 @@ date: "2026-08-01"
 status: "approved-for-planning-authority-implementation"
 changeScope: "major"
 mode: "batch"
-triggerReport: "_bmad-output/planning-artifacts/implementation-readiness-report-2026-08-01.md"
+triggerReport: "_bmad-output/initiative-conversations/implementation-readiness-report-2026-08-01/implementation-readiness-report-2026-08-01.md"
 currentAuthority: "epic-6-authority-2026-08-01-v7 / conversations-architecture-2026-08-01-v7"
 proposedAuthority: "epic-6-authority-2026-08-01-v8 / conversations-architecture-2026-08-01-v8"
 implementationGate: "NOT READY — authority correction and a successful readiness rerun are required before any remaining Epic 6 implementation work starts or resumes"
@@ -209,7 +209,7 @@ The correction has two gates:
 2. Preserve every v1-v7 byte. V8 republishes the **complete effective definitions** for Stories
    6.1–6.12, including status context, acceptance criteria, prohibitions, checkpoints, and direct
    dependencies. Historical done states remain facts, not mutable acceptance targets.
-3. Add `_bmad-output/planning-artifacts/epic-6-current-execution-view-v1.md` as a deterministic,
+3. Add `_bmad-output/initiative-conversations/epic-6-current-execution-view-v1.md` as a deterministic,
    non-amending projection of v8. Its frontmatter records the exact source marker, authority
    versions, source hashes, generation command/version, and status source.
 4. The view contains all twelve stories once, their complete effective criteria, BDD scenarios,

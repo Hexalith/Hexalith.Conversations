@@ -23,11 +23,11 @@ authority:
   adr: docs/adrs/0003-projection-read-store-population-proof.md
 context:
 - '{project-root}/_bmad-output/project-context.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-6-context.md'
-- '{project-root}/_bmad-output/planning-artifacts/architecture.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-6-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md'
 - '{project-root}/docs/adrs/0003-projection-read-store-population-proof.md'
-- '{project-root}/_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-27.md'
-- '{project-root}/_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md'
+- '{project-root}/_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-27/sprint-change-proposal-2026-07-27.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md'
 ---
 
 # Story 6.2: Migrate Conversations to platform-owned hosting
@@ -65,7 +65,7 @@ so that **the domain module carries no platform-owned hosting boilerplate and pe
 
 ## Acceptance Criteria
 
-Binding source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+Binding source: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 → *Story 6.2* (v2 overlay AC 1–6) **as superseded for AppHost ownership only** by the
 v3 amendment *Story 6.2 Corrected Acceptance*. Both are approved authority — satisfy both.
 Where they conflict (AC2 removal-of-AppHost), **v3 wins**.
@@ -1475,13 +1475,13 @@ public/protected/internal members, `TreatWarningsAsErrors=true`.
 
 ### References
 
-- [Source: `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` → *Story 6.2* (v2 AC 1–6) and *Appendix: 2026-07-27 Module Test-AppHost Authority Amendment* → *Story 6.2 Corrected Acceptance* (v3 AC 1–5)]
-- [Source: `_bmad-output/implementation-artifacts/epic-6-context.md` → *Corrected Ownership Spine*, *Projection Read-Store Population (ADR 0003)*, *SM-C2 Contract*, *Stories → 6.2*, *Binding Sequence*, *Promotion Completion Invariant*]
-- [Source: `_bmad-output/planning-artifacts/architecture.md` → *SM-C2 Versioned Hot-Path Inventory And Gate*, *Still-Binding Domain And Runtime Decisions*, *Projection Read-Store Population Decision*, *Promotion Completion Invariant*, *Corrective Readiness*]
+- [Source: `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` → *Story 6.2* (v2 AC 1–6) and *Appendix: 2026-07-27 Module Test-AppHost Authority Amendment* → *Story 6.2 Corrected Acceptance* (v3 AC 1–5)]
+- [Source: `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md` → *Corrected Ownership Spine*, *Projection Read-Store Population (ADR 0003)*, *SM-C2 Contract*, *Stories → 6.2*, *Binding Sequence*, *Promotion Completion Invariant*]
+- [Source: `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` → *SM-C2 Versioned Hot-Path Inventory And Gate*, *Still-Binding Domain And Runtime Decisions*, *Projection Read-Store Population Decision*, *Promotion Completion Invariant*, *Corrective Readiness*]
 - [Source: `docs/adrs/0003-projection-read-store-population-proof.md` → *Decision* items 1–6, *Consequences*, *Verification* items 1–8]
-- [Source: `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-27.md` → *Corrected Ownership Invariant*, *Frozen Story 6.2*, *Success Criteria*]
-- [Source: `_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md` → *Intent Contract*, *Code Map*, *Tasks & Acceptance*, *Verification*]
-- [Source: `_bmad-output/implementation-artifacts/6-7-mechanically-block-incomplete-submodule-promotions-from-completion.md` → *Dev Notes → Checker contract* (blocker/warning code tables, exit codes), *Review Findings pass 2*]
+- [Source: `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-27/sprint-change-proposal-2026-07-27.md` → *Corrected Ownership Invariant*, *Frozen Story 6.2*, *Success Criteria*]
+- [Source: `_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md` → *Intent Contract*, *Code Map*, *Tasks & Acceptance*, *Verification*]
+- [Source: `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-mechanically-block-incomplete-submodule-promotions-from-completion-plan.md` → *Dev Notes → Checker contract* (blocker/warning code tables, exit codes), *Review Findings pass 2*]
 - [Source: `docs/runbooks/submodule-promotion-completion-gate.md`]
 - [Source: `_bmad-output/project-context.md` → framework, testing, workflow, and critical don't-miss rules]
 - [Source: `references/Hexalith.AI.Tools/hexalith-llm-instructions.md` → technology stack, DDD architecture, C# standards, testing standards, Git rules]
@@ -1783,21 +1783,21 @@ Baseline `29def441408becfbbbdc5c59b9af14a7717cb21f` → candidate `2971ab79efcf3
 - `.claude/skills/bmad-quick-dev/step-oneshot.md` (modified)
 - `Hexalith.Conversations.slnx` (modified)
 - `README.md` (modified)
-- `_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md` (new)
-- `_bmad-output/implementation-artifacts/6-8-generate-the-final-story-record-mechanically-from-measured-state.md` (new)
-- `_bmad-output/implementation-artifacts/deferred-work.md` (modified)
-- `_bmad-output/implementation-artifacts/epic-6-context.md` (modified)
-- `_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md` (new)
-- `_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` (modified)
+- `_bmad-output/initiative-conversations/tickets/epic-prd-alignment-and-preservation-reconciliation/tickets/story-migrate-conversations-to-platform-owned-hosting-plan.md` (new)
+- `_bmad-output/initiative-conversations/archive-v6/6-8-generate-the-final-story-record-mechanically-from-measured-state.md` (new)
+- `_bmad-output/initiative-conversations/deferred-work.md` (modified)
+- `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md` (modified)
+- `_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md` (new)
+- `_bmad-output/initiative-conversations/archive-v6/spec-6-2-migrate-conversations-to-platform-owned-hosting.md` (modified)
 - `_bmad-output/implementation-artifacts/spec-gh-actions-30291329462-90061623240.md` (new)
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified)
-- `_bmad-output/planning-artifacts/architecture.md` (modified)
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` (modified)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md` (new)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md` (new)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-release-owner-decision-ledger-closure.md` (new)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28.md` (new)
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md` (new)
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (modified)
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (modified)
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` (modified)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28-conformance-oracle-tiering/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md` (new)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md` (new)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28-release-owner-decision-ledger-closure/sprint-change-proposal-2026-07-28-release-owner-decision-ledger-closure.md` (new)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28/sprint-change-proposal-2026-07-28.md` (new)
+- `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md` (new)
 - `_bmad/render/bmad-quick-dev/spec-template.md` (modified)
 - `_bmad/render/bmad-quick-dev/step-02-plan.md` (modified)
 - `_bmad/render/bmad-quick-dev/step-04-review.md` (modified)
@@ -2169,7 +2169,7 @@ Resolved decision: Keep `Hexalith.Conversations.AppHost` in this repository only
 Evidence:
 
 - Neither candidate currently composes Conversations; choosing one changes repository ownership, topology, deployment, test relocation, promotion declarations, and gitlinks.
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` records Story 6.7 as `backlog`, while Epic 6 authority requires `6.1 -> 6.7 -> 6.2` and makes its mechanical promotion gate a prerequisite for affected submodules.
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` records Story 6.7 as `backlog`, while Epic 6 authority requires `6.1 -> 6.7 -> 6.2` and makes its mechanical promotion gate a prerequisite for affected submodules.
 - No executable or captured SM-C2 baseline artifact exists for frozen rows `HP-CREATE`, `HP-APPEND`, `HP-LIST`, and `HP-OPEN`; authority requires that baseline before topology edits and post-P95 comparison at no more than `1.05 x` baseline.
 - `src/Hexalith.Conversations.Server/Program.cs` still registers `DaprClient` because the canonical EventStore host does not, demonstrating an EventStore-owned generic gap and unavoidable promotion-bearing work.
 - ADR 0003 and code inspection confirm no scoped Conversations `IAsyncDomainProjectionHandler` populates the production query store; current tests call `ConversationProjectionReadModelWriter` directly and cannot satisfy the required public production boundary.

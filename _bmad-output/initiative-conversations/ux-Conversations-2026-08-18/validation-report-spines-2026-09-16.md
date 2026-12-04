@@ -1,7 +1,7 @@
 # Validation Report — Hexalith.Conversations UX Spines
 
-- **DESIGN.md:** `_bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/DESIGN.md`
-- **EXPERIENCE.md:** `_bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/EXPERIENCE.md`
+- **DESIGN.md:** `_bmad-output/initiative-conversations/ux-Conversations-2026-08-18/DESIGN.md`
+- **EXPERIENCE.md:** `_bmad-output/initiative-conversations/ux-Conversations-2026-08-18/EXPERIENCE.md`
 - **Run at:** 2026-09-16T20:27:59+02:00
 - **Disposition:** `draft` / `preserved-not-activated`
 

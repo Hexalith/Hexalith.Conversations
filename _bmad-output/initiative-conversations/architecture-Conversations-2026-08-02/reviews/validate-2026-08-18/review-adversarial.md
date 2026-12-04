@@ -1,7 +1,7 @@
 # Adversarial Review — architecture.md (v8 base + V9–V12 overlays)
 
 - **Review date:** 2026-08-18
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,359 lines, read in full)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,359 lines, read in full)
 - **Effective authority at review time (per last complete overlay marker):** `conversations-architecture-2026-08-04-v12` / `epic-6-authority-2026-08-04-v12`, hold `ACTIVE`
 - **Lens (configured):** adversarial pairwise-construction. For each attack, two units one level down (two stories, two builders, two components, or builder + validator) each obey every still-binding rule to the letter and still build incompatibly.
 - **Severity rule:** critical = the incompatibility is reachable by work that is currently authorized (planning/validator/E6-REMEDIATION lanes) or by Wave-1 work the instant the hold lifts (Epic 7 and Epic 12 per the v9 graph, lines 2013–2014).

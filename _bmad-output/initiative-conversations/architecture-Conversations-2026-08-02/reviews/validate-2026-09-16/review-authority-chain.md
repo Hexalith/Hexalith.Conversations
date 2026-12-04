@@ -1,8 +1,8 @@
 # Authority-Chain And Data-Integrity Review
 
-**Target:** `_bmad-output/planning-artifacts/architecture.md`  
-**Repository state:** `fd3dd58c3c10b512c79cc425f94d57c4d3400b20` (`main`, equal to `origin/main`)  
-**Review date:** 2026-09-16  
+**Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+**Repository state:** `fd3dd58c3c10b512c79cc425f94d57c4d3400b20` (`main`, equal to `origin/main`)
+**Review date:** 2026-09-16
 **Mode:** validation only; no target or authority artifact was changed
 
 ## Verdict
@@ -17,7 +17,7 @@ Until a successor authority is published and passes the current checker, the saf
 
 ### AUTH-01 — Critical — Installed V21 says `LIFTED`, but the current checker says `ACTIVE`
 
-The installed V21 record reports `PASS`, `implementationHold: LIFTED`, and `fullStoryExecutionAllowed: true` at lines 118–125 of `_bmad-output/planning-artifacts/v21-story-7.1-authority-correction-v1.json`. Its lineage and V20 predecessor digest are explicit at lines 4–20, and that predecessor digest equals the current raw SHA-256 of V20 (`7719deb5…aa09`). These are valid publication-time facts.
+The installed V21 record reports `PASS`, `implementationHold: LIFTED`, and `fullStoryExecutionAllowed: true` at lines 118–125 of `_bmad-output/initiative-conversations/v21-story-7.1-authority-correction-v1.json`. Its lineage and V20 predecessor digest are explicit at lines 4–20, and that predecessor digest equals the current raw SHA-256 of V20 (`7719deb5…aa09`). These are valid publication-time facts.
 
 They are not current facts at HEAD. Running the current authority checker returned exit `1`, blocker `V21_DESCENDANT_GITLINK_DRIFT`, and `effectiveHold: ACTIVE`. The reported drift spans post-V21 commits through HEAD, including EventStore, Folders, and FrontComposer gitlink changes. This is the designed fail-closed behavior, not evidence that V21's historical publication was corrupt.
 

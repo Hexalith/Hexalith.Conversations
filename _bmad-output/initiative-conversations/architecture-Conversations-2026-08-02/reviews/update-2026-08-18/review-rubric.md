@@ -1,6 +1,6 @@
 # Rubric / Consistency Recheck — V13 Authority-Relocation And Divergence-Closure Amendment
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md`, V13 overlay block (lines 2360–2569, bytes 150506–164036)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, V13 overlay block (lines 2360–2569, bytes 150506–164036)
 - **Lens:** rubric/consistency recheck of the delta against the 2026-08-18 validation findings (C1–C5, H1–H10, chain hygiene)
 - **Reviewer basis:** full read of the V13 block; v8 rebaseline sections (v3–v8 amendments, lines 61–436); V9–V12 overlays in full; vocabulary/pattern sections (554, 918, 1105, 1129, 1200–1211, 1257–1284); promotion invariant (423–425); ADR 0003 section (397–421); open questions (602–610); May ADR backlog (758+). All digest, hash, and factual claims independently recomputed (results below).
 - **Date:** 2026-08-18

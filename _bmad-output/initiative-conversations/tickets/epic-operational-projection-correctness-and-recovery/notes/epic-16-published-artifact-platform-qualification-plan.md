@@ -2,7 +2,7 @@
 
 Prepared 2026-10-28 at Conversations
 `c9c55d5a4033bfd7b22a4cf2298467b8e3549dac`. The user selected preparation
-of this separate plan. Its [draft spec](spec-epic-16-published-artifact-platform-qualification.md)
+of this separate plan. Its [draft spec](../../../../implementation-artifacts/spec-epic-16-published-artifact-platform-qualification.md)
 controls later implementation; no implementation or runtime-entry approval is
 inferred. This is one prerequisite handoff, with no public runtime/API change.
 

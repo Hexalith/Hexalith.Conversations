@@ -6,11 +6,11 @@ created: "2026-07-06"
 
 # Sprint Change Proposal - Move Root Submodules Under `references/`
 
-**Date:** 2026-07-06T21:34:22+0200  
-**Project:** Conversations  
-**Requested by:** Jerome  
-**Workflow:** bmad-correct-course  
-**Mode:** Batch  
+**Date:** 2026-07-06T21:34:22+0200
+**Project:** Conversations
+**Requested by:** Jerome
+**Workflow:** bmad-correct-course
+**Mode:** Batch
 **Status:** Approved and implemented
 **Approved by:** Jerome on 2026-07-06
 
@@ -28,7 +28,7 @@ Current evidence:
 
 The core problem is a repository-layout mismatch: the Conversations superproject still uses root-level submodule paths even though the Hexalith standard now expects root-declared submodules under `references/`.
 
-The default workflow output file `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-06.md` already exists for a different package-version proposal. This proposal uses a slugged filename to avoid overwriting it.
+The default workflow output file `_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-06/sprint-change-proposal-2026-07-06.md` already exists for a different package-version proposal. This proposal uses a slugged filename to avoid overwriting it.
 
 ## 2. Impact Analysis
 
@@ -265,7 +265,7 @@ Rationale: The agent-facing setup rules must match the physical repository layou
 
 ### Sprint Status Change
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 OLD:
 
@@ -323,7 +323,7 @@ Validation commands:
 git status --short
 git ls-files -s | awk '$1 == "160000" { print $4 }'
 git config --file .gitmodules --get-regexp 'submodule\..*\.path'
-rg -n '(^|[\\/])Hexalith\.(AI\.Tools|Builds|Commons|EventStore|Folders|FrontComposer|Memories|Parties|Projects|Tenants)([\\/]|$)' Directory.Build.props Directory.Packages.props README.md AGENTS.md CLAUDE.md src tests docs _bmad-output/implementation-artifacts/sprint-status.yaml
+rg -n '(^|[\\/])Hexalith\.(AI\.Tools|Builds|Commons|EventStore|Folders|FrontComposer|Memories|Parties|Projects|Tenants)([\\/]|$)' Directory.Build.props Directory.Packages.props README.md AGENTS.md CLAUDE.md src tests docs _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml
 dotnet restore Hexalith.Conversations.slnx
 dotnet build Hexalith.Conversations.slnx --configuration Release --no-restore
 dotnet test tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj --configuration Release --no-restore

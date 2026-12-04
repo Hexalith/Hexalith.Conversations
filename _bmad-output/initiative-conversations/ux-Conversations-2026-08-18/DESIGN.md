@@ -6,21 +6,21 @@ currentDisposition: preserved-not-activated
 activationAuthority: separate-approved-release-authority-required
 updated: 2026-09-16
 sources:
-  - _bmad-output/planning-artifacts/ux-requirement-map.md
-  - _bmad-output/planning-artifacts/ux-design-specification.md
-  - _bmad-output/planning-artifacts/ux-design-directions.html
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/validation-report.md
-  - _bmad-output/planning-artifacts/architecture.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-design-directions.html
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/validation-report.md
+  - _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
   - references/Hexalith.AI.Tools/hexalith-ux-instructions.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/reconcile-prd.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/reconcile-architecture.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/reconcile-ux-validation.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/.memlog.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/TRACEABILITY.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-Conversations-2026-08-18/CONTRACT-BINDINGS.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/reconcile-prd.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/reconcile-architecture.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/reconcile-ux-validation.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/.memlog.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/TRACEABILITY.md
+  - _bmad-output/initiative-conversations/ux-Conversations-2026-08-18/CONTRACT-BINDINGS.md
 colors: {}
 typography:
   interface:

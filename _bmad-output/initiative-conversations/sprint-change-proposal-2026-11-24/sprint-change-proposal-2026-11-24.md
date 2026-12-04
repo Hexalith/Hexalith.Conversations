@@ -14,7 +14,7 @@ The sprint-planning readiness check on 24 November found that Stories 12.3–15.
 
 The story tables inherit the same assumptions. Across Stories 13.1–15.2 and RG-15, the 58 acceptance rows name 22 scripts, and 20 of those scripts do not exist. Fourteen rows run `bin/Release/net10.0` assemblies, which the net11.0 producer no longer builds. No `v9/story-contracts` file exists after 12.3. Every story ends with a v2 final-record scenario.
 
-Current work follows the routine path in the current change validation runbook. The owner has already started equivalent work through story-scoped decisions: the Story 7.1 entry gates and Epic 7 exit, Stories 16.1–16.3, and the waivers of AC-12.1-01/06 and AC-12.2-05. Retro items 35 and 57 ask for this reconciliation. Without it, each remaining story would stop on the same ceremony. [Runbook](../../docs/runbooks/current-change-validation.md) · [Canonical epics](prds/prd-Conversations-2026-06-02/epics.md) · [Tracker](../implementation-artifacts/sprint-status.yaml)
+Current work follows the routine path in the current change validation runbook. The owner has already started equivalent work through story-scoped decisions: the Story 7.1 entry gates and Epic 7 exit, Stories 16.1–16.3, and the waivers of AC-12.1-01/06 and AC-12.2-05. Retro items 35 and 57 ask for this reconciliation. Without it, each remaining story would stop on the same ceremony. [Runbook](../../../docs/runbooks/current-change-validation.md) · [Canonical epics](../prd-Conversations-2026-06-02/epics.md) · [Tracker](../archive-v6/sprint-status.yaml)
 
 ## Impact
 
@@ -22,7 +22,7 @@ Current work follows the routine path in the current change validation runbook. 
 | --- | --- |
 | PRD | None. Requirements, the MVP, success metrics and release gates are unchanged. The PRD readiness snapshot already sends routine work to the runbook. |
 | Epics | Stories 12.3–12.4, Epics 13–15 and RG-15 gain current execution rules. Scope, order, deliverables and fault cases stand. Epic 15's entry also waits for the 20 November additions and Stories 16.4–16.5. |
-| Architecture | None. The 21 November current planning entry point already applies current policy to routine work and links the sprint supplement, which the new section follows. [Entry point](architecture.md#current-planning-entry-point) |
+| Architecture | None. The 21 November current planning entry point already applies current policy to routine work and links the sprint supplement, which the new section follows. [Entry point](../architecture-conversations/architecture-conversations.md#current-planning-entry-point) |
 | UX | None. |
 | Tracker | A pointer comment at 12.3, item 57 in progress and item 35 closed as superseded. No story or epic status changes. |
 | Epic contexts | No edit. `epic-12-context.md` is already older than the planning artifacts, and this change makes `epic-16-context.md` older too. bmad-build recompiles both from current planning when 12.3 and 16.4 start. Editing them would mark them current and freeze older acceptance into them. |
@@ -61,7 +61,7 @@ Decisions taken with the owner on 24 November:
 7. **Epic 15 entry:** as decided above.
 8. **Unchanged gates:** RG-15, the universal SM-C2 rule and the pending preservation approval keep their requirements.
 
-[Section](prds/prd-Conversations-2026-06-02/epics.md#current-execution-rules--24-november-2026)
+[Section](../prd-Conversations-2026-06-02/epics.md#current-execution-rules--24-november-2026)
 
 ### Sprint tracker
 

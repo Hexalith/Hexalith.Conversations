@@ -1,6 +1,6 @@
 # Story 12.3 fault mutation inventory
 
-The [frozen Story 12.3 spec](spec-12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior.md)
+The [frozen Story 12.3 spec](../tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md)
 requires both native fault scenarios and a mutation matrix. The following
 table separates the two types of evidence. A native check exercises injected
 state or an adapter failure against the unmodified candidate. A compiled

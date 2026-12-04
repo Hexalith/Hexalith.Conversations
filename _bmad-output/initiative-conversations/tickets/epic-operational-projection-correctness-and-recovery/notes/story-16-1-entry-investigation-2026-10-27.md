@@ -9,7 +9,7 @@ entry. This report is planning material, not runtime proof or owner acceptance.
 
 ## Current source state
 
-The separate [enrollment remediation](spec-epic-16-enrollment-adoption-remediation.md)
+The separate [enrollment remediation](../../../../implementation-artifacts/spec-epic-16-enrollment-adoption-remediation.md)
 is done. Its source/composition tests remain retained prior results, not fresh
 tests run here. Current `.github/workflows/ci.yml` passes `module-manifest` to
 the reusable Builds workflow and invokes `Github/prepare-module-build` before
@@ -38,7 +38,7 @@ implementation. No version, package or release is selected by this report.
 
 ## Verification
 
-[results.json](../../module/validation/epic-16-entry-2026-10-27/results.json)
+[results.json](../../../../../module/validation/epic-16-entry-2026-10-27/results.json)
 retains all twelve exact command invocations, exit codes, durations, separate
 raw stdout/stderr files with recomputable SHA-256 hashes, source candidate/tree,
 and all twelve raw root gitlinks with matching checkout revisions. The
@@ -57,7 +57,7 @@ no resources. Its output is a usage failure, not a preparation receipt.
 
 The ten adoption failures remain exactly the declaration, six retained source
 captures, accepted MinimalModule fixture, and two frozen host/direct-consumer
-projects listed in [the owner handoff](../../module/platform-handoff.md).
+projects listed in [the owner handoff](../../../../../module/platform-handoff.md).
 Source remediation is not undone, and no failed identity is exempted.
 
 The six story commands stop in `validate_package` before `entry_evidence`.

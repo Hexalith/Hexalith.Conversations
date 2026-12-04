@@ -30,7 +30,7 @@ generated.
 ### How it was discovered
 
 This is not a new finding. It is a standing action item in
-`_bmad-output/implementation-artifacts/sprint-status.yaml` (epic 3, owner
+`_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (epic 3, owner
 `Dev workflow`, status `in-progress`):
 
 > "Make final story record generation mechanical from final test counts, file
@@ -219,7 +219,7 @@ contract-shape comparison; its logic is ported, not re-invented.
 
 ### 4.1 Authority chain
 
-#### 4.1.1 `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+#### 4.1.1 `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 Append a new amendment block after the v3 block's `:END` marker at line 977.
 Do not modify the v1, v2, or v3 blocks.
@@ -271,7 +271,7 @@ story identifier and one sprint-status entry.
 **Rationale:** The overlay is append-only by construction. Adding the story any
 other way would either rewrite frozen authority or leave the story ungoverned.
 
-#### 4.1.2 `_bmad-output/planning-artifacts/architecture.md`
+#### 4.1.2 `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
 
 ```
 Line 7
@@ -306,7 +306,7 @@ NEW: ### 2026-07-28 Mechanical Final-Record Amendment
 version and architecture version; drift between them is itself a conformance
 failure per `epic-6-context.md:14`.
 
-#### 4.1.3 `_bmad-output/implementation-artifacts/epic-6-context.md`
+#### 4.1.3 `_bmad-output/initiative-conversations/archive-v6/epic-6-context.md`
 
 Regenerate at v4: frontmatter `overlay_version` / `architecture_version` /
 `supersedes_overlay_version`; add a `### 6.8` entry to the Stories section; update

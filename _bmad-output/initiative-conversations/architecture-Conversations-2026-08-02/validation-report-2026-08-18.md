@@ -1,6 +1,6 @@
 # Architecture Validation Report — 2026-08-18
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (via `ARCHITECTURE-SPINE.md` symlink; 2,359 lines, 150,505 bytes; v8 base + append-only overlays V9–V12)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (via `ARCHITECTURE-SPINE.md` symlink; 2,359 lines, 150,505 bytes; v8 base + append-only overlays V9–V12)
 - **Intent:** Validate (Reviewer Gate, no changes applied)
 - **Lenses:** deterministic lint · good-spine rubric · reality-check (configured) · adversarial pairwise-construction (configured) · authority-chain integrity (ad-hoc)
 - **Full reviews:** `reviews/validate-2026-08-18/` (four files, cited throughout as [rubric], [reality], [adversarial], [chain])

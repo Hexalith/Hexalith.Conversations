@@ -27,7 +27,7 @@ This is the first story of Epic 4. It converts the completed Epics 2-3 refactor 
 Given the post-refactor Conversations module,
 When the template is authored,
 Then create or update `docs/domain-module-authoring-template.md` as the canonical reusable template for new Hexalith business-domain modules.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-41-Document-the-thin-authoring-template-validated-against-post-refactor-Conversations; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-18-Documented-thin-authoring-template]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-41-Document-the-thin-authoring-template-validated-against-post-refactor-Conversations; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-18-Documented-thin-authoring-template]
 
 **AC-2 - Enumerate every shared capability with the real adoption one-liner.**
 Given the template,
@@ -39,23 +39,23 @@ Then it lists the current live adoption pattern for shared host, aggregate base,
 Given the authored template,
 When it is validated,
 Then create `docs/release-evidence/thin-authoring-template-validation-v1.md` mapping every template step to the exact current Conversations source/test/evidence anchor, and remove or mark as optional any step not represented by the current module.
-[Source: docs/release-evidence/promote-adopt-runbook.md; docs/release-evidence/consume-promote-keep-inventory-v1.md; docs/release-evidence/release-baseline-v1.md; _bmad-output/implementation-artifacts/3-7-promote-adopt-compile-time-command-event-contract-metadata.md#Senior-Developer-Review-AI]
+[Source: docs/release-evidence/promote-adopt-runbook.md; docs/release-evidence/consume-promote-keep-inventory-v1.md; docs/release-evidence/release-baseline-v1.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-compile-time-command-event-contract-metadata-plan.md#Senior-Developer-Review-AI]
 
 **AC-4 - Reflect the Hexalith project shape without inventing projects.**
 Given the minimal skeleton,
 Then it reflects the supported shape: `Contracts`, `Client`, domain/core, `Server`, `AppHost`, `ServiceDefaults`, `Testing`, and focused test projects, with `Admin.Web`/FrontComposer surfaces explicitly optional unless a domain needs an operator UI.
-[Source: _bmad-output/project-context.md#Code-Quality--Style-Rules; _bmad-output/planning-artifacts/architecture.md#Project-Structure--Boundaries; src/Hexalith.Conversations.AppHost/Program.cs; src/Hexalith.Conversations.Admin.Web/Program.cs]
+[Source: _bmad-output/project-context.md#Code-Quality--Style-Rules; _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Project-Structure--Boundaries; src/Hexalith.Conversations.AppHost/Program.cs; src/Hexalith.Conversations.Admin.Web/Program.cs]
 
 **AC-5 - Carry release-gate obligations forward.**
 Given the release-gate checklist,
 Then the template requires new modules to plan fail-closed tenant access, idempotency, governance/audit pairing where applicable, redaction/non-disclosure, projection freshness, provider portability, content-safe telemetry, public contract-shape stability, and conformance evidence from the start.
-[Source: docs/release-evidence/release-baseline-v1.md; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20-Behavior-and-contracts-are-provably-preserved; _bmad-output/project-context.md#Critical-Dont-Miss-Rules]
+[Source: docs/release-evidence/release-baseline-v1.md; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20-Behavior-and-contracts-are-provably-preserved; _bmad-output/project-context.md#Critical-Dont-Miss-Rules]
 
 **AC-6 - Preserve the Story 3.7 metadata disposition honestly.**
 Given Story 3.7 added EventStore command/event metadata support but deferred public Conversations DTO adoption,
 When the template documents contract metadata,
 Then it must not tell new modules that public DTOs must reference EventStore metadata interfaces; it may document metadata as an optional platform capability and must keep public contract boundaries clean.
-[Source: docs/release-evidence/promote-adopt-runbook.md#Story-37-disposition-note-FR-16; _bmad-output/implementation-artifacts/3-7-promote-adopt-compile-time-command-event-contract-metadata.md#Senior-Developer-Review-AI]
+[Source: docs/release-evidence/promote-adopt-runbook.md#Story-37-disposition-note-FR-16; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-compile-time-command-event-contract-metadata-plan.md#Senior-Developer-Review-AI]
 
 **AC-7 - Add drift-prevention documentation tests.**
 Given this is now a reusable platform artifact,
@@ -67,7 +67,7 @@ Then add focused documentation tests under an existing appropriate test project 
 Given Story 4.2 measures minimal-module authoring cost,
 When Story 4.1 completes,
 Then the template names the file/project categories included in the minimal module and the categories excluded from the SM-2 baseline, so Story 4.2 can count files/LOC without redefining scope.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline; docs/release-evidence/consume-promote-keep-inventory-v1.md#Plumbing-derivation]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-42-Measure-and-record-the-minimal-module-authoring-cost-SM-2-baseline; docs/release-evidence/consume-promote-keep-inventory-v1.md#Plumbing-derivation]
 
 ## Tasks / Subtasks
 
@@ -122,7 +122,7 @@ Then the template names the file/project categories included in the minimal modu
 
 The current runtime host is already the thin two-line SDK host: `Program.cs` calls `builder.AddEventStoreDomainService(typeof(ConversationsAssemblyMarker).Assembly, typeof(ServerAssemblyMarker).Assembly)` and `app.UseEventStoreDomainService()`. It also registers `AddConversationTenantAccess()`, `AddDaprClient()`, and `AddConversationQueries(builder.Configuration)` because the query/read-model dependencies are domain-specific service graph, not host boilerplate. [Source: src/Hexalith.Conversations.Server/Program.cs]
 
-The aggregate template should point authors to `EventStoreAggregate<TState>` and static `Handle` methods. Do not document manual routing/status bridges as template work. Conversations' `ConversationAggregate` is the concrete post-refactor example. [Source: src/Hexalith.Conversations/Aggregates/ConversationAggregate.cs; _bmad-output/implementation-artifacts/2-2-adopt-eventstoreaggregate-tstate-base-class-conventions.md]
+The aggregate template should point authors to `EventStoreAggregate<TState>` and static `Handle` methods. Do not document manual routing/status bridges as template work. Conversations' `ConversationAggregate` is the concrete post-refactor example. [Source: src/Hexalith.Conversations/Aggregates/ConversationAggregate.cs; _bmad-output/initiative-conversations/tickets/epic-consume-existing-technical-module-surface/tickets/story-adopt-eventstoreaggregate-tstate-base-class-conventions-plan.md]
 
 The query template should describe thin `IDomainQueryHandler` adapters over a domain query handler. Cursor integrity is owned by the platform `IQueryCursorCodec`; Conversations keeps only domain cursor policy bounds and scope/position binding. [Source: src/Hexalith.Conversations.Server/Queries/ConversationQueryServiceCollectionExtensions.cs; src/Hexalith.Conversations.Server/Queries/ConversationDomainQueryHandler.cs; src/Hexalith.Conversations.Server/Queries/ConversationListCursor.cs]
 
@@ -130,19 +130,19 @@ The read-model template should require `IReadModelStore` and `ReadModelWritePoli
 
 The projection template should document the SDK `IDomainProjectionHandler` seam as stateless full replay. Conversations keeps its field selection, freshness formula, and evidence construction in `ConversationProjectionMaterializer`; the handler only decodes platform events and delegates. [Source: src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs]
 
-Tenant access is a thin Conversations facade over `Hexalith.Commons.TenantAccess`. The template should keep a domain-safe decision vocabulary while delegating the neutral fail-closed evaluation and registration pattern. [Source: src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessServiceCollectionExtensions.cs; src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessService.cs; _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md]
+Tenant access is a thin Conversations facade over `Hexalith.Commons.TenantAccess`. The template should keep a domain-safe decision vocabulary while delegating the neutral fail-closed evaluation and registration pattern. [Source: src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessServiceCollectionExtensions.cs; src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantAccessService.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md]
 
-Client registration is a thin facade over the Commons HTTP helper. Keep the public `AddXxxClient` entrypoint when callers need it, but delete hand-rolled validation/registration bodies. [Source: src/Hexalith.Conversations.Client/ConversationClientServiceCollectionExtensions.cs; _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md]
+Client registration is a thin facade over the Commons HTTP helper. Keep the public `AddXxxClient` entrypoint when callers need it, but delete hand-rolled validation/registration bodies. [Source: src/Hexalith.Conversations.Client/ConversationClientServiceCollectionExtensions.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md]
 
-The AppHost template should use the Commons Aspire helper and stable resource/component names. Conversations uses `AddAspireDaprDomainModule` with shared EventStore state-store/pubsub resources and an optional admin web resource. [Source: src/Hexalith.Conversations.AppHost/ConversationsAppHostTopology.cs; _bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md]
+The AppHost template should use the Commons Aspire helper and stable resource/component names. Conversations uses `AddAspireDaprDomainModule` with shared EventStore state-store/pubsub resources and an optional admin web resource. [Source: src/Hexalith.Conversations.AppHost/ConversationsAppHostTopology.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base-plan.md]
 
-ServiceDefaults have two important paths: runtime behavior currently arrives through `AddEventStoreDomainService`/EventStore defaults, while the Conversations ServiceDefaults project provides a module-owned hook over `AddHexalithServiceDefaults`. The template must avoid double-registering defaults. [Source: src/Hexalith.Conversations.ServiceDefaults/ConversationsServiceDefaults.cs; tests/Hexalith.Conversations.Server.Tests/HostComposition/ConversationsDomainServiceHostCompositionTest.cs; _bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md]
+ServiceDefaults have two important paths: runtime behavior currently arrives through `AddEventStoreDomainService`/EventStore defaults, while the Conversations ServiceDefaults project provides a module-owned hook over `AddHexalithServiceDefaults`. The template must avoid double-registering defaults. [Source: src/Hexalith.Conversations.ServiceDefaults/ConversationsServiceDefaults.cs; tests/Hexalith.Conversations.Server.Tests/HostComposition/ConversationsDomainServiceHostCompositionTest.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-servicedefaults-base-plan.md]
 
-Serialization now has an internal source-generated `ConversationsJsonContext`, Commons `JsonSerializationOptions`, and a shared `PolymorphicTypeRegistry`. The two ruleless converter skeletons are thin adapters; prefixed identifier converters stay local because the prefix is a domain rule. [Source: src/Hexalith.Conversations.Contracts/Serialization/ConversationsJsonContext.cs; src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md]
+Serialization now has an internal source-generated `ConversationsJsonContext`, Commons `JsonSerializationOptions`, and a shared `PolymorphicTypeRegistry`. The two ruleless converter skeletons are thin adapters; prefixed identifier converters stay local because the prefix is a domain rule. [Source: src/Hexalith.Conversations.Contracts/Serialization/ConversationsJsonContext.cs; src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md]
 
-Telemetry scaffolding lives in `Hexalith.Commons.Diagnostics`; Conversations retains meter/counter names, bounded dimension vocabularies, classifiers, and wrapper interfaces. The template should tell authors to define the domain metric contract and wrap the helper, not to create static ad hoc meters. [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationTelemetryDefinitions.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationProjectionTelemetry.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationRejectionTelemetry.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationConformanceTelemetry.cs; _bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md]
+Telemetry scaffolding lives in `Hexalith.Commons.Diagnostics`; Conversations retains meter/counter names, bounded dimension vocabularies, classifiers, and wrapper interfaces. The template should tell authors to define the domain metric contract and wrap the helper, not to create static ad hoc meters. [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationTelemetryDefinitions.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationProjectionTelemetry.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationRejectionTelemetry.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationConformanceTelemetry.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md]
 
-FR-16 is intentionally not a blanket template requirement. EventStore now has additive command/event metadata support, but Conversations public DTO adoption was deferred to preserve public contract shape and clean bounded-context dependencies. The template must not smuggle EventStore contract interfaces into public domain DTOs. [Source: docs/release-evidence/promote-adopt-runbook.md#Story-37-disposition-note-FR-16; _bmad-output/implementation-artifacts/3-7-promote-adopt-compile-time-command-event-contract-metadata.md]
+FR-16 is intentionally not a blanket template requirement. EventStore now has additive command/event metadata support, but Conversations public DTO adoption was deferred to preserve public contract shape and clean bounded-context dependencies. The template must not smuggle EventStore contract interfaces into public domain DTOs. [Source: docs/release-evidence/promote-adopt-runbook.md#Story-37-disposition-note-FR-16; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-compile-time-command-event-contract-metadata-plan.md]
 
 ### Project Structure Notes
 
@@ -160,16 +160,16 @@ No external technology research is required for this story because it authors do
 
 ### Previous Story Intelligence
 
-Epic 3 closed with all seven stories done and conformance at or above 361. Story 3.7's review fixed an incomplete EventStore submodule commit and noted one residual low-risk issue: EventStore command/event metadata resolvers currently have tests but no production consumer. The template should not present those resolvers as a required new-module step until a future story wires a real consumer. [Source: _bmad-output/implementation-artifacts/3-7-promote-adopt-compile-time-command-event-contract-metadata.md#Senior-Developer-Review-AI; _bmad-output/implementation-artifacts/sprint-status.yaml]
+Epic 3 closed with all seven stories done and conformance at or above 361. Story 3.7's review fixed an incomplete EventStore submodule commit and noted one residual low-risk issue: EventStore command/event metadata resolvers currently have tests but no production consumer. The template should not present those resolvers as a required new-module step until a future story wires a real consumer. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-compile-time-command-event-contract-metadata-plan.md#Senior-Developer-Review-AI; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
-Recurring failure modes from Epics 2-3: stale Dev Agent Records, uncommitted submodule changes, root gitlink drift, VSTest socket restrictions in this sandbox, and accidental weakening of the conformance oracle. Story 4.1 is documentation-focused but should still record exact validation commands and keep public-contract-shape diff empty. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md#Completion-Notes-List]
+Recurring failure modes from Epics 2-3: stale Dev Agent Records, uncommitted submodule changes, root gitlink drift, VSTest socket restrictions in this sandbox, and accidental weakening of the conformance oracle. Story 4.1 is documentation-focused but should still record exact validation commands and keep public-contract-shape diff empty. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md#Completion-Notes-List]
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-18-Documented-thin-authoring-template]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-19-New-module-authoring-cost-is-measured]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-41-Document-the-thin-authoring-template-validated-against-post-refactor-Conversations]
-- [Source: _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#FR-18-Documented-thin-authoring-template]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-18-Documented-thin-authoring-template]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-19-New-module-authoring-cost-is-measured]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-41-Document-the-thin-authoring-template-validated-against-post-refactor-Conversations]
+- [Source: _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#FR-18-Documented-thin-authoring-template]
 - [Source: _bmad-output/project-context.md]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.md]
@@ -212,8 +212,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/4-1-document-the-thin-authoring-template-validated-against-post-refactor-conversations.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-thin-authoring-template-and-authoring-cost-proof/tickets/story-document-the-thin-authoring-template-validated-against-post-refactor-conversations-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 - `docs/domain-module-authoring-template.md`
 - `docs/release-evidence/thin-authoring-template-validation-v1.md`
 - `tests/Hexalith.Conversations.Contracts.Tests/Documentation/DomainModuleAuthoringTemplateValidationTest.cs`
@@ -248,7 +248,7 @@ Adversarial validation of every story claim against live post-refactor Conversat
 ### Findings
 
 - [Medium][Fixed] Dev Agent Record Debug Log reported "2 total" focused and "607 total" full-project test counts; the committed class ships 6 `[Fact]` checks and the full contracts project now runs 611. Corrected the recorded counts after re-running both lanes (recurring stale-Dev-Agent-Record failure mode).
-- [Low][Not fixed - out of scope] `_bmad-output/implementation-artifacts/tests/test-summary.md` and the story-automator orchestration log changed but are not in the story File List. These are automation-maintained artifacts in the excluded `_bmad-output/` folder, so they are out of source-review scope.
+- [Low][Not fixed - out of scope] `_bmad-output/initiative-conversations/tests/test-summary.md` and the story-automator orchestration log changed but are not in the story File List. These are automation-maintained artifacts in the excluded `_bmad-output/` folder, so they are out of source-review scope.
 
 ### Verification (re-run during review)
 

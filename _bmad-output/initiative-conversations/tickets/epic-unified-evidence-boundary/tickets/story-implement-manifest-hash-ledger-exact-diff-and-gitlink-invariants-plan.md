@@ -10,7 +10,7 @@ route: dispatch
 review_loop_iteration: 1
 context:
 - '{project-root}/docs/runbooks/current-change-validation.md'
-- '{project-root}/_bmad-output/implementation-artifacts/epic-10-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-10-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -100,7 +100,7 @@ context:
 **Commands:**
 - `dotnet build Hexalith.Conversations.slnx --configuration Release` -- succeeds.
 - `dotnet tests/Hexalith.Conversations.TestSupport.Tests/bin/Release/net10.0/Hexalith.Conversations.TestSupport.Tests.dll -automated sync -failSkips` -- all tests pass, including 10.1's.
-- The exact AC-10.2-01..09 commands from `_bmad-output/planning-artifacts/v9/story-contracts/10.2.json` -- each exits `0`.
+- The exact AC-10.2-01..09 commands from `_bmad-output/initiative-conversations/v9/story-contracts/10.2.json` -- each exits `0`.
 - `TMPDIR=/var/tmp uv run --frozen --no-sync python3 -m pytest -q -p no:cacheprovider _bmad/scripts/tests/test_generate_story_record.py -k "story101 or story102"` -- passes.
 
 ## Review Corrections — Iteration 1
@@ -447,7 +447,7 @@ Command: `dotnet tests/Hexalith.Conversations.TestSupport.Tests/bin/Release/net1
 
 ### `AC-10.2-09`
 
-Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/10.2.json --format bundle --output-json docs/release-evidence/story-10.2-final-record-v2.json --output-markdown docs/release-evidence/story-10.2-final-record-v2.md`
+Command: `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/10.2.json --format bundle --output-json docs/release-evidence/story-10.2-final-record-v2.json --output-markdown docs/release-evidence/story-10.2-final-record-v2.md`
 
 | Assertion | Subject | State |
 | --- | --- | --- |

@@ -16,11 +16,11 @@ as an approved requirement until the PRD is revised and revalidated.
 
 ## Confirmed Sources
 
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md`
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md`
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/validation-report.md`
-- `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/.memlog.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/validation-report.md`
+- `_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/.memlog.md`
 
 The authoritative PRD, addendum, and epics have no uncommitted content delta.
 The 2026-09-16 update signal is the new validation decision in `.memlog.md:42`

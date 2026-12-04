@@ -1,6 +1,6 @@
 # Exact 4.38.3 candidate qualification and held binding refresh
 
-This supports the [draft spec](spec-epic-16-4-38-3-qualification-and-binding-refresh.md).
+This supports the [draft spec](../../../../implementation-artifacts/spec-epic-16-4-38-3-qualification-and-binding-refresh.md).
 The user selected preparation on 2026-10-30. Implementation is a separate approval.
 There are no migrations, external state mutations or runtime API changes in this
 prerequisite. Its footprint is root-owned collector/tooling/tests, an additive
@@ -116,9 +116,9 @@ python3 _bmad/scripts/qualify_epic16_published_artifact.py
   --version 4.38.3 --release-sha d1931b1e803144048d927fff16cb8119afde541e
   --inventory <attempt>/g4-tool-package-inventory.json --output <fresh-collection>
   --candidate-only
-  --planning-inputs _bmad-output/implementation-artifacts/epic-16-4-38-3-qualification-inputs.json
+  --planning-inputs _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/notes/epic-16-4-38-3-qualification-inputs.json
   --adoption-predecessor module/validation/epic-16-published-artifact-qualification/entry-20261030-story161-01/adoption-json.stdout.txt
-  --tooling-contract _bmad-output/planning-artifacts/epic-16-tooling-v2/story-contracts/16.1.json
+  --tooling-contract _bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/v6-packages/epic-16-tooling-v2/story-contracts/16.1.json
 ```
 
 `<attempt>` and `<fresh-collection>` are newly allocated paths, not reusable
@@ -210,8 +210,8 @@ carrier, adoption and changed-path inventories.
 Before review/completion run the independent Story 7.3 guards:
 
 ```bash
-python3 _bmad/scripts/verify_story_completion_workflows.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/7.3.json --scenario AC-7.3-01 --output artifacts/v9/7.3/AC-7.3-01.json
-python3 _bmad/scripts/verify_story_completion_workflows.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/7.3.json --scenario AC-7.3-02 --output artifacts/v9/7.3/AC-7.3-02.json
+python3 _bmad/scripts/verify_story_completion_workflows.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/7.3.json --scenario AC-7.3-01 --output artifacts/v9/7.3/AC-7.3-01.json
+python3 _bmad/scripts/verify_story_completion_workflows.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/7.3.json --scenario AC-7.3-02 --output artifacts/v9/7.3/AC-7.3-02.json
 ```
 
 The bounded deliverable completes only with passing implementation tests,

@@ -10,8 +10,8 @@ allowed_skipped_tests: []
 route: dispatch
 review_loop_iteration: 0
 context:
-- '{project-root}/_bmad-output/implementation-artifacts/epic-7-context.md'
-- '{project-root}/_bmad-output/planning-artifacts/v9/story-contracts/7.2.json'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-7-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/v9/story-contracts/7.2.json'
 - '{project-root}/docs/runbooks/evidence-boundary-validation.md'
 ---
 
@@ -45,7 +45,7 @@ context:
 - `_bmad/scripts/generate_story_record.py:721,861,1040,1380,1476` -- adapt solution/TRX, path, and candidate derivation to v2. Its v2 route at `:3025,3215,3345,3829` handles gitlinks, JUnit ledgers, and output; retain strict CLI.
 - `_bmad/schemas/story-final-record-v2.schema.json:7` -- closed record lacks per-project totals, path set, baseline, and predecessor digest; add a backward-compatible Story 7.2 measurement shape.
 - `_bmad/scripts/tests/test_generate_story_record.py:2083,2164,2246` -- extend v2 hermetic fixtures and byte-identity snapshots for the ten exact Story 7.2 selectors; preserve Story 7.1 fixtures.
-- `Hexalith.Conversations.slnx:21`, `_bmad/schemas/v9-acceptance-result-v1.schema.json`, and `_bmad-output/planning-artifacts/v9/story-contracts/7.2.json` -- eight-project inventory, closed result envelope, and frozen acceptance commands.
+- `Hexalith.Conversations.slnx:21`, `_bmad/schemas/v9-acceptance-result-v1.schema.json`, and `_bmad-output/initiative-conversations/v9/story-contracts/7.2.json` -- eight-project inventory, closed result envelope, and frozen acceptance commands.
 - `docs/runbooks/story-final-record-generation.md:258` and `docs/release-evidence/story-7.1-final-record-v2.json` -- operator rules and predecessor input. New outputs: `docs/release-evidence/story-7.2-final-record-v2.{json,md}`.
 
 ## Tasks & Acceptance
@@ -96,7 +96,7 @@ The current request resumes the completed implementation from `28d7b6b677e5c5c65
 
 Verification: inspect a freshly rendered step 05, run the existing generator regression suite through pinned `uv`, and retain commands/results for the historical reproduction, current v2 invocation, evidence-boundary verifier, and authority resolver. The parent workflow records the audit and validates any commit with pinned commitlint after review. The implementation handoff must leave its bounded workflow/runbook repair uncommitted and preserve this spec's historical notes.
 
-The investigation results and exact validation evidence are retained in [the completion resume audit](story-7-2-completion-resume-2026-09-27.md). The historical pair reproduces twice at the requested revision, while current `main` fails `CANDIDATE_NOT_FINAL` / `GITLINK_DRIFT` after the preserved EventStore bump. Boundary and resolver both reproduce the V24 gitlink blocker with active hold. Separate Story 7.1 terminal `ACCEPTED` authority is not established. The story remains `in-progress`; no historical record or result artifact is replaced.
+The investigation results and exact validation evidence are retained in [the completion resume audit](../notes/story-7-2-completion-resume-2026-09-27.md). The historical pair reproduces twice at the requested revision, while current `main` fails `CANDIDATE_NOT_FINAL` / `GITLINK_DRIFT` after the preserved EventStore bump. Boundary and resolver both reproduce the V24 gitlink blocker with active hold. Separate Story 7.1 terminal `ACCEPTED` authority is not established. The story remains `in-progress`; no historical record or result artifact is replaced.
 
 - [ ] Current-candidate v2 and evidence-boundary completion gates pass, and Story 7.1 terminal `ACCEPTED` authority is verified. These required completion conditions remain blocked; passing repair verification is not story acceptance. *Superseded 2026-09-29 by the owner waiver above.*
 

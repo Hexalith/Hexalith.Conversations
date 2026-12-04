@@ -1,13 +1,13 @@
 ---
 stepsCompleted: ['step-01-document-discovery', 'step-02-prd-analysis', 'step-03-epic-coverage-validation', 'step-04-ux-alignment', 'step-05-epic-quality-review', 'step-06-final-assessment']
 filesIncluded:
-  - '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md'
-  - '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md'
-  - '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md'
-  - '_bmad-output/planning-artifacts/architecture.md'
-  - '_bmad-output/planning-artifacts/ux-design-specification.md'
-  - '_bmad-output/planning-artifacts/ux-requirement-map.md'
-  - '_bmad-output/implementation-artifacts/sprint-status.yaml'
+  - '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md'
+  - '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md'
+  - '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md'
+  - '_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md'
+  - '_bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md'
+  - '_bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md'
+  - '_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml'
 type: "implementation-readiness"
 title: "implementation-readiness-report-2026-06-08"
 created: "2026-06-08"

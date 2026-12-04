@@ -33,7 +33,7 @@ runtime qualification.
 All eighteen real commands remain BLOCKED/ENTRY_QUALIFICATION_PENDING, all 54
 runtime paths are absent, both workflow guards pass, entry is null and trust empty.
 Story 16.1 remains draft/backlog with ACTIVE hold; accepted CLI stays 4.35.2.
-The [iteration-10 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-10/verification.json)
+The [iteration-10 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-10/verification.json)
 binds exact commands, source epochs, streams/JUnit, native artifacts and mutation,
 parent, commitlint and preservation evidence. No skill/workflow/subagent or
 completion orchestration ran in this handoff; no real Git mutation, dependency
@@ -72,7 +72,7 @@ guards pass and actual entry stays null with no trusted entries. Story 16.1 is
 still draft/backlog with ACTIVE hold. Accepted CLI pins remain 4.35.2; predecessor
 packages, graph obligations and concurrent user work remain preserved.
 
-The [iteration-8 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-8/verification.json)
+The [iteration-8 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-8/verification.json)
 binds exact commands, streams, JUnit, source/artifact hashes, native fixture bytes,
 mutations, parent probes and honest intermediate epochs. The known broad-lane
 failures were not rerun or weakened. Actual Platform integration qualification,
@@ -91,7 +91,7 @@ readiness exhaustion, native whitespace semantics and Story 16.3 ownership tests
 The implementation and all evidence are preserved, but are not accepted. The
 effective bmad-build workflow requires a halt after more than five re-derivations;
 the next required correction advances its counter to six. See the individual
-verdicts in the [prerequisite spec](spec-epic-16-prerequisite-implementation.md).
+verdicts in the [prerequisite spec](../../../../implementation-artifacts/spec-epic-16-prerequisite-implementation.md).
 
 The final implemented source still has **1,024 passing focused tests and 72
 passing legacy checks**; review found gaps those tests do not cover. Both workflow
@@ -121,10 +121,10 @@ Fresh ordinary human/JSON validation exits 0/0. Fresh adoption human/JSON exits
 1/1 with **7 PASS / 17 FAIL**. Both APP_API_TOKEN configuration-key locations
 pass ordinary validation; all 36 malformed-key probes exit 1 with HXP002.
 Every native command, timestamp, cwd, exit, stdout/stderr and SHA-256 is retained
-under [the new observation directory](../../module/validation/epic-16-prerequisite-implementation/commands.json).
+under [the new observation directory](../../../../../module/validation/epic-16-prerequisite-implementation/commands.json).
 The two signature-command aliases produced byte-identical streams; each has its
 own retained file. All 53 command stream digests were independently recomputed.
-The [qualification observation](../../module/validation/epic-16-prerequisite-implementation/qualification.json)
+The [qualification observation](../../../../../module/validation/epic-16-prerequisite-implementation/qualification.json)
 retains every failing row and current declaration/Platform policy identity.
 
 Compared with the entry investigation's pinned 4.35.2 observation, the token
@@ -181,7 +181,7 @@ No later source correction changes the already published 4.38.0 package.
 
 ## Successor consumer
 
-[The new tooling package](../planning-artifacts/epic-16-tooling-v1/README.md)
+[The new tooling package](../v6-packages/epic-16-tooling-v1/README.md)
 retains all eighteen ordered AC identities, thirty-two requirement mappings,
 thirty-eight graph nodes, sixty-one edges, rollback boundaries and completion
 semantics. Independent pins bind unchanged prerequisite/adoption v1/v2 packages.
@@ -380,7 +380,7 @@ ENTRY_QUALIFICATION_PENDING** without runtime receipt/final publication. Both
 exact Story 7.3 completion commands pass; their operational outputs were restored
 byte-for-byte afterward. Whitespace validation passes. Exact commands, native
 stdout/stderr, JUnit, source hashes and mutation evidence are retained under
-[review-iteration-1](../../module/validation/epic-16-prerequisite-implementation/review-iteration-1/verification.json).
+[review-iteration-1](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-1/verification.json).
 
 The previous broad Python lane remains explicitly failing for the independently
 established `REFRESH_UV_DRIFT` and Story 10.4 guidance-binding baseline issues.
@@ -423,7 +423,7 @@ actual trusted entries are empty. The isolated runtime-scope tests inject trust
 only inside disposable repositories so they exercise the complete evaluator path;
 their in-memory PASS results provide no real runtime or owner-acceptance evidence.
 
-[The final verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-2/verification.json)
+[The final verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-2/verification.json)
 binds the final tooling inventory, separate commands/stdout/stderr/JUnit, source
 mutation probes, held commands, parent counterexamples and source-epoch details.
 An exploratory run's five fixture-cardinality failures are retained separately;
@@ -466,7 +466,7 @@ The parent's four raw-type/timestamp counterexamples independently reject.
 Both exact Story 7.3 guards pass with prior operational bytes restored. All eighteen
 actual runtime/final-record commands remain **BLOCKED / exit 2 /
 ENTRY_QUALIFICATION_PENDING** and publish nothing. Whitespace validation passes.
-[The iteration-3 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-3/verification.json)
+[The iteration-3 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-3/verification.json)
 retains final source identities, exact commands, separate stdout/stderr, JUnit,
 mutation/held/completion records, wire-golden provenance, parent probes and explicit
 failed/interrupted earlier epochs. The genuine wire-golden assembly stamps an earlier
@@ -508,7 +508,7 @@ All eighteen refreshed final-source runtime commands remain **BLOCKED / exit 2 /
 ENTRY_QUALIFICATION_PENDING**, publish no runtime evidence, and retain null entry
 and empty owner pins. Both exact workflow guards pass with prior operational bytes
 restored. Whitespace validation passes. The
-[iteration-4 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-4/verification.json)
+[iteration-4 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-4/verification.json)
 contains exact commands, separate native streams/JUnit, source epochs, mutation and
 held-command inventories, parent checks and genuine wire/key/catalog/log experiments.
 The controlled catalog has no optional source-guard/recovery enrollment; changing
@@ -551,7 +551,7 @@ legitimate empty-index/PartyId cases remain valid. Both exact Story 7.3 guards p
 all eighteen real runtime commands still return BLOCKED/ENTRY_QUALIFICATION_PENDING,
 and all 36 runtime native/receipt/final paths remain absent. Whitespace checks pass.
 
-[Iteration-5 verification](../../module/validation/epic-16-prerequisite-implementation/review-iteration-5/verification.json)
+[Iteration-5 verification](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-5/verification.json)
 retains exact commands, an unchanged final source epoch, separate native streams,
 JUnit, goldens/provenance, mutation and independent probe results, held/workflow
 commands and explicit intermediate checks. It also records the extra worker workflow
@@ -606,7 +606,7 @@ workflow guards pass, and all 54 actual runtime evidence paths/binary directorie
 remain absent. Predecessors, 18 scenarios, 32 requirements, 38 graph nodes, 61 edges
 and accepted 4.35.2 pins are unchanged. `git diff --check` passes.
 
-The [iteration-6 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-6/verification.json)
+The [iteration-6 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-6/verification.json)
 contains exact commands, streams, JUnit, source/artifact hashes, native fixture
 provenance, independent probes, mutation epochs, the preserved scenario/I/O matrix,
 and successful pinned commitlint validation for all three new disposable commit
@@ -734,7 +734,7 @@ and git diff --check pass. All protected user inputs, accepted pins 4.35.2,
 predecessors and 18/32/38/61 scenario/requirement/graph obligations are preserved.
 Story 16.1 remains draft/backlog with ACTIVE hold. Root HEAD/index are unchanged.
 
-The [iteration-9 verification record](../../module/validation/epic-16-prerequisite-implementation/review-iteration-9/verification.json)
+The [iteration-9 verification record](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-9/verification.json)
 binds exact commands, streams, JUnit, epochs, mutations, source/toolchain evidence,
 fixture artifacts, pinned commitlint validation and preservation checks. The extra
 worker workflow render remains disclosed; the parent's original render is
@@ -1173,13 +1173,13 @@ rerendering workaround. The original baseline and real index are unchanged.
   publication is not-applicable; accepted CLI4.35.2, empty trust, null entry,
   Story16.1 draft/backlog and the ACTIVE hold remain in force.
 
-Evidence: [verification index](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/verification.json),
-[acceptance audit](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-acceptance-audit.json),
-[artifact audit](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-artifact-audit.json),
-[mutation audit](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-mutation-audit-order.json),
-[native audit](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-native-retention-audit-order.json),
-[state audit](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-state-audit-order.json),
-and [exact audit commands](../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-audit-commands.json).
+Evidence: [verification index](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/verification.json),
+[acceptance audit](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-acceptance-audit.json),
+[artifact audit](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-artifact-audit.json),
+[mutation audit](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-mutation-audit-order.json),
+[native audit](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-native-retention-audit-order.json),
+[state audit](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-state-audit-order.json),
+and [exact audit commands](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-13/parent-audit-commands.json).
 
 Independent review and workflow completion follow this acceptance audit. Existing
 REFRESH_UV_DRIFT and Story10.4 guidance-binding failures were not rerun or weakened.
@@ -1231,4 +1231,4 @@ Exact current commands, streams, JUnit, source snapshots, mutation inputs and
 parent audits are retained under
 `module/validation/epic-16-prerequisite-implementation/review-iteration-14/`.
 
-Final verification index: [review 14 evidence](../../module/validation/epic-16-prerequisite-implementation/review-iteration-14/verification.json).
+Final verification index: [review 14 evidence](../../../../../module/validation/epic-16-prerequisite-implementation/review-iteration-14/verification.json).

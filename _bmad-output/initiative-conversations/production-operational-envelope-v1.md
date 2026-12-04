@@ -142,4 +142,4 @@ Review decisions required before acceptance:
 - `references/Hexalith.Platform/_bmad-output/specs/spec-platform/SPEC.md`, roles and NFR-2.
 - `references/Hexalith.Platform/_bmad-output/planning-artifacts/architecture/architecture-platform-2026-09-27/ARCHITECTURE-SPINE.md`, module declaration, production profile, secrets and notification conventions.
 - `docs/{responsibility-boundaries.md,release-evidence/projection-read-store-population-proof-v2.md}`
-- `_bmad-output/planning-artifacts/architecture.md`, AD-5/AD-6.
+- `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, AD-5/AD-6.

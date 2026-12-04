@@ -9,8 +9,8 @@ created: '2026-09-20'
 route: dispatch
 review_loop_iteration: 0
 context:
-- '{project-root}/_bmad-output/implementation-artifacts/epic-7-context.md'
-- '{project-root}/_bmad-output/planning-artifacts/v9/story-contracts/7.1.json'
+- '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-7-context.md'
+- '{project-root}/_bmad-output/initiative-conversations/v9/story-contracts/7.1.json'
 - '{project-root}/docs/runbooks/evidence-boundary-validation.md'
 ---
 
@@ -179,8 +179,8 @@ The v2 route is additive: v1's CLI, output, and tests stay byte-for-byte compati
 
 **Commands:**
 - `TMPDIR=/var/tmp uv run --frozen --no-sync python3 -m pytest -q _bmad/scripts/tests/test_generate_story_record.py` -- expected: every test passes, v1 and v2.
-- Run each `scenarios[0]` through `scenarios[4]` `.command` from `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json` through `uv run --frozen --no-sync` -- expected: five nonempty `PASS` JUnit files in `artifacts/v9/7.1/`.
-- `uv run --frozen --no-sync python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/7.1.json --format bundle --output-json docs/release-evidence/story-7.1-final-record-v2.json --output-markdown docs/release-evidence/story-7.1-final-record-v2.md` -- expected: exit 0 and deterministic `PASS` outputs from the committed candidate.
+- Run each `scenarios[0]` through `scenarios[4]` `.command` from `_bmad-output/initiative-conversations/v9/story-contracts/7.1.json` through `uv run --frozen --no-sync` -- expected: five nonempty `PASS` JUnit files in `artifacts/v9/7.1/`.
+- `uv run --frozen --no-sync python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/7.1.json --format bundle --output-json docs/release-evidence/story-7.1-final-record-v2.json --output-markdown docs/release-evidence/story-7.1-final-record-v2.md` -- expected: exit 0 and deterministic `PASS` outputs from the committed candidate.
 - `git diff --check` -- expected: no whitespace errors.
 
 
@@ -205,7 +205,7 @@ Archived unchanged at `archive-v6/spec-7-1-define-the-final-record-schema-and-de
 
 **Always:** Preserve Story 7.1's V10 authority pair, planning candidate, authority-bundle digest, frozen inventory, rollback text, and six-scenario order. Derive candidate facts and all ten root gitlinks from raw committed Git objects; require current, nonempty machine results and a nonempty assertion ledger; validate emitted JSON against the closed schema; render and hash Markdown deterministically; preserve v1 compatibility; keep `sprint-status.yaml` read-only. Keep the four published evidence contracts distinct from the auxiliary operational failure schema. For v2, compute `outputs.json.sha256` from the exact deterministic JSON serialization with only that value replaced by 64 ASCII zeroes, and require `outputs.markdown.sha256` and `renderedMarkdownSha256` both to equal the SHA-256 of the exact emitted Markdown bytes. AC-7.1-06 executes AC-7.1-01 through AC-7.1-05 in frozen order and binds their measured results; it does not accept caller-supplied result paths or facts.
 
-**Authority gate:** Require committed, schema-valid `PASS` records at `_bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json` and `_bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json`. V19 must bind a fresh V11-exact checkpoint candidate, record the historical mixed transaction as `NONCONFORMING`, set only `checkpointComplete: true`, and keep the implementation hold active. V20 must bind that exact V19 raw digest, an independently supplied release-owner `LIFTED` decision, `unlocks: [7.1]`, and `_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json`; it must lift only Story 7.1, resolve its candidate binding, and must not mark the story done or unlock Story 7.2, release, or push. The V9 planning candidate, V19 checkpoint candidate, V20 entry candidate, V20 publication baseline, and eventual `SC-7.1` are distinct and non-interchangeable. The V20 publication baseline is the unique single-parent child of the entry candidate whose exact changed path is the V20 authority record; `SC-7.1` is the later committed implementation candidate descended from that baseline. Missing, stale, invalid, non-`PASS`, or scope-widened V19/V20 evidence leaves the hold active and Story 7.1 unimplementable.
+**Authority gate:** Require committed, schema-valid `PASS` records at `_bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json` and `_bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json`. V19 must bind a fresh V11-exact checkpoint candidate, record the historical mixed transaction as `NONCONFORMING`, set only `checkpointComplete: true`, and keep the implementation hold active. V20 must bind that exact V19 raw digest, an independently supplied release-owner `LIFTED` decision, `unlocks: [7.1]`, and `_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json`; it must lift only Story 7.1, resolve its candidate binding, and must not mark the story done or unlock Story 7.2, release, or push. The V9 planning candidate, V19 checkpoint candidate, V20 entry candidate, V20 publication baseline, and eventual `SC-7.1` are distinct and non-interchangeable. The V20 publication baseline is the unique single-parent child of the entry candidate whose exact changed path is the V20 authority record; `SC-7.1` is the later committed implementation candidate descended from that baseline. Missing, stale, invalid, non-`PASS`, or scope-widened V19/V20 evidence leaves the hold active and Story 7.1 unimplementable.
 
 **Digest timing:** The V20 inventory freezes ordered path membership and these path-list digests: `V20-7.1-IMPLEMENTATION-PATHS-v1` = `4405332b49ec26ffff40c9b7424c858e7634e0d92313b2c0270011e29a132f4b`; `V20-7.1-RESULT-PATHS-v1` = `f54595279fc201056604e56971f2e22f5483c505ddb1a2488b69e513f08b0fef`; `V20-7.1-RECORD-OUTPUT-PATHS-v1` = `80b1c47320b8f4ebb98e0dfb40d6777cded1e4e08541c7734678991ab5598b64`; AC-7.1-01 = `78a2fc7f6a53273a4c85ecc2a476cfc88c7896a86f5a6a8fd69eacc44c2540c7`; AC-7.1-02, AC-7.1-03, and AC-7.1-04 each = `4eb9da818aff7ded9b1f40234ce1702aa465a01edaf28075f95e399f120ef908`; AC-7.1-05 = `2ba87bf3475e3dc799fafbefb30a132c7950057abe98eb887a107f59f6016e26`; and AC-7.1-06 = `ab3e8bb068cf5fc8b1ade9225f004d6b8dcbbccc15eb59657b1af4bfcfbfb91c`. Before implementation, recompute and validate the committed raw digests of V19, V20, the V20 inventory and schema, and this amended semantic spec. Do not predeclare future raw digests for Story-owned files: derive their committed blob digests at `SC-7.1`, and derive each JUnit digest from the byte snapshot produced by its frozen command.
 
@@ -239,9 +239,9 @@ Archived unchanged at `archive-v6/spec-7-1-define-the-final-record-schema-and-de
 - `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json:25` -- six exact scenarios, commands, result semantics, output paths, and final `6/6/0/0/0/0` summary.
 - `_bmad-output/planning-artifacts/implementation-hold-v1.json:10` -- current lift is non-global and unlocks only `7.1-SCHEMAS`.
 - `_bmad-output/planning-artifacts/v18-package-environment-authority-v1.json:213` -- current authority keeps the implementation hold active and Story 7.1 candidate binding unresolved.
-- `_bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json` -- required committed checkpoint-completion authority; consume read-only and require current `PASS` with checkpoint-only effect.
-- `_bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json` -- required committed independent release-owner authority; consume read-only and require current `PASS` that unlocks only `7.1`.
-- `_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json` -- required committed ordered path inventory and digest-timing authority for Story 7.1 and each scenario.
+- `_bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json` -- required committed checkpoint-completion authority; consume read-only and require current `PASS` with checkpoint-only effect.
+- `_bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json` -- required committed independent release-owner authority; consume read-only and require current `PASS` that unlocks only `7.1`.
+- `_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json` -- required committed ordered path inventory and digest-timing authority for Story 7.1 and each scenario.
 - `_bmad-output/implementation-artifacts/spec-7-1-schemas.md:1` -- historical checkpoint record; its status and mixed transaction are not completion authority and must remain unchanged.
 - `docs/runbooks/story-final-record-generation.md:1` -- document every new stable code and v2 invocation without weakening v1 history.
 
@@ -249,8 +249,8 @@ Archived unchanged at `archive-v6/spec-7-1-define-the-final-record-schema-and-de
 
 **Execution:**
 - Additive successor authorities -- consume V19 and V20 read-only at the exact paths above; do not create or publish either in this story. Before changing any Story-owned implementation path, require V19 to validate the fresh checkpoint evidence and keep the full-story hold active, then require a separate independently human-authored V20 to validate that V19, bind the amended semantic spec and committed V20 inventory, unlock only `7.1`, and establish the unique publication baseline from which `SC-7.1` must descend.
-- `_bmad-output/implementation-artifacts/spec-7-1-schemas.md` -- preserve it as historical provenance and do not treat its status or mixed checkpoint commit as completion. Require V19 to bind the V9 planning candidate and bundle, V11 authority, exact five-path checkpoint set, raw root gitlinks, committed machine-result digest, and nonempty assertion ledger, and to record the mixed transaction as `NONCONFORMING` without rewriting it.
-- `_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json` -- require the committed schema-valid inventory to contain the exact implementation, result, output, and six scenario path-list identities and digests frozen above. Treat pre-entry authority/inventory/spec raw digests as committed V20 bindings, Story-owned raw digests as candidate-derived at `SC-7.1`, and JUnit raw digests as command-produced byte-snapshot facts.
+- `_bmad-output/initiative-conversations/archive-v6/spec-7-1-schemas.md` -- preserve it as historical provenance and do not treat its status or mixed checkpoint commit as completion. Require V19 to bind the V9 planning candidate and bundle, V11 authority, exact five-path checkpoint set, raw root gitlinks, committed machine-result digest, and nonempty assertion ledger, and to record the mixed transaction as `NONCONFORMING` without rewriting it.
+- `_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json` -- require the committed schema-valid inventory to contain the exact implementation, result, output, and six scenario path-list identities and digests frozen above. Treat pre-entry authority/inventory/spec raw digests as committed V20 bindings, Story-owned raw digests as candidate-derived at `SC-7.1`, and JUnit raw digests as command-produced byte-snapshot facts.
 - `_bmad/schemas/story-final-record-v2.schema.json` -- preserve the closed output shape while defining `outputs.json.sha256` as the zero-placeholder self-excluding digest. Tighten each embedded scenario row to carry the complete validated acceptance-result v1 object for AC-7.1-01 through AC-7.1-05.
 - `_bmad/schemas/story-record-generator-failure-v1.schema.json` -- add a recursively closed schema with exactly required `schemaVersion`, `result`, and `blockers`: identity `hexalith.conversations.story-record-generator-failure.v1`, result const `FAIL`, and a nonempty unique blocker array restricted to `INPUT_SCHEMA_INVALID` and `ARGUMENT_INVALID`. The generator must emit blockers in ordinal order.
 - `_bmad/scripts/generate_story_record.py` -- implement the additive deterministic v2 contract route and preserve all v1 semantics. Only an exact `--contract` or `--contract=...` option selects v2 parsing and its auxiliary failure document; legacy invocations retain their existing error shape and exit semantics. For AC-7.1-06, resolve one committed `SC-7.1`, execute the five frozen scenario commands in order, require exactly one ID-derived `--junitxml=artifacts/v9/7.1/<scenario-id>.xml` per command, capture the real exit code, snapshot and hash that XML, and derive a nonempty assertion ledger from its top-level test cases in document order. Build and schema-validate each acceptance-result object without accepting caller-authored evidence.
@@ -278,9 +278,9 @@ Archived unchanged at `archive-v6/spec-7-1-define-the-final-record-schema-and-de
 
 Human resolution selected the separate additive V19-to-V20 successor-authority path and approved the following rules:
 
-- Preserve V17, V18, the existing hold record, and the mixed checkpoint history as point-in-time evidence. V19 at `_bmad-output/planning-artifacts/v19-story-7.1-checkpoint-completion-authority-v1.json` must record that the mixed checkpoint transaction is `NONCONFORMING`, bind fresh completion evidence to the exact V11 boundary, and leave the full-story hold active. Only afterward may an independently human-authored V20 at `_bmad-output/planning-artifacts/v20-story-7.1-release-owner-authority-v1.json` bind V19 and the committed inventory, explicitly unlock only `7.1`, and establish the unique publication baseline. Story 7.1 consumes but never creates or publishes either authority.
+- Preserve V17, V18, the existing hold record, and the mixed checkpoint history as point-in-time evidence. V19 at `_bmad-output/initiative-conversations/v19-story-7.1-checkpoint-completion-authority-v1.json` must record that the mixed checkpoint transaction is `NONCONFORMING`, bind fresh completion evidence to the exact V11 boundary, and leave the full-story hold active. Only afterward may an independently human-authored V20 at `_bmad-output/initiative-conversations/v20-story-7.1-release-owner-authority-v1.json` bind V19 and the committed inventory, explicitly unlock only `7.1`, and establish the unique publication baseline. Story 7.1 consumes but never creates or publishes either authority.
 - The V9 planning candidate, V19 checkpoint candidate, V20 entry candidate, V20 publication baseline, and eventual `SC-7.1` are non-interchangeable. `SC-7.1` is unknown at the V20 decision and must later descend from the unique exact-one-path V20 publication commit.
-- `_bmad-output/planning-artifacts/v20-story-7.1-input-inventory-v1.json` freezes ordered path membership and path-list digests. V20 freezes the committed pre-entry authority, inventory, schema, and amended semantic-spec raw digests; Story-owned blob digests are derived at committed `SC-7.1`; JUnit digests are derived from the exact command-produced snapshots. No future raw digest is fabricated in advance.
+- `_bmad-output/initiative-conversations/v20-story-7.1-input-inventory-v1.json` freezes ordered path membership and path-list digests. V20 freezes the committed pre-entry authority, inventory, schema, and amended semantic-spec raw digests; Story-owned blob digests are derived at committed `SC-7.1`; JUnit digests are derived from the exact command-produced snapshots. No future raw digest is fabricated in advance.
 - `outputs.json.sha256` is a self-excluding digest over the exact prescribed JSON bytes with only that property value replaced by 64 ASCII zeroes. It is not the raw digest of the finished JSON file. Any downstream acceptance-result binding of the JSON file records its actual raw-file SHA-256.
 - Pre-identity v2 input and argument failures use the auxiliary `hexalith.conversations.story-record-generator-failure.v1` schema and never fabricate story, scenario, candidate, command, input, output, or path fields.
 - AC-7.1-06 is the evidence producer and consumer for AC-7.1-01 through AC-7.1-05: it executes their exact commands, derives their artifact paths from their IDs, captures their actual exits, hashes their byte snapshots, maps the single pytest suite's direct testcase children to ledger rows by the frozen scenario-plus-ordinal and `classname::name` rule, validates complete acceptance-result v1 objects, and embeds them in the final record. Raw-XML-only discovery and caller-produced result sidecars are not authoritative.
@@ -293,7 +293,7 @@ This resolves the authority ownership, candidate-role, digest-timing, pre-identi
 - `python3 _bmad/scripts/publish_v18_package_environment_authority.py --repository . --candidate HEAD --check` -- expected: `V18_PACKAGE_ENVIRONMENT_AUTHORITY_OK` before relying on current authority.
 - `python3 _bmad/scripts/verify_evidence_boundary.py --repository . --baseline 64b050831eea694cb2065342cf23a150646eef57 --candidate <committed-candidate>` -- expected: exit 0, `PASS`, and a nonempty assertion ledger before review or finalization.
 - `python3 -m pytest -q _bmad/scripts/tests/test_generate_story_record.py -k '<canonical Story 7.1 selector>' --junitxml=artifacts/v9/7.1/<scenario>.xml` -- expected: nonzero test count with no failures, errors, or skips for each AC-7.1-01 through AC-7.1-05 command.
-- `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/v9/story-contracts/7.1.json --format bundle --output-json docs/release-evidence/story-7.1-final-record-v2.json --output-markdown docs/release-evidence/story-7.1-final-record-v2.md` -- expected: exit 0 and a generated `PASS` bundle only after all prerequisites and prior scenarios are current.
+- `python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/v9/story-contracts/7.1.json --format bundle --output-json docs/release-evidence/story-7.1-final-record-v2.json --output-markdown docs/release-evidence/story-7.1-final-record-v2.md` -- expected: exit 0 and a generated `PASS` bundle only after all prerequisites and prior scenarios are current.
 - `git diff --check` -- expected: no whitespace errors.
 
 ## Auto Run Result
@@ -347,7 +347,7 @@ Archived unchanged at `archive-v6/spec-7-1-define-the-final-record-schema-and-de
 ## Code Map
 
 - `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md:2349` -- canonical identities, field families, ordering, and closed-schema authority.
-- `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json` -- candidate-bound Story 7.1 source; consume read-only after the split amendment is published.
+- `_bmad-output/initiative-conversations/v9/story-contracts/7.1.json` -- candidate-bound Story 7.1 source; consume read-only after the split amendment is published.
 - `_bmad/schemas/v9-story-contract-v1.schema.json` -- existing closed Draft 2020-12 pattern and immutable first schema.
 - `_bmad/schemas/v9-acceptance-result-v1.schema.json` -- add closed scenario-result, assertion-ledger, result-semantics, diagnostic, and binding shapes.
 - `_bmad/schemas/v9-frozen-inventory-v1.schema.json` -- add ordered NFC UTF-8/LF inventory identity, items, and digest shape.
@@ -385,7 +385,7 @@ Use shared `$defs` inside each schema rather than cross-file `$ref` resolution s
 ## Auto Run Result
 
 Status: blocked
-Blocking condition: The frozen implementation gate is unsatisfied: no approved schema-only authority amendment exists, the canonical Story 7.1 contract still couples schemas with generator and final-record outputs, the global implementation hold remains `ACTIVE`, and `python3 _bmad/scripts/publish_v9_planning_authority.py --repository . --check` exits 1 with `OUTPUT_DRIFT: _bmad-output/implementation-artifacts/sprint-status.yaml`.
+Blocking condition: The frozen implementation gate is unsatisfied: no approved schema-only authority amendment exists, the canonical Story 7.1 contract still couples schemas with generator and final-record outputs, the global implementation hold remains `ACTIVE`, and `python3 _bmad/scripts/publish_v9_planning_authority.py --repository . --check` exits 1 with `OUTPUT_DRIFT: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`.
 
 </details>
 
@@ -431,7 +431,7 @@ Archived unchanged at `archive-v6/spec-7-1-schema-checkpoint-authority-publicati
 - `_bmad/schemas/v9-{execution-graph,authority-bundle,inventory,supersession-map}-v1.schema.json` -- v11 current-authority constants; graph permits `checkpoint`.
 - `_bmad/scripts/tests/test_publish_v9_planning_authority.py:36` and `tests/Hexalith.Conversations.Conformance.Tests/PlanningAuthorityV9ValidationTest.cs:18` -- deterministic mutation, checkpoint, sprint, bundle, and hold coverage.
 - `_bmad/schemas/v9-story-contract-v1.schema.json` -- read-only SHA-256 `33f0b5dc21f56811b8b4307e52f900f2431e31b5ec0301c314c23f47464dabb0`.
-- `_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md` -- user-modified blocked evidence; preserve byte-identically.
+- `_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md` -- user-modified blocked evidence; preserve byte-identically.
 
 ## Tasks & Acceptance
 
@@ -480,19 +480,19 @@ The publisher pins both v9 and v10 canonical marker bytes, keeps the frozen stor
 **Authority model**
 
 - Start with the approved checkpoint, boundaries, digest order, and unchanged hold.
-  [`sprint-change-proposal-2026-08-04.md:195`](../planning-artifacts/sprint-change-proposal-2026-08-04.md#L195)
+  [`sprint-change-proposal-2026-08-04.md:195`](../../../sprint-change-proposal-2026-08-04/sprint-change-proposal-2026-08-04.md#L195)
 
 - The append-only epic amendment defines checkpoint scope and completion effects.
-  [`epics.md:4162`](../planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#L4162)
+  [`epics.md:4162`](../../../prd-Conversations-2026-06-02/epics.md#L4162)
 
 - The architecture overlay owns sidecar, graph parity, and fail-closed interpretation.
-  [`architecture.md:2196`](../planning-artifacts/architecture.md#L2196)
+  [`architecture.md:2196`](../../../architecture-conversations/architecture-conversations.md#L2196)
 
 - The closed schema makes every slice-authority field machine-verifiable.
-  [`v11-story-slice-authority-v1.schema.json:24`](../../_bmad/schemas/v11-story-slice-authority-v1.schema.json#L24)
+  [`v11-story-slice-authority-v1.schema.json:24`](../../../../../_bmad/schemas/v11-story-slice-authority-v1.schema.json#L24)
 
 - The generated sidecar binds v10 completion authority beneath v11 execution authority.
-  [`v11-story-7.1-schema-slice-v1.json:2`](../planning-artifacts/v11-story-7.1-schema-slice-v1.json#L2)
+  [`v11-story-7.1-schema-slice-v1.json:2`](../../../v11-story-7.1-schema-slice-v1.json#L2)
 
 **Deterministic publication**
 
@@ -517,13 +517,13 @@ The publisher pins both v9 and v10 canonical marker bytes, keeps the frozen stor
 **Published projections**
 
 - The graph exposes one checkpoint while retaining complete-story successor gates.
-  [`v9-execution-graph-v1.json:174`](../planning-artifacts/v9-execution-graph-v1.json#L174)
+  [`v9-execution-graph-v1.json:174`](../../../v9-execution-graph-v1.json#L174)
 
 - Sprint projection keeps the hold active and retrospective complete.
-  [`sprint-status.yaml:41`](sprint-status.yaml#L41)
+  [`sprint-status.yaml:41`](../../../archive-v6/sprint-status.yaml#L41)
 
 - The bundle remains publication-time ACTIVE and self-excluding.
-  [`v9-authority-bundle-v1.json:9`](../planning-artifacts/v9-authority-bundle-v1.json#L9)
+  [`v9-authority-bundle-v1.json:9`](../../../v9-authority-bundle-v1.json#L9)
 
 **Verification and follow-up**
 
@@ -534,7 +534,7 @@ The publisher pins both v9 and v10 canonical marker bytes, keeps the frozen stor
   [`PlanningAuthorityV9ValidationTest.cs:41`](../../tests/Hexalith.Conversations.Conformance.Tests/PlanningAuthorityV9ValidationTest.cs#L41)
 
 - Crash-atomic publication redesign remains explicitly deferred beyond this correction.
-  [`deferred-work.md:228`](deferred-work.md#L228)
+  [`deferred-work.md:228`](../../../deferred-work.md#L228)
 
 </details>
 
@@ -583,9 +583,9 @@ Archived unchanged at `archive-v6/spec-7-1-schemas.md`.
 - `_bmad/scripts/tests/test_generate_story_record.py` -- add `-k v2_schema_contract` only. Keep existing v1 generator tests. Do not import or call the generator for this selector.
 - `_bmad/scripts/tests/test_publish_v9_planning_authority.py` -- reuse `Draft202012Validator.check_schema` / `.validate` and `path.read_bytes() == before` restore. Do not add the new schemas to `SCHEMA_PATHS`.
 - `_bmad/scripts/generate_story_record.py` -- prohibited. Remains v1 (`SCHEMA = "story-final-record-v1"`).
-- `_bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json` -- writable/prohibited paths and checkpoint command. Read-only.
-- `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json` -- full-story contract. Do not satisfy AC-7.1-02–06 here.
-- `_bmad-output/planning-artifacts/implementation-hold-v1.json` -- lift binding. Read-only.
+- `_bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json` -- writable/prohibited paths and checkpoint command. Read-only.
+- `_bmad-output/initiative-conversations/v9/story-contracts/7.1.json` -- full-story contract. Do not satisfy AC-7.1-02–06 here.
+- `_bmad-output/initiative-conversations/implementation-hold-v1.json` -- lift binding. Read-only.
 - `references/Hexalith.FrontComposer`, `references/Hexalith.Memories`, `references/Hexalith.Projects` -- pre-existing dirty gitlinks. Do not stage, commit, revert, or update.
 
 ## Tasks & Acceptance

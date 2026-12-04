@@ -3,7 +3,7 @@
 <!-- Managed by E6-REMEDIATION A3. Append-only. Do not reorder or reflow. -->
 
 - **Created:** 2026-08-18 under approved `sprint-change-proposal-2026-08-18-e6-remediation-a3.md` (§4.2)
-- **Source:** `_bmad-output/implementation-artifacts/sprint-status.yaml` at commit `1a7c08a4d37d826a151e4eb43faa092f21be0365`
+- **Source:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` at commit `1a7c08a4d37d826a151e4eb43faa092f21be0365`
 - **Removed by:** commit `a232614e948e8b12d522f7441562116d598d948c`
 - **Contents:** the 90 lifecycle-transition provenance comments removed from `sprint-status.yaml`, byte-exact and in original order.
 - **Not included:** the `# V12 PLANNING PUBLICATION:` notice (line 1 of the 91 removed), which

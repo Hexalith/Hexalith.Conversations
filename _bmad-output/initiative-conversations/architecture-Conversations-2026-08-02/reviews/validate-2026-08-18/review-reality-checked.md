@@ -2,7 +2,7 @@
 
 - **Review date:** 2026-08-18
 - **Reviewer lens:** every committed decision web-researched or reality-checked, not asserted from training data
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,359 lines, read in full; May 14 analysis + July 15 rebaseline amended to v8 + overlays V9–V12 through 2026-08-04)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,359 lines, read in full; May 14 analysis + July 15 rebaseline amended to v8 + overlays V9–V12 through 2026-08-04)
 - **Evidence base:** repo inspection (`global.json`, `Directory.Packages.props`, `references/Hexalith.Builds/Props/Directory.Packages.props`, `Hexalith.Conversations.slnx`, `src/`, `tests/`, submodule trees under `references/` read-only) + live web checks (versionsof.net, aspire.dev/devblogs, xunit.net/NuGet) on 2026-08-18.
 
 ## Verdict

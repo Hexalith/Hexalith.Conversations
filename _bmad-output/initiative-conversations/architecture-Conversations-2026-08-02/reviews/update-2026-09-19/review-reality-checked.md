@@ -116,10 +116,10 @@ identity rule.
 | Assertion | Result | Independently checked evidence |
 | --- | --- | --- |
 | V15 predecessor pin | **PASS** | The marker-delimited V15 block is 35,772 bytes excluding its terminal LF and hashes to `85c7418ca55b1c67be90eed78e280c792ce92360e0cf2817237e41a3bcdfccbe`, exactly matching V16. |
-| V21 sidecar pin | **PASS** | `_bmad-output/planning-artifacts/v21-story-7.1-authority-correction-v1.json` hashes to `296b0307bdaea35dbe62972000693de4f244b4af36bdc440bbda2e74e3963636`. |
+| V21 sidecar pin | **PASS** | `_bmad-output/initiative-conversations/v21-story-7.1-authority-correction-v1.json` hashes to `296b0307bdaea35dbe62972000693de4f244b4af36bdc440bbda2e74e3963636`. |
 | V22 path reality | **PASS** | The workflow and `architecture.md` exist as regular files. Both V22 records, both V22 schemas, the generic resolver, and its direct test are absent. `PENDING_V22_RECOVERY` is accurate at V16 publication. |
 | Current diagnostic | **PASS** | The source-pinned V21 verifier blob matches its declared SHA-256 and, against both `2c6a4af775eaa969deb4bbbfc294be1c472afd7d` and current committed `HEAD`, exits `1` with `result=FAIL`, `effectiveHold=ACTIVE`, a nonempty ledger, and blocker `V21_DESCENDANT_GITLINK_DRIFT`. |
-| Production operational envelope | **PASS** | `_bmad-output/planning-artifacts/production-operational-envelope-v1.md` is absent. |
+| Production operational envelope | **PASS** | `_bmad-output/initiative-conversations/production-operational-envelope-v1.md` is absent. |
 | PRD/evidence state | **PASS** | Current tracked artifacts consistently retain FR-20/SM-C1 `PENDING`, SM-C2 `FAILED`, OQ-1 `BLOCKED`, and the implementation hold `ACTIVE`. |
 | Sprint status | **PASS** | `sprint-status.yaml` contains exactly one `epic-7` row and one row for each Story 7.1-7.4; all five values are `backlog`. The reviewed diff does not modify that file. |
 | Proposed `uv` command form | **PASS, conditional** | `uv run --frozen --no-sync python3` works in the pinned repository environment, and the same option pattern is already used by the current workflow. The resolver itself is intentionally absent, so its CLI and output cannot yet be executed. |

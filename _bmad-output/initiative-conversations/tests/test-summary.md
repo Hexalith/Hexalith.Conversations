@@ -40,7 +40,7 @@ The dated JSON is authoritative and its Markdown is rendered from the same facts
 The disposable-repository checker suite passed **25 / 25**. Final completion remains blocked because concurrent dependency, CI, and production work introduced out-of-scope changes after the captured clean boundary. The input fingerprint is explicitly `PENDING_FINAL_RUN`; the earlier August sealed digest is not reused.
 
 ```powershell
-pwsh -NoProfile -File tests/Test-StoryFinalRecord.ps1 -InputPath _bmad-output/implementation-artifacts/tests/epic-5-final-record-successor-2026-10-08-input.json
+pwsh -NoProfile -File tests/Test-StoryFinalRecord.ps1 -InputPath _bmad-output/initiative-conversations/tests/epic-5-final-record-successor-2026-10-08-input.json
 ```
 
 Recorded result at `2026-10-08T12:49:49Z`: **exit 1**, JSON `status: fail`, `mechanicalResult: FAIL`. The checker reported these exact failures:

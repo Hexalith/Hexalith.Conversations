@@ -157,10 +157,10 @@ The 14 `*ConformanceSuiteTest` classes drive a `*ConformanceSuite` engine over *
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 1.2] — story statement + the three AC blocks (expanded above into AC1–AC5).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero oracle role; the safety-net + decision-spine this epic delivers; relation to Story 1.1 (pin) and 1.3 (decouple).
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; no conformance test silently dropped; the oracle this story strengthens is what FR-20/Story 5.1 run.
-- [Source: _bmad-output/implementation-artifacts/1-1-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape.md] — the pinned 14 suites, the 260-test baseline, the survivability classification (3 internally-coupled suites flagged to Story 1.3), and the evidence-artifact conventions in `docs/release-evidence/`.
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 1.2] — story statement + the three AC blocks (expanded above into AC1–AC5).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 1] — gate-zero oracle role; the safety-net + decision-spine this epic delivers; relation to Story 1.1 (pin) and 1.3 (decouple).
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#FR-20] — full release-gate conformance suite must pass; no conformance test silently dropped; the oracle this story strengthens is what FR-20/Story 5.1 run.
+- [Source: _bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape-plan.md] — the pinned 14 suites, the 260-test baseline, the survivability classification (3 internally-coupled suites flagged to Story 1.3), and the evidence-artifact conventions in `docs/release-evidence/`.
 - [Source: _bmad-output/project-context.md#Testing Rules] — conformance tests explicit and named; tenant isolation, audit pairing, idempotency, redaction replay are release-gate concerns; xUnit v3 / Shouldly / NSubstitute / Testcontainers; reuse Tenants/Parties authorization test patterns; fail-closed cover list.
 - [Source: _bmad-output/project-context.md#Critical Don't-Miss Rules] — cross-tenant impossible by construction + tested adversarially; projection reads surface stale/rebuilding; Dapr at-least-once replay tolerance; redaction preserves auditability; governance paired-audit invariant.
 - [Source: tests/Hexalith.Conversations.Conformance.Tests/TenantIsolationConformanceSuiteTest.cs] — the scenario-engine assertion pattern (outcomes/classification/error-codes/content-safety) that coverage will mark "covered" while the live guard may be unexercised.
@@ -203,8 +203,8 @@ Claude Opus 4.8 (claude-opus-4-8, 1M context)
 - `tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs` (new — generator/validator)
 - `docs/release-evidence/oracle-blind-spot-analysis-v1.json` (new — generated artifact)
 - `docs/release-evidence/oracle-blind-spot-analysis-v1.md` (new — header)
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified — 1-2 → in-progress → review)
-- `_bmad-output/implementation-artifacts/1-2-measure-the-oracles-blind-spots-and-backfill-characterization-tests.md` (modified — this story file)
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` (modified — 1-2 → in-progress → review)
+- `_bmad-output/initiative-conversations/tickets/epic-boilerplate-baseline-and-behavior-preservation-oracle/tickets/story-measure-the-oracles-blind-spots-and-backfill-characterization-tests-plan.md` (modified — this story file)
 
 ## Change Log
 

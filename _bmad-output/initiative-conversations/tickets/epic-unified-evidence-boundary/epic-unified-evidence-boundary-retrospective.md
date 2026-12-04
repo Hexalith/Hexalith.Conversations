@@ -30,13 +30,13 @@ Evidence available: the authoritative V14 epic carrier and amendments, Epic 10 c
 | Evidence | Source |
 | --- | --- |
 | Declared outcome, entry, exit and original ACs | `_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md:2751`; original workflow/guidance amendments at line 4005 onward |
-| Effective epic context | `_bmad-output/implementation-artifacts/epic-10-context.md` |
-| Story 10.1 | `_bmad-output/implementation-artifacts/spec-10-1-neutral-testsupport-and-safe-git-facts.md` |
-| Story 10.2 | `_bmad-output/implementation-artifacts/spec-10-2-implement-manifest-hash-ledger-exact-diff-and-gitlink-invariants.md` |
-| Story 10.3 | `_bmad-output/implementation-artifacts/spec-10-3-provide-the-evidence-boundary-verifier-and-integrate-every-workflow-surface.md` |
-| Story 10.4, abbreviated below as “10.4 spec” | `_bmad-output/implementation-artifacts/spec-10-4-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection.md` |
+| Effective epic context | `_bmad-output/initiative-conversations/archive-v6/epic-10-context.md` |
+| Story 10.1 | `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner-plan.md` |
+| Story 10.2 | `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-implement-manifest-hash-ledger-exact-diff-and-gitlink-invariants-plan.md` |
+| Story 10.3 | `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-provide-the-evidence-boundary-verifier-and-integrate-every-workflow-surface-plan.md` |
+| Story 10.4, abbreviated below as “10.4 spec” | `_bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection-plan.md` |
 | Records and retained receipts | `docs/release-evidence/story-10.{1,2,3,4}-final-record-v2.{json,md}`, `artifacts/v9/10.{1,2,3,4}/` |
-| Previous retrospective and outstanding actions | `_bmad-output/implementation-artifacts/epic-9-retro-2026-10-10.md`, `_bmad-output/implementation-artifacts/sprint-status.yaml:138` |
+| Previous retrospective and outstanding actions | `_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/epic-portable-conformance-oracle-retrospective.md`, `_bmad-output/implementation-artifacts/sprint-status.yaml:138` |
 
 The subject-based Git pre-pass attributes 59 commits to 10.1, 20 to 10.2, 35 to 10.3 and nine to 10.4. Subjects without a story ID include substantial implementation work; those counts are attribution evidence, not a complete story partition. All 169 path measurements have zero unmeasured binary revisions. Net endpoint diff: 52,795 additions and 12,431 deletions. The full staged review diff and deterministic inventory are retained for this run as `/tmp/epic-10-retro-full.diff` and `/tmp/epic-10-retro-git-evidence.json`; these temporary files are not durable acceptance artifacts.
 
@@ -96,8 +96,8 @@ Two attempted workflow probes used an alternative output location and were rejec
 The exact current-head commands behind F-3 were:
 
 ```bash
-python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --current-binding _bmad-output/planning-artifacts/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate HEAD --verify-workflows --format json
-python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/story-10.4-current-contract-v1.json --verify-inserted-record _bmad-output/implementation-artifacts/spec-10-4-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection.md
+python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/initiative-conversations/v9-authority-bundle-v1.json --current-binding _bmad-output/initiative-conversations/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate HEAD --verify-workflows --format json
+python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/story-10.4-current-contract-v1.json --verify-inserted-record _bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection-plan.md
 ```
 
 Their results are `FAIL`/1 and `RECORD_CONTENT_DRIFT`/1, respectively. Repeating the same invocations with the script paths resolved absolutely and `--repository /tmp/epic-10-retro-accepted-28pg7ljw/checkout` at detached `476369f` yields `PASS`/0 and the original record/0. The disposable checkout initialized no submodules and was removed after verification. Native results, focused-test output and CLI JSON are retained under `/tmp/epic-10-retro-*` for this session; durable acceptance receipts remain the committed ones.
@@ -110,7 +110,7 @@ Every earlier-epic action not already `done` was considered. “No closure evide
 
 | Exact selector | Evidence / proposed transition |
 | --- | --- |
-| Epic `4` + action `Add a mechanical final-record check for Epic 5 story completion that verifies test counts, file lists, changed docs/evidence, and public-contract-shape diff state from the final working tree.` | The retained tracker reference is the separate `_bmad-output/implementation-artifacts/tests/epic-5-final-record-successor-2026-10-08-check.json`. Epic 10 establishes reusable integrity and completion guards, but supplies no new Epic 5 final-state closure. Retain `in-progress`; no transition proposed. |
+| Epic `4` + action `Add a mechanical final-record check for Epic 5 story completion that verifies test counts, file lists, changed docs/evidence, and public-contract-shape diff state from the final working tree.` | The retained tracker reference is the separate `_bmad-output/initiative-conversations/tests/epic-5-final-record-successor-2026-10-08-check.json`. Epic 10 establishes reusable integrity and completion guards, but supplies no new Epic 5 final-state closure. Retain `in-progress`; no transition proposed. |
 | Epic `5` + action `Promote the Story 5.3 evidence-boundary validation pattern into reusable dev/review guidance.` | **Landed:** current runbook, three project customizations, ten installed routes/render parity, 27-reader migration and compatible 10.4 record are all bound; accepted-checkpoint boundary/insertion and both workflow guards pass. Sources: `docs/runbooks/evidence-boundary-validation.md:1-89`, `_bmad/custom/bmad-{build,build-auto,review}.toml`, accepted 10.4 record and the behavior table above. **Jerome confirmed `done`** during this retrospective. This closes reusable guidance, not release approval. |
 | Epic `5` + action `Keep release-facing documentation aligned with Epic 5 attestation state without claiming approval.` | Continuing obligation. The 10.4 runbook explicitly grants no release authorization and historical evidence is preserved, but no finite release-owner closure is supplied. Retain `open`; no transition proposed. |
 | `epic-6-retro-item-27-create-approved-successor-work-for-a-dur` | Story 16.1 remains backlog in sprint status; no durable tenant-access projection closure is in this tooling epic. No closure evidence found; retain `open`. |
@@ -187,7 +187,7 @@ Both actions are **done**, implemented under the current-change policy in
 | A-2 | Receipt consumption enforces ID-only uniqueness and observed result/exit agreement, including `BLOCKED/2` for unavailable Git/history. New composed guidance assertions have distinct IDs. All 102 focused generator tests pass, including publication/review/completion, malformed receipts and historical compatibility. The 28 freshly measured adoption fault cases pass and their actual receipts are independently consumed. |
 
 Fresh candidate-stamped fault receipts are retained separately at
-`_bmad-output/implementation-artifacts/tests/epic-10-retro-a1-a2-faults.xml`,
+`_bmad-output/initiative-conversations/tests/epic-10-retro-a1-a2-faults.xml`,
 SHA-256 `91292d3e9135e4bd0f64e7f4cee3c6e3b6d7e86a8227c531b8480f301149802a`.
 Both availability cases explicitly retain `BLOCKED/2`. Other scenarios used for
 isolated parser validation are fixtures; this is not a new full 10.4 acceptance
@@ -342,9 +342,9 @@ python3 -m pytest --collect-only -q -p no:cacheprovider _bmad/scripts/tests test
 python3 -m pytest -q -ra -p no:cacheprovider _bmad/scripts/tests tests/tooling/test_evidence_boundary_current.py --ignore=_bmad/scripts/tests/test_verify_epic_6_completion_supersession.py -k 'adoption_output_ or test_fault_receipt_ or frozen_authority_chain or runbook_acceptance_sequence or complete_fault_matrix or evidence_gate_span_coupling' -o junit_family=xunit1 --junitxml=/tmp/epic-10-retro-resume-ad8jx6td/ci-focused.xml
 python3 -m pytest -q -ra -p no:cacheprovider _bmad/scripts/tests/test_generate_story_record.py -k 'story104 or story103_schema_keeps_accepted' -o junit_family=xunit1 --junitxml=/tmp/epic-10-retro-resume-ad8jx6td/generator.xml
 python3 tests/tooling/check_adoption_hardlink_mutation.py
-python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --current-binding _bmad-output/planning-artifacts/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate 12e532fbcafbfd2ecfaa48f871a76769168a0d4b --verify-workflows --format json
-python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/planning-artifacts/story-10.4-current-contract-v1.json --verify-inserted-record _bmad-output/implementation-artifacts/spec-10-4-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection.md
-python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/planning-artifacts/v9-authority-bundle-v1.json --current-binding _bmad-output/planning-artifacts/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate ffffffffffffffffffffffffffffffffffffffff --verify-workflows --format json
+python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/initiative-conversations/v9-authority-bundle-v1.json --current-binding _bmad-output/initiative-conversations/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate 12e532fbcafbfd2ecfaa48f871a76769168a0d4b --verify-workflows --format json
+python3 _bmad/scripts/generate_story_record.py --repository . --contract _bmad-output/initiative-conversations/story-10.4-current-contract-v1.json --verify-inserted-record _bmad-output/initiative-conversations/tickets/epic-unified-evidence-boundary/tickets/story-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection-plan.md
+python3 _bmad/scripts/verify_evidence_boundary.py --repository . --authority-bundle _bmad-output/initiative-conversations/v9-authority-bundle-v1.json --current-binding _bmad-output/initiative-conversations/story-10.4-current-binding-v1.json --baseline 1915a47123737859e3ac31872fa787fa8c0bd1e3 --candidate ffffffffffffffffffffffffffffffffffffffff --verify-workflows --format json
 ```
 
 An initial broader rerun used a six-file Python selection spanning prior-story

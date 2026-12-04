@@ -174,7 +174,7 @@ All six were reviewed and approved individually.
 
 ### 4.1 — Epics: authority-overlay amendment v5 + Story 6.9
 
-`_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md` — append
+`_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md` — append
 amendment block `epic-6-authority-2026-07-28-v5`, superseding v4 **only** by adding Story 6.9
 and amending the binding order. Declares the two-tier oracle and the two prohibitions.
 
@@ -201,7 +201,7 @@ and amending the binding order. Declares the two-tier oracle and the two prohibi
 
 ### 4.2 — Architecture: version v5 + tiering amendment + project tree
 
-`_bmad-output/planning-artifacts/architecture.md` — `authorityVersion` to
+`_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` — `authorityVersion` to
 `conversations-architecture-2026-07-28-v5`, v4 moved to `supersededAuthorityVersions`, this
 proposal appended to `correctionAuthority`. New section *"2026-07-28 Conformance Oracle
 Tiering Amendment"* declaring both tiers, the binding consequences, and the two prohibitions.
@@ -214,7 +214,7 @@ convention so the coupling reads as intentional.
 
 ### 4.3 — Epic 6 developer context: regenerate to v5
 
-`_bmad-output/implementation-artifacts/epic-6-context.md` — `overlay_version` and
+`_bmad-output/initiative-conversations/archive-v6/epic-6-context.md` — `overlay_version` and
 `architecture_version` to v5, `supersedes_overlay_version` to v4. New `### 6.9` story block.
 Binding Sequence gains the 6.9 constraints. New **Conformance Oracle Tier Invariant**
 section — the place a dev agent actually looks mid-story.
@@ -234,7 +234,7 @@ named-owner approval; the triage input pointer; and `nonClaims`.
 
 ### 4.5 — Sprint status
 
-`_bmad-output/implementation-artifacts/sprint-status.yaml` — `6-9-…: backlog` added to
+`_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml` — `6-9-…: backlog` added to
 `development_status`; the Epic 5 action item moves to `done` **with a `note` recording that
 the action was to *decide*, and that the physical tiering is tracked in Story 6.9, not
 closed on the basis of work performed**; a story-creation comment carrying the decision,

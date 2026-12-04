@@ -12,7 +12,7 @@
 - Frozen pre-existing entries: 14 checked.
 - Public-contract-shape diff: empty.
 - Failures:
-  - Live declared-vs-observed path inventory contains unexpected path '_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-14.md'.
+  - Live declared-vs-observed path inventory contains unexpected path '_bmad-output/initiative-conversations/implementation-readiness-report-2026-07-14/implementation-readiness-report-2026-07-14.md'.
   - Executable/test input fingerprint is stale: expected PENDING_FINAL_RUN, found 3c12175c7a32b4cabc0ad967c1dd9e10d2e4a6f1eb06c273f6092e7ca1cc6805.
 
 ## Historical Epic 5 Audit

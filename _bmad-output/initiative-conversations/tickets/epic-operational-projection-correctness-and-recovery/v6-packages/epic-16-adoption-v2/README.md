@@ -39,7 +39,7 @@ The accepted direct Platform tool entry was merged exactly, preserving unrelated
 tools and disabled roll-forward. Its restored version is
 `4.35.2+4248b8c70cb35ba79fdd7e4dd63049d4c73211a0`. Every command below was
 measured read-only; new outputs exist only under
-[`module/validation/epic-16-adoption-v2/`](../../../module/validation/epic-16-adoption-v2/results.json).
+[`module/validation/epic-16-adoption-v2/`](../../../../../../module/validation/epic-16-adoption-v2/results.json).
 
 | Command | Exit | Recorded outcome |
 | --- | --- | --- |
@@ -58,18 +58,18 @@ compatibility has an upstream successor; published-tool compatibility remains
 
 The eighteen failed rows comprise declaration failure, fourteen dependency-selector
 findings and three Dapr findings. All exact paths, reasons and diagnostics are in
-the [JSON output](../../../module/validation/epic-16-adoption-v2/adoption.json)
-and [readable output](../../../module/validation/epic-16-adoption-v2/adoption-text.txt).
+the [JSON output](../../../../../../module/validation/epic-16-adoption-v2/adoption.json)
+and [readable output](../../../../../../module/validation/epic-16-adoption-v2/adoption-text.txt).
 The three additional selector findings relative to v1 name `Directory.Packages.props`,
 `tests/Hexalith.Conversations.Contracts.Tests/ContractPackageInventoryTest.cs`,
 and `tests/fixtures/Hexalith.Conversations.MinimalModule/Directory.Build.props`.
 Each failing row is reported as a FAIL entry blocker independently of structural
 consistency. No scanner finding is waived or converted to PASS.
 
-[results.json](../../../module/validation/epic-16-adoption-v2/results.json)
+[results.json](../../../../../../module/validation/epic-16-adoption-v2/results.json)
 binds exact commands, exits, stdout/stderr and their hashes, UTC start times,
 restored version and provenance. The observation-time
-[provenance](../../../module/validation/epic-16-adoption-v2/provenance.json)
+[provenance](../../../../../../module/validation/epic-16-adoption-v2/provenance.json)
 records HEAD, working-tree status, twelve unchanged direct root gitlink/checkouts,
 and the 1,047 tracked supported-source candidates with byte hashes and path-list
 digest. The inventory contains sorted repository-relative paths for tracked

@@ -8,16 +8,16 @@ stepsCompleted:
   - step-06-final-assessment
 inputDocuments:
   prd:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
   architecture:
-    - _bmad-output/planning-artifacts/architecture.md
+    - _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md
   epics:
-    - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md
-    - _bmad-output/planning-artifacts/epic-6-current-execution-view-v1.md
+    - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md
+    - _bmad-output/initiative-conversations/epic-6-current-execution-view-v1.md
   ux:
-    - _bmad-output/planning-artifacts/ux-design-specification.md
-    - _bmad-output/planning-artifacts/ux-requirement-map.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
+    - _bmad-output/initiative-conversations/ux-design-specification/ux-requirement-map.md
 type: "implementation-readiness"
 title: "implementation-readiness-report-2026-08-02"
 created: "2026-08-02"
@@ -846,5 +846,5 @@ This assessment independently confirms the `NOT READY` verdict recorded by the 2
 
 This assessment identified **five blocking issue groups** across epic structure, dependency order, story sizing, acceptance-contract precision, and implementation authority. The plan has **124 of 124 functional requirements mapped (100%)**, with no missing or orphaned functional requirement, but coverage does not compensate for an execution plan that cannot yet be implemented safely as independently completable stories.
 
-**Assessment date:** 2026-08-02  
+**Assessment date:** 2026-08-02
 **Assessor:** Codex using the BMad Implementation Readiness workflow

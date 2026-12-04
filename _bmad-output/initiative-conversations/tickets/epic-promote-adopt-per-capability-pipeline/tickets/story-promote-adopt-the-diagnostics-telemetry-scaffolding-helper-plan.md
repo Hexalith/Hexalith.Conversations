@@ -31,7 +31,7 @@ so that a domain module supplies only metric names and bounded dimension vocabul
 Given the landing zone for FR-15 is resolved under Epic 3 OQ-1,
 When the repeated `IMeterFactory`/`Meter.CreateCounter`/bounded-tag/None-sentinel/logging scaffolding is promoted with module-owned tests,
 Then the helper lives in the chosen technical module, is additive/backward-compatible, and lets a domain module provide only meter name, counter names, descriptions, bounded dimension keys, enum token vocabularies, and safe log message templates.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.3]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.3]
 
 **AC-2 - Adopt the helper in Conversations without changing observable telemetry.**
 Given the promoted helper,
@@ -61,7 +61,7 @@ And the `Hexalith.Conversations.Conformance.Tests -> Hexalith.Conversations.Serv
 
 **AC-6 - NFR6, conformance, and submodule mechanics hold.**
 And dependent sibling modules compile green against the promoted API, the full Conversations conformance suite is monotonic at **>= 360**, the public-contract-shape baseline diff is empty, and any technical-module promotion is committed as a separate submodule commit plus a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md]
+[Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md]
 
 ## Tasks / Subtasks
 
@@ -126,7 +126,7 @@ And dependent sibling modules compile green against the promoted API, the full C
 
 The classifier files are domain policy, not generic scaffolding. They map Conversations error codes, tenant denial reasons, projection trust states, freshness reason codes, publication errors, and conformance outcomes into bounded Conversations enums. Preserve this behavior unless every test is retargeted with equal or stronger assertions. [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationCommandRejectionClassifier.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationProjectionFreshnessClassifier.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationConformanceStatusClassifier.cs; src/Hexalith.Conversations.Server/Diagnostics/ConversationPublicationFailureClassifier.cs]
 
-`Contracts/Diagnostics` contains public onboarding/precondition result contracts. Do not move or reshape these public contract types as part of a generic telemetry helper unless an explicit contract-shape change is approved. The standing gate expects the public-contract-shape diff to be empty. [Source: src/Hexalith.Conversations.Contracts/Diagnostics; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20]
+`Contracts/Diagnostics` contains public onboarding/precondition result contracts. Do not move or reshape these public contract types as part of a generic telemetry helper unless an explicit contract-shape change is approved. The standing gate expects the public-contract-shape diff to be empty. [Source: src/Hexalith.Conversations.Contracts/Diagnostics; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20]
 
 ### Metric contract to preserve
 
@@ -158,17 +158,17 @@ There is no existing `Hexalith.Commons` telemetry helper. Current Commons librar
 
 ### Previous story intelligence
 
-Story 3.1 proved the Epic 3 runbook: resolve OQ-1, promote into Commons with self-contained props, test the helper in-module, adopt from source, delete hand-rolled logic while preserving thin facades when needed, run conformance, build siblings, then commit the submodule and bump the root gitlink. Story 3.2 repeated that pattern for tenant access and left conformance at 360 passing in review evidence. Treat `>= 360` as the minimum monotonic conformance gate for this story. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md; _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md]
+Story 3.1 proved the Epic 3 runbook: resolve OQ-1, promote into Commons with self-contained props, test the helper in-module, adopt from source, delete hand-rolled logic while preserving thin facades when needed, run conformance, build siblings, then commit the submodule and bump the root gitlink. Story 3.2 repeated that pattern for tenant access and left conformance at 360 passing in review evidence. Treat `>= 360` as the minimum monotonic conformance gate for this story. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md]
 
-Story 3.2 also reinforced the deletion-vs-facade rule: delete duplicated mechanics, not domain vocabulary. Apply the same rule here. The Conversations telemetry interfaces and metric names are the consumer-facing/adopter-facing shape; the helper should remove the repeated mechanics behind them. [Source: _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md]
+Story 3.2 also reinforced the deletion-vs-facade rule: delete duplicated mechanics, not domain vocabulary. Apply the same rule here. The Conversations telemetry interfaces and metric names are the consumer-facing/adopter-facing shape; the helper should remove the repeated mechanics behind them. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md]
 
 ### Architecture and product guardrails
 
-Observability dimensions must not include raw conversation content, provider payloads, redacted text, raw exception text, or unbounded identifiers. Logs, traces, metrics, diagnostic dumps, conformance artifacts, screenshots, and release evidence are disclosure surfaces. [Source: _bmad-output/planning-artifacts/architecture.md#Observability]
+Observability dimensions must not include raw conversation content, provider payloads, redacted text, raw exception text, or unbounded identifiers. Logs, traces, metrics, diagnostic dumps, conformance artifacts, screenshots, and release evidence are disclosure surfaces. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Observability]
 
-Projection freshness, trust, diagnostics, and evidence vocabulary must stay consistent across API/admin/diagnostics/conformance. Do not create a second set of names that diverges from existing Conversations classes. [Source: _bmad-output/planning-artifacts/architecture.md#Format Patterns]
+Projection freshness, trust, diagnostics, and evidence vocabulary must stay consistent across API/admin/diagnostics/conformance. Do not create a second set of names that diverges from existing Conversations classes. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Format Patterns]
 
-Runtime configuration lives under `Server/Configuration`, `AppHost`, and `ServiceDefaults`; `ServiceDefaults` owns OpenTelemetry, health, discovery, and resilience defaults. This story is about emitter scaffolding, not replacing ServiceDefaults. Shared ServiceDefaults is Story 3.4. [Source: _bmad-output/planning-artifacts/architecture.md#Development Workflow Integration]
+Runtime configuration lives under `Server/Configuration`, `AppHost`, and `ServiceDefaults`; `ServiceDefaults` owns OpenTelemetry, health, discovery, and resilience defaults. This story is about emitter scaffolding, not replacing ServiceDefaults. Shared ServiceDefaults is Story 3.4. [Source: _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#Development Workflow Integration]
 
 ### Testing requirements
 
@@ -197,15 +197,15 @@ Microsoft's .NET metrics guidance uses `System.Diagnostics.Metrics`, notes that 
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Epic 3]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story 3.3]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-15]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-20]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Epic 3]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story 3.3]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-15]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-20]
 - [Source: docs/release-evidence/consume-promote-keep-inventory-v1.json#diagnostics-telemetry-scaffolding]
 - [Source: docs/release-evidence/at-risk-test-register-v1.md]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
-- [Source: _bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md]
-- [Source: _bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-typed-httpclient-registration-plan.md]
+- [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-generic-tenant-access-projection-handler-registration-plan.md]
 - [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationProjectionTelemetry.cs]
 - [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationRejectionTelemetry.cs]
 - [Source: src/Hexalith.Conversations.Server/Diagnostics/ConversationConformanceTelemetry.cs]
@@ -271,9 +271,9 @@ Microsoft's .NET metrics guidance uses `System.Diagnostics.Metrics`, notes that 
 - `docs/release-evidence/promote-adopt-runbook.md` (Story 3.3 landing-zone entry — added during AI review)
 
 **Process artifacts:**
-- `_bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- `_bmad-output/implementation-artifacts/tests/test-summary.md`
+- `_bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-diagnostics-telemetry-scaffolding-helper-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tests/test-summary.md`
 - `_bmad-output/story-automator/orchestration-1-20260602-180057.md`
 
 ## Senior Developer Review (AI)

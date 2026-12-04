@@ -14,29 +14,29 @@ supersededAuthorityVersions:
   - 'conversations-architecture-2026-07-15-v2'
   - 'conversations-architecture-2026-07-15-v1'
 initiativeAuthority:
-  prd: '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md'
-  addendum: '_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md'
+  prd: '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md'
+  addendum: '_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md'
 correctionAuthority:
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15-projection-read-store-population.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-27.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-01.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-01-stories-6-10-6-11-authority.md'
-  - '_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-01-implementation-readiness-authority-correction.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-15/sprint-change-proposal-2026-07-15.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate/sprint-change-proposal-2026-07-15-submodule-promotion-completion-gate.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-15-projection-read-store-population/sprint-change-proposal-2026-07-15-projection-read-store-population.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-27/sprint-change-proposal-2026-07-27.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28/sprint-change-proposal-2026-07-28.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-28-conformance-oracle-tiering/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-01/sprint-change-proposal-2026-08-01.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-01-stories-6-10-6-11-authority/sprint-change-proposal-2026-08-01-stories-6-10-6-11-authority.md'
+  - '_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-01-implementation-readiness-authority-correction/sprint-change-proposal-2026-08-01-implementation-readiness-authority-correction.md'
   - 'docs/adrs/0003-projection-read-store-population-proof.md'
-currentExecutionView: '_bmad-output/planning-artifacts/epic-6-current-execution-view-v1.md'
+currentExecutionView: '_bmad-output/initiative-conversations/epic-6-current-execution-view-v1.md'
 baselineRevision: 'f31aa5ada2e37e1ec5f3e4b8e907525b37da863f'
 inputDocuments:
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md
-  - _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/addendum.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md
+  - _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/addendum.md
   - _bmad-output/planning-artifacts/prd.md
   - _bmad-output/planning-artifacts/product-brief-Hexalith.Conversations.md
   - _bmad-output/planning-artifacts/product-brief-Hexalith.Conversations-distillate.md
-  - _bmad-output/planning-artifacts/ux-design-specification.md
+  - _bmad-output/initiative-conversations/ux-design-specification/ux-design-specification.md
   - _bmad-output/planning-artifacts/research/technical-hexalith-frontcomposer-administration-ui-for-hexalith-conversations-research-2026-05-10.md
   - _bmad-output/planning-artifacts/research/technical-hexalith-memories-rag-for-conversation-memories-research-2026-05-11.md
   - _bmad-output/planning-artifacts/research/technical-hexalith-memories-rag-implementation-handoff-2026-05-11.md
@@ -399,7 +399,7 @@ Baseline and post runs use identical workload and data, concurrency, environment
 
 ### Projection Read-Store Population Decision
 
-[ADR 0003](../../docs/adrs/0003-projection-read-store-population-proof.md) is accepted
+[ADR 0003](../../../docs/adrs/0003-projection-read-store-population-proof.md) is accepted
 architecture authority for Stories 6.2 and 6.6. Production population of the Conversations
 query read store is mandatory proof; the signed July 14 v1 residual-risk acceptance remains
 valid only for its immutable bound scope and cannot satisfy Epic 6 or v2 readiness.
@@ -1818,7 +1818,7 @@ product feature or UI scope is activated.
 remaining-work execution projection
 
 **Approved source:**
-`_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-02.md`
+`_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-02/sprint-change-proposal-2026-08-02.md`
 
 This overlay replaces only the non-ready v8 execution graph. It does not amend
 the system design. Epic 6 becomes the historical corrective foundation formed
@@ -1879,7 +1879,7 @@ v9 candidate and passes parity validation.
 
 ### Canonical Authority Bundle And Ownership
 
-`_bmad-output/planning-artifacts/v9-authority-bundle-v1.json` is the one
+`_bmad-output/initiative-conversations/v9-authority-bundle-v1.json` is the one
 machine-readable index of the v9 planning candidate. It records `PC`, relevant
 gitlinks, architecture and epic authority identities, and the repository-relative
 path, schema identity, role, owner, and SHA-256 of every canonical or generated
@@ -2089,7 +2089,7 @@ candidate-mismatched outputs never satisfy a successor acceptance contract.
   preserved, and the assessor is never instructed or modified to return a
   particular verdict. `READY` is necessary but not by itself a release
   decision.
-- `_bmad-output/planning-artifacts/implementation-hold-v1.json` is the single
+- `_bmad-output/initiative-conversations/implementation-hold-v1.json` is the single
   authoritative hold-decision record. Its default and effective state is
   `ACTIVE` when it is missing, invalid, candidate-mismatched,
   authority-mismatched, or not backed by validator `PASS`, candidate-matched
@@ -2143,7 +2143,7 @@ identity and candidate digest mechanically.
 Story 10.3/10.4 workflow and reusable-guidance projection
 
 **Approved source:**
-`_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-03.md`
+`_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-03/sprint-change-proposal-2026-08-03.md`
 
 The exact 18,270-byte v9 architecture block has SHA-256
 `4686212387189e78f98de5352d12eb8544d1a9f78c97dfc446266fa3d4d3f3d9`
@@ -2177,7 +2177,7 @@ containment, raw-mode gitlink, source-inventory, root-of-trust, or anti-vacuity
 checks to obtain a pass.
 
 The deterministic companion set binds one committed planning candidate `PC`
-through `_bmad-output/planning-artifacts/v9-authority-bundle-v1.json`. The
+through `_bmad-output/initiative-conversations/v9-authority-bundle-v1.json`. The
 canonical authorities are committed before companion derivation so no source
 claims its own commit hash. The bundle excludes itself and mutable IR-0, hold,
 story-final-record, RG-15, and release-evidence outputs from its digest. Any
@@ -2207,7 +2207,7 @@ does not authorize product implementation, release closure, or a push.
 **Updated:** `2026-08-04`
 
 **Approved source:**
-`_bmad-output/planning-artifacts/sprint-change-proposal-2026-08-04.md`
+`_bmad-output/initiative-conversations/sprint-change-proposal-2026-08-04/sprint-change-proposal-2026-08-04.md`
 
 The exact 3,846-byte v10 architecture block has SHA-256
 `893315bff3f12d7b949dbeae2a2dfbb301023461ad62c0c6066480a87700774b`
@@ -2377,7 +2377,7 @@ rerun, no hold lift, and no release.
 
 **Correction source:** the 2026-08-18 architecture validation report and gate
 reviews
-(`_bmad-output/planning-artifacts/architecture/architecture-Conversations-2026-08-02/validation-report-2026-08-18.md`,
+(`_bmad-output/initiative-conversations/architecture-Conversations-2026-08-02/validation-report-2026-08-18.md`,
 `reviews/validate-2026-08-18/`), applied at the release owner's direction on
 2026-08-18. The naming note below disambiguates version namespaces: the sidecar
 files named `v13-`/`v14-` are checkpoint authorities in the planning-authority
@@ -2720,7 +2720,7 @@ and no release or push is authorized.
 
 **Correction source:** the 2026-09-16 architecture validation report and its
 rubric, reality, adversarial, and authority-chain reviews under
-`_bmad-output/planning-artifacts/architecture/architecture-Conversations-2026-08-02/`.
+`_bmad-output/initiative-conversations/architecture-Conversations-2026-08-02/`.
 
 ### Current Authority State
 
@@ -2866,9 +2866,9 @@ flowchart LR
   path change:
 
   1. `.github/workflows/planning-authority-preflight.yml`
-  2. `_bmad-output/planning-artifacts/architecture.md`
-  3. `_bmad-output/planning-artifacts/v22-current-authority-recovery-v1.json`
-  4. `_bmad-output/planning-artifacts/v22-workflow-route-inventory-v1.json`
+  2. `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+  3. `_bmad-output/initiative-conversations/v22-current-authority-recovery-v1.json`
+  4. `_bmad-output/initiative-conversations/v22-workflow-route-inventory-v1.json`
   5. `_bmad/schemas/v22-current-authority-recovery-v1.schema.json`
   6. `_bmad/schemas/v22-workflow-route-inventory-v1.schema.json`
   7. `_bmad/scripts/resolve_current_planning_authority.py`
@@ -2927,7 +2927,7 @@ flowchart LR
 - **Prevents:** local test topology or an unstated provider assumption becoming
   the production contract, and capacity/recovery waivers having no owner.
 - **Rule:** Architect/Runtime owns
-  `_bmad-output/planning-artifacts/production-operational-envelope-v1.md`; it
+  `_bmad-output/initiative-conversations/production-operational-envelope-v1.md`; it
   must name local/CI/staging/production parity, provider and infrastructure
   responsibilities, state/pubsub/secret/identity dependencies, health and
   telemetry expectations, backup/rebuild/disaster procedures, operator
@@ -3255,9 +3255,9 @@ change, sprint transition, release, or push.
   dependency, or other path change:
 
   1. `.github/workflows/planning-authority-preflight.yml`
-  2. `_bmad-output/planning-artifacts/architecture.md`
-  3. `_bmad-output/planning-artifacts/v22-current-authority-recovery-v1.json`
-  4. `_bmad-output/planning-artifacts/v22-workflow-route-inventory-v1.json`
+  2. `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`
+  3. `_bmad-output/initiative-conversations/v22-current-authority-recovery-v1.json`
+  4. `_bmad-output/initiative-conversations/v22-workflow-route-inventory-v1.json`
   5. `_bmad/schemas/v22-current-authority-recovery-v1.schema.json`
   6. `_bmad/schemas/v22-workflow-route-inventory-v1.schema.json`
   7. `_bmad/scripts/resolve_current_planning_authority.py`
@@ -3345,30 +3345,30 @@ are unaffected.
 
 ### Current planning entry point
 
-**Status** Final planning amendment, November 21, 2026. Use this section and its clarifications of the inherited decisions for the Conversations pilot. From the SPEC, open its canonical `architecture.md` companion and select **Current planning entry point** in the document outline. Use the canonical file when sharing links. The November 20 PRD sets acceptance, the sprint supplement names the work, and the tracker records delivery. Stories 8.3, 9.3–9.5, 11.4, 12.3–12.4 and 16.4–16.5 are open. EventStore owns domain writes. Conversations owns command semantics, read results and errors. [Canonical section](architecture.md#current-planning-entry-point) · [PRD readiness](prds/prd-Conversations-2026-06-02/prd.md#2-implementation-decision-and-readiness-snapshot) · [Sprint supplement](prds/prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026) · [Tracker](../implementation-artifacts/sprint-status.yaml)
+**Status** Final planning amendment, November 21, 2026. Use this section and its clarifications of the inherited decisions for the Conversations pilot. From the SPEC, open its canonical `architecture.md` companion and select **Current planning entry point** in the document outline. Use the canonical file when sharing links. The November 20 PRD sets acceptance, the sprint supplement names the work, and the tracker records delivery. Stories 8.3, 9.3–9.5, 11.4, 12.3–12.4 and 16.4–16.5 are open. EventStore owns domain writes. Conversations owns command semantics, read results and errors. [Canonical section](architecture-conversations.md#current-planning-entry-point) · [PRD readiness](../prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#2-implementation-decision-and-readiness-snapshot) · [Sprint supplement](../prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026) · [Tracker](../archive-v6/sprint-status.yaml)
 
-**AD-3 for current work.** The SPEC’s V15 directions and the spine’s V22 marker describe earlier planning and execution decisions. Use the historical-boundary runbook to interpret them. V29 records a historical `FAIL` with hold `ACTIVE` and all four authority flags false. Routine changes follow current policy. For a push, the delivered repository instructions require a passing `python3 references/Hexalith.Builds/check.py`, and the active workflow delegates to Builds v6.4.4 at the reviewed root. The SPEC's R32 points to this section and to the 24 November execution rules. [SPEC](../specs/spec-Conversations/SPEC.md) · [Historical boundary](../../docs/runbooks/current-change-validation.md#historical-boundary) · [Repository instructions](../../AGENTS.md) · [Active CI](../../.github/workflows/ci.yml)
+**AD-3 for current work.** The SPEC’s V15 directions and the spine’s V22 marker describe earlier planning and execution decisions. Use the historical-boundary runbook to interpret them. V29 records a historical `FAIL` with hold `ACTIVE` and all four authority flags false. Routine changes follow current policy. For a push, the delivered repository instructions require a passing `python3 references/Hexalith.Builds/check.py`, and the active workflow delegates to Builds v6.4.4 at the reviewed root. The SPEC's R32 points to this section and to the 24 November execution rules. [SPEC](../initiative-conversations.md) · [Historical boundary](../../../docs/runbooks/current-change-validation.md#historical-boundary) · [Repository instructions](../../../AGENTS.md) · [Active CI](../../../.github/workflows/ci.yml)
 
 ### Production hosting and the published client
 
-**AD-2 clarification.** Platform owns production topology, identity configuration and provider bindings. EventStore supplies the generic domain-service host. Conversations registers domain behavior and uses Commons tenant-access and typed-client registrations with module-specific policies. FR-13 retains a repository-only AppHost per module with packing and publishing disabled. The measured fixture has its own test AppHost. [Production entry point](../../src/Hexalith.Conversations.Server/Program.cs) · [PRD addendum](prds/prd-Conversations-2026-06-02/addendum.md) · [AppHost criteria](../../docs/release-evidence/thin-authoring-guidance-v2.md#test-apphost)
+**AD-2 clarification.** Platform owns production topology, identity configuration and provider bindings. EventStore supplies the generic domain-service host. Conversations registers domain behavior and uses Commons tenant-access and typed-client registrations with module-specific policies. FR-13 retains a repository-only AppHost per module with packing and publishing disabled. The measured fixture has its own test AppHost. [Production entry point](../../../src/Hexalith.Conversations.Server/Program.cs) · [PRD addendum](../prd-Conversations-2026-06-02/addendum.md) · [AppHost criteria](../../../docs/release-evidence/thin-authoring-guidance-v2.md#test-apphost)
 
 | Conversations root | Recorded Platform gitlink | Dapr Component writer |
 | --- | --- | --- |
 | `08953f5e` | `d80bdc94` | Application Helm release. [Platform contract at this pin](https://github.com/Hexalith/Hexalith.Platform/blob/d80bdc94baffe1fa398337fbb463a11c60e2c715/eng/helm-qualification/README.md) |
 | `3be070da` (reviewed local root) | `abb62da8` | Environment identity. The chart emits zero Components in normal, recovery and removal modes. It owns the Subscriptions that reference the graph’s names. [Platform contract at this pin](https://github.com/Hexalith/Hexalith.Platform/blob/abb62da83045058903b479f78a6bd6c7bb90f792/eng/helm-qualification/README.md) |
 
-Platform and Release qualify the exact root and gitlink they intend to deploy. Inspect the deployed Helm release record before upgrade or removal. If it lists Components, hold the change and rehearse transfer on an isolated copy. Preserve UIDs, provider metadata, secret references and the combined workload scopes of both releases. Resume after the Helm record relinquishes the objects and the environment identity owns the live bindings. Keep those bindings through recovery and block rollback to a release record that would reclaim them. Deployment qualification remains open. [Platform transfer procedure](../../references/Hexalith.Platform/eng/helm-qualification/README.md)
+Platform and Release qualify the exact root and gitlink they intend to deploy. Inspect the deployed Helm release record before upgrade or removal. If it lists Components, hold the change and rehearse transfer on an isolated copy. Preserve UIDs, provider metadata, secret references and the combined workload scopes of both releases. Resume after the Helm record relinquishes the objects and the environment identity owns the live bindings. Keep those bindings through recovery and block rollback to a release record that would reclaim them. Deployment qualification remains open. [Platform transfer procedure](../../../references/Hexalith.Platform/eng/helm-qualification/README.md)
 
 ### AD-11 — Packaged client and HTTP host contract [ADOPTED]
 
 - **Binds** the installed client, the owner of its HTTP routes, and Conversations command and read handlers.
 - **Prevents** a client and service passing separate tests while disagreeing about routes, retries, caller scope or failure responses.
-- **Rule** The caller supplies a distinct idempotency key per logical mutation and reuses its key and metadata for retries. Authenticated claims determine read scope. The tenant-access decision and detail authorization still apply. On every read route using the scope resolver, an optional tenant or caller header may be absent or contain one matching value. Conflicts and repeated values, including identical repeats, yield that operation’s ordinary hidden status and body before any query-store call. Hidden detail returns HTTP 404 with no detail. Hidden list returns HTTP 200 with an empty list. [Read endpoints](../../src/Hexalith.Conversations.Server/Api/ConversationReadApi.cs)
+- **Rule** The caller supplies a distinct idempotency key per logical mutation and reuses its key and metadata for retries. Authenticated claims determine read scope. The tenant-access decision and detail authorization still apply. On every read route using the scope resolver, an optional tenant or caller header may be absent or contain one matching value. Conflicts and repeated values, including identical repeats, yield that operation’s ordinary hidden status and body before any query-store call. Hidden detail returns HTTP 404 with no detail. Hidden list returns HTTP 200 with an empty list. [Read endpoints](../../../src/Hexalith.Conversations.Server/Api/ConversationReadApi.cs)
 
-For Story 9.4 the client consumes the forward-only response body once. A valid operation-specific v1 list or detail result returns a value with its wire status, freshness and reason, including `503 Unavailable`. A valid service error with a nonempty `errors` collection returns a failure with its wire status, code, category and correlation. Decode against the requested operation’s required fields. A body matching both shapes, neither shape, or an empty body on a non-success response uses the existing safe status fallback and request correlation. On 503 that fallback is `idempotency_outcome_unknown`. Test both legitimate 503 shapes, the fallback cases, and a typed command error on a forward-only transport. Assert the value or error and HTTP status for each. [SDK decoding and fallback](../../src/Hexalith.Conversations.Client/ConversationClient.cs) · [Client contract cases](../../tests/Hexalith.Conversations.Client.Tests/ConversationClientTest.cs)
+For Story 9.4 the client consumes the forward-only response body once. A valid operation-specific v1 list or detail result returns a value with its wire status, freshness and reason, including `503 Unavailable`. A valid service error with a nonempty `errors` collection returns a failure with its wire status, code, category and correlation. Decode against the requested operation’s required fields. A body matching both shapes, neither shape, or an empty body on a non-success response uses the existing safe status fallback and request correlation. On 503 that fallback is `idempotency_outcome_unknown`. Test both legitimate 503 shapes, the fallback cases, and a typed command error on a forward-only transport. Assert the value or error and HTTP status for each. [SDK decoding and fallback](../../../src/Hexalith.Conversations.Client/ConversationClient.cs) · [Client contract cases](../../../tests/Hexalith.Conversations.Client.Tests/ConversationClientTest.cs)
 
-The Conversations-owned `Hexalith.Conversations.Api` serves the four pilot operations under `/api/v1/conversations`. Platform source composition names it `conversations-api`. The HTTP origin comes from its assigned public endpoint. The diagram shows the pinned local source deployment qualified on 2026-12-01 against Platform `v2.14.0` (`3740f949`) and EventStore `37b6df55` with candidate Client and Contracts packages `2.2.4-story93.1` (superseding the earlier `2.1.1-story93.5` check), two authenticated tenants and an independent read of the stored timeline. Published images require separate qualification. Story 9.4 owns the client's forward-only response decoding. [Integration guide](../../docs/integration-guide.md#qualify-a-running-pilot-host)
+The Conversations-owned `Hexalith.Conversations.Api` serves the four pilot operations under `/api/v1/conversations`. Platform source composition names it `conversations-api`. The HTTP origin comes from its assigned public endpoint. The diagram shows the pinned local source deployment qualified on 2026-12-01 against Platform `v2.14.0` (`3740f949`) and EventStore `37b6df55` with candidate Client and Contracts packages `2.2.4-story93.1` (superseding the earlier `2.1.1-story93.5` check), two authenticated tenants and an independent read of the stored timeline. Published images require separate qualification. Story 9.4 owns the client's forward-only response decoding. [Integration guide](../../../docs/integration-guide.md#qualify-a-running-pilot-host)
 
 ```mermaid
 flowchart LR
@@ -3381,15 +3381,15 @@ flowchart LR
 
 ### Tenant recovery and observable freshness
 
-**AD-6 authorization.** A healthy, tenant-matched Tenants checkpoint proves contiguous application through its stored position. The evaluator uses grants at that position. Missing, gapped, corrupt, malformed or unavailable state gives the same non-disclosing denial as an unknown tenant. Story 16.1 defines no time-based expiry. While delivery of a revocation is stalled and the older checkpoint still appears healthy, the previous grant can continue to authorize. Once the revocation applies, the revoked grant ceases to authorize. An older healthy snapshot restored from backup has the same limitation. [Story 16.1 owner decisions](../implementation-artifacts/spec-16-1-persist-tenant-access-projection-state-and-prove-convergence.md) · [Checkpoint health](../../src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantSnapshotHealth.cs)
+**AD-6 authorization.** A healthy, tenant-matched Tenants checkpoint proves contiguous application through its stored position. The evaluator uses grants at that position. Missing, gapped, corrupt, malformed or unavailable state gives the same non-disclosing denial as an unknown tenant. Story 16.1 defines no time-based expiry. While delivery of a revocation is stalled and the older checkpoint still appears healthy, the previous grant can continue to authorize. Once the revocation applies, the revoked grant ceases to authorize. An older healthy snapshot restored from backup has the same limitation. [Story 16.1 owner decisions](../tickets/epic-operational-projection-correctness-and-recovery/tickets/story-persist-tenant-access-projection-state-and-prove-convergence-plan.md) · [Checkpoint health](../../../src/Hexalith.Conversations.Server/TenantAccess/ConversationTenantSnapshotHealth.cs)
 
-Under tracker item 54, Platform owns delivery retries, lag observation and alert escalation. Conversations owns request evaluation. The owners must identify the production lag signal, its alert threshold and responder, and record how to contain a stalled delivery and verify catch-up. Exercise an established grant, hold a committed revocation upstream of the checkpoint, observe the authorization and alert, then resume delivery and verify denial across replicas. A retry or an alert alone leaves the grant at the earlier position. A maximum revocation latency still needs an owner decision and deployed evidence. [Epic 16 retrospective, F-6](../implementation-artifacts/epic-16-retro-2026-11-16.md) · [Tracker](../implementation-artifacts/sprint-status.yaml)
+Under tracker item 54, Platform owns delivery retries, lag observation and alert escalation. Conversations owns request evaluation. The owners must identify the production lag signal, its alert threshold and responder, and record how to contain a stalled delivery and verify catch-up. Exercise an established grant, hold a committed revocation upstream of the checkpoint, observe the authorization and alert, then resume delivery and verify denial across replicas. A retry or an alert alone leaves the grant at the earlier position. A maximum revocation latency still needs an owner decision and deployed evidence. [Epic 16 retrospective, F-6](../tickets/epic-operational-projection-correctness-and-recovery/epic-operational-projection-correctness-and-recovery-retrospective.md) · [Tracker](../archive-v6/sprint-status.yaml)
 
-**AD-7 collection completeness.** After authorization, the Conversations tenant index determines whether the collection is complete. Its v2 lifecycle and per-conversation watermarks share the tenant-index key. Only the projection writer advances it. ADR 0005 covers seven derived-key families in the configured read-model store, preserves their key bytes and assigns repair to writers. [ADR 0005](../../docs/adrs/0005-conversation-derived-key-lifecycle.md)
+**AD-7 collection completeness.** After authorization, the Conversations tenant index determines whether the collection is complete. Its v2 lifecycle and per-conversation watermarks share the tenant-index key. Only the projection writer advances it. ADR 0005 covers seven derived-key families in the configured read-model store, preserves their key bytes and assigns repair to writers. [ADR 0005](../../../docs/adrs/0005-conversation-derived-key-lifecycle.md)
 
-Story 16.4 permits `Ready(empty)` on `TenantCreated` only with authoritative proof that the tenant has no applicable conversation history through the publication cutoff and that a concurrent append survives the conditional write. Equivalent causal ordering must establish both facts. First receipt, a missing key and a successful create-only write cannot establish prior history. The current initializer checks absence. Until coverage is proved, absence reads as Unavailable. Rebuild from authoritative tenant-wide enumeration and gap-free replay of each stream through the cutoff. Publish Ready conditionally, retaining later progress across duplication, interruption and retry. Projection and EventStore still own the enumeration source and atomic cutover. [Index writer](../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs) · [Shared rebuild interface](https://github.com/Hexalith/Hexalith.EventStore/blob/7435254cc1a148031224eebe1aafd53a8659b2cd/src/Hexalith.EventStore.DomainService/IAsyncDomainSharedProjectionRebuildHandler.cs) · [Story 16.4](sprint-change-proposal-2026-11-20.md#implementation-handoff-and-open-decisions)
+Story 16.4 permits `Ready(empty)` on `TenantCreated` only with authoritative proof that the tenant has no applicable conversation history through the publication cutoff and that a concurrent append survives the conditional write. Equivalent causal ordering must establish both facts. First receipt, a missing key and a successful create-only write cannot establish prior history. The current initializer checks absence. Until coverage is proved, absence reads as Unavailable. Rebuild from authoritative tenant-wide enumeration and gap-free replay of each stream through the cutoff. Publish Ready conditionally, retaining later progress across duplication, interruption and retry. Projection and EventStore still own the enumeration source and atomic cutover. [Index writer](../../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs) · [Shared rebuild interface](https://github.com/Hexalith/Hexalith.EventStore/blob/7435254cc1a148031224eebe1aafd53a8659b2cd/src/Hexalith.EventStore.DomainService/IAsyncDomainSharedProjectionRebuildHandler.cs) · [Story 16.4](../sprint-change-proposal-2026-11-20/sprint-change-proposal-2026-11-20.md#implementation-handoff-and-open-decisions)
 
-For an authorized list with a valid request, apply the first matching condition below. Rows marked **proven** have passed caller visibility and dispatch/generation checks. Suppress the continuation if this page withheld a row. [Index classifier](../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs) · [List handler](../../src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs)
+For an authorized list with a valid request, apply the first matching condition below. Rows marked **proven** have passed caller visibility and dispatch/generation checks. Suppress the continuation if this page withheld a row. [Index classifier](../../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs) · [List handler](../../../src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs)
 
 | Condition | Public freshness / reason | Rows |
 | --- | --- | --- |
@@ -3400,27 +3400,27 @@ For an authorized list with a valid request, apply the first matching condition 
 | Otherwise valid Ready with any incomplete dispatch in the tenant or a selected row whose generation cannot be verified | Rebuilding / `mixed_generation` | Proven only |
 | Complete Ready, consistent dispatches and page | Use the worst freshness across all tenant-scoped filter matches before pagination. Zero matches gives Current / `current`. | Proven only |
 
-**Rollback and recovery.** Before a pre-v2 reader can answer affected list traffic, drain or fence those reads. Before a pre-v2 writer can touch shared v2 keys, fence its writes. Maintain containment across version overlap and restart. Roll forward with the v2 reader and writer, rebuild from EventStore, and reopen Current reads only after the affected tenant’s coverage and conditional cutover are verified. Preserve derived keys and avoid reissuing external effects. Platform and Projection qualify delayed first delivery after a committed conversation, redelivery after index loss, a tenant created during rollback, and a concurrent append through cutover. On the production store path, exercise the old writer’s v1 rewrite and old reader’s false Current-empty result, verify another tenant stays isolated, and record how the operator observes completion. Update the recovery diagram and procedure after verification. Tenant erase, quarantine and erase-generation fencing have a separate trigger when an authoritative erase producer exists. [Rollback behavior](../../module/platform-handoff.md) · [Story 16.2 owner decisions](../implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md)
+**Rollback and recovery.** Before a pre-v2 reader can answer affected list traffic, drain or fence those reads. Before a pre-v2 writer can touch shared v2 keys, fence its writes. Maintain containment across version overlap and restart. Roll forward with the v2 reader and writer, rebuild from EventStore, and reopen Current reads only after the affected tenant’s coverage and conditional cutover are verified. Preserve derived keys and avoid reissuing external effects. Platform and Projection qualify delayed first delivery after a committed conversation, redelivery after index loss, a tenant created during rollback, and a concurrent append through cutover. On the production store path, exercise the old writer’s v1 rewrite and old reader’s false Current-empty result, verify another tenant stays isolated, and record how the operator observes completion. Update the recovery diagram and procedure after verification. Tenant erase, quarantine and erase-generation fencing have a separate trigger when an authoritative erase producer exists. [Rollback behavior](../../../module/platform-handoff.md) · [Story 16.2 owner decisions](../tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md)
 
-**AD-8 replay admission.** Within one tenant and conversation, distinguish contract `EventId` from position-only `MessageId`, even when their text matches. The inherited binding includes stream, event type, sequence, serialization format, exact payload fingerprint and selected UTC ticks. An identical redelivery has no additional effect. Reuse at another stored position changes that binding. Current planning applies the strict AD-8 rule and classifies a changed binding as contradictory. The domain verifier accepts later-position repeats of participant-added and project-changed events, while the materializer can refuse the generation and leave older data visible. Production reachability and end-to-end read behavior are unproved. [Domain verifier](../../src/Hexalith.Conversations/Replay/ConversationReplayVerifier.cs) · [Projection materializer](../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionMaterializer.cs) · [Retrospective, F-4](../implementation-artifacts/epic-16-retro-2026-11-16.md)
+**AD-8 replay admission.** Within one tenant and conversation, distinguish contract `EventId` from position-only `MessageId`, even when their text matches. The inherited binding includes stream, event type, sequence, serialization format, exact payload fingerprint and selected UTC ticks. An identical redelivery has no additional effect. Reuse at another stored position changes that binding. Current planning applies the strict AD-8 rule and classifies a changed binding as contradictory. The domain verifier accepts later-position repeats of participant-added and project-changed events, while the materializer can refuse the generation and leave older data visible. Production reachability and end-to-end read behavior are unproved. [Domain verifier](../../../src/Hexalith.Conversations/Replay/ConversationReplayVerifier.cs) · [Projection materializer](../../../src/Hexalith.Conversations.Server/Projections/ConversationProjectionMaterializer.cs) · [Retrospective, F-4](../tickets/epic-operational-projection-correctness-and-recovery/epic-operational-projection-correctness-and-recovery-retrospective.md)
 
-Domain and Projection jointly own item 52. The strict identity rule binds current planning. The following read mapping is the proposed acceptance case for their sign-off. Run the same histories through both paths. Once ordinary authorization succeeds, a contradictory replay for a previously published conversation yields HTTP 503 with Unavailable / `metadata_contradictory` on its detail. Withhold the affected list row across restart. On an otherwise complete Ready index, treat outstanding contradictory input as incomplete until resolved, return HTTP 200 with Rebuilding / `mixed_generation`, and retain other verified rows. Apply the earlier AD-7 conditions first and suppress continuation on a page that withheld the affected row. Test exact redelivery, changed position for both event types, equal text across ID namespaces, and a previously published good generation. The owners must agree on the public mapping, choose how to persist the contradiction, and verify it. Accepting a later-position exception requires an explicit joint revision to the binding and reader contract. [Tracker, item 52](../implementation-artifacts/sprint-status.yaml)
+Domain and Projection jointly own item 52. The strict identity rule binds current planning. The following read mapping is the proposed acceptance case for their sign-off. Run the same histories through both paths. Once ordinary authorization succeeds, a contradictory replay for a previously published conversation yields HTTP 503 with Unavailable / `metadata_contradictory` on its detail. Withhold the affected list row across restart. On an otherwise complete Ready index, treat outstanding contradictory input as incomplete until resolved, return HTTP 200 with Rebuilding / `mixed_generation`, and retain other verified rows. Apply the earlier AD-7 conditions first and suppress continuation on a page that withheld the affected row. Test exact redelivery, changed position for both event types, equal text across ID namespaces, and a previously published good generation. The owners must agree on the public mapping, choose how to persist the contradiction, and verify it. Accepting a later-position exception requires an explicit joint revision to the binding and reader contract. [Tracker, item 52](../archive-v6/sprint-status.yaml)
 
-Replay hash-input format v1 is independent of tenant-index lifecycle schema v2. Item 56 assigns EventStore a public versioned canonicalizer and shared golden vectors before removing Conversations’ friend-assembly dependency. If generation precedes the true replay anchor, retain the anchor internally, publish the actual generation instant, Unix epoch as last-applied time, null lag and Unavailable / `metadata_contradictory`. Command availability’s `LastEvaluatedAt` uses the anchor or epoch. The legacy `/project` response currently serializes replay metadata. Release and Technical Writing own disclosure or exclusion under item 53. [Replay state](../../src/Hexalith.Conversations.Server/Projections/ConversationReplayState.cs) · [Canonicalization](../../src/Hexalith.Conversations.Server/Projections/ConversationReplayStateCanonicalizer.cs) · [Story 16.2 implementation note](../implementation-artifacts/spec-16-2-make-replay-time-deterministic-and-missing-index-state-truthful.md)
+Replay hash-input format v1 is independent of tenant-index lifecycle schema v2. Item 56 assigns EventStore a public versioned canonicalizer and shared golden vectors before removing Conversations’ friend-assembly dependency. If generation precedes the true replay anchor, retain the anchor internally, publish the actual generation instant, Unix epoch as last-applied time, null lag and Unavailable / `metadata_contradictory`. Command availability’s `LastEvaluatedAt` uses the anchor or epoch. The legacy `/project` response currently serializes replay metadata. Release and Technical Writing own disclosure or exclusion under item 53. [Replay state](../../../src/Hexalith.Conversations.Server/Projections/ConversationReplayState.cs) · [Canonicalization](../../../src/Hexalith.Conversations.Server/Projections/ConversationReplayStateCanonicalizer.cs) · [Story 16.2 implementation note](../tickets/epic-operational-projection-correctness-and-recovery/tickets/story-make-replay-time-deterministic-and-missing-index-state-truthful-plan.md)
 
-**AD-5 operational boundary.** Conversations defines the `Hexalith.Conversations` meter. The projection telemetry registration exists, but the production entry point does not call it. For Story 16.5, the service owner must register it and Operations must identify the supported exporter and subscribe it to the meter. Observe Current and degraded reads and a publication failure through that pipeline using bounded dimensions. Metric dimensions exclude tenant, conversation, actor and correlation identifiers. Telemetry excludes message content. The tracker marks 16.1–16.3 done under story-scoped waivers. Their native evidence covers those stories. Production provider parity, the operating envelope and exporter verification require their own evidence. [Meter](../../src/Hexalith.Conversations.Server/Diagnostics/ConversationTelemetryDefinitions.cs) · [Operational envelope](production-operational-envelope-v1.md) · [Epic 16 retrospective](../implementation-artifacts/epic-16-retro-2026-11-16.md)
+**AD-5 operational boundary.** Conversations defines the `Hexalith.Conversations` meter. The projection telemetry registration exists, but the production entry point does not call it. For Story 16.5, the service owner must register it and Operations must identify the supported exporter and subscribe it to the meter. Observe Current and degraded reads and a publication failure through that pipeline using bounded dimensions. Metric dimensions exclude tenant, conversation, actor and correlation identifiers. Telemetry excludes message content. The tracker marks 16.1–16.3 done under story-scoped waivers. Their native evidence covers those stories. Production provider parity, the operating envelope and exporter verification require their own evidence. [Meter](../../../src/Hexalith.Conversations.Server/Diagnostics/ConversationTelemetryDefinitions.cs) · [Operational envelope](../production-operational-envelope-v1.md) · [Epic 16 retrospective](../tickets/epic-operational-projection-correctness-and-recovery/epic-operational-projection-correctness-and-recovery-retrospective.md)
 
 ### AD-12 — Package compatibility and qualification [ADOPTED]
 
 - **Binds** package owners, discovery metadata, the minimal-module fixture and clean consumer builds.
 - **Prevents** a target-framework upgrade, a green source build or a sample edit being reported as wire compatibility or qualification of the published packages.
-- **Rule** Version the package and wire contracts independently. The 2.x packages target `net11.0` and retain wire v1. For Story 9.5, package owners define supported, deprecated and unsupported Client and Contracts ranges per schema. Test their boundaries, an unknown schema and the open 2.1.0/wire-v1 case using independently installed artifacts. [Package guidance](../../README.md#contract-package-guidance) · [Discovery implementation](../../src/Hexalith.Conversations.Contracts/Versioning/ContractCompatibilityMetadata.cs)
+- **Rule** Version the package and wire contracts independently. The 2.x packages target `net11.0` and retain wire v1. For Story 9.5, package owners define supported, deprecated and unsupported Client and Contracts ranges per schema. Test their boundaries, an unknown schema and the open 2.1.0/wire-v1 case using independently installed artifacts. [Package guidance](../../../README.md#contract-package-guidance) · [Discovery implementation](../../../src/Hexalith.Conversations.Contracts/Versioning/ContractCompatibilityMetadata.cs)
 
-For Story 11.4, Release and Builds qualify the five candidate packages and the mapped restore, build and focused-test commands from a clean checkout. Require byte identity for all 17 original fixture files against the frozen proof. Restore the four external successor locks in an empty cache, repeat in locked mode in a second empty cache, run the Release build and seven fixture assertions, and install all five candidate packages in an independent consumer. At this root revision ten measured files differ, including all four original locks. The external overlay still selects EventStore 5.3.1 while the pinned Builds catalog defaults to 5.4.0. The Release and Builds owners must reconcile both discrepancies. Story 11.3's result remains 13 measured files against an estimated 58, a 77.59% reduction with low comparison confidence. [Fixture proof](../../docs/release-evidence/thin-module-fixture-proof-v1.md) · [Overlay](../../tests/compatibility/MinimalModule/RegisteredCommand.targets) · [SM-2 measurement](../../docs/release-evidence/minimal-module-authoring-cost-sm2-v2.md)
+For Story 11.4, Release and Builds qualify the five candidate packages and the mapped restore, build and focused-test commands from a clean checkout. Require byte identity for all 17 original fixture files against the frozen proof. Restore the four external successor locks in an empty cache, repeat in locked mode in a second empty cache, run the Release build and seven fixture assertions, and install all five candidate packages in an independent consumer. At this root revision ten measured files differ, including all four original locks. The external overlay still selects EventStore 5.3.1 while the pinned Builds catalog defaults to 5.4.0. The Release and Builds owners must reconcile both discrepancies. Story 11.3's result remains 13 measured files against an estimated 58, a 77.59% reduction with low comparison confidence. [Fixture proof](../../../docs/release-evidence/thin-module-fixture-proof-v1.md) · [Overlay](../../../tests/compatibility/MinimalModule/RegisteredCommand.targets) · [SM-2 measurement](../../../docs/release-evidence/minimal-module-authoring-cost-sm2-v2.md)
 
 ### Evidence required for pilot acceptance
 
-- **Read performance (12.3 and 12.4).** Measure list and open at 100, 1,000 and 10,000 rows, including second-page reads, store operations, allocations and latency. Compare write costs before moving generation into the conditional index update. Verify token behavior, old records, concurrency, replay and rollback. Compare create, append, list and open separately under the matched SM-C2 method. Each candidate P95 must be at most 1.05 times baseline. Missing or noisy rows are inconclusive. Append, list and open exceeded that threshold in the recorded benchmark. The frozen baseline’s Markdown and JSON disagree on the fixture hash. The in-process benchmark also requires separate evidence that the four paths make no forbidden synchronous cross-service calls. [Measurement method](../../docs/release-evidence/sm-c2-measurement-method-v2.md) · [Recorded rows](../../docs/release-evidence/sm-c2-hot-path-post-v1.md)
-- **Frozen inventory (FR-1, SM-1).** Use the recorded 13,289 plumbing lines out of 35,769 for measurement. Named ratification against the exact inventory hash is pending. The recorded 70.43% reduction is directional evidence while that approval is open. [PRD measurement and acceptance](prds/prd-Conversations-2026-06-02/prd.md)
-- **Reviewed baselines (8.3).** The browser harnesses currently default to tracked evidence directories. Story 8.3 requires a unique output directory per run, including default runs. Baseline updates require a separate, explicit maintainer action and a reviewable diff. Two concurrent default runs must leave tracked evidence clean. [Sprint supplement](prds/prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026)
-- **Preservation and grants.** FR-20 and SM-C1 await approval of preservation manifest rc.2. Its 473/473 result applies to that candidate. The existing approval binds rc.1. OQ-1 for FR-10–15 remains blocked pending current-gitlink runtime proof and effective successor grants from EventStore, Commons and Conversations. FR-16 remains deferred. The pilot and release still require a passing four-row SM-C2 result and the applicable approvals. [PRD readiness](prds/prd-Conversations-2026-06-02/prd.md#2-implementation-decision-and-readiness-snapshot) · [Grant conditions](prds/prd-Conversations-2026-06-02/addendum.md#oq-1-recorded-authority-and-remaining-evidence-gaps)
+- **Read performance (12.3 and 12.4).** Measure list and open at 100, 1,000 and 10,000 rows, including second-page reads, store operations, allocations and latency. Compare write costs before moving generation into the conditional index update. Verify token behavior, old records, concurrency, replay and rollback. Compare create, append, list and open separately under the matched SM-C2 method. Each candidate P95 must be at most 1.05 times baseline. Missing or noisy rows are inconclusive. Append, list and open exceeded that threshold in the recorded benchmark. The frozen baseline’s Markdown and JSON disagree on the fixture hash. The in-process benchmark also requires separate evidence that the four paths make no forbidden synchronous cross-service calls. [Measurement method](../../../docs/release-evidence/sm-c2-measurement-method-v2.md) · [Recorded rows](../../../docs/release-evidence/sm-c2-hot-path-post-v1.md)
+- **Frozen inventory (FR-1, SM-1).** Use the recorded 13,289 plumbing lines out of 35,769 for measurement. Named ratification against the exact inventory hash is pending. The recorded 70.43% reduction is directional evidence while that approval is open. [PRD measurement and acceptance](../prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md)
+- **Reviewed baselines (8.3).** The browser harnesses currently default to tracked evidence directories. Story 8.3 requires a unique output directory per run, including default runs. Baseline updates require a separate, explicit maintainer action and a reviewable diff. Two concurrent default runs must leave tracked evidence clean. [Sprint supplement](../prd-Conversations-2026-06-02/epics.md#current-sprint-supplement--20-november-2026)
+- **Preservation and grants.** FR-20 and SM-C1 await approval of preservation manifest rc.2. Its 473/473 result applies to that candidate. The existing approval binds rc.1. OQ-1 for FR-10–15 remains blocked pending current-gitlink runtime proof and effective successor grants from EventStore, Commons and Conversations. FR-16 remains deferred. The pilot and release still require a passing four-row SM-C2 result and the applicable approvals. [PRD readiness](../prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#2-implementation-decision-and-readiness-snapshot) · [Grant conditions](../prd-Conversations-2026-06-02/addendum.md#oq-1-recorded-authority-and-remaining-evidence-gaps)

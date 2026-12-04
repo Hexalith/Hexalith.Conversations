@@ -1,9 +1,9 @@
 # V15 Authority Reconciliation
 
-**Target:** `_bmad-output/planning-artifacts/architecture.md`, proposed V15 overlay  
-**Authority inputs:** V13/V14 architecture rules; V15-V21 planning-authority JSON; `implementation-hold-v1.json`; Story 7.1 successor publisher; protected planning preflight  
-**Evaluated repository:** `fd3dd58c3c10b512c79cc425f94d57c4d3400b20`  
-**Date:** 2026-09-16  
+**Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md`, proposed V15 overlay
+**Authority inputs:** V13/V14 architecture rules; V15-V21 planning-authority JSON; `implementation-hold-v1.json`; Story 7.1 successor publisher; protected planning preflight
+**Evaluated repository:** `fd3dd58c3c10b512c79cc425f94d57c4d3400b20`
+**Date:** 2026-09-16
 **Mode:** reconciliation only; `architecture.md` was not edited
 
 ## Verdict
@@ -41,7 +41,7 @@ The only safe current execution answer remains:
 
 V13 says that each new checkpoint-level sidecar authority and its pointer amendment are published in the same commit and that publishing either artifact alone is an authority-publication failure. V15 repeats that rule almost verbatim.
 
-V21's actual publication commit, `d297f96dc39b04008f391b404021899431585b6d`, added only `_bmad-output/planning-artifacts/v21-story-7.1-authority-correction-v1.json`. No architecture pointer landed with it. The proposed V15 diff adds only an architecture overlay after that publication. Its bytes and selected digest are correct, but chronology is part of the authority contract; digest equality cannot repair the missing atomic transaction.
+V21's actual publication commit, `d297f96dc39b04008f391b404021899431585b6d`, added only `_bmad-output/initiative-conversations/v21-story-7.1-authority-correction-v1.json`. No architecture pointer landed with it. The proposed V15 diff adds only an architecture overlay after that publication. Its bytes and selected digest are correct, but chronology is part of the authority contract; digest equality cannot repair the missing atomic transaction.
 
 V15 therefore cannot both:
 
@@ -67,7 +67,7 @@ This creates a transition deadlock:
 
 ### RA-03 — High — The total resolver exists only in prose
 
-AD-3 says the last complete architecture marker selects one exact sidecar head, its digest is verified, and the selected sidecar's checker determines live execution state. The current workflow does not do that. It hard-codes `_bmad-output/planning-artifacts/v21-story-7.1-authority-correction-v1.json` and the `v21` CLI route. The current V9/V14 validators extract frozen overlay blocks but do not walk the final marker to a selected current head.
+AD-3 says the last complete architecture marker selects one exact sidecar head, its digest is verified, and the selected sidecar's checker determines live execution state. The current workflow does not do that. It hard-codes `_bmad-output/initiative-conversations/v21-story-7.1-authority-correction-v1.json` and the `v21` CLI route. The current V9/V14 validators extract frozen overlay blocks but do not walk the final marker to a selected current head.
 
 The result happens to agree with V15 today because both prose and code name V21. The next pointer change can fork them again, which is the exact divergence AD-3 says it prevents.
 
@@ -91,7 +91,7 @@ The Deferred table itself concedes that a current-head successor is still requir
 
 ### RA-05 — High — The operational-envelope rule is narrowed without explicit supersession or historical remediation
 
-V13 requires the release owner to decide the operational envelope, defer it with a named owner, or delegate it to a named counterpart artifact **before any hold-lift decision**. The repository still has no `_bmad-output/planning-artifacts/production-operational-envelope-v1.md`.
+V13 requires the release owner to decide the operational envelope, defer it with a named owner, or delegate it to a named counterpart artifact **before any hold-lift decision**. The repository still has no `_bmad-output/initiative-conversations/production-operational-envelope-v1.md`.
 
 V17 subsequently lifted `7.1-SCHEMAS`; V20 and V21 lifted Story 7.1 at their publication candidates. V15 now makes the operational envelope a hard gate for Story 16.1 and product/runtime/release hold lifts, and labels the earlier planning-only lifts historical. That is a sensible prospective policy, but it neither says the V13 “any hold-lift” clause is superseded nor records how the earlier nonconforming decisions were remediated.
 
@@ -123,7 +123,7 @@ The following parts of V15 are reconciled and should be retained:
 
 | Command/check | Result |
 | --- | --- |
-| `git diff --check -- _bmad-output/planning-artifacts/architecture.md` | Exit 0; no whitespace defect. |
+| `git diff --check -- _bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` | Exit 0; no whitespace defect. |
 | Independent byte walk of architecture V13-V15 blocks | V13: 17,857 bytes / `c7d5c867…4605a`; V14: 3,873 bytes / `d33d977f…6dc5`; V15 is complete and terminal with trailing LF. |
 | `sha256sum` over V15-V21, hold record, and V9 bundle | All recorded predecessor/selection digests match current bytes. |
 | `uv run --frozen --no-sync python3 _bmad/scripts/publish_story_7_1_successor_authorities.py --repository . v21 --candidate HEAD --effective-hold --check` | Exit 1; `FAIL`; `V21_DESCENDANT_GITLINK_DRIFT`; effective hold `ACTIVE`. |

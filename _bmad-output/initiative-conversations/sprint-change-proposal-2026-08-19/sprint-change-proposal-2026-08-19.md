@@ -14,7 +14,7 @@ created: "2026-08-19"
 # Sprint Change Proposal — Close E6 Remediation After V14 Publication
 
 - **Author:** Dev workflow (`bmad-correct-course`), for Jerome
-- **Trigger:** `_bmad-output/planning-artifacts/implementation-readiness.md`
+- **Trigger:** `_bmad-output/initiative-conversations/implementation-readiness-conversations/implementation-readiness-conversations.md`
 - **Planning publication:** `fe3f6fae3640ae2a6dc7629ac13e0ce0daa31029`
 - **Companion publication:** `62f27c4`
 - **Scope classification:** **Minor** — one bounded static test plus formal A2/A3 evidence and lifecycle closure; no backlog reorganization
@@ -144,7 +144,7 @@ The guard must inspect AST behavior rather than raw explanatory strings or comme
 **Artifacts:**
 
 - `_bmad-output/implementation-artifacts/spec-e6-remediation-a2-restore-lifecycle-gates.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 **Precondition:** CP-1 is implemented and the required focused and full lanes pass with zero failed, skipped, or not-run tests.
 
@@ -192,7 +192,7 @@ The historical 28/28 note is preserved exactly as approved. Fresh closure-candid
 
 ### CP-3 — Close A3 after A2
 
-**Artifact:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Artifact:** `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 **Preconditions:**
 

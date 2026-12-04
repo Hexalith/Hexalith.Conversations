@@ -27,7 +27,7 @@ This is the seventh story of Epic 3 and covers FR-16. It is explicitly condition
 Given the current workspace already contains `ICommandContract` in `Hexalith.EventStore.Contracts.Commands` and no matching `IEventContract`,
 When Story 3.7 starts,
 Then record the OQ-4 decision in `docs/release-evidence/promote-adopt-runbook.md`: FR-16 is in-pilot only for additive metadata that Conversations can consume without public wire/API reshaping; the natural landing zone is `Hexalith.EventStore.Contracts` and related EventStore client tests because `IQueryContract` and the existing `ICommandContract` live there.
-[Source: Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Commands/ICommandContract.cs; Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Queries/IQueryContract.cs; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-16-Compile-time-command-event-contract-metadata-conditional; docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark]
+[Source: Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Commands/ICommandContract.cs; Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Queries/IQueryContract.cs; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-16-Compile-time-command-event-contract-metadata-conditional; docs/release-evidence/promote-adopt-runbook.md#0-resolve-the-landing-zone-gating-precondition-dont-promote-into-the-dark]
 
 **AC-2 - Complete the shared metadata surface additively.**
 Given `IQueryContract` has resolver/metadata support and `ICommandContract` currently only has the interface plus basic contract tests,
@@ -51,7 +51,7 @@ Then implementation must not add a new serialized/public `AggregateId` to `Creat
 Given public event records all carry `ConversationEventMetadata`, and Story 3.6 replaced the projection event type map with the shared polymorphic registry while preserving the 13 public event names and exact-before-suffix lookup behavior,
 When event metadata is adopted,
 Then event type derivation must remain consistent with `ConversationEventMetadata.EventType`, `ConversationPublicationMetadata.EventTypeMatches`, `ConversationProjectionHandler.PublicEventTypeEntries`, and all publication/projection tests; unknown or malformed events must not become more permissive or falsely current.
-[Source: src/Hexalith.Conversations.Contracts/Events/ConversationEventMetadata.cs; src/Hexalith.Conversations.Server/Publication/ConversationPublicationMetadata.cs; src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md#Senior-Developer-Review-AI]
+[Source: src/Hexalith.Conversations.Contracts/Events/ConversationEventMetadata.cs; src/Hexalith.Conversations.Server/Publication/ConversationPublicationMetadata.cs; src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs; _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md#Senior-Developer-Review-AI]
 
 **AC-6 - Preserve Contracts assembly boundaries and public contract shape.**
 Given `Hexalith.Conversations.Contracts` is required to stay free of infrastructure/substrate references and the public contract-shape baseline covers the Contracts assembly,
@@ -63,11 +63,11 @@ Then `ContractsAssemblyBoundaryTest` remains green, `docs/release-evidence/publi
 Given the PRD allows FR-16 to be deferred and says it does not block FR-20,
 When command/event metadata adoption requires a risky public contract reshaping, EventStore dependency leak, serialized property addition, vocabulary rename, or create-command identity change,
 Then do not implement that adoption; instead record FR-16 as deferred backlog in the addendum/runbook with the concrete blocker, close this story as deferred, and leave sprint/evidence state honest.
-[Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-16-Compile-time-command-event-contract-metadata-conditional; _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#Major]
+[Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-16-Compile-time-command-event-contract-metadata-conditional; _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#Major]
 
 **AC-8 - Release gates, sibling compatibility, and submodule mechanics hold.**
 And if any shared metadata code is built, EventStore contract/client tests pass, Conversations contract/server/conformance tests pass, conformance remains monotonic at >= 361, the public-contract-shape diff is empty, dependent siblings compile green against additive APIs, and every touched submodule is committed separately with a root-level gitlink pointer bump. Never initialize nested submodules recursively.
-[Source: _bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md#Completion-Notes-List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; Hexalith.AI.Tools/hexalith-llm-instructions.md]
+[Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md#Completion-Notes-List; docs/release-evidence/promote-adopt-runbook.md#Ordered-checklist-copy-per-story; Hexalith.AI.Tools/hexalith-llm-instructions.md]
 
 ## Tasks / Subtasks
 
@@ -139,7 +139,7 @@ Public events already carry `ConversationEventMetadata`, including `EventType`, 
 
 This story is not a UI redesign, persistence change, host change, publication transport change, or event schema migration. It is a metadata declaration refactor with a built-in deferral path. Public contracts must remain serialization-friendly and bounded-context clean. `Hexalith.Conversations.Contracts` must not take EventStore server/client, Dapr, ASP.NET Core, FrontComposer UI, Tenants, Parties, Projects, or Folders infrastructure dependencies. [Source: _bmad-output/project-context.md#Critical-Implementation-Rules; _bmad-output/test-artifacts/nfr-assessment.md#ContractsAssemblyBoundaryTest]
 
-FR-16 is conditional by design. The successful outcome may be "deferred with rationale" if the only way to adopt is to change public contract shape. Do not manufacture adoption through no-op marker interfaces that remove no boilerplate and prove nothing. [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-16-Compile-time-command-event-contract-metadata-conditional; _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-37-Conditional-OQ-4-Promote--adopt-compile-time-commandevent-contract-metadata]
+FR-16 is conditional by design. The successful outcome may be "deferred with rationale" if the only way to adopt is to change public contract shape. Do not manufacture adoption through no-op marker interfaces that remove no boilerplate and prove nothing. [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-16-Compile-time-command-event-contract-metadata-conditional; _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-37-Conditional-OQ-4-Promote--adopt-compile-time-commandevent-contract-metadata]
 
 ### Latest technical specifics
 
@@ -149,9 +149,9 @@ System.Text.Json serializes public properties by default; use `[JsonIgnore]` onl
 
 ### Previous story intelligence
 
-Story 3.6 is the direct predecessor. It closed the FR-8/FR-14 serialization deferral, promoted `Hexalith.Commons.Serialization`, adopted source-generated Conversations JSON context support, replaced the projection event type map with a shared registry, and ended with conformance 361, Contracts 604, Server 610, Commons serialization 21, Release 0 warnings, and public-contract-shape diff empty. Carry forward its key hazards: do not reshape public records for convenience, preserve exact event names, commit submodule changes separately, and generate final story metadata after gates pass. [Source: _bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md#Senior-Developer-Review-AI]
+Story 3.6 is the direct predecessor. It closed the FR-8/FR-14 serialization deferral, promoted `Hexalith.Commons.Serialization`, adopted source-generated Conversations JSON context support, replaced the projection event type map with a shared registry, and ended with conformance 361, Contracts 604, Server 610, Commons serialization 21, Release 0 warnings, and public-contract-shape diff empty. Carry forward its key hazards: do not reshape public records for convenience, preserve exact event names, commit submodule changes separately, and generate final story metadata after gates pass. [Source: _bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-the-shared-json-context-base-polymorphic-registration-plan.md#Senior-Developer-Review-AI]
 
-Recent work also shows recurring Epic 3 mechanics: landing-zone evidence belongs in the runbook; Commons/EventStore promotions need self-contained or umbrella-safe builds; VSTest may be socket-blocked in this sandbox, so direct xUnit executables are acceptable when documented; stale completion notes and uncommitted submodule promotions are review-critical defects. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/implementation-artifacts/sprint-status.yaml]
+Recent work also shows recurring Epic 3 mechanics: landing-zone evidence belongs in the runbook; Commons/EventStore promotions need self-contained or umbrella-safe builds; VSTest may be socket-blocked in this sandbox, so direct xUnit executables are acceptable when documented; stale completion notes and uncommitted submodule promotions are review-critical defects. [Source: docs/release-evidence/promote-adopt-runbook.md; _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml]
 
 ### Git Intelligence Summary
 
@@ -170,9 +170,9 @@ Recent commits show Story 3.6 completed immediately before this story: `480ed64 
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md#FR-16-Compile-time-command-event-contract-metadata-conditional]
-- [Source: _bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md#Story-37-Conditional-OQ-4-Promote--adopt-compile-time-commandevent-contract-metadata]
-- [Source: _bmad-output/planning-artifacts/implementation-readiness-report-2026-06-08.md#Major]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#FR-16-Compile-time-command-event-contract-metadata-conditional]
+- [Source: _bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#Story-37-Conditional-OQ-4-Promote--adopt-compile-time-commandevent-contract-metadata]
+- [Source: _bmad-output/initiative-conversations/implementation-readiness-report-2026-06-08/implementation-readiness-report-2026-06-08.md#Major]
 - [Source: _bmad-output/project-context.md]
 - [Source: docs/release-evidence/promote-adopt-runbook.md]
 - [Source: docs/release-evidence/public-contract-shape-baseline-v1.json]
@@ -225,8 +225,8 @@ GPT-5 Codex
 - `Hexalith.EventStore/tests/Hexalith.EventStore.Contracts.Tests/Commands/CommandContractMetadataTests.cs`
 - `Hexalith.EventStore/tests/Hexalith.EventStore.Contracts.Tests/Events/EventContractMetadataTests.cs`
 - `Hexalith.EventStore/tests/Hexalith.EventStore.Contracts.Tests/Events/IEventContractTests.cs`
-- `_bmad-output/implementation-artifacts/3-7-promote-adopt-compile-time-command-event-contract-metadata.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-conversations/tickets/epic-promote-adopt-per-capability-pipeline/tickets/story-promote-adopt-compile-time-command-event-contract-metadata-plan.md`
+- `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 - `docs/release-evidence/promote-adopt-runbook.md`
 - `tests/Hexalith.Conversations.Contracts.Tests/ContractMetadataTest.cs`
 
@@ -260,4 +260,4 @@ Adversarial review of every File List entry against git reality and the eight ac
 
 ### Non-story worktree noise (left untouched)
 
-`_bmad-output/implementation-artifacts/tests/test-summary.md` and `_bmad-output/story-automator/orchestration-1-20260602-180057.md` are modified in the worktree but are story-automator orchestration artifacts, not Story 3.7 deliverables (the story's own Git Intelligence Summary flags them as pre-existing noise). They are outside the reviewable source surface and were not modified.
+`_bmad-output/initiative-conversations/tests/test-summary.md` and `_bmad-output/story-automator/orchestration-1-20260602-180057.md` are modified in the worktree but are story-automator orchestration artifacts, not Story 3.7 deliverables (the story's own Git Intelligence Summary flags them as pre-existing noise). They are outside the reviewable source surface and were not modified.

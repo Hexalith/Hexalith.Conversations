@@ -1,6 +1,6 @@
 # V15 Reconciliation Against The 2026-09-16 Validation
 
-- **Candidate:** `_bmad-output/planning-artifacts/architecture.md` through the V15 overlay
+- **Candidate:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` through the V15 overlay
 - **Inputs:** `validation-report-2026-09-16.md` and all four reviews under `reviews/validate-2026-09-16/`
 - **Scope:** reconciliation only; this review does not amend the candidate
 - **Verdict:** **NEEDS FIXES — V15 is fail-closed and materially closes the runtime decisions, but two inherited authority rules remain internally inconsistent and one verification obligation has no owned landing gate.**

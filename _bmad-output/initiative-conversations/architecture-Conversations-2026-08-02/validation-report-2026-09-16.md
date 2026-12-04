@@ -1,6 +1,6 @@
 # Architecture Validation Report — 2026-09-16
 
-- **Target:** `_bmad-output/planning-artifacts/architecture.md` (2,698 lines; 172,239 bytes; SHA-256 `f6c676868b42e0b1d0209ef3df7b4c4a518b9fdcc5dc875b734a6d378dca3666`)
+- **Target:** `_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md` (2,698 lines; 172,239 bytes; SHA-256 `f6c676868b42e0b1d0209ef3df7b4c4a518b9fdcc5dc875b734a6d378dca3666`)
 - **Repository:** `main` at `fd3dd58c3c10b512c79cc425f94d57c4d3400b20`, aligned with `origin/main` before report generation
 - **Intent:** Validate — no change to the architecture or authority artifacts
 - **Lenses:** deterministic lint · good-spine rubric · reality/currentness · adversarial divergence · authority-chain/data-integrity
@@ -97,7 +97,7 @@ DC-2 delegates redaction/hydration condition mappings and per-surface indistingu
 
 ### H7 — The canonical spec package still describes V9/`UNBOUND`/global `ACTIVE`
 
-`_bmad-output/specs/spec-Conversations/SPEC.md` says its package is the complete canonical contract, but it still instructs consumers to resolve the final V9 marker, `PC=UNBOUND`, and a global active hold. V14 has a bound planning candidate, and later scoped authorities govern Story 7.1.
+`_bmad-output/initiative-conversations/initiative-conversations.md` says its package is the complete canonical contract, but it still instructs consumers to resolve the final V9 marker, `PC=UNBOUND`, and a global active hold. V14 has a bound planning candidate, and later scoped authorities govern Story 7.1.
 
 **Disposition:** discuss/update upstream. Refresh the spec through `bmad-spec`, preserving stable capability identity and distinguishing immutable architecture from current execution authority.
 

@@ -188,8 +188,8 @@ The comparison must not update or normalize the baseline as a side effect.
 
 Proposed artifacts:
 
-- `_bmad-output/implementation-artifacts/tests/epic-5-final-record-check.json`
-- `_bmad-output/implementation-artifacts/tests/epic-5-final-record-check.md`
+- `_bmad-output/initiative-conversations/tests/epic-5-final-record-check.json`
+- `_bmad-output/initiative-conversations/tests/epic-5-final-record-check.md`
 
 The authoritative JSON contains one result per Story 5.1-5.3 plus the live verification of this workflow-tooling change. The Markdown file renders the same facts for review.
 
@@ -230,7 +230,7 @@ Review guidance must require reviewers to read the machine result and inspect an
 
 ### 4.7 Retrospective and Sprint-Status Resolution
 
-Artifact: `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-27.md`
+Artifact: `_bmad-output/initiative-conversations/tickets/epic-behavior-preservation-attestation-and-sign-off/epic-behavior-preservation-attestation-and-sign-off-retrospective.md`
 
 OLD:
 
@@ -245,7 +245,7 @@ NEW after implementation passes:
 Append a dated follow-up resolution that identifies the checker, guidance, and audit artifacts. Preserve the original retrospective-at-the-time result while recording that Epic 4 A1 and Epic 5 A5 were subsequently completed.
 ```
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`
 
 OLD:
 

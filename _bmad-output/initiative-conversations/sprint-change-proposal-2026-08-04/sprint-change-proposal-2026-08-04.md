@@ -10,7 +10,7 @@ implementationHold: ACTIVE
 approval: approved
 approvedBy: Jerome
 approvedOn: 2026-08-04
-triggerArtifact: _bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md
+triggerArtifact: _bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md
 affectedAuthority: epic-6-authority-2026-08-03-v10 and conversations-architecture-2026-08-03-v10
 type: "sprint-change-proposal"
 title: "sprint-change-proposal-2026-08-04"
@@ -27,7 +27,7 @@ The prepared Story 7.1 implementation specification is correctly blocked. It
 defines a schema-only preparatory slice, while the effective v10 authority
 permits no such independently executable slice:
 
-- `_bmad-output/planning-artifacts/v9/story-contracts/7.1.json` binds one
+- `_bmad-output/initiative-conversations/v9/story-contracts/7.1.json` binds one
   outcome containing the four schemas, the deterministic generator core, six
   acceptance scenarios, and the JSON/Markdown final-record bundle;
 - the execution graph makes Story 7.1 depend on `IR-0` and the global
@@ -37,7 +37,7 @@ permits no such independently executable slice:
   schema work from generator and final-record work; and
 - `python3 _bmad/scripts/publish_v9_planning_authority.py --repository .
   --check` exits `1` with
-  `OUTPUT_DRIFT: _bmad-output/implementation-artifacts/sprint-status.yaml`.
+  `OUTPUT_DRIFT: _bmad-output/initiative-conversations/archive-v6/sprint-status.yaml`.
 
 The current output drift is substantive, not a harmless timestamp mismatch.
 Against the bound planning candidate, the publisher would:
@@ -198,7 +198,7 @@ implementation begins only after a valid, candidate-matched `LIFTED` decision.
 ### 4.1 Canonical Story 7.1 execution amendment
 
 **Artifact:**
-`_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md`
+`_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md`
 
 **OLD — effective Story 7.1 execution boundary:**
 
@@ -247,8 +247,8 @@ source path.
 
 ```text
 _bmad/schemas/v9-story-contract-v1.schema.json
-_bmad-output/planning-artifacts/v9/story-contracts/7.1.json
-_bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json
+_bmad-output/initiative-conversations/v9/story-contracts/7.1.json
+_bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json
 ```
 
 **Explicit prohibitions:**
@@ -285,7 +285,7 @@ planning authority, publisher, completed history, and all non-checkpoint work.
 ### 4.2 Machine-readable slice authority
 
 **New generated artifact:**
-`_bmad-output/planning-artifacts/v11-story-7.1-schema-slice-v1.json`
+`_bmad-output/initiative-conversations/v11-story-7.1-schema-slice-v1.json`
 
 **New planning schema:**
 `_bmad/schemas/v11-story-slice-authority-v1.schema.json`
@@ -300,9 +300,9 @@ authority:
   epic: <v11-epic-authority>
   architecture: <v11-architecture-authority>
   planningCandidate: <PC>
-  authorityBundlePath: _bmad-output/planning-artifacts/v9-authority-bundle-v1.json
+  authorityBundlePath: _bmad-output/initiative-conversations/v9-authority-bundle-v1.json
 baseStoryContract:
-  path: _bmad-output/planning-artifacts/v9/story-contracts/7.1.json
+  path: _bmad-output/initiative-conversations/v9/story-contracts/7.1.json
   sha256: <base-contract-digest>
   epic: epic-6-authority-2026-08-03-v10
   architecture: conversations-architecture-2026-08-03-v10
@@ -312,7 +312,7 @@ predecessors:
   - IR-0
 holdRequirement:
   effectiveState: LIFTED
-  recordPath: _bmad-output/planning-artifacts/implementation-hold-v1.json
+  recordPath: _bmad-output/initiative-conversations/implementation-hold-v1.json
 writablePaths: <exact ordinal list above>
 readOnlyInputs: <exact ordinal list above>
 prohibitedPaths: <closed exact/prefix rules>
@@ -417,7 +417,7 @@ Add tests proving:
 ### 4.5 Prepared Story 7.1 specification
 
 **Artifact:**
-`_bmad-output/implementation-artifacts/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md`
+`_bmad-output/initiative-conversations/archive-v6/spec-7-1-define-the-final-record-schema-and-deterministic-generator-core.md`
 
 The current user-authored changes are preserved as evidence of the block. This
 proposal does not edit them.
