@@ -1,0 +1,61 @@
+# Epic 9 breakdown: Portable Conformance Oracle (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Freeze the conformance assertion inventory, tier decisions, digest, and approvals"
+description = "I want every conformance assertion assigned through a frozen approved inventory,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "9-1-freeze-the-conformance-assertion-inventory-tier-decisions-digest-and-approvals"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Make the portable tier structural and prove complete monotonic tier execution"
+description = "I want consumer-portable assertions isolated from module-internal checks,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "9-2-make-the-portable-tier-structural-and-prove-complete-monotonic-tier-execution"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Prove the packaged conversation client against its supported host"
+description = "As a consuming application, I can create, append to and read a conversation using the published client and a documented service address."
+verify = "All acceptance criteria and verification checks for Prove the packaged conversation client against its supported host pass."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "9-3-prove-the-packaged-conversation-client-against-its-supported-host"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Preserve typed client errors and enforce read scope consistently"
+description = "As an API consumer, I can distinguish a typed service failure and receive a consistent answer when my requested scope conflicts with my credentials."
+verify = "All acceptance criteria and verification checks for Preserve typed client errors and enforce read scope consistently pass."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "9-4-preserve-typed-client-errors-and-enforce-read-scope-consistently"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Bind discovery compatibility to shipped package versions"
+description = "As an integrator, I can determine whether the client and contracts packages I installed support the advertised wire contract."
+verify = "All acceptance criteria and verification checks for Bind discovery compatibility to shipped package versions pass."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "9-5-bind-discovery-compatibility-to-shipped-package-versions"

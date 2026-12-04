@@ -1,0 +1,85 @@
+# Epic 3 breakdown: Promote -> Adopt (Per-Capability Pipeline) (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Promote & adopt the generic typed-HttpClient registration"
+description = "I want the duplicated typed-HttpClient registration extracted into a shared domain-agnostic helper and adopted by Conversations as the pilot tracer-bullet,"
+verify = "**Given** the landing zone for client registration is resolved (OQ-1) and the `AddXxxClient()` pattern is identical/domain-agnostic across Folders and Projects **When** it is promoted into a shared registration helper with options bindin..."
+covers = ["R1", "R8"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-1-promote-adopt-the-generic-typed-httpclient-registration"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Promote & adopt the generic tenant-access projection handler + registration"
+description = "I want the ~80-LOC tenant-access projection handler and its DI registration promoted into a generic `TenantAccessProjectionHandler<TEvent,TProjection>` (+ registration) and adopted by Conversations,"
+verify = "**Given** the landing zone is resolved (OQ-1) and the handler is byte-for-byte duplicated in Folders/Projects and re-implemented in Conversations **When** it and `AddXxxTenantAccess()` are promoted into a generic capability parameterized..."
+covers = ["R2", "R8"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Promote & adopt the diagnostics/telemetry scaffolding helper"
+description = "I want the meter/counter/classifier scaffolding promoted into a shared helper and adopted by Conversations,"
+verify = "**Given** the landing zone is resolved (OQ-1) and the meter-factory / classifier ceremony is repeated per signal **When** it is promoted into a shared scaffolding helper with its own tests"
+covers = ["R3", "R8"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Promote & adopt the shared ServiceDefaults base"
+description = "I want a shared ServiceDefaults base with module-specific extension hooks, adopted by Conversations into its currently-empty ServiceDefaults slot,"
+verify = "**Given** the landing zone is resolved (OQ-1) and the near-identical ServiceDefaults files across Folders/Memories/Tenants/Parties (name-swap; Memories adds Redis, Parties adds Dapr health) **When** a shared ServiceDefaults capability wi..."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-4-promote-adopt-the-shared-servicedefaults-base"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Promote & adopt the shared Aspire/Dapr domain-module hosting base"
+description = "I want a shared Aspire/Dapr hosting base parameterized by app-id/component names and shared-vs-isolated mode, adopted by Conversations,"
+verify = "**Given** the landing zone is resolved (OQ-1) and the structurally-similar `*AspireModule.cs` files across Folders/Projects **When** a shared hosting base (shared vs isolated infrastructure modes) is promoted with its own tests"
+covers = ["R5"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Promote & adopt the shared JSON-context base / polymorphic registration"
+description = "I want a shared source-generated JSON-context base / polymorphic registration helper adopted by Conversations, with the polymorphic registry made public as needed,"
+verify = "**Given** the landing zone is resolved (OQ-1) and the identical JsonContext setup pattern (`[JsonSerializable]` lists + resolver combine, seen in Memories) **When** a source-generated context base / polymorphic registration helper is pro..."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Promote & adopt compile-time command/event contract metadata"
+description = "I want `ICommandContract` / `IEventContract` metadata interfaces (parallel to the existing `IQueryContract`) promoted and adopted by Conversations,"
+verify = "**Given** OQ-4 decides FR-16 is in pilot scope and the landing zone is resolved (OQ-1) **When** `ICommandContract`/`IEventContract` are promoted with their own tests"
+covers = ["R7"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-7-promote-adopt-compile-time-command-event-contract-metadata"

@@ -1,0 +1,85 @@
+# Epic 2 breakdown: Consume Existing Technical-Module Surface (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Wire Conversations onto the shared two-line domain-service host"
+description = "I want the server wired onto the shared EventStore domain-service host instead of bespoke DI/host wiring,"
+verify = "**Given** `Hexalith.Conversations.Server/Program.cs` currently throws `NotImplementedException` (greenfield slot) **When** the host is wired"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-1-wire-conversations-onto-the-shared-two-line-domain-service-host"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Adopt `EventStoreAggregate<TState>` base-class conventions"
+description = "I want `ConversationAggregate` to rely on the `EventStoreAggregate<TState>` base-class reflection dispatch and state replay,"
+verify = "**Given** `ConversationAggregate` **When** it is refactored onto the base class"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-2-adopt-eventstoreaggregate-tstate-base-class-conventions"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Adopt the SDK query-handler + cursor codec, remove hand-rolled HMAC cursor"
+description = "I want query handlers implemented against the SDK query-handler seam and the SDK cursor codec,"
+verify = "**Given** the bespoke query-handler orchestration and hand-rolled HMAC cursor signing/validation **When** query handlers are implemented against `IDomainQueryHandler` and pagination uses `IQueryCursorCodec` / `QueryCursorScope`"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-3-adopt-the-sdk-query-handler-cursor-codec-remove-hand-rolled-hmac-cursor"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Persist read models via the shared store + write policy"
+description = "I want read models persisted and updated through the shared read-model store and optimistic-concurrency write policy,"
+verify = "**Given** hand-written Dapr state-store calls and merge-on-write loops **When** read-model persistence uses `IReadModelStore` (+ ETag) and `ReadModelWritePolicy`"
+covers = ["R4"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-4-persist-read-models-via-the-shared-store-write-policy"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Implement projections against the SDK projection seam"
+description = "I want projections implemented against the SDK full-replay projection seam with only the domain logic retained,"
+verify = "**Given** the generic projection orchestration (replay loop, dispatch registration) **When** projections implement `IDomainProjectionHandler`"
+covers = ["R5"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-5-implement-projections-against-the-sdk-projection-seam"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Adopt shared serialization helpers for generic converters"
+description = "I want generic, domain-ruleless serialization converters replaced by shared helpers,"
+verify = "**Given** generic string/int/value-object converters that carry no domain rules **When** serialization adopts the shared `TypeMapper` / generic converters / source-generated context base"
+covers = ["R6"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-6-adopt-shared-serialization-helpers-for-generic-converters"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Consume shared EventStore.Testing assertions and fakes"
+description = "I want test projects to consume the shared EventStore.Testing assertions/fakes and shared ServiceDefaults,"
+verify = "**Given** duplicate in-module fakes/assertions that re-implement `DomainResultAssertions`, `FakeEventStoreGatewayClient`, or `InMemoryStateManager` **When** the tests adopt the shared EventStore.Testing equivalents"
+covers = ["R7"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "2-7-consume-shared-eventstore-testing-assertions-and-fakes"

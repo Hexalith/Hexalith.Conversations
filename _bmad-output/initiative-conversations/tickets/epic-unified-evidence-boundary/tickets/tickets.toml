@@ -1,0 +1,49 @@
+# Epic 10 breakdown: Unified Evidence Boundary (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Provide neutral TestSupport helpers and a safe Git-facts runner"
+description = "I want neutral shared boundary helpers and a safe Git runner,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "10-1-provide-neutral-testsupport-helpers-and-a-safe-git-facts-runner"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Implement manifest, hash, ledger, exact-diff, and gitlink invariants"
+description = "I want shared assertions to recompute every boundary fact,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "10-2-implement-manifest-hash-ledger-exact-diff-and-gitlink-invariants"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Provide the evidence-boundary verifier and integrate every workflow surface"
+description = "I want one verifier enforced before review and done,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "10-3-provide-the-evidence-boundary-verifier-and-integrate-every-workflow-surface"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Migrate frozen readers, repair gate spans, publish the runbook, and prove fault injection"
+description = "I want all frozen readers using the shared boundary and every inherited guard still red-capable,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "10-4-migrate-frozen-readers-repair-gate-spans-publish-the-runbook-and-prove-fault-injection"

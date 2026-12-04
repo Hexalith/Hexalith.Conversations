@@ -1,0 +1,130 @@
+# Initiative breakdown: Conversations Boilerplate Reduction (migrated from v6)
+# Table order is build order. `id` is permanent, never reused.
+
+[[epic]]
+id = 1
+slug = "epic-boilerplate-baseline-and-behavior-preservation-oracle"
+title = "Boilerplate Baseline & Behavior-Preservation Oracle"
+description = "Maintainers establish a trusted conformance oracle, public contract snapshot, and accepted Consume/Promote/Keep boilerplate classification spine before refactoring."
+covers = ["R1", "R2", "R20"]
+after = []
+
+[[epic]]
+id = 2
+slug = "epic-consume-existing-technical-module-surface"
+title = "Consume Existing Technical-Module Surface"
+description = "Conversations replaces hand-rolled plumbing with existing Hexalith.EventStore and Hexalith.Commons SDK seams while preserving 100% of conformance behavior."
+covers = ["R3", "R4", "R5", "R6", "R7", "R8", "R9"]
+after = [{ epic = 1, needs = "golden conformance baseline and accepted inventory" }]
+
+[[epic]]
+id = 3
+slug = "epic-promote-adopt-per-capability-pipeline"
+title = "Promote -> Adopt (Per-Capability Pipeline)"
+description = "Cross-module boilerplate is promoted into shared technical modules with additive APIs and adopted by Conversations while removing superseded local copies."
+covers = ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"]
+after = [{ epic = 2, needs = "consumed SDK seams and OQ-1 landing-zone mapping" }]
+
+[[epic]]
+id = 4
+slug = "epic-thin-authoring-template-and-authoring-cost-proof"
+title = "Thin Authoring Template & Authoring-Cost Proof"
+description = "Module authors receive a documented thin authoring template validated against post-refactor Conversations and a measured SM-2 minimal-module baseline."
+covers = ["R18", "R19"]
+after = [{ epic = 3, needs = "promoted and adopted shared capabilities" }]
+
+[[epic]]
+id = 5
+slug = "epic-behavior-preservation-attestation-and-sign-off"
+title = "Behavior-Preservation Attestation & Sign-off"
+description = "Release owners receive the consolidated conformance run, public contract diff, removed-test justification ledger, and signable success-metric attestation."
+covers = ["R20"]
+after = [{ epic = 4, needs = "thin authoring template and SM-2 baseline" }]
+
+[[epic]]
+id = 6
+slug = "epic-prd-alignment-and-preservation-reconciliation"
+title = "PRD Alignment And Preservation Reconciliation"
+description = "Planning authority, platform-owned hosting migration, and submodule-promotion completion gates are aligned with the preservation contract."
+covers = ["R20", "R21"]
+after = [{ epic = 5, needs = "initial behavior-preservation attestation baseline" }]
+
+[[epic]]
+id = 7
+slug = "epic-reliable-mechanical-completion-records"
+title = "Reliable Mechanical Completion Records"
+description = "Developers receive deterministic, candidate-bound completion records derived from machine results and Git objects rather than caller-copied summaries."
+covers = ["R22"]
+after = [{ epic = 6, needs = "completed Story 6.2 platform-owned hosting baseline" }]
+
+[[epic]]
+id = 8
+slug = "epic-preserved-ux-governance"
+title = "Preserved UX Governance"
+description = "Product and release owners receive deterministic zero-gap UX disposition contracts and isolated browser evidence runs without activating product UI scope."
+covers = ["R23"]
+after = [{ epic = 7, needs = "mechanical completion-record pipeline" }]
+
+[[epic]]
+id = 9
+slug = "epic-portable-conformance-oracle"
+title = "Portable Conformance Oracle"
+description = "Domain authors receive a structurally tiered conformance oracle, verified published client compatibility, typed error preservation, and strict read-scope enforcement."
+covers = ["R20", "R24"]
+after = [{ epic = 7, needs = "mechanical completion-record pipeline" }]
+
+[[epic]]
+id = 10
+slug = "epic-unified-evidence-boundary"
+title = "Unified Evidence Boundary"
+description = "Reviewers receive one hardened non-shipping evidence-integrity boundary across governed workflows and frozen evidence readers."
+covers = ["R25"]
+after = [{ epic = 7, needs = "mechanical completion-record pipeline" }, { epic = 9, needs = "structural portable conformance oracle" }]
+
+[[epic]]
+id = 11
+slug = "epic-thin-module-authoring-proof"
+title = "Thin-Module Authoring Proof"
+description = "Module authors receive platform-hosted thin-module authoring guidance, a reproducible minimal fixture, qualified packages, and decision-grade SM-2 v2 evidence."
+covers = ["R18", "R19", "R26"]
+after = [{ epic = 6, needs = "platform-owned hosting" }, { epic = 7, needs = "mechanical completion records" }, { epic = 10, needs = "unified evidence boundary" }]
+
+[[epic]]
+id = 12
+slug = "epic-universal-performance-restoration"
+title = "Universal Performance Restoration"
+description = "Operators receive correctness-preserving projection performance satisfying the universal SM-C2 P95 threshold across all four hot paths."
+covers = ["R27"]
+after = [{ epic = 6, needs = "platform-owned hosting" }, { epic = 16, needs = "operational projection correctness and recovery" }]
+
+[[epic]]
+id = 13
+slug = "epic-current-projection-proof-lifecycle"
+title = "Current Projection-Proof Lifecycle"
+description = "Release owners receive immutable historical projection-proof validation plus one predecessor-bound current projection proof."
+covers = ["R28"]
+after = [{ epic = 7, needs = "mechanical completion records" }, { epic = 9, needs = "portable conformance oracle" }, { epic = 16, needs = "operational projection correctness and recovery" }]
+
+[[epic]]
+id = 14
+slug = "epic-complete-preservation-manifest"
+title = "Complete Preservation Manifest"
+description = "Release owners receive one zero-gap, candidate-bound v3 preservation manifest across all requirements, contracts, tests, UX, and evidence obligations."
+covers = ["R20", "R29"]
+after = [{ epic = 8, needs = "preserved UX governance" }, { epic = 9, needs = "portable conformance oracle" }, { epic = 10, needs = "unified evidence boundary" }, { epic = 13, needs = "current projection-proof lifecycle" }, { epic = 16, needs = "operational projection correctness and recovery" }]
+
+[[epic]]
+id = 15
+slug = "epic-superseding-release-attestation"
+title = "Superseding Release Attestation"
+description = "Release owners receive bounded full revalidation evidence and a signable additive superseding attestation feeding Gate RG-15."
+covers = ["R20", "R30"]
+after = [{ epic = 7, needs = "mechanical completion records" }, { epic = 8, needs = "preserved UX governance" }, { epic = 9, needs = "portable conformance oracle" }, { epic = 10, needs = "unified evidence boundary" }, { epic = 11, needs = "thin-module authoring proof" }, { epic = 12, needs = "universal performance restoration" }, { epic = 13, needs = "current projection-proof lifecycle" }, { epic = 14, needs = "complete preservation manifest" }, { epic = 16, needs = "operational projection correctness and recovery" }]
+
+[[epic]]
+id = 16
+slug = "epic-operational-projection-correctness-and-recovery"
+title = "Operational Projection Correctness And Recovery"
+description = "Operators and authorized callers receive durable event-fed tenant authorization, deterministic replay time, truthful missing/legacy index recovery, and supported-host freshness telemetry."
+covers = ["R31"]
+after = [{ epic = 7, needs = "mechanical completion records" }]

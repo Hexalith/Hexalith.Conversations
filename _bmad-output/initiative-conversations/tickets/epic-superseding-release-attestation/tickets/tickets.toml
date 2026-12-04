@@ -1,0 +1,25 @@
+# Epic 15 breakdown: Superseding Release Attestation (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Revalidate all preservation, topology, correctness, and metric gates"
+description = "### Story 15.1: Revalidate all preservation, topology, correctness, and metric gates\n\nAs a release owner,\nI want every completed predecessor gate rerun at one candidate,\nso the attestation consumes current measured facts.\n\n**Bounded outcome:** one revalidation bundle records all current gate results;\nit creates neither an attestation nor a readiness/release decision.\n**Exact predecessors:** `7.4`, `8.2`, `9.2`, `10.4`, `11.3`, `12.4`, `13.3`,\n`14.3`.\n**Frozen inventory:** `V9-15.1-ENTRY-v1` contains, in order,\n`V8-6.6-AC1`, `V8-6.6-AC2`, `V8-6.6-AC4`,\n`V8-6.6-DEPENDENCY-6.3`, `V8-6.6-DEPENDENCY-6.4`,\n`V8-6.6-DEPENDENCY-6.5`, `V8-6.6-DEPENDENCY-6.8`,\n`V8-6.6-DEPENDENCY-6.9`, `V8-6.6-DEPENDENCY-6.10`,\n`V8-6.6-DEPENDENCY-6.11`, `V8-6.6-DEPENDENCY-6.12`, and\n`V8-6.6-COMPLETION-GATE-LAST`; SHA-256\n`996e98307e2db67aa3801dc401046d3d6216dc25c4ea3e9664ad5373dca55cd1`.\n**Generated evidence:**\n`docs/release-evidence/release-gate-revalidation-v2.schema.json`,\n`docs/release-evidence/release-gate-revalidation-v2.json`, and deterministic\n`docs/release-evidence/release-gate-revalidation-v2.md`; schema\n`hexalith.conversations.release-gate-revalidation.v2` requires `RC`,\nall predecessor record digests, four SM-C2 rows, manifest/public-contract/\ntopology/security/health/publication/admin/SM-1/SM-2/SM-3/preservation results,\nboth conformance tier results and sum, evidence-boundary result, v2 history,\nv3 current head and rerun lanes, blockers and digests.\n**Candidate binding:** `RC-15.1` is exact root commit plus canonical ten root\ngitlinks, all eight predecessor final-record digests, test binary/source/result\nhashes and frozen inventories. It is not `PC` or any prior `SC`.\n**Rollback boundary:** remove only Story 15.1 rerun results, generator/\nvalidator/bundle, faults and record; every predecessor remains immutable.\n**Generated final record:**\n`docs/release-evidence/story-15.1-final-record-v2.json` and deterministic\n`docs/release-evidence/story-15.1-final-record-v2.md`.\n\n**Acceptanc..."
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "15-1-revalidate-all-preservation-topology-correctness-and-metric-gates"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Generate the superseding attestation and predecessor-supersession record"
+description = "### Story 15.2: Generate the superseding attestation and predecessor-supersession record\n\nAs a release owner,\nI want a signable additive attestation over the revalidated candidate,\nso the independent release gate receives a complete immutable input.\n\n**Bounded outcome:** one attestation and one supersession bundle are generated;\nthe story makes no readiness or release-closure decision.\n**Exact predecessors:** `15.1`.\n**Frozen inventory:** `V9-15.2-ENTRY-v1` contains, in order,\n`V8-6.6-AC3`, `V8-6.6-EVIDENCE-SIGNED-V1-ADR3-PROOF-CHAIN-RERUN`,\n`V8-6.6-PROHIBITION-NO-PREDECESSOR-REWRITE`, and\n`V8-6.6-ROLLBACK-ADDITIVE-ATTESTATION`; SHA-256\n`db7bafbf2a36d673a6ca9c331f2fdb3f679cd22f9b5f386206412f3fb82a2318`.\n**Generated evidence:**\n`docs/release-evidence/release-attestation-v2.schema.json`,\n`docs/release-evidence/release-attestation-v2.json`, and deterministic\n`docs/release-evidence/release-attestation-v2.md`, plus\n`docs/release-evidence/release-attestation-supersession-v2.schema.json`,\n`docs/release-evidence/release-attestation-supersession-v2.json`, and\ndeterministic\n`docs/release-evidence/release-attestation-supersession-v2.md`; schemas\n`hexalith.conversations.release-attestation.v2` and\n`hexalith.conversations.release-attestation-supersession.v2`. They require RC,\nauthority bundle, revalidation and every predecessor digest, signed-v1/ADR0003/\nv2/v3/rerun bindings, complete supersession edges, signable payload and no\ndecision field.\n**Candidate binding:** `RC` is exact final root and ten gitlinks plus Story 15.1\nrecord/revalidation, all predecessor records/evidence and test identities.\n**Rollback boundary:** remove only the additive v2 attestation/supersession\ngenerator/validator/bundles, faults/results and Story 15.2 record; rewrite no\npredecessor, signed evidence, baseline, ADR or proof.\n**Generated final record:**\n`docs/release-evidence/story-15.2-final-record-v2.json` and deterministic\n`docs/release-evidence/story-15.2-final-record-v2.md`.\n\n**Acceptance Criteri..."
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "15-2-generate-the-superseding-attestation-and-predecessor-supersession-record"

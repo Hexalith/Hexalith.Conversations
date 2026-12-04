@@ -1,0 +1,25 @@
+# Epic 4 breakdown: Thin Authoring Template & Authoring-Cost Proof (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Document the thin authoring template, validated against post-refactor Conversations"
+description = "I want a documented authoring template — a minimal module skeleton plus a checklist of the shared capabilities to wire —"
+verify = "**Given** the post-refactor Conversations module **When** the template is authored"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "4-1-document-the-thin-authoring-template-validated-against-post-refactor-conversations"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Measure and record the minimal-module authoring cost (SM-2 baseline)"
+description = "I want the authoring cost of a minimal valid domain module on the template measured and recorded,"
+verify = "**Given** the template from Story 4.1 **When** a minimal \"do-nothing-but-valid\" domain module is stood up on it"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "4-2-measure-and-record-the-minimal-module-authoring-cost-sm-2-baseline"

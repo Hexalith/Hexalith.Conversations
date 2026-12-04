@@ -1,0 +1,61 @@
+# Epic 16 breakdown: Operational Projection Correctness And Recovery (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Persist tenant-access projection state and prove convergence"
+description = "**Exact predecessors:** `7.4`, `IR-0`."
+verify = "All acceptance criteria and verification checks for Persist tenant-access projection state and prove convergence pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "16-1-persist-tenant-access-projection-state-and-prove-convergence"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Make replay time deterministic and missing-index state truthful"
+description = "**Exact predecessors:** `16.1`."
+verify = "All acceptance criteria and verification checks for Make replay time deterministic and missing-index state truthful pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "16-2-make-replay-time-deterministic-and-missing-index-state-truthful"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Diagnose AppHost preflight failures and prove terminal reconciliation live"
+description = "**Exact predecessors:** `16.2`."
+verify = "All acceptance criteria and verification checks for Diagnose AppHost preflight failures and prove terminal reconciliation live pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "16-3-diagnose-apphost-preflight-failures-and-prove-terminal-reconciliation-live"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Recover missing and legacy tenant indexes truthfully"
+description = "### Story 16.4: Recover missing and legacy tenant indexes truthfully\n\nAs a tenant operator, I can recover a lost or older index while readers see the true freshness of the collection.\n\n- Make empty Current contingent on durable evidence of a genuinely new tenant. With existing conversations, remove only the derived index and restart, then redeliver TenantCreated. Assert an unavailable or rebuilding response until coverage of the tenant's authoritative history is demonstrated.\n- Define the tenant-wide source, replay cutoff and atomic completion condition. Exercise a concurrent append, duplicate delivery, interrupted rebuild, retry and legacy index. Assert that completion includes every authorized conversation through the cutoff and applies concurrent progress without loss or regression.\n- Use the pinned EventStore shared-projection rebuild seam if it supplies the necessary source and atomicity. Otherwise document the missing platform guarantee with its owner and continue returning the truthful unavailable state. Prove tenant isolation, genuine empty-tenant behavior and rollback on the production store path. Update the operator recovery procedure with observable completion criteria."
+verify = "All acceptance criteria and verification checks for Recover missing and legacy tenant indexes truthfully pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "16-4-recover-missing-and-legacy-tenant-indexes-truthfully"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Publish projection freshness through the supported host"
+description = "### Story 16.5: Publish projection freshness through the supported host\n\nAs an operator, I can observe projection freshness and publication failures from the running service.\n\n- Register the existing projection telemetry in production composition and subscribe its meter in the supported exporter pipeline. Exercise a current and a degraded read and a publication failure through the host. Observe the expected bounded dimensions through a test collector attached to that pipeline.\n- Verify emitted metric attributes omit tenant, conversation, actor and correlation identifiers and emitted telemetry omits message contents. Give operators the meter, expected classes and a query that distinguishes healthy operation from degradation."
+verify = "All acceptance criteria and verification checks for Publish projection freshness through the supported host pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "16-5-publish-projection-freshness-through-the-supported-host"

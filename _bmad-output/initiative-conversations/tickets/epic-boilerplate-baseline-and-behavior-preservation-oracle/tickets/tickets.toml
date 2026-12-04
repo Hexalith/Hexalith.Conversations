@@ -1,0 +1,61 @@
+# Epic 1 breakdown: Boilerplate Baseline & Behavior-Preservation Oracle (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Pin the conformance oracle green on `main` and snapshot the public contract shape"
+description = "I want the existing release-gate conformance suite pinned and proven green on unmodified `main` with a captured public-contract-shape snapshot,"
+verify = "**Given** unmodified `main` **When** the 14 `*ConformanceSuite` tests under `tests/Hexalith.Conversations.Conformance.Tests` are run"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "1-1-pin-the-conformance-oracle-green-on-main-and-snapshot-the-public-contract-shape"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Measure the oracle's blind spots and backfill characterization tests"
+description = "I want the conformance oracle's coverage gaps on the five release-gate behaviors measured and any uncovered behavior pinned by characterization tests before refactoring,"
+verify = "**Given** the pinned suite from Story 1.1 **When** coverage/mutation analysis is run against the five release-gate behaviors (tenant fail-closed, governance audit-pairing, idempotency, redaction replay, projection freshness)"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "1-2-measure-the-oracles-blind-spots-and-backfill-characterization-tests"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Decouple the internal-coupled tests that would break under refactor"
+description = "I want the internal-coupled test files re-expressed against public surface (or correctly classified) before any plumbing moves,"
+verify = "**Given** `GovernanceAuditPairingSafetyNetTest.cs` (reflection on `ConversationAggregate` internals) **When** it is re-expressed"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "1-3-decouple-the-internal-coupled-tests-that-would-break-under-refactor"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Accept the canonical Consume/Promote/Keep inventory and record baseline plumbing-LOC"
+description = "I want a single accepted inventory artifact classifying every `Hexalith.Conversations.*` source area as Consume/Promote/Keep with evidence and target capability,"
+verify = "**Given** the Conversations source **When** the inventory is assembled"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "1-4-accept-the-canonical-consume-promote-keep-inventory-and-record-baseline-plumbing-loc"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Establish classification dispute-resolution and reclassification escape hatch"
+description = "I want any Consume/Promote/Keep call to be challengeable with the resolution recorded, and any later reclassification to carry a logged rationale,"
+verify = "**Given** an accepted classification (Story 1.4) **When** a reviewer challenges it"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "1-5-establish-classification-dispute-resolution-and-reclassification-escape-hatch"

@@ -1,0 +1,49 @@
+# Epic 7 breakdown: Reliable Mechanical Completion Records (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Define the final-record schema and deterministic generator core"
+description = "I want one closed schema and deterministic generator core,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "7-1-define-the-final-record-schema-and-deterministic-generator-core"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Derive test, path, candidate, submodule, and gitlink facts"
+description = "I want every completion fact measured from test artifacts and Git objects,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "7-2-derive-test-path-candidate-submodule-and-gitlink-facts"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Integrate generation into every blocking completion transition"
+description = "I want every completion workflow to invoke and verify the same generator,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "7-3-integrate-generation-into-every-blocking-completion-transition"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Verify historical mode and required fault-injection blockers"
+description = "I want closed records verified read-only and every generator guard proven red,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "7-4-verify-historical-mode-and-required-fault-injection-blockers"

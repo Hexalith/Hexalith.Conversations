@@ -1,0 +1,37 @@
+# Epic 8 breakdown: Preserved UX Governance (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Generate the versioned UX disposition contract"
+description = "I want one versioned schema with authoritative JSON and deterministic Markdown,"
+verify = "UX sources, decisions, acceptance IDs, and historical provenance. **Exact predecessors:** `7.4`."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "8-1-generate-the-versioned-ux-disposition-contract"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Enforce the 52-decision/28-acceptance zero-gap validator"
+description = "I want mechanical UX coverage validation,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "8-2-enforce-the-52-decision-28-acceptance-zero-gap-validator"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Isolate browser evidence from reviewed baselines"
+description = "As a contributor, I can run the browser suite concurrently and inspect its results without overwriting reviewed evidence."
+verify = "All acceptance criteria and verification checks for Isolate browser evidence from reviewed baselines pass."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+v6_key = "8-3-isolate-browser-evidence-from-reviewed-baselines"

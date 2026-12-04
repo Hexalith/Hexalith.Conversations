@@ -1,0 +1,37 @@
+# Epic 6 breakdown: PRD Alignment And Preservation Reconciliation (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Rebaseline architecture and planning authority"
+description = "As a platform architect, I want architecture and epic authority reconciled to"
+verify = "**Effective acceptance criteria (historical):** 1. Architecture distinguishes 20 initiative FRs from 104 Feature-FRs, 77"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "6-1-rebaseline-architecture-and-planning-authority"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Migrate Conversations to platform-owned hosting"
+description = "As a Conversations maintainer, I want Conversations composed through public"
+verify = "**Effective acceptance criteria (historical):** 1. The frozen SM-C2 baseline and candidate evidence were captured under the"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "6-2-migrate-conversations-to-platform-owned-hosting"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Mechanically block incomplete submodule promotions from completion"
+description = "As a Hexalith development-workflow maintainer, I want promotion-bearing work to"
+verify = "**Effective acceptance criteria (historical):** 1. Promotion-bearing work declares exact root `references/...` paths and"
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "6-7-mechanically-block-incomplete-submodule-promotions-from-completion"

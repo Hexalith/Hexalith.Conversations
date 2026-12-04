@@ -1,0 +1,49 @@
+# Epic 11 breakdown: Thin-Module Authoring Proof (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Correct and validate platform-hosted thin-module authoring guidance"
+description = "I want one versioned recipe that assigns infrastructure to the platform,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "11-1-correct-and-validate-platform-hosted-thin-module-authoring-guidance"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Build the reproducible minimal-module fixture against live platform APIs"
+description = "I want a clean minimal module that uses the public platform surface,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "11-2-build-the-reproducible-minimal-module-fixture-against-live-platform-apis"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Generate authoritative SM-2 v2 evidence and decide OQ-2"
+description = "I want authoring cost recomputed from the proved fixture and preserved baseline,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "11-3-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Restore package qualification and maintainer commands"
+description = "As a release maintainer, I can qualify the module and follow its setup instructions from a clean checkout."
+verify = "All acceptance criteria and verification checks for Restore package qualification and maintainer commands pass."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "11-4-restore-package-qualification-and-maintainer-commands"

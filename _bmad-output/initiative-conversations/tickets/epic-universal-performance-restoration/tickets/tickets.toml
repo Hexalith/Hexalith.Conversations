@@ -1,0 +1,49 @@
+# Epic 12 breakdown: Universal Performance Restoration (migrated from v6)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Approve derived-key ownership, lifecycle, and rollback"
+description = "I want the derived-key lifecycle decided before production changes,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "12-1-approve-derived-key-ownership-lifecycle-and-rollback"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Freeze the benchmark method and signal-quality algorithm"
+description = "I want the measurement and signal rules fixed before observation,"
+verify = "`postP95 <= 1.05 * baselineP95`. Cost acceptance is forbidden. **Generated evidence:**"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "12-2-freeze-the-benchmark-method-and-signal-quality-algorithm"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Implement correctness-preserving list/open optimization and migration behavior"
+description = "I want list and open paths to avoid unnecessary fan-out,"
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "12-3-implement-correctness-preserving-list-open-optimization-and-migration-behavior"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Produce candidate-bound evidence and enforce universal SM-C2"
+description = "### Story 12.4: Produce candidate-bound evidence and enforce universal SM-C2\n\nAs a release owner,\nI want one additive four-row verdict at the optimized candidate,\nso that no row or correctness failure can be waived by narrative.\n\n**Bounded outcome:** one v2 bundle decides the universal four-row gate; it does\nnot change production behavior, the method, baseline, or historical evidence.\n**Exact predecessors:** `12.3`.\n**Frozen inventory:** `V9-12.4-ENTRY-v1` contains, in order,\n`V8-6.11-AC6`, `V8-6.11-AC7`, `V8-6.11-AC9`, `V8-6.11-AC10`,\n`V8-6.11-EVIDENCE-RAW-SAMPLES-ENVIRONMENT-CALCULATION-SIGNAL-IDENTITY`, and\n`V8-6.11-COMPLETION-GATE-UNIVERSAL-SM-C2`; SHA-256\n`676ba1d04025defd4d1494d78e5c6e7c4fcad695707ada896ebf3476dc5f3577`.\n**Generated evidence:**\n`docs/release-evidence/sm-c2-universal-gate-v2.schema.json`,\n`docs/release-evidence/sm-c2-universal-gate-v2.json`, and deterministic\n`docs/release-evidence/sm-c2-universal-gate-v2.md`; schema\n`hexalith.conversations.sm-c2-universal-gate.v2` requires candidate, four rows,\nall baseline/candidate raw samples, environment, binary/source/gitlink hashes,\nP95 calculations, signal verdicts, threshold verdicts, correctness results,\noverall result, tool versions, and digests. JSON is authoritative.\n**Candidate binding:** `SC-12.4`, Story 12.3 record/proof, method/ADR, immutable\nbaseline, exact root/EventStore gitlink, benchmark binary/source and raw results.\n**Rollback boundary:** remove only v2 run outputs, generator/validator, bundle,\nfault fixtures, and Story 12.4 record; retain optimized source and all prior\nstory/historical evidence for separate review or Story 12.3 rollback.\n**Generated final record:**\n`docs/release-evidence/story-12.4-final-record-v2.json` and deterministic\n`docs/release-evidence/story-12.4-final-record-v2.md`.\n\n**Acceptance Criteria:**\n\n| ID | Given | When — exact command from repository root | Then |\n| --- | --- | --- | --- |\n| `AC-12.4-01` | Built IntegrationTests at `SC-12.4`, frozen method, and con..."
+verify = "| ID | Given | When — exact command from repository root | Then | | --- | --- | --- | --- |"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "12-4-produce-candidate-bound-evidence-and-enforce-universal-sm-c2"
