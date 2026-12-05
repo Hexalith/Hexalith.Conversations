@@ -1623,11 +1623,6 @@ The 20 groups below combine duplicate reports and related validation steps. They
 
 - The existing tenant initializer redelivery test failure was reproduced in isolation again during review pass 3. The Debug/net11.0 test exited `1` with `RetryableInProgress` instead of `Processed`. See the existing Story 12.3 deferral above for the conditional deletion test-double defect.
 
-- source_spec: _bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-restore-package-qualification-and-maintainer-commands-plan.md
-  summary: Isolate a retained package consumer workspace from build imports inherited from its ancestors.
-  evidence: The existing explicit `--work-directory` accepts a descendant of the module root, where SDK evaluation inherits the root's mapped-build requirement. The default consumer workspace is outside the repository and passes independently.
-  resolution: Closed as [DW-14](#dw-14-isolate-package-consumer-workspace-imports).
-
 - source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Prove that package qualification rejects an exact-version package restored from the wrong feed.
   evidence: All four consumer qualification tests passed with the provenance verifier replaced by a no-op. Add a wrong-source restore fixture and require rejection before build. The gap was present in the package-tooling change at aaabc916.
@@ -1635,6 +1630,13 @@ The 20 groups below combine duplicate reports and related validation steps. They
 - source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Verify dispatch-route ledger acquisition and completion through the live Dapr and Redis adapter.
   evidence: The live List and Open fault tests inject failures at the tenant-index and detail writes. The integration lane exercises the canonical route separately. A combined test would observe acquire and complete through the same live adapter.
+
+## Story 11.4 package qualification follow-up
+
+- source_spec: _bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-restore-package-qualification-and-maintainer-commands-plan.md
+  summary: Isolate a retained package consumer workspace from build imports inherited from its ancestors.
+  evidence: The existing explicit `--work-directory` accepts a descendant of the module root, where SDK evaluation inherits the root's mapped-build requirement. The default consumer workspace is outside the repository and passes independently.
+  resolution: Closed as [DW-14](#dw-14-isolate-package-consumer-workspace-imports).
 
 ## Story 9.3 deferred-work batch (2026-11-30)
 
@@ -1847,3 +1849,9 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_spec: `_bmad-output/initiative-conversations/tickets/epic-universal-performance-restoration/tickets/story-implement-correctness-preserving-list-open-optimization-and-migration-behavior-plan.md`
   summary: Distinguish invalid result lookalikes from ambiguous valid results in Story 9.4 client decoding.
   evidence: ConversationClient.cs:350–364 can report MatchedShape for a deserialized receipt that failed scope or schema validation, causing SendAsync to substitute a generic fallback for an otherwise valid structured error. The affected decoder behavior is outside the List/Open projection optimization.
+
+## Story 11.4 follow-up
+
+- source_plan: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-restore-package-qualification-and-maintainer-commands-plan.md`
+  summary: Repair relative links in the compiled Epic 11 context following the BMad migration.
+  evidence: `_bmad-output/initiative-conversations/archive-v6/epic-11-context.md` still uses the former layout for the fixture proof, SM-2 decision, validation policy, and planning documents. The files are present at their current paths.

@@ -234,6 +234,63 @@ class PackageContractTests(unittest.TestCase):
             ))
             archive.writestr("lib/net11.0/_._", b"")
 
+    def test_candidate_package_version_requires_supported_semver(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            for version, diagnostic in (
+                ("1.0", "not a supported semantic version"),
+                ("1.0.0-01", "padded numeric prerelease identifier"),
+            ):
+                with self.subTest(version=version):
+                    feed = Path(temporary) / version
+                    feed.mkdir()
+                    for identity in release_contract.EXACT_PACKAGE_IDS:
+                        self.write_fixture_package(feed, identity, version)
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        validate_consumer_packages.package_version(feed)
+
+    def test_candidate_package_verifier_rejects_unqualified_restore_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            packages = root / "packages"
+            candidate = root / "candidate"
+            candidate.mkdir()
+            candidate_alias = root / "candidate-alias"
+            candidate_alias.symlink_to(candidate, target_is_directory=True)
+            package_id = release_contract.EXACT_PACKAGE_IDS[0]
+            version = "1.0.0"
+            identity = f"{package_id}/{version}"
+            relative_path = f"{package_id.lower()}/{version}"
+            project = root / "Consumer.csproj"
+            project.write_text(
+                f'<Project><ItemGroup><PackageReference Include="{package_id}" />'
+                '</ItemGroup></Project>', encoding="utf-8",
+            )
+            library = {"type": "package", "path": relative_path}
+            assets_file = root / "obj/project.assets.json"
+            metadata_file = packages / relative_path / ".nupkg.metadata"
+
+            def write_restore_result(folders, libraries, source):
+                validate_consumer_packages.write_text(assets_file, json.dumps({
+                    "packageFolders": dict.fromkeys(map(str, folders), {}),
+                    "libraries": libraries,
+                }))
+                validate_consumer_packages.write_text(metadata_file, json.dumps({"source": str(source)}))
+
+            write_restore_result([packages], {identity: library}, candidate)
+            validate_consumer_packages.verify_candidate_packages(project, packages, candidate_alias, version)
+            for folders, libraries, source, diagnostic in (
+                ([packages, root / "fallback"], {identity: library}, candidate, "outside the isolated cache"),
+                ([packages], {identity: library}, root / "published", "did not come from the candidate feed"),
+                ([packages], {f"{package_id}/2.0.0": library}, candidate, "unexpected candidate package"),
+                ([packages], {identity: library | {"type": "project"}}, candidate, "unexpected candidate package"),
+                ([packages], {identity: library | {"path": "other"}}, candidate, "unexpected candidate package"),
+                ([packages], {}, candidate, "missing candidate package"),
+            ):
+                with self.subTest(folders=folders, libraries=libraries, source=source):
+                    write_restore_result(folders, libraries, source)
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        validate_consumer_packages.verify_candidate_packages(project, packages, candidate_alias, version)
+
     def config_with_local_published_feed(self, config: Path, published: Path) -> ElementTree.ElementTree:
         document = ElementTree.parse(config)
         published_source = document.find(".//packageSources/add[@key='nuget.org']")
@@ -244,7 +301,7 @@ class PackageContractTests(unittest.TestCase):
 
     def test_consumer_entry_point_restores_from_candidate_feed_into_two_empty_caches(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             candidate, published = root / "candidate", root / "published"
             version = "1.0.0"
             dependency = "Hexalith.Conversations.PublishedDependency"
@@ -440,7 +497,11 @@ class PackageContractTests(unittest.TestCase):
         parent = {key: "parent-owned" for key in (
             "CustomBeforeDirectoryBuildProps", "CustomAfterMicrosoftCommonProps",
             "CustomBeforeDirectoryBuildTargets", "CustomAfterDirectoryBuildTargets",
-            "AfterMicrosoftNETSdkTargets", "HEXALITH_SOURCE_MAPPING_HASH", "Configuration")}
+            "CustomAfterMicrosoftCommonTargets", "AfterMicrosoftNETSdkTargets", "HEXALITH_SOURCE_MAPPING_HASH",
+            "Configuration", "DirectoryBuildPropsPath", "DirectoryBuildTargetsPath", "DirectoryPackagesPropsPath",
+            "ManagePackageVersionsCentrally", "RestoreSources", "RestoreAdditionalProjectSources",
+            "RestoreConfigFile", "RestoreLockedMode", "RestorePackagesWithLockFile", "NUGET_SCRATCH",
+            "NUGET_PLUGINS_CACHE_PATH")}
         parent.update(PATH="/bin", NUGET_PACKAGES="cache", customaftermicrosoftcommonprops="case-insensitive")
         isolated = validate_consumer_packages.isolated_consumer_environment(parent)
         self.assertEqual({"PATH": "/bin"}, isolated)

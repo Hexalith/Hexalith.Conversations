@@ -125,8 +125,8 @@ Those retained test results are not new executions against the later candidate.
    files in source/Debug and package/Release, rejects missing/mismatched inputs,
    and checks competing layouts. Package evaluation compiles no Release assets.
 3. Package mode selects Release. Build the solution under the package mapping
-   before running package qualification and `npm test`. Use the external
-   overlay to qualify the minimal-module fixture locally. The
+   before running package qualification and `uv run --frozen pytest`. Use the
+   external overlay to qualify the minimal-module fixture locally. The
    [Platform handoff](platform-handoff.md) lists the deployment owner gates.
 4. Current root `.github/workflows/ci.yml` and Builds
    `.github/workflows/domain-ci.yml` invoke the producer's

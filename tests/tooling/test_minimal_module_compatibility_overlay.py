@@ -112,7 +112,7 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
             output = json.loads(result.stdout)
             lock = lock_directory / (project.stem + ".packages.lock.json")
             package_props = Path(output["Properties"]["DirectoryPackagesPropsPath"]).resolve()
-            self.assertEqual(BUILDS_ROOT / "Props/Directory.Packages.props", package_props)
+            self.assertEqual((BUILDS_ROOT / "Props/Directory.Packages.props").resolve(), package_props)
             self.assertEqual(str(lock), output["Properties"]["NuGetLockFilePath"])
             self.assertEqual("Release", output["Properties"]["Configuration"])
             self.assertEqual(FRAMEWORK, output["Properties"]["TargetFramework"])

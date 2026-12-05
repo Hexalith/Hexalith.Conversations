@@ -30,10 +30,10 @@ class MinimalModuleFrozenFixtureTests(unittest.TestCase):
         for directory, subdirectories, filenames in os.walk(fixture):
             path = Path(directory)
             relative = path.relative_to(fixture)
+            actual.update(relative / name for name in subdirectories if (path / name).is_symlink())
             if relative in projects:
                 subdirectories[:] = [name for name in subdirectories if name not in {"bin", "obj"}]
             actual.update(relative / name for name in filenames)
-            actual.update(relative / name for name in subdirectories if (path / name).is_symlink())
         self.assertEqual(set(expected), actual, "Frozen fixture inventory differs from checkpoint B")
         for path, digest in expected.items():
             self.assertFalse((fixture / path).is_symlink(), str(path))
@@ -69,6 +69,29 @@ class MinimalModuleFrozenFixtureTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "Frozen fixture inventory differs"):
                 self.verify_frozen_fixture(fixture)
             path.write_bytes(original)
-            (fixture / "unexpected.txt").touch()
+            unexpected = fixture / "unexpected.txt"
+            unexpected.touch()
             with self.assertRaisesRegex(AssertionError, "Frozen fixture inventory differs"):
                 self.verify_frozen_fixture(fixture)
+            unexpected.unlink()
+
+            project = next(fixture.rglob("*.csproj")).parent
+            outside_directory = Path(temporary) / "outside"
+            outside_directory.mkdir()
+            for name in ("bin", "obj"):
+                with self.subTest(generated_directory=name):
+                    generated = project / name
+                    generated.mkdir()
+                    (generated / "build-output").touch()
+                    self.verify_frozen_fixture(fixture)
+                    shutil.rmtree(generated)
+                    generated.symlink_to(outside_directory, target_is_directory=True)
+                    try:
+                        with self.assertRaisesRegex(AssertionError, "Frozen fixture inventory differs"):
+                            self.verify_frozen_fixture(fixture)
+                    finally:
+                        generated.unlink()
+
+
+if __name__ == "__main__":
+    unittest.main()

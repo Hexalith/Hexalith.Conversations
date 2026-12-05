@@ -44,7 +44,7 @@ against the shared Conventional Commit policy.
 ## Mapped build and tests
 
 From a fresh checkout, initialize the submodules declared at the repository
-root. Install the SDK selected by `global.json`, Python 3.11 or later, and `uv`
+root. Install the SDK selected by `global.json`, Python 3.12 or later, and `uv`
 for the tooling suite.
 
 ```bash
@@ -65,7 +65,7 @@ export TMPDIR="$scratch" TMP="$scratch" TEMP="$scratch"
 mapped() {
     local result="$1"
     shift
-    python3 - "$result" "$@" <<'PY'
+    python3 -c '
 import json
 import os
 import sys
@@ -73,7 +73,7 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as result:
     os.environ.update(json.load(result)["buildPreparation"]["environment"])
 os.execvp(sys.argv[2], sys.argv[2:])
-PY
+' "$result" "$@"
 }
 
 source_result="$TMPDIR/source.json"
@@ -90,6 +90,13 @@ mapped "$source_result" dotnet "$(dirname "$contracts")/bin/Debug/net11.0/Hexali
 Prepare a separate package mapping in the same shell. Package mode selects
 Release. The maintained tooling suite uses real mapped Release assets for its
 portable surface checks.
+
+Package mode requires a release tag on the exact Platform revision recorded
+by the root gitlink. If preparation exits nonzero, inspect `"$package_result"`
+for the diagnostic before running the mapped commands. For `HXW011`, check
+whether the tag has been published and is present in the direct Platform
+checkout. If the pinned revision has no release tag, ask Platform and Release
+to resolve the pin before qualifying packages.
 
 ```bash
 package_result="$TMPDIR/package.json"

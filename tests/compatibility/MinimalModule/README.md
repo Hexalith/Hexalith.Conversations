@@ -31,13 +31,15 @@ export TMPDIR="$scratch" TMP="$scratch" TEMP="$scratch"
 
 overlay="$PWD/tests/compatibility/MinimalModule"
 fixture="$PWD/tests/fixtures/Hexalith.Conversations.MinimalModule"
+builds_root="$PWD/references/Hexalith.Builds"
 solution="$fixture/Hexalith.Conversations.MinimalModule.slnx"
 config="$TMPDIR/NuGet.Config"
-cat > "$config" <<'XML'
+published_feed=https://api.nuget.org/v3/index.json
+cat > "$config" <<XML
 <configuration>
   <packageSources>
     <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="nuget.org" value="$published_feed" />
   </packageSources>
   <fallbackPackageFolders>
     <clear />
@@ -47,6 +49,7 @@ XML
 
 props=(
     -p:Configuration=Release
+    "-p:HexalithBuildsRoot=$builds_root"
     -p:MinimalModuleCompatibilityMode=package
     -p:MinimalModuleCompatibilityUseSuccessorLocks=true
     "-p:CustomAfterMicrosoftCommonProps=$overlay/Framework.props"
@@ -54,6 +57,8 @@ props=(
     -p:WarningsNotAsErrors=
     -p:NuGetAudit=true
     -p:NuGetAuditMode=all
+    "-p:RestoreSources=$published_feed"
+    -p:RestoreAdditionalProjectSources=
     -p:RestoreFallbackFolders=
     -p:RestoreAdditionalProjectFallbackFolders=
 )
@@ -66,9 +71,10 @@ sha256sum "$overlay"/locks/package/*.json > "$TMPDIR/successor-locks.sha256"
 export NUGET_PACKAGES="$TMPDIR/packages-locked" NUGET_HTTP_CACHE_PATH="$TMPDIR/http-locked"
 dotnet restore "$solution" --configfile "$config" --packages "$NUGET_PACKAGES" --locked-mode --force "${props[@]}"
 sha256sum -c "$TMPDIR/successor-locks.sha256"
-dotnet build "$solution" --no-restore --configuration Release "-p:RestorePackagesPath=$NUGET_PACKAGES" "${props[@]}"
+dotnet build "$solution" --no-restore --configuration Release -m:1 "-p:RestorePackagesPath=$NUGET_PACKAGES" "${props[@]}"
 python3 tests/compatibility/MinimalModule/run_compatibility.py
-python3 -m unittest discover -s tests/tooling -p test_minimal_module_compatibility_overlay.py
+HexalithBuildsRoot="$builds_root" \
+    python3 -m unittest discover -s tests/tooling -p test_minimal_module_compatibility_overlay.py
 python3 -m unittest discover -s tests/tooling -p test_minimal_module_frozen_fixture.py
 ```
 

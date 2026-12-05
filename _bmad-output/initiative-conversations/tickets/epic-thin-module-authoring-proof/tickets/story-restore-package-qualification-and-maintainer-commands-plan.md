@@ -1,6 +1,6 @@
 ---
 ticket: 4
-status: in-progress
+status: built
 type: chore
 baseline_revision: "fe303008ca2d548a05f665b3840b5c1724442db7"
 title: 'Story 11.4: Restore package qualification and maintainer commands'
@@ -8,6 +8,10 @@ v6_key: 11-4-restore-package-qualification-and-maintainer-commands
 created: '2026-11-27'
 route: dispatch
 review_loop_iteration: 0
+review: quick
+review_source: pinned
+lenses_ran:
+- quick
 context:
 - '{project-root}/_bmad-output/initiative-conversations/archive-v6/epic-11-context.md'
 - '{project-root}/docs/runbooks/current-change-validation.md'
@@ -61,17 +65,17 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 
 ### Review Findings
 
-- [ ] [Review][Patch] Strip missing ambient MSBuild/NuGet environment variables (`CustomAfterMicrosoftCommonTargets`, `RestoreSources`, `RestoreAdditionalProjectSources`, `RestoreConfigFile`, `RestoreLockedMode`, `RestorePackagesWithLockFile`, `ManagePackageVersionsCentrally`, `DirectoryPackagesPropsPath`, `NUGET_SCRATCH`, `NUGET_PLUGINS_CACHE_PATH`) in `isolated_consumer_environment()` [scripts/validate-consumer-package-references.py:209]
-- [ ] [Review][Patch] Add negative unit tests for all four `verify_candidate_packages()` refusal branches (extra `packageFolders`, non-candidate `source`, wrong version/type/path, missing candidate package) [tests/tooling/test_package_contract.py:226]
-- [ ] [Review][Patch] Align runbook Python prerequisite to 3.12+ (matching mandatory `references/Hexalith.Builds/check.py`) and switch `mapped()` from heredoc `python3 -` to `python3 -c` so child commands preserve caller stdin [docs/runbooks/current-change-validation.md:47]
-- [ ] [Review][Patch] Resolve `candidate_feed` with `.resolve()` before comparing against `.nupkg.metadata` `source` in `verify_candidate_packages()` [scripts/validate-consumer-package-references.py:249]
-- [ ] [Review][Patch] Add negative unit test verifying `package_version()` rejects invalid SemVer strings via `validate_semver()` [tests/tooling/test_package_contract.py:184]
-- [ ] [Review][Patch] Detect symlinked `bin`/`obj` directories before pruning them in `verify_frozen_fixture()` and cover symlink injection in `test_frozen_fixture_rejects_byte_and_inventory_drift()` [tests/tooling/test_minimal_module_frozen_fixture.py:33]
-- [ ] [Review][Patch] Add `if __name__ == "__main__": unittest.main()` to `test_minimal_module_frozen_fixture.py` so direct `python3` execution runs the suite [tests/tooling/test_minimal_module_frozen_fixture.py:74]
-- [ ] [Review][Patch] Resolve `root = Path(temporary).resolve()` in `test_consumer_entry_point_restores_from_candidate_feed_into_two_empty_caches` to prevent symlinked `TMPDIR` mismatches [tests/tooling/test_package_contract.py:228]
-- [ ] [Review][Patch] Resolve `BUILDS_ROOT / "Props/Directory.Packages.props"` when asserting equality against resolved `DirectoryPackagesPropsPath` [tests/tooling/test_minimal_module_compatibility_overlay.py:114]
-- [ ] [Review][Patch] Remove broken `commitlint` script and dead `semantic-release` override from `package.json` [package.json:9]
-- [ ] [Review][Patch] Add a Story 11.4 section heading above its deferral entry in `deferred-work.md` so it is not attributed to Story 12.3 [_bmad-output/implementation-artifacts/deferred-work.md:1625]
+- [x] [Review][Patch] Strip missing ambient MSBuild/NuGet environment variables (`CustomAfterMicrosoftCommonTargets`, `RestoreSources`, `RestoreAdditionalProjectSources`, `RestoreConfigFile`, `RestoreLockedMode`, `RestorePackagesWithLockFile`, `ManagePackageVersionsCentrally`, `DirectoryPackagesPropsPath`, `NUGET_SCRATCH`, `NUGET_PLUGINS_CACHE_PATH`) in `isolated_consumer_environment()` [scripts/validate-consumer-package-references.py:209]
+- [x] [Review][Patch] Add negative unit tests for all four `verify_candidate_packages()` refusal branches (extra `packageFolders`, non-candidate `source`, wrong version/type/path, missing candidate package) [tests/tooling/test_package_contract.py:226]
+- [x] [Review][Patch] Align runbook Python prerequisite to 3.12+ (matching mandatory `references/Hexalith.Builds/check.py`) and switch `mapped()` from heredoc `python3 -` to `python3 -c` so child commands preserve caller stdin [docs/runbooks/current-change-validation.md:47]
+- [x] [Review][Patch] Resolve `candidate_feed` with `.resolve()` before comparing against `.nupkg.metadata` `source` in `verify_candidate_packages()` [scripts/validate-consumer-package-references.py:249]
+- [x] [Review][Patch] Add negative unit test verifying `package_version()` rejects invalid SemVer strings via `validate_semver()` [tests/tooling/test_package_contract.py:184]
+- [x] [Review][Patch] Detect symlinked `bin`/`obj` directories before pruning them in `verify_frozen_fixture()` and cover symlink injection in `test_frozen_fixture_rejects_byte_and_inventory_drift()` [tests/tooling/test_minimal_module_frozen_fixture.py:33]
+- [x] [Review][Patch] Add `if __name__ == "__main__": unittest.main()` to `test_minimal_module_frozen_fixture.py` so direct `python3` execution runs the suite [tests/tooling/test_minimal_module_frozen_fixture.py:74]
+- [x] [Review][Patch] Resolve `root = Path(temporary).resolve()` in `test_consumer_entry_point_restores_from_candidate_feed_into_two_empty_caches` to prevent symlinked `TMPDIR` mismatches [tests/tooling/test_package_contract.py:228]
+- [x] [Review][Patch] Resolve `BUILDS_ROOT / "Props/Directory.Packages.props"` when asserting equality against resolved `DirectoryPackagesPropsPath` [tests/tooling/test_minimal_module_compatibility_overlay.py:114]
+- [x] [Review][Patch] Remove broken `commitlint` script and dead `semantic-release` override from `package.json` [package.json:9] — already resolved by the root npm manifest removal in `cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4`.
+- [x] [Review][Patch] Add a Story 11.4 section heading above its deferral entry in `deferred-work.md` so it is not attributed to Story 12.3 [_bmad-output/implementation-artifacts/deferred-work.md:1625]
 
 #### Rejected
 
@@ -111,6 +115,16 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 
 ## Spec Change Log
 
+- The original qualification used Builds `6.9.1` and EventStore `5.6.0`.
+  The local tool manifest now matches the owned CI producer at Builds
+  `6.13.1`; the active fixture overlay remains on EventStore `5.8.0`.
+- The root npm manifest and lock were retired in
+  `cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4`. Commit
+  `c00958dd5e72115c75e57282ef5d7eba22cb55aa` documented the maintained
+  successor command, `uv run --frozen pytest`. That command now represents the
+  tooling-suite criterion. The historical `npm test` results below record
+  the original implementation, not a required npm installation.
+
 ## Review Triage Log
 
 | Finding | Verdict and route | Evidence |
@@ -132,11 +146,14 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 | EC4: Static graph timing | medium · patch | A real static restore walked an EventStore-shaped project that ordinary restore excluded. Same cause as BH2. |
 | VG1: Default catalog discovery | low · patch | Both automated graph checks supply the root explicitly. Removing the fallback left zero catalog items on the documented standalone path. |
 | VG2: Per-consumer cache isolation | medium · patch | The existing tests never observe both cache paths through the entry point, so a shared cache would still pass. |
+| Quick: Unrelated Builds and CI in cumulative diff | false · rejected as a story change | The baseline comparison includes intervening history and the maintainer's separately staged Builds change. The latter would cause `HXW009` if included. The approved change excludes it and does not edit `.github` or `.gitmodules`. |
+| Quick: Ambient Builds root in the fixture procedure | medium · patch | `Framework.props` and `CatalogVersion.proj` both honor a nonempty `HexalithBuildsRoot`. Set the direct checkout explicitly in the local command without changing the managed CI overlay. |
+| Quick: Moved Epic 11 context links | low · defer | The migration left relative links in the pre-existing compiled context pointing to absent paths. The original targets still exist, and the story verification uses the current runbook directly. |
 
 ## Verification
 
 - Use `run-with-temp` for clean-checkout qualification. Pass the producer's JSON environment to each mapped restore, build, and test command.
-- Run `python3 tests/compatibility/MinimalModule/run_compatibility.py`, `python3 scripts/validate-built-packages.py`, `npm test`, and `git diff --check`. Retain fixture and lock hashes with the results.
+- Run `python3 tests/compatibility/MinimalModule/run_compatibility.py`, `python3 scripts/validate-built-packages.py`, `uv run --frozen pytest`, and `git diff --check`. Retain fixture and lock hashes with the results.
 - Build `Hexalith.Conversations.slnx` and run each maintained native test project individually in the producer-selected configuration, including integration projects, before marking the story done.
 
 The mapped Release solution rebuilt with zero warnings and errors after the
@@ -190,3 +207,103 @@ the table above with 3,297 passes, zero failures, and zero skips.
 
 Local transcripts are `.artifacts/story-11.4-fixture-post-review.log` and
 `.artifacts/story-11.4-mapped-post-review.log`.
+
+### Remaining review patches
+
+- On checkout `d5b94b6792f929338e872ba10acac604080896af`, with the direct
+  Builds commit `f484b4f1f0b0c614ceca920e11a34cc46b4f9a51`, SDK
+  `11.0.100`, and EventStore `5.8.0`, the published-feed procedure repeated
+  both audited restores in separate empty caches. All four successor locks
+  matched their checked-in bytes after the second restore. The fixture and
+  AppHost built in Release without warnings or errors, the runner passed 7/7,
+  and every frozen fixture hash matched checkpoint B. The four successor
+  lock hashes and 17 frozen fixture hashes are in
+  `.artifacts/story-11.4-review-patches-fixture.log`.
+- `run-with-temp uv run --frozen pytest tests/tooling/test_package_contract.py tests/tooling/test_minimal_module_compatibility_overlay.py tests/tooling/test_minimal_module_frozen_fixture.py`
+  passed 26/26, including the negative provenance and SemVer tests. The
+  duplicate-feed restore test also passed with a symlinked `TMPDIR`.
+  Direct execution of `python3 tests/tooling/test_minimal_module_frozen_fixture.py`
+  passed 2/2. A piped command verified that the runbook's `mapped()` wrapper
+  applies the producer environment and preserves caller stdin.
+- In the direct-submodule checkout, Builds CLI `6.13.1` prepared source
+  mode, the Debug Contracts project built with zero warnings and errors,
+  and `PublicQueryCompatibilityTests` passed 1/1 on net11.0.
+  `dotnet tool run hexalith-module -- prepare-build --manifest module/hexalith.module-manifest.v2.json --mode package --workspace "$TMPDIR/package-mapping" --output json`
+  exited 2 with `HXW011` because the pinned Platform commit
+  `96254731bb8f13cd984e4347f37822157ae4aa4c` has no exact `v<SemVer>`
+  release tag. The mapped Release build, five-package qualification, full
+  tooling suite, and all-project native rerun remain blocked. The transcript
+  is `.artifacts/story-11.4-resume-mapped.log`.
+- The isolated source-mapped AppHost started. Its `security` (Keycloak)
+  resource exited 1, leaving `conversations` waiting. The readiness check
+  `aspire wait conversations --status up --timeout 45` exited 17. Resource
+  inspection and successful AppHost shutdown are recorded in
+  `.artifacts/story-11.4-resume-apphost-aligned.log`. This was a source-mode
+  baseline check, not the Release AppHost acceptance test.
+
+### Resume verification (2026-12-04)
+
+- The root README links to the maintained validation commands. The
+  [fixture procedure](../../../../../tests/compatibility/MinimalModule/README.md#regenerate-and-verify-the-successor-locks)
+  explicitly selects nuget.org even when ambient restore sources are set, and
+  serializes MSBuild to avoid an observed `MSB3101` cache-write collision.
+  The updated commands completed both audited empty-cache restores, matched
+  all four checked-in successor locks and 17 frozen fixture files, built
+  Release without warnings or errors, and passed all seven native fixture
+  assertions and nine overlay and frozen checks. The transcript is
+  `.artifacts/story-11.4-dispatch-fixture-final.log`.
+- Focused tooling passed 26/26, additional discovery and submodule tooling
+  passed 9/9, and the mapped Debug query compatibility check passed 1/1 on
+  net11.0. See the `.artifacts/story-11.4-dispatch-*.log` transcripts.
+- `dotnet tool run hexalith-module -- prepare-build --manifest module/hexalith.module-manifest.v2.json --mode package --workspace "$TMPDIR/package-mapping" --output json`
+  exited 2 with `HXW011` in the disposable checkout at the committed direct
+  pins. None of the 193 published Platform tags pointed to
+  `96254731bb8f13cd984e4347f37822157ae4aa4c`. The same command in the working
+  checkout exited 2 with `HXW009` because the committed and independently
+  staged Builds gitlinks differ. The staged gitlink was preserved. The mapped
+  Release build, full tooling and native suites, and five-package
+  qualification still need to run against an approved, tagged Platform pin.
+
+### Approved Platform-pin follow-up (2026-12-04)
+
+The maintainer approved updating the Conversations Platform reference only.
+Platform `v2.18.1` resolves to `aef3f2c9888a7fdce3bc801a4362418abb7cb64c`,
+descends from the previous pin, and selects the same committed Builds
+`f484b4f1f0b0c614ceca920e11a34cc46b4f9a51` catalog. The independently staged
+Builds change was preserved. The Platform update is an unstaged gitlink
+change in the maintainer checkout.
+
+Builds CLI `6.13.1` prepared the Release package mapping without diagnostics
+using the new Platform pin in disposable candidate
+`ebdc0034351f9ad35e3a11c24a84082ca4816eee`. The real checkout is not the
+qualification checkout because of the independently staged Builds change.
+
+The mapped Release solution built without warnings or errors. Five package
+and symbol pairs at `1.0.0` and both isolated package consumers passed, as did
+the full tooling suite (37/37). The first Contracts run detected stale links
+to the PRD and architecture after the BMad migration. The two links were
+corrected in [Responsibility Boundaries](../../../../../docs/responsibility-boundaries.md),
+and the full Contracts rerun passed 695/695 in disposable candidate
+`cc7fe26e9445d17b244dd043c5ffdac9a5baae7e`. Transcripts are under
+`.artifacts/story-11.4-platform-qualification-kggbZB/` and
+`.artifacts/story-11.4-platform-qualification-wTlKbt/`.
+
+The first IntegrationTests run could not reach Dapr placement on
+`127.0.0.1:50005`. A temporary Dapr 1.19.1 placement process bound to
+loopback restored the prerequisite without touching existing containers.
+The unfiltered integration rerun passed 59/59 in disposable candidate
+`89c27a87f97cbb82bdce4a678308a92814491c87`, and the temporary process shut
+down. Across the 11 native projects, using the full Contracts and
+Integration reruns, 3,704 tests passed with no failures or skips. This
+includes the live AppHost case. The integration transcript is under
+`.artifacts/story-11.4-platform-qualification-i8WunF/`.
+
+The final fixture recipe pins the direct Builds checkout for restore, build,
+and the overlay check. With an invalid ambient `HexalithBuildsRoot`, the
+documented procedure completed both audited restores, matched all four locks,
+built Release without warnings or errors, and passed 7/7 native assertions and
+9/9 overlay and frozen checks. See `.artifacts/story-11.4-dispatch-builds-root-final.log`.
+
+The quick review is complete. The moved links in the pre-existing compiled
+Epic 11 context were deferred. The independently staged Builds change was
+excluded from this story's publication scope.

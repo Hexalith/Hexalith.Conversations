@@ -226,20 +226,24 @@ def assert_package_only(project: Path) -> None:
 MAPPING_ENVIRONMENT = {
     "custombeforedirectorybuildprops", "customaftermicrosoftcommonprops",
     "custombeforedirectorybuildtargets", "customafterdirectorybuildtargets",
+    "customaftermicrosoftcommontargets", "managepackageversionscentrally",
     "aftermicrosoftnetsdktargets", "hexalith_source_mapping_hash", "configuration",
     "directorybuildpropspath", "directorybuildtargetspath", "directorypackagespropspath",
 }
-PACKAGE_CACHE_ENVIRONMENT = {
+NUGET_ENVIRONMENT = {
     "restorepackagespath", "restorefallbackfolders", "restoreadditionalprojectfallbackfolders",
+    "restoresources", "restoreadditionalprojectsources", "restoreconfigfile",
+    "restorelockedmode", "restorepackageswithlockfile",
     "nuget_packages", "nuget_http_cache_path", "nuget_fallback_packages",
+    "nuget_scratch", "nuget_plugins_cache_path",
 }
 
 
 def isolated_consumer_environment(parent: dict[str, str]) -> dict[str, str]:
-    """Keep standalone package consumers independent of the caller's generated imports."""
+    """Keep standalone consumers independent of the caller's imports and restore settings."""
     return {
         name: value for name, value in parent.items()
-        if name.lower() not in MAPPING_ENVIRONMENT | PACKAGE_CACHE_ENVIRONMENT
+        if name.lower() not in MAPPING_ENVIRONMENT | NUGET_ENVIRONMENT
     }
 
 
@@ -248,6 +252,7 @@ def run_dotnet(arguments: list[str], working_directory: Path, environment: dict[
 
 
 def verify_candidate_packages(project: Path, packages: Path, candidate_feed: Path, version: str) -> None:
+    candidate_feed = candidate_feed.resolve()
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     if {Path(folder).resolve() for folder in assets["packageFolders"]} != {packages.resolve()}:
         raise ValueError(f"{project.name}: NuGet used package folders outside the isolated cache")
