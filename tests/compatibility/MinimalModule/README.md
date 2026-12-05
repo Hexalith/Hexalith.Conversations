@@ -11,7 +11,7 @@ during SDK reference discovery. `RegisteredCommand.targets` converts the
 fixture's EventStore project references into centrally versioned package
 references during evaluation, before NuGet walks the graph. It removes the
 frozen inline package versions and keeps internal fixture project references.
-The overlay expects EventStore 5.8.0 and verifies the direct and effective
+The overlay expects EventStore 6.0.0 and verifies the direct and effective
 catalog selections before restore. The Release build
 compiles the AppHost, and the runner verifies the six original assertions and
 one registered-command assertion.
@@ -235,3 +235,11 @@ nuget.org regenerated the four successor locks. A second restore with fresh
 package and HTTP caches passed in locked mode and preserved all four hashes.
 The isolated Release build passed with zero warnings and errors, and all seven
 native compatibility assertions passed.
+
+## EventStore 6.0.0 and Aspire 17.0.1 qualification (2026-12-05)
+
+The overlay selects EventStore 6.0.0 and Aspire 17.0.1 from Builds v6.15.1. An
+audited restore from nuget.org regenerated the four successor locks. A second
+restore with fresh package and HTTP caches passed in locked mode and preserved
+all four hashes. The isolated Release build passed with zero warnings and
+errors, and all seven native compatibility assertions passed.

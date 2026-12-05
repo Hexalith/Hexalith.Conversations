@@ -4,12 +4,12 @@
     "net11.0": {
       "Hexalith.EventStore.Contracts": {
         "type": "Direct",
-        "requested": "[5.8.0, )",
-        "resolved": "5.8.0",
-        "contentHash": "NrXdWOCCehKzT+AuLoBUNBIhCF7VPBWlZJPvZHI+GpEzZFc2MupLqTOCSgOpJWuBGhIjRtIiNJMnGEf94e5Yiw==",
+        "requested": "[6.0.0, )",
+        "resolved": "6.0.0",
+        "contentHash": "3uptVbPcL8U6lBuLzAsyKj2pdpNTsN77GDptNhzoFL0xVMxQ94b44zRMcMHD6j5z+Oy8kflfQeuduXHsHWpAwA==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
-          "Hexalith.Commons.UniqueIds": "3.0.4"
+          "Hexalith.Commons.UniqueIds": "3.0.5"
         }
       },
       "ByteAether.Ulid": {
@@ -21,8 +21,8 @@
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
         "requested": "[3.0.5, )",
-        "resolved": "3.0.4",
-        "contentHash": "EAadpDOxjxoaCfEFnMaLGj6bWE1Aa/dILE6KYDWosJopvqvU4RKY7WiyhHOArMelrDR4A8iwAkMLngvu7H0hqg==",
+        "resolved": "3.0.5",
+        "contentHash": "JBu0023bLgtjD685X0jma5snEC5YCH7rdryq9TXEHlywaN7VFHYyl6bot7nhSydrk7SXnNil2v7Q7ads8lg6aQ==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2"
         }

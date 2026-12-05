@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "tests/compatibility/MinimalModule/RegisteredCommand.targets"
 FIXTURE = ROOT / "tests/fixtures/Hexalith.Conversations.MinimalModule"
 FRAMEWORK = "net11.0"
-EVENTSTORE_VERSION = "5.8.0"
+EVENTSTORE_VERSION = "6.0.0"
 BUILDS_ROOT = ROOT / "references/Hexalith.Builds"
 
 
@@ -94,7 +94,8 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
         environment = self.isolated_environment()
         catalog = self.catalog_versions()
         project_packages = {
-            "AppHost": {"Hexalith.EventStore.Aspire", "Aspire.Hosting.AppHost", "CommunityToolkit.Aspire.Hosting.Dapr"},
+            "AppHost": {"Hexalith.EventStore.Aspire", "Aspire.Hosting.AppHost",
+                        "Aspire.Hosting.Keycloak", "Aspire.Hosting.Redis", "CommunityToolkit.Aspire.Hosting.Dapr"},
             "Contracts": {"Hexalith.EventStore.Contracts"},
             "Server": {"Hexalith.EventStore.Client", "Hexalith.EventStore.DomainService",
                        "Microsoft.IdentityModel.Protocols.OpenIdConnect", "System.IdentityModel.Tokens.Jwt"},
@@ -138,6 +139,8 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
                 self.assertEqual("Direct", graph[identity]["type"], identity)
                 self.assertEqual(versions[identity], graph[identity]["resolved"], identity)
             for identity, package in graph.items():
+                if identity.startswith("Aspire."):
+                    self.assertEqual(versions[identity], package["resolved"], identity)
                 if identity.lower().startswith("hexalith.eventstore."):
                     self.assertNotEqual("Project", package["type"])
                     self.assertEqual(catalog[identity.lower()], package["resolved"])
