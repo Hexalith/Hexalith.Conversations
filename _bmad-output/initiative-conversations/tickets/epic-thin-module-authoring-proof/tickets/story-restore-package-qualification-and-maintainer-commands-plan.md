@@ -149,6 +149,10 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 | Quick: Unrelated Builds and CI in cumulative diff | false · rejected as a story change | The baseline comparison includes intervening history and the maintainer's separately staged Builds change. The latter would cause `HXW009` if included. The approved change excludes it and does not edit `.github` or `.gitmodules`. |
 | Quick: Ambient Builds root in the fixture procedure | medium · patch | `Framework.props` and `CatalogVersion.proj` both honor a nonempty `HexalithBuildsRoot`. Set the direct checkout explicitly in the local command without changing the managed CI overlay. |
 | Quick: Moved Epic 11 context links | low · defer | The migration left relative links in the pre-existing compiled context pointing to absent paths. The original targets still exist, and the story verification uses the current runbook directly. |
+| Quick resume: Before-Common MSBuild imports | medium · patch | The pinned SDK imports both caller-supplied paths even with `-noAutoResponse`. A standalone project probe observed both imports. Strip the two environment properties in the isolated consumer. |
+| Quick resume: Ambient NuGet audit severity | medium · patch | The same SDK probe kept `NuGetAuditLevel=critical` despite enabling audit of all dependencies. Pin the default low-or-higher threshold in both restore procedures. |
+| Quick resume: Dapr prerequisites | low · patch | The live gateway fixture requires placement and scheduler, and a previous integration run failed on unreachable placement. Document the required services and the test harness's port order. |
+| Quick resume: Disposable candidate citation | low · rejected as a plan-only finding | The transcript does contain copied files outside the cited temporary commit. It establishes no product defect, and this review verifies the actual published revision separately. |
 
 ## Verification
 
@@ -307,3 +311,27 @@ built Release without warnings or errors, and passed 7/7 native assertions and
 The quick review is complete. The moved links in the pre-existing compiled
 Epic 11 context were deferred. The independently staged Builds change was
 excluded from this story's publication scope.
+
+### Build verification (2026-12-05)
+
+- A clean direct-submodule checkout of
+  `52e26bef2d4b8493afde8f126b7bfba129d73514` passed the mapped Debug
+  compatibility check (1/1) and the mapped Release solution build with no
+  warnings or errors. All 11 Release test projects ran individually with
+  `dotnet test --project <project> --no-build --no-restore --stop-on-fail off`.
+  The total was 3,704 passed, 0 failed, 0 skipped, including 59 integration
+  tests and the opted-in live AppHost check.
+- A second disposable checkout of that same revision applied the four-file
+  tooling and documentation review patch from
+  `.artifacts/story-11.4-build-review-eN3z8N/patched/review.patch`
+  (SHA-256 `19bbc042d3cf146137e3d91652c94fa00ac1995187ecb63842e4fbfae5e7ab0a`).
+  No product or native test sources changed. The mapped Release solution
+  rebuilt cleanly. `python3 scripts/validate-built-packages.py` qualified all
+  five package and symbol pairs and both isolated consumers.
+  `uv run --frozen pytest` passed 37/37. The patched fixture procedure
+  overrode an ambient `NuGetAuditLevel=critical`, matched all four successor
+  locks and 17 frozen fixture files, built Release without warnings or
+  errors, and passed all seven native fixture assertions and nine overlay and
+  frozen-fixture checks.
+- Logs and the 21 fixture and lock hashes are under
+  `.artifacts/story-11.4-build-review-eN3z8N/`. `git diff --check` passed.

@@ -224,9 +224,9 @@ def assert_package_only(project: Path) -> None:
 
 
 MAPPING_ENVIRONMENT = {
-    "custombeforedirectorybuildprops", "customaftermicrosoftcommonprops",
+    "custombeforedirectorybuildprops", "custombeforemicrosoftcommonprops", "customaftermicrosoftcommonprops",
     "custombeforedirectorybuildtargets", "customafterdirectorybuildtargets",
-    "customaftermicrosoftcommontargets", "managepackageversionscentrally",
+    "custombeforemicrosoftcommontargets", "customaftermicrosoftcommontargets", "managepackageversionscentrally",
     "aftermicrosoftnetsdktargets", "hexalith_source_mapping_hash", "configuration",
     "directorybuildpropspath", "directorybuildtargetspath", "directorypackagespropspath",
 }
@@ -300,6 +300,7 @@ def validate_consumer(
             "-p:DisableImplicitNuGetFallbackFolder=true",
             "-p:NuGetAudit=true",
             "-p:NuGetAuditMode=all",
+            "-p:NuGetAuditLevel=low",
         ],
         project.parent,
         environment,

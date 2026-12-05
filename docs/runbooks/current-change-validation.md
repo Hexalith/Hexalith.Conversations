@@ -111,8 +111,11 @@ mapped "$package_result" uv run --frozen pytest
 Pytest discovers the `tests/tooling` suite configured in `pyproject.toml`.
 Run each native test project under the same
 mapping with `dotnet test --project <project.csproj> --no-build --no-restore`.
-The integration lanes use Docker and Dapr. After the Release build, install
-Chromium for the Admin Web tests with
+Before running the integration projects, start Docker and make sure `daprd`
+is installed and Dapr placement and scheduler are reachable on localhost.
+The tests probe placement and scheduler on ports 6050 and 6060 first, then
+50005 and 50006. After the Release build, install Chromium for the Admin Web
+tests with
 `mapped "$package_result" pwsh -File tests/install-playwright.ps1 -Configuration Release -SkipBuild`.
 
 Run the live AppHost boundary case with the package mapping after the Release

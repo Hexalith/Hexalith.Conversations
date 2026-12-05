@@ -57,6 +57,7 @@ props=(
     -p:WarningsNotAsErrors=
     -p:NuGetAudit=true
     -p:NuGetAuditMode=all
+    -p:NuGetAuditLevel=low
     "-p:RestoreSources=$published_feed"
     -p:RestoreAdditionalProjectSources=
     -p:RestoreFallbackFolders=

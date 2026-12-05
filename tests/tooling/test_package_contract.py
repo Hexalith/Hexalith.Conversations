@@ -495,14 +495,15 @@ class PackageContractTests(unittest.TestCase):
 
     def test_standalone_consumers_remove_parent_mapping_imports(self) -> None:
         parent = {key: "parent-owned" for key in (
-            "CustomBeforeDirectoryBuildProps", "CustomAfterMicrosoftCommonProps",
+            "CustomBeforeDirectoryBuildProps", "CustomBeforeMicrosoftCommonProps", "CustomAfterMicrosoftCommonProps",
             "CustomBeforeDirectoryBuildTargets", "CustomAfterDirectoryBuildTargets",
-            "CustomAfterMicrosoftCommonTargets", "AfterMicrosoftNETSdkTargets", "HEXALITH_SOURCE_MAPPING_HASH",
+            "CustomBeforeMicrosoftCommonTargets", "CustomAfterMicrosoftCommonTargets",
+            "AfterMicrosoftNETSdkTargets", "HEXALITH_SOURCE_MAPPING_HASH",
             "Configuration", "DirectoryBuildPropsPath", "DirectoryBuildTargetsPath", "DirectoryPackagesPropsPath",
             "ManagePackageVersionsCentrally", "RestoreSources", "RestoreAdditionalProjectSources",
             "RestoreConfigFile", "RestoreLockedMode", "RestorePackagesWithLockFile", "NUGET_SCRATCH",
             "NUGET_PLUGINS_CACHE_PATH")}
-        parent.update(PATH="/bin", NUGET_PACKAGES="cache", customaftermicrosoftcommonprops="case-insensitive")
+        parent.update(PATH="/bin", NUGET_PACKAGES="cache", custombeforemicrosoftcommonprops="case-insensitive")
         isolated = validate_consumer_packages.isolated_consumer_environment(parent)
         self.assertEqual({"PATH": "/bin"}, isolated)
         self.assertEqual("parent-owned", parent["Configuration"])
@@ -517,6 +518,7 @@ class PackageContractTests(unittest.TestCase):
                 )
             self.assertEqual(3, run.call_count)
             self.assertIn("-p:Configuration=Release", run.call_args_list[0].args[0])
+            self.assertIn("-p:NuGetAuditLevel=low", run.call_args_list[0].args[0])
             self.assertEqual("Release", run.call_args_list[1].args[0][4])
             for call in run.call_args_list:
                 self.assertEqual(isolated | {
