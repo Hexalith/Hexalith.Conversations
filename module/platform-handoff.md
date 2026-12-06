@@ -680,6 +680,15 @@ PY
 
 Supply a protected flat JSON dictionary through `CONVERSATIONS_OPERATOR_BINDINGS` using the owner/server/configuration-key names in Platform's local profile. The ordinary source profile shares its human JWT settings across the gateway and API. An operator issuing the human tokens supplies the corresponding human signing and verification settings. For fresh Tenants startup, include `tenants/domain/Tenants:BootstrapGlobalAdminEnabled` and `tenants/domain/Tenants:BootstrapGlobalAdminUserId`. Set the domain history and Party settings described above. Set `CONVERSATIONS_WORKLOAD_ISSUER` to the HTTPS Keycloak realm. The template uses it as the domain's workload bearer authority and issuer when Platform resolves the declared service inputs. Set `CONVERSATIONS_OIDC_CA_BUNDLE` to the issuer's trusted CA bundle and `CONVERSATIONS_GATEWAY_OIDC_SECRET_FILE` and `CONVERSATIONS_TENANTS_OIDC_SECRET_FILE` to the protected credentials for the `eventstore` and `tenants` clients. Named accounts and issuer grants belong to the local operator.
 
+For the mixed-auth source profile, use an EventStore gateway that supports
+`Authentication:TenantHistoryJwtBearer`. The template sets its history authority
+and client ID from the Conversations history client's bindings, with the
+`hexalith-eventstore` audience. The trusted CA bundle must cover the history
+issuer as well. Enroll that client for client credentials only and grant exactly
+one `eventstore:permission=tenants:read`. The gateway still uses its separate
+human verifier for Development operator tokens and does not accept a history
+bearer as a Dapr workload assertion.
+
 In the disposable Platform checkout, copy the qualification template to the file-based AppHost entry point and launch it with the source result and the [`mapped` shell helper](../docs/runbooks/current-change-validation.md#mapped-build-and-tests).
 
 ```bash
@@ -690,7 +699,7 @@ Platform__UsePrebuiltProjects=true mapped "$MAPPING_RESULT" aspire start --isola
 
 If Aspire's 120-second startup deadline expires while Platform builds the routing catalog, rerun the launch with `ASPIRE_CLI_START_TIMEOUT=360`. Platform's own catalog build deadline still applies. [Aspire startup timeout](https://aspire.dev/reference/cli/commands/aspire-start/#configuring-the-startup-timeout)
 
-For the fresh local verification lane, set `CONVERSATIONS_GATEWAY_ORIGIN` to the gateway's loopback origin, `CONVERSATIONS_CATALOG_RECEIPT` to its run-owned `eventstore.committed.json`, and `CONVERSATIONS_ADMIN_TOKEN` to an operator bearer authorized to create tenants, add members and read their command status. Export the two human identities and the domain sidecar inputs from the integration guide. Use disposable tenant names. Run these commands after the source AppHost reports Healthy, the gateway commits its routing catalog and Tenants has persisted the administrator bootstrap.
+For the fresh local verification lane, set `CONVERSATIONS_GATEWAY_ORIGIN` to the gateway's loopback origin, `CONVERSATIONS_CATALOG_RECEIPT` to its run-owned `eventstore.committed.json`, and `CONVERSATIONS_ADMIN_TOKEN` to an operator bearer with the catalog's `tenants:create`, `tenants:add-user` and `tenants:read` permissions. Use `platform:tenants` as the request scope, not as an `eventstore:tenant` grant. Set `CONVERSATIONS_ORIGIN` to the API's published URL exactly as Aspire reports it. Export the two human identities and the domain sidecar inputs from the integration guide. Use disposable tenant names. Run these commands after the source AppHost reports Healthy, the gateway commits its routing catalog and Tenants has persisted the administrator bootstrap.
 
 ```bash
 python3 tests/packaged-client-journey/provision.py
