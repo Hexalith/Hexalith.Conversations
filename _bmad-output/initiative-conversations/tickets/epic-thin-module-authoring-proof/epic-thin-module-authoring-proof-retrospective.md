@@ -1,13 +1,94 @@
 ---
 epic: epic-thin-module-authoring-proof
-date: 2026-10-21
-verdict: accepted-with-open-items
+date: 2026-12-05
+verdict: rejected
 criteria: declared
 headless: false
 title: 'Epic 11 Retrospective: Thin-Module Authoring Proof'
 ---
 
 # Epic 11 retrospective — Thin-Module Authoring Proof
+
+## After applying the follow-up — 2026-12-05
+
+**Keep Epic 11 open.** The original CLI and fixture catalog refusals are resolved on the new candidate. The published Conversations base `e5e304b9e50b771980c59ad05cde07e21609e34a` supplies the EventStore 6.0.0 external overlay, refreshed locks and Aspire 17.0.1 alignment. The local follow-up aligns the module CLI to Builds 6.15.1, matches the live AppHost 404 assertion to EventStore's scoped message-ID contract, and repairs all seven links in the [compiled context](../../archive-v6/epic-11-context.md). The frozen fixture and accepted evidence bytes did not change.
+
+The [post-sync verification](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md#post-sync-qualification-2026-12-05) records the exact base and patch. The mapped Debug check and Release build passed, along with all **3,704 native tests** across 11 projects with zero failures or skips, five package/symbol pairs, both isolated consumers, 37 tooling tests, and 13 installed-package discovery cases. Both audited fixture restores matched the four current successor locks and all 17 frozen fixture files. The Release fixture passed seven native assertions and nine overlay and frozen checks.
+
+The [published-base CI](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47560439916/job/145800223856) passed the managed restore and Release build, then failed the packaged-client AppHost audit in the after-unit-tests hook. The focused command reproduced `NU1605` locally. The pinned Platform v2.18.1 header selects the older Aspire packages, and the mirrored Conversations template must match it. Platform's Aspire 17.0.1 fix is on `main` at `f84eedc597f0e7d0b688f5bfe0af6eb9d3fb2d06`, but no published tag contained it at review time. An untagged pin would fail the package producer's release-tag check.
+
+Release and Platform need a compatible tagged revision. Then Conversations can qualify that pin, update the template's matching directives, and rerun the hook without weakening its audits or parity test. Sofia's closure remains pending. Story 11.4 stays `built` / `review`. The old documentation item is resolved and previously deferred evidence successors remain separate. No commit, push or ticket status change was made.
+
+## Assessment before applying the follow-up — 2026-12-05
+
+**Current closure verdict: `rejected` (not accepted for closure).** The October three-story verdict remains `accepted-with-open-items` for its original scope. Story 11.4's December package qualification passed on its tested inputs. The later Builds delivery broke two current qualification paths, and no passing gate on the subsequent root-submodule sync was found. Sofia should leave Epic 11 open.
+
+### Epic summary and evidence inventory
+
+| Story | Ticket state | Evidence range |
+| --- | --- | --- |
+| 11.1 — platform-hosted authoring guidance | `done` | `ed81a80e..cc7647d0` |
+| 11.2 — reproducible minimal-module fixture | `done` | `cc7647d0..984daa89` |
+| 11.3 — SM-2 v2 and the OQ-2 decision | `done` | `984daa89..2fec61f8`, ending at the October retrospective's recorded evidence cut |
+| 11.4 — package qualification and maintainer commands | `built` / `review` | `fe303008..901b5da2`, ending at the last story build commit before the later dependency updates |
+
+The [epic spec](epic-thin-module-authoring-proof.md) and [ticket entries](tickets/tickets.toml) govern current closure. `tickets.py status` reports no unfinished build tickets under the retrospective rule that counts `built` as finished. The epic's stricter **Done when** requires every ticket to be `done` and every required gate to pass. The [archived sprint row](../../archive-v6/sprint-status.yaml) is not the current story-state authority. `tickets.py trace` links all four plans and covers R1–R3 at the ticket level, but flags the three IDs as missing from each plan's mechanical trace. No formal INV or OKR IDs are declared. This is a trace-annotation gap, not missing measurement evidence for SM-2.
+
+Evidence reviewed includes the four plans ([guidance](tickets/story-correct-and-validate-platform-hosted-thin-module-authoring-guidance-plan.md), [fixture](tickets/story-build-the-reproducible-minimal-module-fixture-against-live-platform-apis-plan.md), [measurement](tickets/story-generate-authoritative-sm-2-v2-evidence-and-decide-oq-2-plan.md), [qualification](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md)), the [compiled context](../../archive-v6/epic-11-context.md), [architecture decision AD-12](../../architecture-conversations/architecture-conversations.md#ad-12--package-compatibility-and-qualification-adopted), retained logs, the [predecessor retrospective](../epic-unified-evidence-boundary/epic-unified-evidence-boundary-retrospective.md), and Git deltas. There are no separate story files or run folders in the migrated epic. No story-session transcripts were used. The four baseline ranges are ancestral and contain 13, 22, 26, and 89 commits respectively, with no merges. The 11.4 range also contains the BMad migration and unrelated story and CI/CD work. Attribution was narrowed to the qualification and review changes (`aaabc916`, `8513c314`, `52e26bef`, `901b5da2` and relevant intervening fixes). Later pins were inspected separately.
+
+### Findings and dispositions
+
+| Finding | Evidence and consequence | Disposition |
+| --- | --- | --- |
+| Maintainer CLI no longer matches the owned producer | `ad9c0418` advanced the CiCd-owned Builds gitlink from `f484b4f1` to `aca07ff3` and the producer from v6.13.1 to v6.14.0. The [tool manifest](../../../../.config/dotnet-tools.json) still selects 6.13.1. On `f048086f`, the documented package-mode preparation exited 2 with `HXW009`, “The executing Builds Tooling version/source differs from the owned producer.” This is not the old untagged-Platform `HXW011` or the previously staged-gitlink `HXW009`. | **Fix now.** Align the local tool through the owning teams and record the producer version and source in the rerun. |
+| Fixture qualification refuses the new catalog | [The external overlay](../../../../tests/compatibility/MinimalModule/RegisteredCommand.targets) selects EventStore 5.8.0. The exact Builds `aca07ff3` catalog selects 6.0.0. In a disposable copy, `dotnet msbuild <fixture.slnx> -t:GenerateRestoreGraphFile -p:RestoreUseStaticGraphEvaluation=true` with the documented Release overlay exited 1, reporting 5.8.0 versus `Hexalith.EventStore.Admin.Abstractions` 6.0.0. The same probe on the `901b5da2` fixture and its pinned Builds catalog exited 0 with four projects. No NuGet restore was run by this probe. | **Fix now.** Requalify the external overlay and its four successor locks against the approved catalog. Keep the guard and the frozen fixture. |
+| Later submodule sync is separate from the qualified candidate | `f048086f` moved nine other root gitlinks (Commons, EventStore, Folders, FrontComposer, McpCli, Memories, Parties, Projects, Tenants). It retained Builds `aca07ff3` and Platform v2.18.1 at `aef3f2c9`. It changed no module source or fixture bytes. [CI on the preceding Builds delivery](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47539572214/job/145734550640) failed at “Stage 2 restore and Release build.” No Actions run for `f048086f` was found at review time. Do not infer the remote failure's root cause from the local probes. | **Fix now.** Record a fresh pass on the exact intended integration tuple before signing off current qualification. |
+| Compiled Epic 11 context retains stale paths | The [compiled context](../../archive-v6/epic-11-context.md) still points at pre-migration locations for the fixture proof, SM-2 decision, validation runbook and planning documents. The [ledger](../../deferred-work.md#story-114-follow-up) already tracks this. The broken links do not invalidate the retained test evidence. | **Defer.** Repair the compiled links independently of package qualification. |
+
+The review focused on the package/source mapping, the external overlay and the cross-ticket proof boundary. Git confirms the later commits did not edit the fixture, its locks or the A–C evidence pairs. The candidate consumers share feed and cache isolation. No new domain dependency cycle or duplicated product implementation was identified in the scoped qualification changes. Size and structural review were confined to the changed tooling, not the unrelated churn in the November–December range.
+
+### Behavior verification
+
+| Revision or candidate | What was actually exercised |
+| --- | --- |
+| October checkpoints A–C | The [guidance](../../../../docs/release-evidence/thin-authoring-guidance-v2.md), [fixture proof](../../../../docs/release-evidence/thin-module-fixture-proof-v1.md), and [SM-2 decision](../../../../docs/release-evidence/minimal-module-authoring-cost-sm2-v2.md) remain the original acceptance evidence. The decision remains 13 hand-authored files, 451 physical and 396 nonblank LOC, a 77.59% file reduction against an estimated 58 files. Measurement confidence is high and comparison confidence low. OQ-2 remains accepted on that basis. |
+| Clean `52e26bef` — Story 11.4 native baseline | Direct submodules, Platform v2.18.1 (`aef3f2c9`), Builds 6.13.1 (`f484b4f1`), SDK 11.0.100, and a 5.8.0 fixture overlay. The mapped Debug query check passed 1/1 and the mapped Release solution built with zero warnings or errors. The 11 native projects passed **3,704 / 0 failed / 0 skipped**, including 59 integration tests and the opted-in live AppHost check. The retained per-project logs sum to that total. |
+| `52e26bef` plus the exact four-file review patch — Story 11.4 hardened build | The retained patch SHA-256 is `19bbc042d3cf146137e3d91652c94fa00ac1995187ecb63842e4fbfae5e7ab0a`. Its stable patch ID matches the four non-plan changes in `901b5da2`. That commit adds a verification note as its fifth changed file. This candidate rebuilt mapped Release cleanly, qualified all **five** 1.0.0 package/symbol pairs (Conversations, Contracts, Client, Testing and EventStoreExtensions), and passed **both** independent empty-cache consumers. `uv run --frozen pytest` passed **37/37**. Two audited published-feed restores in separate empty caches reproduced all **four** external successor locks, and all **17** frozen checkpoint-B files matched. The Release fixture and AppHost built cleanly, with **7/7** native fixture assertions and **9/9** overlay and frozen checks. The full native suite was not rerun on this patch-equivalent tree. |
+| `f048086f` — current checkout | Focused producer and static graph probes hit the blockers above. The standalone frozen fixture tests passed 2/2. All 21 recorded SHA-256 values match Git blobs at both `901b5da2` and `f048086f`. This confirms preserved fixture and lock bytes, not compatibility with the new catalog. No full current Release/package/native run or deployment is claimed. |
+
+The [11.4 plan](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md#build-verification-2026-12-05) records the qualification commands and results. The [retained patched package log](../../../../.artifacts/story-11.4-build-review-eN3z8N/patched/packages.log), [tooling log](../../../../.artifacts/story-11.4-build-review-eN3z8N/patched/tooling.log), [fixture log](../../../../.artifacts/story-11.4-build-review-eN3z8N/patched/fixture.log) and [hash inventory](../../../../.artifacts/story-11.4-build-review-eN3z8N/patched/hashes.log) are workspace-local supporting evidence, not release or publication receipts.
+
+### Previous-retro follow-through
+
+- The four October Epic 11 actions are **done** in the [archived tracker](../../archive-v6/sprint-status.yaml): inventory and solution equality (`4fc9bbff`), A/B writer protection (`993e7235`), registered-command and compatibility coverage (`649367e4`), and the [file-layout disclosure](../../../../docs/minimal-module-file-layout-disclosure.md) (`16b6f3e2`). The ledger also records public replay and rehydration coverage (`76304120`). This does not certify the later Builds catalog.
+- The [deferred-work ledger](../../deferred-work.md#epic-11-deferred-work-batch-2026-11-30) closes DW-14, consumer-workspace import isolation, at `900ff5b6`. The open successor work remains the 11.1 receipt binding and 11.2 receipt identity, path-dependent hashes and duplicate builds. The 11.3 successor verifier was waived, and native rebuild restart rediscovery remains routed to Story 6.4. The compiled-context links remain deferred.
+- The predecessor Epic 10's A-1/A-2 and A-3/A-4 are evidenced as done in its [integrated reassessment](../epic-unified-evidence-boundary/epic-unified-evidence-boundary-retrospective.md#a-3a-4-integrated-reassessment--2026-10-18) and the [archived tracker](../../archive-v6/sprint-status.yaml). No new closure evidence from 11.4 was identified for the older cross-epic items that Epic 10 carried forward.
+
+### Action items
+
+| Action | Proposed owner |
+| --- | --- |
+| Requalify the intended current revision. Align the local tool with the owned producer, reconcile the external fixture overlay and successor locks, and repeat the documented clean-checkout build, native projects, fixture and five-package consumer checks on one recorded input set. Keep frozen evidence, dependency audits and the drift guard intact. | Release / Builds, with CiCd for owned changes |
+| Once that gate is green, confirm Story 11.4's review and move it to `done`, then record Epic 11 closure with the user's confirmation. Carry the nonblocking deferrals separately. | Sofia / Product Owner |
+| Repair the already deferred compiled-context links without altering the accepted A–C evidence. | Documentation / Architecture |
+
+### Decision records
+
+No new ADR is proposed. The approved tagged Platform pin and the separation between immutable fixture evidence and external locks are already recorded in the plan and governing architecture.
+
+### Acceptance verdict
+
+**`rejected` for the current epic, against declared criteria, with no human override.** R1 guidance and R2 measured authoring cost retain their historical proof. R3 package and fixture qualification was demonstrated for the December candidate, but it does not pass on the later integration inputs. The epic's `done` requirement is also unmet because 11.4 is still `built` / `review`. Sofia cannot close the current epic yet. The earlier three-story decision stays intact, and no story or epic status was changed by this retrospective.
+
+### Open questions
+
+Which exact post-sync tuple will Release and Builds approve and qualify? The earlier candidate is usable as historical proof. It is not approval for publication or deployment, and it does not resolve the broader AppHost baseline interpretation or improve confidence in the estimated SM-2 reference.
+
+---
+
+## Historical three-story retrospective — 2026-10-21
+
+The following is retained as the October record. Its verdict, then-open actions and tracker statements refer to that run, not the four-story epic today.
 
 ## Epic summary
 

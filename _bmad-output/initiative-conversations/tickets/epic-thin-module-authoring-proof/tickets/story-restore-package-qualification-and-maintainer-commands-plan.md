@@ -116,8 +116,8 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 ## Spec Change Log
 
 - The original qualification used Builds `6.9.1` and EventStore `5.6.0`.
-  The local tool manifest now matches the owned CI producer at Builds
-  `6.13.1`; the active fixture overlay remains on EventStore `5.8.0`.
+  The December 5 reviewed candidate aligned the local tool and the owned CI
+  producer at Builds `6.13.1` and qualified the EventStore `5.8.0` overlay.
 - The root npm manifest and lock were retired in
   `cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4`. Commit
   `c00958dd5e72115c75e57282ef5d7eba22cb55aa` documented the maintained
@@ -335,3 +335,43 @@ excluded from this story's publication scope.
   frozen-fixture checks.
 - Logs and the 21 fixture and lock hashes are under
   `.artifacts/story-11.4-build-review-eN3z8N/`. `git diff --check` passed.
+
+### Post-sync qualification (2026-12-05)
+
+- Conversations `e5e304b9e50b771980c59ad05cde07e21609e34a` supplies the
+  EventStore `6.0.0` overlay, Aspire `17.0.1` alignment and four refreshed
+  successor locks. The follow-up aligns the local tool to Builds
+  `6.15.1+2e144992d41844c50959b2de8ed8eb58ce390c00` and updates the live
+  AppHost test's exact 404 detail for EventStore's message-ID-only status
+  lookup. The admission refusal and persisted-absence checks are unchanged.
+  The approved Platform pin remains
+  `aef3f2c9888a7fdce3bc801a4362418abb7cb64c` (v2.18.1).
+- The disposable checkout applied the four-file follow-up patch with SHA-256
+  `e9f127a12ee2362ad1ad0a4f0c6918ca43a486801959245c1d3e5a596adf73a9`.
+  Mapped Debug built and passed the focused query test (1/1). Mapped Release
+  built without warnings or errors. Five package and symbol pairs and both
+  isolated consumers passed, as did `uv run --frozen pytest` (37/37) and the
+  13-case installed-package discovery matrix. All 11 mapped Release native
+  projects passed (3,704 passed, zero failed or skipped), including 59
+  integration tests and 26 AppHost tests with the opted-in case.
+- Two audited published-feed restores in separate empty caches, with the
+  second in locked mode, matched all four committed successor locks. The
+  fixture and AppHost built in Release without warnings or errors. All
+  seven native assertions and nine overlay and frozen checks passed. All
+  17 frozen fixture files still match checkpoint B.
+- [Managed CI on the published base](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47560439916/job/145800223856)
+  passed Stage 2 restore and Release build, then failed the product-owned
+  after-unit-tests hook. The exact focused command
+  `run-with-temp env CI=true PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/packaged-client-journey -k test_apphost_template_builds_in_release_with_nuget_audit`
+  reproduced `NU1605` (exit 1). The pinned Platform file-based AppHost and
+  its Conversations template still select the 17.0.0-era Kubernetes, Redis
+  and Keycloak integrations, while Builds 6.15.1 selects their 17.0.1
+  counterparts for Platform Composition. The template's directive-parity
+  test also requires it to match the pinned Platform AppHost.
+- Platform `f84eedc597f0e7d0b688f5bfe0af6eb9d3fb2d06` on `main` aligns the
+  file AppHost. No published Platform release tag contained that change at
+  verification time. Release/Platform must supply an approved tagged input
+  before Conversations can advance the pin, mirror the matching directives
+  and rerun the hook. Do not waive directive parity, downgrade checks or
+  dependency audits. Local qualification logs are in
+  `.artifacts/epic11-published-base/`.

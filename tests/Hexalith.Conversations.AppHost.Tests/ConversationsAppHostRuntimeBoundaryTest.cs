@@ -231,7 +231,7 @@ public sealed class ConversationsAppHostRuntimeBoundaryTest
         missingStatus.GetProperty("status").GetInt32().ShouldBe(404);
         missingStatus.GetProperty("title").GetString().ShouldBe("Not Found");
         missingStatus.GetProperty("type").GetString().ShouldBe("https://hexalith.io/problems/command-status-not-found");
-        missingStatus.GetProperty("detail").GetString().ShouldBe($"No command status found for message or correlation identifier '{messageId}'.");
+        missingStatus.GetProperty("detail").GetString().ShouldBe($"No command status found for message ID '{messageId}' in the selected scope.");
         await AssertCommandStateAbsentAsync(application, eventStoreResource, tenantId, messageId, timeout.Token);
     }
 

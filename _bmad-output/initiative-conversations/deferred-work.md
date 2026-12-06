@@ -1855,3 +1855,4 @@ resolution: Both consumers use workspace-local import files. The command clears 
 - source_plan: `_bmad-output/initiative-conversations/tickets/epic-thin-module-authoring-proof/tickets/story-restore-package-qualification-and-maintainer-commands-plan.md`
   summary: Repair relative links in the compiled Epic 11 context following the BMad migration.
   evidence: `_bmad-output/initiative-conversations/archive-v6/epic-11-context.md` still uses the former layout for the fixture proof, SM-2 decision, validation policy, and planning documents. The files are present at their current paths.
+  resolution: Repaired all seven links in the [compiled context](archive-v6/epic-11-context.md) and verified the files and heading targets. The linked historical evidence was not changed.
