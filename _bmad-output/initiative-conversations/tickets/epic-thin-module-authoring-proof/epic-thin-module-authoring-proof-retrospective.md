@@ -1,6 +1,6 @@
 ---
 epic: epic-thin-module-authoring-proof
-date: 2026-12-05
+date: 2026-12-06
 verdict: rejected
 criteria: declared
 headless: false
@@ -8,6 +8,123 @@ title: 'Epic 11 Retrospective: Thin-Module Authoring Proof'
 ---
 
 # Epic 11 retrospective — Thin-Module Authoring Proof
+
+## HEAD verification against v2.4.3 — 2026-12-06
+
+**The packaged-client AppHost template audit passes on both revisions. The managed qualification gate passes on v2.4.3 and fails on HEAD.** The Product Owner's v2.4.3 closure remains valid for that release tuple.
+
+### Epic summary
+
+| Target | Conversations | Platform | Builds |
+| --- | --- | --- | --- |
+| Released tuple | `v2.4.3` · `e6789b314c6f96cff462ef9a2ada7570b6e22154` | `v2.18.4` · `b4a9cda7a760929b3f7bb27e91c775158b35ae10` | `v6.15.2` · `0ac0eaa59ac82b3dc823741419bc22c7f9dc4bf7` |
+| Checkout HEAD | `9c6465ca0c166f04bb82e62b5aa79279b0433239` | Same `v2.18.4` | `v6.15.3` · `2a7c80630e4fe2a13b322fd4c1d9410adf64fa9a` |
+
+`tickets.py status` and `find` confirmed all four stories are `done`, with no unfinished tickets. `trace` maps R1–R3 to the four ticket entries and finds every plan. Each plan lacks the mechanical annotations for R1–R3. No formal INV or OKR IDs are declared. The epic's two [Done when](epic-thin-module-authoring-proof.md#done-when) conditions require both completed stories and green gates. The [closure decision](epic-thin-module-authoring-proof.md#product-owner-closure-decision--2026-12-06) explicitly applies only to the release tuple.
+
+The retained inventory below identifies the four plans, original story ranges and missing separate story files, run folders and session logs. The Git pre-pass reproduced **13, 22, 26 and 89** non-merge commits in the original ranges, **11** in `901b5da2..e6789b31`, and **one** in `e6789b31..9c6465ca`, with no merges in any range. The last range changes four owned CI/CD paths, including the Builds gitlink, but not the Platform pin, AppHost source, fixture, successor locks or accepted evidence pairs. The follow-up review reused the historical aggregate work and concentrated on changed qualification inputs. The largest follow-up churn was generated lock data. No product dependency edge or duplicated runtime implementation was added by the HEAD delta. Independent adversarial, edge-case and verification-gap reviews examined the packaging and AppHost boundaries. No new repository-wide clone analysis or team discussion was run.
+
+### Findings
+
+| Finding and evidence | Disposition |
+| --- | --- |
+| **The managed gate stops on stale external successor locks.** Builds `2a7c8063` raises `HexalithCommonsVersion` from `3.0.6` to `3.0.7`. All four [successor locks](../../../../tests/compatibility/MinimalModule/locks/package/) still request `Hexalith.Commons.UniqueIds` at `[3.0.6, )` as a central transitive dependency. The [isolated adapter](../../../../tests/compatibility/MinimalModule/Hexalith.Conversations.MinimalModule.Compatibility.csproj) correctly requires locked restore. CI fails at Stage 2 with `NU1004` and skips the hook. An independent audited locked restore reproduces all four mismatches. The six compared Aspire catalog values did not change. This is separate from the previous Aspire `NU1605`. | **Fix now.** Requalify the four external locks on the exact new catalog. Use the real locked restore on future pin changes, rather than relying on static overlay checks that cover only a subset of lock rows. |
+| **The documented maintainer command uses the old producer.** The [tool manifest](../../../../.config/dotnet-tools.json) still selects `6.15.2` while the [owned producer](../../../../.github/hexalith-ci.json) selects `v6.15.3`. In clean HEAD, `dotnet tool run hexalith-module -- prepare-build --manifest module/hexalith.module-manifest.v2.json --mode package --workspace <temporary> --output json` exits **2** with `HXW009`, “The executing Builds Tooling version/source differs from the owned producer.” The focused AppHost command can pass with the manifest fallback but does not exercise this preparation. | **Fix now.** Align and verify the maintainer CLI with the owned producer when requalifying the locks. |
+| **The template audit is narrower than native or live qualification.** The [runner test](../../../../tests/packaged-client-journey/test_run.py) compares SDK, property and package directives, with six catalog overrides. It does not compare the `#:project` directive. It compiles the replacement Conversations template over Platform sources. The parity reads use live checkout files while the compile archives the committed gitlinks, and an ambient Builds root or supplied tooling path can select different inputs. The raw XML comparison does not evaluate conditional MSBuild values. The [managed hook](../../../../.github/actions/after-unit-tests/action.yml) does not call the full live journey. | **Accept as-is** for the focused result on matched inputs. **Defer** input binding and scope clarification to the existing AppHost follow-up. Do not equate this audit with native Platform or live journey evidence. |
+
+### Behavior verification
+
+All fresh probes ran in disposable checkouts of the named commits and direct pins, with SDK `11.0.100`. The AppHost audit runs a Release compile with `NuGetAudit=true`, `NuGetAuditMode=all` and warnings as errors. No source, dependency pins or lock files were changed to produce a pass.
+
+| Check | `v2.4.3` · Builds `6.15.2` | HEAD · Builds `6.15.3` |
+| --- | --- | --- |
+| `CI=true python3 -m unittest discover -v -s tests/packaged-client-journey` | **PASS, 12/12**, including directive comparison and audited compile. [Log](../../../../.artifacts/epic11-head-retro-sgn7XG/release-apphost.log) | **PASS, 12/12**, including directive comparison and audited compile with published Tooling `6.15.3+2a7c80630e4fe2a13b322fd4c1d9410adf64fa9a` supplied through `HexalithBuildsPublishedToolRoot`. The standalone manifest fallback also passed 12/12 with `6.15.2`. [Exact-tool log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-apphost-with-builds-6.15.3-retry.log) · [Fallback log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-apphost.log) |
+| [Published-feed fixture locked restore](../../../../tests/compatibility/MinimalModule/README.md#regenerate-and-verify-the-successor-locks), empty caches, with all audits enabled | **PASS, exit 0**, four projects restored. [Log](../../../../.artifacts/epic11-head-retro-sgn7XG/release-locked-fixture.log) | **FAIL, exit 1**, four `NU1004` errors. [Log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-locked-fixture.log) |
+| Exact-commit managed qualification | **PASS.** Stage 2, native suites and the hook passed. The hook verified 12 runner tests, seven fixture assertions, all five package/symbol pairs, both isolated consumers and 13 discovery cases. [CI job](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47633890414/job/146032431971) · [Hook excerpts](../../../../.artifacts/epic11-head-retro-sgn7XG/release-ci-qualification.log) | **FAIL at Stage 2.** The compatibility adapter's restore exits 1 with `NU1004`, and the hook and subsequent native suites do not run. [CI job](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47646700503/job/146073200454) · [Stage 2 excerpts](../../../../.artifacts/epic11-head-retro-sgn7XG/head-ci-stage2.log) |
+
+The frozen fixture verification passes **2/2** on HEAD and rechecks the exact inventory and hashes of the 17 checkpoint B files. The successor locks are outside that inventory. The release-side fixture build and native evidence are retained in the [v2.4.3 reassessment](#v243-reassessment--2026-12-06). [Frozen fixture log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-frozen-fixture.log) · [Maintainer preparation log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-maintainer-prepare.log)
+
+The first exact-tool attempt exited 1 before compiling because the local probe supplied the wrong assembly directory. The corrected probe supplied the installed package's `tools/net11.0/any` directory and exited 0 without changing the test or its inputs. [First-attempt log](../../../../.artifacts/epic11-head-retro-sgn7XG/head-apphost-with-builds-6.15.3.log)
+
+### Previous-retro follow-through
+
+- The Product Owner accepted Story 11.4 and closed Epic 11 for the tagged tuple. Both earlier follow-ups about exact release qualification and closure landed for `e6789b31`, not the later Builds delivery. [Story acceptance](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md#product-owner-acceptance--2026-12-06)
+- The compiled-context repair and all four original Epic 11 actions remain closed. Epic 10 A-1 through A-4 remain closed. No new closure evidence was found for its older cross-epic items. [Prior follow-through](#after-applying-the-follow-up--2026-12-05) · [Epic 10 reassessment](../epic-unified-evidence-boundary/epic-unified-evidence-boundary-retrospective.md#a-3a-4-integrated-reassessment--2026-10-18)
+- The immutable comparison and native/live AppHost evidence follow-up remains open outside Epic 11 closure. [Deferred work](../../deferred-work.md#apphost-verification-follow-up--2026-12-06)
+
+### Action items
+
+1. **Release / Builds:** Align the maintainer tool and regenerate only the four external successor locks against the new owned catalog. Verify published-tool identity, rerun the documented audited locked restore and require the complete managed gate on the exact successor SHA. Preserve the 17 frozen fixture files and existing gates.
+2. **Platform integration / Builds:** Continue the existing AppHost follow-up. Bind the directive comparison, compile and published tool to the same immutable inputs or refuse drift. Describe the checked directive subset and keep native Platform and full live journey evidence separate.
+
+### Decision records
+
+No new ADR was proposed or written. [AD-12](../../architecture-conversations/architecture-conversations.md#ad-12--package-compatibility-and-qualification-adopted) already defines the package qualification and frozen evidence boundary.
+
+### Acceptance verdict
+
+**Machine verdict for HEAD `9c6465ca`: `rejected` against declared criteria.** All four tickets are done, and the R1 guidance and R2 estimate-qualified authoring cost evidence remain intact. R2 remains **13 files, 451 physical LOC and 396 nonblank LOC**. HEAD fails the R3 managed qualification and maintainer preparation. The Product Owner accepted the distinct v2.4.3 tuple, where both the template audit and qualification gate passed. No human decision accepted HEAD. No epic or ticket status was changed.
+
+### Open questions
+
+Which successor SHA will Release and Builds requalify? This run did not launch a mapped host or exercise the full packaged-client journey. It did not retest Platform's unmodified v2.18.4 AppHost. That separate lane's recorded downgrade failure and the later Platform revisions that passed are documented in the [AppHost follow-up](../../deferred-work.md#apphost-verification-follow-up--2026-12-06).
+
+## v2.4.3 reassessment — 2026-12-06
+
+### Epic summary
+
+This reassessment uses Conversations `e6789b314c6f96cff462ef9a2ada7570b6e22154` (`v2.4.3`, HEAD at entry), Platform `b4a9cda7a760929b3f7bb27e91c775158b35ae10` (`v2.18.4`), Builds `0ac0eaa59ac82b3dc823741419bc22c7f9dc4bf7` (`v6.15.2`), and the .NET `11.0.100` SDK. The workspace advanced to `9c6465ca` during review, changing the Builds gitlink. That successor is outside the requested release tuple. The report uses immutable commit identities, not the moving branch.
+
+The [epic spec](epic-thin-module-authoring-proof.md#done-when) and [ticket entries](tickets/tickets.toml) still show guidance, fixture and measurement (`11.1`–`11.3`) as `done`, and qualification (`11.4`) as `built` / `review`. There are no unfinished build tickets under the retrospective rule that counts `built`. The epic's stricter closure condition requires every ticket to be `done`. The trace still maps all three requirements to all four tickets and plans. All four plans lack the mechanical R1–R3 annotations. No formal INV or OKR IDs are declared.
+
+The prior inventory and plan ranges below remain applicable. The Git pre-pass rechecked 13, 22, 26 and 89 non-merge commits in those ranges. The follow-up range `901b5da2..e6789b31` adds 11 non-merge commits. The new review concentrated on the package, fixture overlay and AppHost boundaries in that range. The documentary and Git check found no endpoint changes to the frozen fixture or to the three accepted guidance, fixture and SM-2 evidence pairs. There are no separate migrated story files, run folders or session transcripts in the supplied evidence.
+
+### Findings
+
+| Finding | Evidence and consequence | Disposition |
+| --- | --- | --- |
+| The build regression is repaired for the audited Conversations template. | `e6789b31` aligns its Aspire SDK, Docker, Kubernetes and Redis directives to `17.0.1`, and Keycloak to `17.0.1-preview.1.26602.2`. The [managed job](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47633890414/job/146032431971) passed the same hook that previously failed with `NU1605`. The test still runs a Release build with transitive NuGet audits and warnings as errors. | **Accept as-is** for this tuple. Preserve the audited build on future pin changes. |
+| The new parity policy is structural, with catalog overrides. | The pinned [Platform entry point](https://github.com/Hexalith/Hexalith.Platform/blob/b4a9cda7a760929b3f7bb27e91c775158b35ae10/apphost.cs) still declares older Aspire versions. Platform's earlier `f84eedc59` header alignment is not an ancestor of the pinned tag. The [comparison and audit](../../../../tests/packaged-client-journey/test_run.py) require matching recognized directive names and order, exact matches for unoverridden directives, and Builds catalog values for six selected SDK/package directives. The audit replaces the Platform entry point with the Conversations template before compiling. This is not exact version parity or a claim that the original Platform file passed. | **Accept as-is** for current Conversations qualification. Record the override policy explicitly before the next pin change, and require separate evidence for native Platform compatibility. |
+| Local parity can consult a different dependency tuple than the audit. | The [comparison](../../../../tests/packaged-client-journey/test_run.py) reads working copies of the direct dependencies. The build archives the root's recorded gitlinks. The workspace advanced during this run while the Builds checkout stayed at its previous pin. Both catalogs agree on the six checked values, so green parity alone would not reveal that drift. A clean commit-pinned check avoids this ambiguity for this report. | **Defer** a guard improvement to the next compatibility change. Read all inputs from the same commit, or reject mismatched dependency checkouts before reporting a local pass. |
+| The qualification changes stay outside the measured fixture. | The follow-up diff changes the maintainer CLI pin, external overlay and successor locks, and the AppHost test and template. It does not change the fixture or evidence pairs. The visible high churn is mostly generated lock data. No new deployed component or ownership cycle was introduced in the scoped graph. | **Accept as-is.** Keep current dependency evidence separate from the historical authoring measurement. |
+
+The independent adversarial, edge-case and verification-gap lenses were scoped to the follow-up compatibility changes. The earlier assessment retains the review evidence for the original story ranges. The local identity concern and Platform parity distinction are consolidated above. The review did not rerun repository-wide duplication or class-size analysis for unchanged implementation. No team discussion was requested.
+
+### Behavior verification
+
+The [exact-SHA managed CI job](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47633890414/job/146032431971) reports success for Stage 2 restore and Release build, Stage 3 unit tests, the after-unit-tests hook and Stage 4 integration tests. The [hook log](../../../../.artifacts/epic11-v2.4.3-retro/ci-qualification.log) confirms all **12** packaged-client runner tests, **7** fixture assertions, **5** candidate package and symbol pairs, both isolated public and testing consumers, and **13** installed-package discovery cases passed. The [release build and publish run](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47636065229) separately reports success for the audited payload and publish jobs on the same SHA.
+
+| Independent verification in a disposable checkout of `e6789b31` | Result |
+| --- | --- |
+| `CI=true python3 -m unittest discover -v -s tests/packaged-client-journey` | **12/12**, including directive comparison and real audited Release compilation of the template against the pinned Platform sources. [AppHost log](../../../../.artifacts/epic11-v2.4.3-retro/apphost-pinned.log) |
+| [Published-feed fixture procedure](../../../../tests/compatibility/MinimalModule/README.md#regenerate-and-verify-the-successor-locks) | Two separate empty NuGet package and HTTP caches passed audited restore, the second in locked mode. All **4** successor locks match the committed bytes. Release build and AppHost compile passed with zero warnings and errors. **7** native tests, **7** overlay tests and **2** frozen fixture tests passed. All **17** frozen files match checkpoint B. [Fixture log](../../../../.artifacts/epic11-v2.4.3-retro/fixture-pinned.log) |
+| [Mapped maintainer source command](../../../../docs/runbooks/current-change-validation.md#mapped-build-and-tests) | The manifest restored Builds CLI `6.15.2+0ac0eaa59ac82b3dc823741419bc22c7f9dc4bf7`. Mapped Debug restore and build completed. The focused `PublicQueryCompatibilityTests` passed **1/1** on `net11.0`. [Debug log](../../../../.artifacts/epic11-v2.4.3-retro/mapped-debug.log) |
+| [Mapped maintainer Release commands](../../../../docs/runbooks/current-change-validation.md#mapped-build-and-tests) | Package preparation and restore passed. The solution built with zero warnings and errors. The maintained `uv run --frozen pytest -p no:cacheprovider` suite passed **37/37**. An initial `npm test` probe exited 1 with `Missing script: "test"`. The [plan's change log](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md#spec-change-log) explicitly retires npm in favor of the pytest command. [Release log](../../../../.artifacts/epic11-v2.4.3-retro/mapped-release-successor.log) |
+
+The after-unit-tests hook does not run the [full live packaged-client journey](../../../../module/platform-handoff.md). That would require a running mapped host, provisioned tenant members and an interrupted status confirmation. Neither the AppHost compile audit nor the pass below claims that separate journey was exercised.
+
+### Previous-retro follow-through
+
+- **Requalify the current revision (Release / Builds).** The tagged tuple resolves the previously reproduced `NU1605` in the Conversations audit and passes the exact-SHA managed qualification hook. The fixture overlay and successor locks pass independently without changing the historical fixture.
+- **Close review and epic after verification (Sofia / Product Owner).** Still pending. Qualifying the release does not change `11.4` from `built` / `review` to `done`.
+- **Repair compiled-context links (Documentation / Architecture).** The prior follow-up records these as repaired in `cfbc5823`. The [compiled context](../../archive-v6/epic-11-context.md) and accepted A–C evidence remain intact. The four original Epic 11 actions and Epic 10 A-1 through A-4 retain their recorded closures. The previously deferred evidence successors were not reopened.
+
+### Action items
+
+1. **Sofia / Product Owner:** Review the exact-SHA evidence for `11.4` (package qualification and maintainer commands). If accepted, move it to `done` and confirm Epic 11 closure. No ticket status is changed by this retrospective.
+2. **Platform integration / Builds:** In the next compatibility change, make local parity and audit use the same immutable dependency inputs and document the catalog override policy. Keep native Platform and full live journey evidence distinct. This is a proposed follow-up, not a blocker for the audited v2.4.3 tuple.
+
+### Decision records
+
+No new ADR is proposed or written. [Architecture decision AD-12](../../architecture-conversations/architecture-conversations.md#ad-12--package-compatibility-and-qualification-adopted) already owns the package qualification boundary. The scoped header overrides are visible in the test and recorded here.
+
+### Acceptance verdict
+
+**Machine verdict `rejected` for Epic 11 closure against the declared criteria, with no human override. The packaged-client AppHost audit and the managed qualification gate pass.** R1 guidance and R2 measured authoring cost retain their existing evidence, including the estimate-qualified **13 files / 451 physical LOC / 396 nonblank LOC** SM-2 result. The current R3 qualification is now green on the requested revision. The remaining closure condition is the epic's explicit requirement for all tickets to be `done`. Story 11.4 is still `built` / `review`.
+
+### Open questions
+
+Will the Product Owner accept the Story 11.4 review and close the epic on this exact release evidence? This retrospective does not qualify the later CiCd revision, Platform's unmodified AppHost, or the full live packaged-client journey.
 
 ## After applying the follow-up — 2026-12-05
 

@@ -15,7 +15,7 @@ after:
   - "epic-prd-alignment-and-preservation-reconciliation"
   - "epic-reliable-mechanical-completion-records"
   - "epic-unified-evidence-boundary"
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -61,3 +61,12 @@ Module authors receive platform-hosted thin-module authoring guidance, a reprodu
 - Waits on epic-prd-alignment-and-preservation-reconciliation because: platform-owned hosting
 - Waits on epic-reliable-mechanical-completion-records because: mechanical completion records
 - Waits on epic-unified-evidence-boundary because: unified evidence boundary
+
+## Product Owner closure decision — 2026-12-06
+
+Decision: Close Epic 11 on Conversations v2.4.3 (`e6789b31`) with Platform v2.18.4 and Builds v6.15.2. Both **Done when** criteria are met.
+
+- All four stories are `done`. The accepted guidance, reproducible fixture, and estimate-qualified SM-2 result (13 files, 451 physical LOC, 396 nonblank LOC) for Stories 11.1–11.3 are unchanged. The Product Owner accepted [Story 11.4 qualification](tickets/story-restore-package-qualification-and-maintainer-commands-plan.md#product-owner-acceptance--2026-12-06).
+- The required conformance, build, and evidence checks passed without regressions on the qualified tuple. The [v2.4.3 reassessment](epic-thin-module-authoring-proof-retrospective.md#v243-reassessment--2026-12-06) records the managed Release build, unit and integration tests, qualification hook, and independent fixture and maintainer checks. Its historical verdict was `rejected` while Story 11.4 was still in review. This later closure does not change that verdict or qualify successor `9c6465ca`.
+
+The [AppHost verification follow-up](../../deferred-work.md#apphost-verification-follow-up--2026-12-06) remains open outside this closure. The audited Release compile used the Conversations template against the pinned Platform sources.

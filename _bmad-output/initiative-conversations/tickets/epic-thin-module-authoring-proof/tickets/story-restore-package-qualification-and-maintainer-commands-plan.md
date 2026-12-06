@@ -1,6 +1,6 @@
 ---
 ticket: 4
-status: built
+status: done
 type: chore
 baseline_revision: "fe303008ca2d548a05f665b3840b5c1724442db7"
 title: 'Story 11.4: Restore package qualification and maintainer commands'
@@ -112,6 +112,14 @@ Give release maintainers a clean-checkout path to qualify the fixture and instal
 - Under the same Release mapping, `npm test` ran locked pytest 9.1.1 with Python 3.13.13 and passed 24/24, including the real SDK portable-surface checks.
 - The first full Contracts run exposed `SM2_SOURCE_INVENTORY_DRIFT` because the native guard still pinned the intervening `b998a24c36ee409f717a41033e98c47fcbc8d6ce` source. The guard now checks the live fixture against checkpoint B and continues to verify the historical measurement against checkpoint C. Rebuilding and rerunning the entire mapped Release Contracts project passed 639/639.
 - `pwsh -File tests/install-playwright.ps1` defaults to Debug and produced `HXW006` under the Release mapping. The documented Release invocation, `pwsh -File tests/install-playwright.ps1 -Configuration Release -SkipBuild`, succeeded and the native Admin Web project passed 14/14.
+
+## Product Owner acceptance — 2026-12-06
+
+Decision: Story 11.4 is done on Conversations v2.4.3 (`e6789b314c6f96cff462ef9a2ada7570b6e22154`), Platform v2.18.4 (`b4a9cda7a760929b3f7bb27e91c775158b35ae10`), and Builds v6.15.2 (`0ac0eaa59ac82b3dc823741419bc22c7f9dc4bf7`). The [v2.4.3 reassessment](../epic-thin-module-authoring-proof-retrospective.md#v243-reassessment--2026-12-06) and [exact-commit CI](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/47633890414/job/146032431971) satisfy the acceptance checks.
+
+- The two audited, isolated fixture restores reproduced all four successor locks and preserved all 17 checkpoint B files. The Release fixture and AppHost built, the seven native assertions passed, and the overlay and frozen-fixture checks passed.
+- The managed qualification verified all five package and symbol pairs and both isolated package-only consumers. It also passed all 13 installed-package discovery cases.
+- The documented mapped Debug path passed `PublicQueryCompatibilityTests` on `net11.0`. The mapped Release build passed, and the maintained `uv run --frozen pytest -p no:cacheprovider` command passed all 37 tests. It replaces `npm test` as recorded below.
 
 ## Spec Change Log
 
