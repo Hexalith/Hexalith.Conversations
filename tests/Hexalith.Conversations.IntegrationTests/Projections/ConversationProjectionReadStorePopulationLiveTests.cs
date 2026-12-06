@@ -8,7 +8,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-using Hexalith.Commons.UniqueIds;
 using Hexalith.Conversations.Contracts.Events;
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Projections;
@@ -20,11 +19,9 @@ using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Server.TenantAccess;
 using Hexalith.EventStore.Client.Projections;
-using Hexalith.EventStore.Client.Subscriptions;
 using Hexalith.EventStore.Contracts.Projections;
 using Hexalith.EventStore.DomainService;
 using Hexalith.EventStore.Testing.Fakes;
-using Hexalith.Tenants.Contracts.Events;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -65,9 +62,7 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         await using WebApplication app = ComposeProductionBoundary(store);
         using IServiceScope scope = app.Services.CreateScope();
 
-        // Story 16.2 / AD-7: TenantCreated initializes the tenant's index Ready(empty); the first conversation of an
-        // initialized tenant then lists as Current.
-        await InitializeTenantAsync(scope.ServiceProvider);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(), TestContext.Current.CancellationToken);
         ProjectionDispatchRequest request = DispatchRequest("dispatch-live-001");
         DomainProjectionCatalogRegistry catalog = RegisterCatalog(scope.ServiceProvider, request.CatalogFingerprint);
 
@@ -114,7 +109,7 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         InMemoryReadModelStore store = new();
         await using WebApplication app = ComposeProductionBoundary(store);
         using IServiceScope scope = app.Services.CreateScope();
-        await InitializeTenantAsync(scope.ServiceProvider);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(), TestContext.Current.CancellationToken);
         ProjectionDispatchRequest appendRequest = DispatchRequest("dispatch-live-before-delete");
         DomainProjectionCatalogRegistry catalog = RegisterCatalog(scope.ServiceProvider, appendRequest.CatalogFingerprint);
 
@@ -141,8 +136,7 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         deletedDetail.Details.ShouldBeNull();
 
         // Story 16.2 / AD-7: the erased index was the tenant's only lifecycle record. An authorized tenant without
-        // it is Unavailable, never an empty Current page (the pass-10 D3 limitation is closed: TenantCreated now
-        // writes the record at first use, so a missing record means destroyed state, not an empty tenant).
+        // it is Unavailable. Missing is not evidence that the tenant is empty.
         deletedList.Conversations.ShouldBeEmpty();
         deletedList.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
         deletedList.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Unavailable);
@@ -165,7 +159,7 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         afterList.Conversations.ShouldHaveSingleItem();
 
         // Rebuilding one conversation recreates the index but cannot prove tenant-wide coverage, so the restored
-        // index is Rebuilding (only TenantCreated creates Ready; tenant-wide rebuild adoption is a follow-up).
+        // index is Rebuilding until a tenant-wide recovery can prove coverage.
         afterList.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
         afterList.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Rebuilding);
 
@@ -245,37 +239,10 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         builder.Services.AddSingleton<IReadModelBatchStagingStore>(store);
         builder.Services.AddSingleton<IConversationTenantAccessService>(new AllowTenantAccessService());
 
-        // The tenant-access registration contributes the TenantCreated index initializer; the explicit allow-all
-        // access service above is kept because the registration only adds it when absent.
+        // Keep the explicit fixture authorization while enrolling the production query boundary.
         builder.Services.AddConversationTenantAccess();
         builder.Services.AddConversationQueries(builder.Configuration);
         return builder.Build();
-    }
-
-    /// <summary>Delivers the tenant's <c>TenantCreated</c> through the production consumer processor.</summary>
-    /// <param name="services">The scoped services.</param>
-    /// <returns>A task.</returns>
-    private static async Task InitializeTenantAsync(IServiceProvider services)
-    {
-        TenantCreated created = new(Tenant.Value, "Live population tenant", null, OccurredAt);
-        EventStoreDomainEventEnvelope envelope = new(
-            UniqueIdHelper.GenerateSortableUniqueStringId(),
-            Tenant.Value,
-            "system",
-            typeof(TenantCreated).FullName!,
-            1,
-            OccurredAt,
-            UniqueIdHelper.GenerateSortableUniqueStringId(),
-            "json",
-            JsonSerializer.SerializeToUtf8Bytes(created))
-        {
-            Domain = "tenants",
-            UserId = "tenants-producer",
-        };
-
-        (await services.GetRequiredService<EventStoreDomainEventProcessor>()
-                .ProcessAsync(envelope, TestContext.Current.CancellationToken))
-            .ShouldBe(EventStoreDomainEventProcessingResult.Processed);
     }
 
     private static DomainProjectionCatalogRegistry RegisterCatalog(IServiceProvider services, string fingerprint)

@@ -16,12 +16,12 @@ internal enum ConversationProjectionIndexLifecycle
 {
     /// <summary>
     /// The index may not cover every conversation of the tenant: it was created by a live delivery to an absent
-    /// or version 1 index, and only an explicit rebuild may make it ready.
+    /// or version 1 index, and only verified tenant-wide coverage may make it ready.
     /// </summary>
     Rebuilding = 1,
 
     /// <summary>
-    /// The index covers every conversation of the tenant. Only <c>TenantCreated</c> creates it, empty.
+    /// The index covers every conversation of the tenant through the verified publication cutoff.
     /// </summary>
     Ready = 2,
 }

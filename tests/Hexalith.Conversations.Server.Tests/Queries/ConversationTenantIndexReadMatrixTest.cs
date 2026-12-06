@@ -86,6 +86,7 @@ public sealed class ConversationTenantIndexReadMatrixTest
         result.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Parse(reason));
         result.Conversations.Count.ShouldBe(rows);
         result.SafeNextAction.ShouldBe(nextAction);
+        result.Page.ContinuationCursor.ShouldBeNull();
         store.Writes.ShouldBeEmpty();
     }
 
@@ -153,6 +154,14 @@ public sealed class ConversationTenantIndexReadMatrixTest
         store.Writes.ShouldBeEmpty();
     }
 
+    private static void SeedReadyEmpty(InMemoryReadModelStore store)
+        => store.SeedRaw(StoreName, IndexKey, new ConversationProjectionIndexReadModel
+        {
+            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
+            Watermarks = new Dictionary<string, long>(StringComparer.Ordinal),
+        });
+
     private static async Task<WriteLedgerStore> SeedAsync(string state)
     {
         InMemoryReadModelStore inner = new();
@@ -165,11 +174,11 @@ public sealed class ConversationTenantIndexReadMatrixTest
         switch (state)
         {
             case "ready-empty":
-                _ = await writer.InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken);
+                SeedReadyEmpty(inner);
                 break;
             case "ready-one":
             case "provider-failure":
-                _ = await writer.InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken);
+                SeedReadyEmpty(inner);
                 await writer.PersistAsync(models, TestContext.Current.CancellationToken);
                 break;
             case "v1":

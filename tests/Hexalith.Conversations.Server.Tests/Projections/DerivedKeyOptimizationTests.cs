@@ -1855,7 +1855,7 @@ public sealed class DerivedKeyOptimizationTests
         // Compose omits persisted GenerationToken (zero write overhead) while preserving SchemaVersion=2, Lifecycle, and Watermarks.
         InMemoryReadModelStore store = new();
         ConversationProjectionReadModelWriter readModelWriter = new(store);
-        await readModelWriter.InitializeTenantIndexAsync(Tenant, cancellationToken);
+        SeedReadyTenant(store, 0);
         ConversationProjectedReadModels initial = BuildModels(Tenant, convA, 1, "dispatch-1");
         await readModelWriter.PersistGenerationAsync(initial, cancellationToken);
         ConversationProjectionIndexReadModel afterPersist = store.Snapshot<ConversationProjectionIndexReadModel>(

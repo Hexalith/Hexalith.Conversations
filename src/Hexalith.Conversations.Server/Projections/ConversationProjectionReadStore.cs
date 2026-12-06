@@ -264,9 +264,8 @@ public sealed class ConversationProjectionReadStore : IConversationProjectionRea
                 cancellationToken)
             .ConfigureAwait(false);
 
-        // AD-7: the version 2 index is the tenant's only lifecycle record. TenantCreated initializes it Ready, so a
-        // missing record for an authorized tenant is unavailable state, never an empty current page. Reads map
-        // what is persisted and never write or infer a lifecycle.
+        // AD-7: the version 2 index is the tenant's only lifecycle record. A missing key says nothing about
+        // authoritative history, so reads report it as unavailable without writing or inferring a lifecycle.
         if (entry.Value is null)
         {
             return ConversationProjectionIndexSnapshot.Missing;

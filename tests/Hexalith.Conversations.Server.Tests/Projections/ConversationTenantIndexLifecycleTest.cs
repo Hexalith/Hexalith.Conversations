@@ -19,7 +19,7 @@ namespace Hexalith.Conversations.Server.Tests.Projections;
 
 /// <summary>
 /// Story 16.2 / AD-7: version 2 of the tenant index is the sole lifecycle/watermark record, only the writer authors
-/// its transitions, only <c>TenantCreated</c> creates <c>Ready</c>, and reads map every state without writing.
+/// its transitions, and delivery or replay of one conversation cannot establish tenant-wide coverage.
 /// </summary>
 public sealed class ConversationTenantIndexLifecycleTest
 {
@@ -31,56 +31,6 @@ public sealed class ConversationTenantIndexLifecycleTest
     private static readonly string StoreName = ConversationProjectionReadModelKeys.StateStoreName;
     private static readonly string IndexKey = ConversationProjectionReadModelKeys.TenantIndexKey(Tenant);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
-    /// <summary><c>TenantCreated</c> with no index creates a version 2 <c>Ready(empty)</c> index.</summary>
-    /// <returns>A task.</returns>
-    [Fact]
-    public async Task TenantCreatedWithoutAnIndexShouldInitializeVersionTwoReadyEmpty()
-    {
-        InMemoryReadModelStore store = new();
-
-        bool created = await new ConversationProjectionReadModelWriter(store)
-            .InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken);
-
-        created.ShouldBeTrue();
-        ConversationProjectionIndexReadModel index = Index(store).ShouldNotBeNull();
-        index.SchemaVersion.ShouldBe(2);
-        index.Lifecycle.ShouldBe(ConversationProjectionIndexLifecycle.Ready);
-        index.Watermarks.ShouldNotBeNull().ShouldBeEmpty();
-        index.Summaries.ShouldBeEmpty();
-        index.Dispatches.ShouldBeEmpty();
-        (await new ConversationProjectionReadStore(store).ListAsync(Tenant, TestContext.Current.CancellationToken))
-            .ReadState.ShouldBe(ConversationProjectionIndexReadState.Ready);
-    }
-
-    /// <summary>An existing index, whatever its version or lifecycle, is left unchanged by initialization.</summary>
-    /// <param name="existing">The existing index shape.</param>
-    /// <returns>A task.</returns>
-    [Theory]
-    [InlineData("v1")]
-    [InlineData("rebuilding")]
-    [InlineData("ready")]
-    public async Task TenantCreatedShouldLeaveAnExistingIndexUnchanged(string existing)
-    {
-        InMemoryReadModelStore store = new();
-        ConversationProjectedReadModels models = Models(ConversationA, 1, "dispatch-a");
-        store.SeedRaw(StoreName, IndexKey, existing switch
-        {
-            "v1" => new ConversationProjectionIndexReadModel { Summaries = [models.Summary], Dispatches = Dispatch(models) },
-            "rebuilding" => V2(ConversationProjectionIndexLifecycle.Rebuilding, [models.Summary], Dispatch(models), Watermark(ConversationA, 1)),
-            _ => V2(ConversationProjectionIndexLifecycle.Ready, [models.Summary], Dispatch(models), Watermark(ConversationA, 1)),
-        });
-        ReadModelEntry<ConversationProjectionIndexReadModel> before = await store.GetAsync<ConversationProjectionIndexReadModel>(
-            StoreName, IndexKey, TestContext.Current.CancellationToken);
-
-        bool created = await new ConversationProjectionReadModelWriter(store)
-            .InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken);
-
-        created.ShouldBeFalse();
-        ReadModelEntry<ConversationProjectionIndexReadModel> after = await store.GetAsync<ConversationProjectionIndexReadModel>(
-            StoreName, IndexKey, TestContext.Current.CancellationToken);
-        after.ETag.ShouldBe(before.ETag);
-    }
 
     /// <summary>A live delivery to an absent index produces version 2 <c>Rebuilding</c>, never <c>Ready</c>.</summary>
     /// <returns>A task.</returns>
@@ -98,7 +48,7 @@ public sealed class ConversationTenantIndexLifecycleTest
         index.Watermarks.ShouldNotBeNull()[ConversationA.Value].ShouldBe(2);
     }
 
-    /// <summary>A live delivery to a version 1 index produces <c>Rebuilding</c> with watermarks seeded from its entries.</summary>
+    /// <summary>Live delivery migrates a version 1 index to <c>Rebuilding</c>; older retries must retain progress.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task LiveDeliveryToAVersionOneIndexShouldProduceRebuildingWithSeededWatermarks()
@@ -111,15 +61,17 @@ public sealed class ConversationTenantIndexLifecycleTest
             Dispatches = Dispatch(legacy),
         });
 
-        await new ConversationProjectionReadModelWriter(store)
-            .PersistAsync(Models(ConversationB, 1, "dispatch-b"), TestContext.Current.CancellationToken);
+        ConversationProjectionReadModelWriter writer = new(store);
+        await writer.PersistAsync(Models(ConversationB, 1, "dispatch-b1"), TestContext.Current.CancellationToken);
+        await writer.PersistAsync(Models(ConversationB, 2, "dispatch-b2"), TestContext.Current.CancellationToken);
+        await writer.PersistAsync(Models(ConversationB, 1, "dispatch-b1"), TestContext.Current.CancellationToken);
 
         ConversationProjectionIndexReadModel index = Index(store).ShouldNotBeNull();
         index.Lifecycle.ShouldBe(ConversationProjectionIndexLifecycle.Rebuilding);
         index.Watermarks.ShouldNotBeNull().ShouldBe(new Dictionary<string, long>(StringComparer.Ordinal)
         {
             [ConversationA.Value] = 3,
-            [ConversationB.Value] = 1,
+            [ConversationB.Value] = 2,
         });
         index.Summaries.Select(summary => summary.ConversationId).ShouldBe([ConversationA, ConversationB]);
     }
@@ -134,7 +86,7 @@ public sealed class ConversationTenantIndexLifecycleTest
     {
         InMemoryReadModelStore store = new();
         ConversationProjectionReadModelWriter writer = new(store);
-        await writer.InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken);
+        store.SeedRaw(StoreName, IndexKey, ReadyEmpty());
 
         await writer.MarkPendingAsync(Models(ConversationA, 1, "dispatch-a1"), TestContext.Current.CancellationToken);
         Index(store)!.Watermarks.ShouldNotBeNull().ContainsKey(ConversationA.Value).ShouldBeFalse("a pending marker publishes no summary");
@@ -176,14 +128,14 @@ public sealed class ConversationTenantIndexLifecycleTest
     }
 
     /// <summary>
-    /// A full-replay rebuild of a conversation of an initialized tenant keeps the index <c>Ready</c> and its watermark,
+    /// A full-replay rebuild of a conversation of a tenant with an established Ready index keeps the index <c>Ready</c> and its watermark,
     /// through the production handler's plan rather than the writer helper alone.
     /// </summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task HandlerRebuildPlanShouldKeepAnInitializedIndexReady()
+    public async Task HandlerRebuildPlanShouldKeepAnEstablishedIndexReady()
     {
-        InMemoryReadModelStore store = await InitializedTenantWithOneConversationAsync();
+        InMemoryReadModelStore store = await ReadyTenantWithOneConversationAsync();
 
         DomainProjectionRebuildPlan plan = await Handler(store).PrepareRebuildAsync(
             Request(ConversationA), "rebuild-a", TestContext.Current.CancellationToken);
@@ -197,13 +149,13 @@ public sealed class ConversationTenantIndexLifecycleTest
     }
 
     /// <summary>
-    /// A terminal reconcile that removes another conversation's pending marker keeps an initialized index <c>Ready</c>.
+    /// A terminal reconcile that removes another conversation's pending marker keeps an established index <c>Ready</c>.
     /// </summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task TerminalReconcileShouldKeepAnInitializedIndexReady()
+    public async Task TerminalReconcileShouldKeepAnEstablishedIndexReady()
     {
-        InMemoryReadModelStore store = await InitializedTenantWithOneConversationAsync();
+        InMemoryReadModelStore store = await ReadyTenantWithOneConversationAsync();
         ConversationProjectionReadModelWriter writer = new(store);
         await writer.MarkPendingAsync(Models(ConversationB, 1, "dispatch-b"), TestContext.Current.CancellationToken);
 
@@ -305,7 +257,7 @@ public sealed class ConversationTenantIndexLifecycleTest
         ConversationProjectedReadModels b = Models(ConversationB, 1, "dispatch-b");
         ConversationProjectionIndexReadModel? index = shape switch
         {
-            "ready-empty" => ConversationProjectionReadModelWriter.CreateInitializedIndex(),
+            "ready-empty" => ReadyEmpty(),
             "ready-covered" => V2(ConversationProjectionIndexLifecycle.Ready, [a.Summary], Dispatch(a), Watermark(ConversationA, 2)),
             "v1" => new ConversationProjectionIndexReadModel { Summaries = [a.Summary], Dispatches = Dispatch(a) },
             "v1-explicit" => new ConversationProjectionIndexReadModel { SchemaVersion = 1, Summaries = [a.Summary], Dispatches = Dispatch(a) },
@@ -374,11 +326,10 @@ public sealed class ConversationTenantIndexLifecycleTest
         return store;
     }
 
-    private static async Task<InMemoryReadModelStore> InitializedTenantWithOneConversationAsync()
+    private static async Task<InMemoryReadModelStore> ReadyTenantWithOneConversationAsync()
     {
         InMemoryReadModelStore store = new();
-        (await new ConversationProjectionReadModelWriter(store).InitializeTenantIndexAsync(Tenant, TestContext.Current.CancellationToken))
-            .ShouldBeTrue();
+        store.SeedRaw(StoreName, IndexKey, ReadyEmpty());
         (await Handler(store).ProjectAsync(Request(ConversationA), "dispatch-a", TestContext.Current.CancellationToken))
             .Status.ShouldBe(ProjectionDispatchStatus.Completed);
         Index(store).ShouldNotBeNull().Lifecycle.ShouldBe(ConversationProjectionIndexLifecycle.Ready);
@@ -421,6 +372,11 @@ public sealed class ConversationTenantIndexLifecycleTest
 
     private static ConversationProjectionIndexReadModel? Index(InMemoryReadModelStore store)
         => store.Snapshot<ConversationProjectionIndexReadModel>(StoreName, IndexKey);
+
+    private static ConversationProjectionIndexReadModel ReadyEmpty()
+        => V2(ConversationProjectionIndexLifecycle.Ready, [],
+            new Dictionary<string, ConversationProjectionDispatchReference>(StringComparer.Ordinal),
+            new Dictionary<string, long>(StringComparer.Ordinal));
 
     private static ConversationProjectionIndexReadModel V2(
         ConversationProjectionIndexLifecycle lifecycle,

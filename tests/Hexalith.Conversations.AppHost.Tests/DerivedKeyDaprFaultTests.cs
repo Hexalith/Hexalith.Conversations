@@ -49,7 +49,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         DerivedKeyDaprFaultStore faultStore = new(fixture.Store);
         ConversationProjectionReadModelWriter writer = new(fixture.StoreOptions, faultStore, null);
 
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenant, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenant, cancellationToken);
         for (int index = 0; index < 6; index++)
         {
             ConversationId convId = new($"conv-dapr-{index:00}");
@@ -118,7 +118,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         TenantId tenant = new("tenant-dapr-pw-" + Guid.NewGuid().ToString("N")[..8]);
         DerivedKeyDaprFaultStore faultStore = new(fixture.Store);
         ConversationProjectionReadModelWriter writer = new(fixture.StoreOptions, faultStore, null);
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenant, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenant, cancellationToken);
 
         ConversationId healthyId = new("conv-healthy");
         ConversationId partialId = new("conv-partial");
@@ -197,7 +197,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         TenantId tenant = new("tenant-dapr-lat-" + Guid.NewGuid().ToString("N")[..8]);
         DerivedKeyDaprFaultStore faultStore = new(fixture.Store);
         ConversationProjectionReadModelWriter writer = new(fixture.StoreOptions, faultStore, null);
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenant, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenant, cancellationToken);
 
         ConversationId[] convIds = [.. Enumerable.Range(0, 6).Select(index => new ConversationId($"conv-lat-{index:00}"))];
         for (int index = 0; index < convIds.Length; index++)
@@ -298,8 +298,8 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         TenantId tenantB = new("tenant-dapr-pb-" + Guid.NewGuid().ToString("N")[..8]);
         DerivedKeyDaprFaultStore faultStore = new(fixture.Store);
         ConversationProjectionReadModelWriter writer = new(fixture.StoreOptions, faultStore, null);
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenantA, cancellationToken);
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenantB, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenantA, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenantB, cancellationToken);
 
         ConversationId convGood = new("conv-good");
         ConversationId convPoison = new("conv-poison");
@@ -382,7 +382,7 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
         TenantId tenant = new("tenant-dapr-conc-" + Guid.NewGuid().ToString("N")[..8]);
         DerivedKeyDaprFaultStore faultStore = new(fixture.Store);
         ConversationProjectionReadModelWriter writer = new(fixture.StoreOptions, faultStore, null);
-        await InitializeTenantViaWriterAsync(faultStore, writer, tenant, cancellationToken);
+        await SeedReadyTenantAsync(faultStore, tenant, cancellationToken);
 
         Task[] writers = Enumerable.Range(0, 6).Select(async index =>
         {
@@ -432,13 +432,18 @@ public sealed class DerivedKeyDaprFaultTests(DerivedKeyDaprLiveFixture fixture) 
             hydrationService: new ConversationReadHydrationService());
     }
 
-    private static async Task InitializeTenantViaWriterAsync(
+    private async Task SeedReadyTenantAsync(
         DerivedKeyDaprFaultStore store,
-        ConversationProjectionReadModelWriter writer,
         TenantId tenant,
         CancellationToken cancellationToken)
     {
-        (await writer.InitializeTenantIndexAsync(tenant, cancellationToken)).ShouldBeTrue();
+        (await store.TrySaveAsync(fixture.StoreOptions.StateStoreName,
+            ConversationProjectionReadModelKeys.TenantIndexKey(tenant), new ConversationProjectionIndexReadModel
+        {
+            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
+            Watermarks = new Dictionary<string, long>(StringComparer.Ordinal),
+        }, string.Empty, cancellationToken)).ShouldBeTrue();
         store.ResetWrites();
     }
 

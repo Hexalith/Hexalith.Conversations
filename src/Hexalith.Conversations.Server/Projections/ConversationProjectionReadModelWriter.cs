@@ -211,7 +211,7 @@ public sealed class ConversationProjectionReadModelWriter
         ArgumentNullException.ThrowIfNull(incoming);
 
         // AD-7: every live write carries the lifecycle header forward in the same compare-and-swap. An absent or
-        // version 1 index becomes version 2 Rebuilding; only TenantCreated ever creates Ready.
+        // version 1 index becomes version 2 Rebuilding. A single stream cannot prove tenant-wide coverage.
         ConversationProjectionIndexHeader header = AdvanceHeader(persisted);
         Dictionary<string, ConversationSummaryProjectionV1> byConversation = new(
             persisted.Summaries.Count + incoming.Summaries.Count,
@@ -307,40 +307,6 @@ public sealed class ConversationProjectionReadModelWriter
         }
 
         return Compose(header, retained, dispatches);
-    }
-
-    /// <summary>Creates the version 2 <c>Ready</c> empty index that only <c>TenantCreated</c> initializes.</summary>
-    /// <returns>The initialized index.</returns>
-    internal static ConversationProjectionIndexReadModel CreateInitializedIndex()
-        => new()
-        {
-            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
-            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
-            Watermarks = new Dictionary<string, long>(StringComparer.Ordinal),
-        };
-
-    /// <summary>
-    /// Creates the tenant's version 2 <c>Ready(empty)</c> index when no index exists; an existing index, whatever
-    /// its version or lifecycle, is left unchanged.
-    /// </summary>
-    /// <param name="tenantId">The created tenant.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns><see langword="true"/> when this call created the index.</returns>
-    /// <remarks>
-    /// The write is create-only (an empty ETag), so it can never overwrite a live delivery's index or regress a
-    /// rebuilding one. Store failures propagate so the delivery is retried rather than acknowledged.
-    /// </remarks>
-    internal async Task<bool> InitializeTenantIndexAsync(TenantId tenantId, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(tenantId);
-        return await _store
-            .TrySaveAsync(
-                _storeOptions.StateStoreName,
-                ConversationProjectionReadModelKeys.TenantIndexKey(tenantId),
-                CreateInitializedIndex(),
-                string.Empty,
-                cancellationToken)
-            .ConfigureAwait(false);
     }
 
     private static ConversationProjectionIndexHeader AdvanceHeader(ConversationProjectionIndexReadModel? persisted)

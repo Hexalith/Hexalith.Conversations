@@ -5,6 +5,7 @@
 
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 using Dapr.Client;
 
@@ -15,6 +16,8 @@ using Hexalith.Conversations.Contracts.Projections;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Contracts.TrustStates;
 using Hexalith.Conversations.Contracts.Versioning;
+using Hexalith.Conversations.Events;
+using Hexalith.Conversations.IntegrationTests.Projections;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Server.TenantAccess;
@@ -22,20 +25,24 @@ using Hexalith.EventStore.Client.Gateway;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Subscriptions;
 using Hexalith.EventStore.Contracts.Events;
+using Hexalith.EventStore.Contracts.Identity;
 using Hexalith.EventStore.Contracts.Projections;
 using Hexalith.EventStore.DomainService;
+using Hexalith.EventStore.Server.Events;
+using Hexalith.EventStore.Testing.Fakes;
 using Hexalith.Tenants.Client.Projections;
 using Hexalith.Tenants.Contracts.Enums;
 using Hexalith.Tenants.Contracts.Events;
 
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Hexalith.Conversations.IntegrationTests.Epic16;
 
 /// <summary>
-/// Story 16.2 live evidence over a live Dapr sidecar and the shared Redis read-model state store: the tenant index
-/// lifecycle written by <c>TenantCreated</c> drives truthful list reads (AD-7).
+/// Exercises truthful tenant index recovery (AD-7) over the production Dapr read-model store and Redis.
 /// </summary>
 /// <remarks>
 /// Tenant events enter through the production consumer processor, the conversation through the production named
@@ -48,67 +55,262 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
     private static readonly Type Keys = typeof(ConversationProjectionReadModelWriter).Assembly
         .GetType("Hexalith.Conversations.Server.Projections.ConversationProjectionReadModelKeys", throwOnError: true)!;
 
-    /// <summary><c>TenantCreated</c> initializes the index, so an authorized tenant without conversations lists Current, empty.</summary>
+    /// <summary>Tenant creation and authorization alone do not prove an empty index; a separate Ready fixture does.</summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task TenantCreatedShouldListAnInitializedTenantAsCurrentEmpty()
+    public async Task UnprovedTenantShouldStayUnavailableAndEstablishedReadyEmptyShouldBeCurrent()
     {
         string tenant = NewTenant();
+        string complete = NewTenant();
         using LiveReplica replica = new(fixture);
-        await replica.InitializeMemberTenantAsync(tenant);
+        _ = await replica.AdmitMemberTenantAsync(tenant);
+        _ = await replica.AdmitMemberTenantAsync(complete);
+        await replica.SeedReadyAsync(complete);
 
-        ConversationListResult list = await replica.ListAsync(tenant);
+        AssertUnavailable(await replica.ListAsync(tenant));
+        (await replica.ReadIndexAsync(tenant)).Value.ShouldBeNull();
 
+        ConversationListResult list = await replica.ListAsync(complete);
         list.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Current);
         list.Conversations.ShouldBeEmpty();
-        JsonElement index = await replica.ReadPersistedAsync(TenantIndexKey(tenant));
-        index.GetProperty("schemaVersion").GetInt32().ShouldBe(2);
-        index.GetProperty("lifecycle").GetInt32().ShouldBe((int)ConversationIndexLifecycleWire.Ready);
+        list.Page.ContinuationCursor.ShouldBeNull();
+        (await replica.ReadIndexAsync(complete)).Value.ShouldNotBeNull()["lifecycle"]!.GetValue<int>()
+            .ShouldBe((int)ConversationIndexLifecycleWire.Ready);
     }
 
-    /// <summary>An erased index of an authorized tenant lists as Unavailable, never as a Current empty page.</summary>
+    /// <summary>Delayed first tenant delivery does not certify absence when a committed conversation already exists.</summary>
+    /// <remarks>EventStore persists and reads the fixture stream over fake actor state, not a deployed gateway.
+    /// The production projection, tenant consumer and query use the live Dapr/Redis read-model store.</remarks>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task ErasedIndexShouldListAsUnavailable()
+    public async Task DelayedTenantCreationShouldNotCertifyAlreadyProjectedHistory()
     {
         string tenant = NewTenant();
+        TenantId id = new(tenant);
+        ConversationId conversation = new("conversation-before-tenant-delivery");
+        string dispatchId = $"dispatch-delayed-{Guid.NewGuid():N}";
+        Track(tenant, conversation, dispatchId);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        AggregateIdentity stream = new(tenant, ConversationProjectionHandler.ConversationDomain, conversation.Value);
+        InMemoryStateManager actorState = new();
+        EventStreamReader reader = new(actorState, NullLogger<EventStreamReader>.Instance);
+        ConversationCreatedDomainEvent created = new(
+            new ConversationEventMetadata(SchemaVersion.Current, "event-delayed", ConversationEventType.ConversationCreated,
+                id, conversation, "correlation-index-live", DateTimeOffset.UtcNow, new PartyId("party-index-live")),
+            Label: "Already committed conversation");
+        await ProjectionSourceHistoryFixture.PersistFirstAsync(actorState, stream, created, Caller, "v1", token);
+        ProjectionRequest request = await ProjectionSourceHistoryFixture.ReadProjectionRequestAsync(reader, stream, token);
+        request.Events.ShouldHaveSingleItem().SequenceNumber.ShouldBe(1);
+
         using LiveReplica replica = new(fixture);
-        await replica.InitializeMemberTenantAsync(tenant);
+        (await replica.ProjectAsync(request, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+        AssertStoredRebuilding(await replica.ReadIndexAsync(tenant), conversation);
         await replica.DeleteAsync(TenantIndexKey(tenant));
+        (await replica.ListAsync(tenant)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
 
-        ConversationListResult list = await replica.ListAsync(tenant);
+        _ = await replica.AdmitMemberTenantAsync(tenant);
 
+        AssertUnavailable(await replica.ListAsync(tenant));
+        (await replica.ReadIndexAsync(tenant)).Value.ShouldBeNull();
+        (await replica.ProjectAsync(request, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+        AssertRebuilding(await replica.ListAsync(tenant), tenant, conversation);
+        AssertStoredRebuilding(await replica.ReadIndexAsync(tenant), conversation);
+    }
+
+    /// <summary>After losing only its list index, a populated tenant cannot become Current-empty on exact redelivery.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task IndexLossAndTenantCreationRedeliveryShouldNotReportCurrentEmpty()
+    {
+        string tenant = NewTenant();
+        string peer = NewTenant();
+        ConversationId conversation = new("conversation-index-loss");
+        ConversationId later = new("conversation-after-index-loss");
+        string dispatchId = $"dispatch-index-loss-{Guid.NewGuid():N}";
+        string laterDispatchId = $"dispatch-later-{Guid.NewGuid():N}";
+        Track(tenant, conversation, dispatchId);
+        Track(tenant, later, laterDispatchId);
+        EventStoreDomainEventEnvelope created;
+        ProjectionRequest originalRequest;
+        ProjectionRequest laterRequest;
+        ReadModelEntry<JsonObject> originalDetail;
+        ReadModelEntry<JsonObject> untouchedPeer;
+        using (LiveReplica original = new(fixture))
+        {
+            created = await original.AdmitMemberTenantAsync(tenant);
+            await original.CreateTenantAsync(peer);
+            await original.SeedReadyAsync(peer);
+            untouchedPeer = await original.ReadIndexAsync(peer);
+
+            await original.SeedReadyAsync(tenant);
+            originalRequest = original.CreateRequest(tenant, conversation);
+            (await original.ProjectAsync(originalRequest, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+            ConversationListResult populated = await original.ListAsync(tenant);
+            populated.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            populated.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(conversation);
+            (await original.DetailAsync(tenant, conversation)).FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            originalDetail = await original.ReadDetailStateAsync(tenant, conversation);
+            originalDetail.Value.ShouldNotBeNull();
+            await original.DeleteAsync(TenantIndexKey(tenant));
+            laterRequest = original.CreateRequest(tenant, later);
+        }
+
+        using (LiveReplica restarted = new(fixture))
+        {
+            AssertUnavailable(await restarted.ListAsync(tenant));
+            await restarted.ProcessAsync(created);
+            AssertUnavailable(await restarted.ListAsync(tenant));
+            (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
+            (await restarted.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(originalDetail.ETag);
+            AssertUnverifiedDetail(await restarted.DetailAsync(tenant, conversation));
+            (await restarted.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+            (await restarted.DetailAsync(peer, conversation)).Details.ShouldBeNull();
+
+            (await restarted.ProjectAsync(laterRequest, laterDispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+            AssertRebuilding(await restarted.ListAsync(tenant), tenant, later);
+            AssertStoredRebuilding(await restarted.ReadIndexAsync(tenant), later);
+            AssertUnverifiedDetail(await restarted.DetailAsync(tenant, conversation));
+        }
+
+        using LiveReplica retried = new(fixture);
+        await retried.ProcessAsync(created);
+        (await retried.ProjectAsync(laterRequest, laterDispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+        AssertStoredRebuilding(await retried.ReadIndexAsync(tenant), later);
+
+        // Only reprojecting the original stream makes its row verifiable again. Replaying a known stream
+        // does not prove that these are all of the tenant's streams.
+        (await retried.ProjectAsync(originalRequest, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+        AssertRebuilding(await retried.ListAsync(tenant), tenant, conversation, later);
+        AssertStoredRebuilding(await retried.ReadIndexAsync(tenant), conversation, later);
+        ConversationDetailResult restored = await retried.DetailAsync(tenant, conversation);
+        restored.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+        restored.Details.ShouldNotBeNull().ConversationId.ShouldBe(conversation);
+        (await retried.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+        (await retried.ReadIndexAsync(peer)).ETag.ShouldBe(untouchedPeer.ETag);
+    }
+
+    /// <summary>The pre-v2 writer can rewrite Ready as v1, and roll-forward cannot certify v1 or absent indexes.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task RollbackWriterAndReaderShouldExposeWhyMixedVersionsNeedFencing()
+    {
+        string tenant = NewTenant();
+        string peer = NewTenant();
+        string createdDuringRollback = NewTenant();
+        TenantId id = new(tenant);
+        ConversationId conversation = new("conversation-rollback-v1");
+        string dispatchId = $"dispatch-rollback-v1-{Guid.NewGuid():N}";
+        Track(tenant, conversation, dispatchId);
+        EventStoreDomainEventEnvelope created;
+        ProjectionRequest request;
+        string? peerETag;
+        CancellationToken token = TestContext.Current.CancellationToken;
+        using (LiveReplica current = new(fixture))
+        {
+            created = await current.AdmitMemberTenantAsync(tenant);
+            _ = await current.AdmitMemberTenantAsync(peer);
+            await current.SeedReadyAsync(tenant);
+            await current.SeedReadyAsync(peer);
+            peerETag = (await current.ReadIndexAsync(peer)).ETag;
+            request = current.CreateRequest(tenant, conversation);
+        }
+
+        string detailETag;
+        using (DaprClient oldClient = fixture.ReplicaA.CreateClient())
+        using (DerivedKeyPriorBinaryRollbackHarness prior = DerivedKeyPriorBinaryRollbackHarness.LoadPriorBinary(
+            DerivedKeyPriorBinaryRollbackHarness.PreLifecycleCommit))
+        {
+            DaprReadModelStore oldStore = new(oldClient);
+            await using WebApplication oldApp = prior.ComposePriorHost(
+                oldStore, fixture.Configuration, fixture.StateStoreName, TimeProvider.System,
+                dataProtectionProvider: null, tenantHistory: fixture.History.Client);
+            using IServiceScope oldScope = oldApp.Services.CreateScope();
+            IServiceProvider oldServices = oldScope.ServiceProvider;
+            IAsyncDomainProjectionHandler oldWriter = oldServices.GetServices<IAsyncDomainProjectionHandler>()
+                .Single(handler => handler.GetType().Assembly == prior.ServerAssembly);
+            (await oldWriter.ProjectAsync(request, dispatchId, token)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+
+            ReadModelEntry<JsonObject> rewritten = await oldStore.GetAsync<JsonObject>(fixture.StateStoreName, TenantIndexKey(tenant), token);
+            JsonObject v1 = rewritten.Value.ShouldNotBeNull();
+            (v1["schemaVersion"]?.GetValue<int>() ?? 1).ShouldBe(1);
+            v1.ContainsKey("lifecycle").ShouldBeFalse();
+
+            using LiveReplica restarted = new(fixture);
+            EventStoreDomainEventProcessor oldProcessor = oldServices.GetRequiredService<EventStoreDomainEventProcessor>();
+            _ = await restarted.AdmitMemberTenantAsync(createdDuringRollback, oldProcessor);
+            (await restarted.ReadIndexAsync(createdDuringRollback)).Value.ShouldBeNull();
+
+            AssertRebuilding(await restarted.ListAsync(tenant), tenant, conversation);
+            await restarted.ProcessAsync(created);
+            AssertRebuilding(await restarted.ListAsync(tenant), tenant, conversation);
+            ReadModelEntry<JsonObject> afterRedelivery = await restarted.ReadIndexAsync(tenant);
+            afterRedelivery.ETag.ShouldBe(rewritten.ETag);
+            afterRedelivery.Value.ShouldNotBeNull().ContainsKey("lifecycle").ShouldBeFalse();
+
+            ReadModelEntry<JsonObject> detail = await restarted.ReadDetailStateAsync(tenant, conversation);
+            detail.Value.ShouldNotBeNull();
+            detailETag = detail.ETag.ShouldNotBeNull();
+
+            await restarted.DeleteAsync(TenantIndexKey(tenant));
+            ConversationListResult priorRead = await prior.ListAsync(oldServices,
+                new ListConversationsQuery(SchemaVersion.Current, id, Caller, "rollback-v1-list"), token);
+            priorRead.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            priorRead.Conversations.ShouldBeEmpty();
+        }
+
+        using LiveReplica rolledForward = new(fixture);
+        await rolledForward.ProcessAsync(created);
+        AssertUnavailable(await rolledForward.ListAsync(tenant));
+        (await rolledForward.ReadIndexAsync(tenant)).Value.ShouldBeNull();
+        (await rolledForward.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(detailETag);
+        AssertUnverifiedDetail(await rolledForward.DetailAsync(tenant, conversation));
+
+        AssertUnavailable(await rolledForward.ListAsync(createdDuringRollback));
+        (await rolledForward.ReadIndexAsync(createdDuringRollback)).Value.ShouldBeNull();
+
+        ConversationListResult peerList = await rolledForward.ListAsync(peer);
+        peerList.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+        peerList.Conversations.ShouldBeEmpty();
+        (await rolledForward.ReadIndexAsync(peer)).ETag.ShouldBe(peerETag);
+    }
+
+    private static void AssertUnavailable(ConversationListResult list)
+    {
         list.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
         list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Unavailable);
         list.Conversations.ShouldBeEmpty();
+        list.Page.ContinuationCursor.ShouldBeNull();
     }
 
-    /// <summary>The first conversation of an initialized tenant lists as Current and keeps the index Ready.</summary>
-    /// <returns>A task.</returns>
-    [Fact]
-    public async Task FirstConversationOfAnInitializedTenantShouldListAsCurrent()
+    private static void AssertRebuilding(ConversationListResult list, string tenant, params ConversationId[] conversations)
     {
-        string tenant = NewTenant();
-        ConversationId conversation = new("conversation-index-live");
+        list.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Rebuilding);
+        list.Conversations.ShouldAllBe(row => row.TenantId == new TenantId(tenant));
+        list.Conversations.Select(row => row.ConversationId.Value).Order(StringComparer.Ordinal)
+            .ShouldBe(conversations.Select(id => id.Value).Order(StringComparer.Ordinal));
+        list.Page.ContinuationCursor.ShouldBeNull();
+    }
 
-        // The dispatch ledger key does not include the tenant, so a fixed identity would collide with a leftover or
-        // concurrent run's ledger and fail its identity check.
-        string dispatchId = $"dispatch-index-live-{Guid.NewGuid():N}";
-        using LiveReplica replica = new(fixture);
-        await replica.InitializeMemberTenantAsync(tenant);
-        Track(tenant, conversation, dispatchId);
+    private static void AssertStoredRebuilding(ReadModelEntry<JsonObject> entry, params ConversationId[] conversations)
+    {
+        JsonObject index = entry.Value.ShouldNotBeNull();
+        index["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        index["lifecycle"]!.GetValue<int>().ShouldBe((int)ConversationIndexLifecycleWire.Rebuilding);
+        JsonObject watermarks = index["watermarks"]!.AsObject();
+        watermarks.Count.ShouldBe(conversations.Length);
+        foreach (ConversationId conversation in conversations)
+        {
+            watermarks[conversation.Value]!.GetValue<long>().ShouldBe(1);
+        }
+    }
 
-        DomainProjectionHandlerResult projected = await replica.ProjectAsync(tenant, conversation, dispatchId);
-        ConversationListResult list = await replica.ListAsync(tenant);
-
-        projected.Status.ShouldBe(ProjectionDispatchStatus.Completed);
-        list.FreshnessState.ShouldBe(ProjectionTrustState.Current);
-        list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Current);
-        list.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(conversation);
-        JsonElement index = await replica.ReadPersistedAsync(TenantIndexKey(tenant));
-        index.GetProperty("lifecycle").GetInt32().ShouldBe((int)ConversationIndexLifecycleWire.Ready);
-        index.GetProperty("watermarks").GetProperty(conversation.Value).GetInt64().ShouldBe(1);
+    private static void AssertUnverifiedDetail(ConversationDetailResult detail)
+    {
+        detail.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        detail.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.MixedGeneration);
+        detail.Details.ShouldBeNull();
     }
 
     private static string Key(string method, params object[] arguments)
@@ -156,7 +358,6 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         // Captured per replica, not per type: a type-level clock read when another lane first touched this class
         // could be older than the stale threshold by the time the conversation is projected.
         private readonly DateTimeOffset _at = DateTimeOffset.UtcNow;
-        private long _sequence;
 
         public LiveReplica(Story16_1LiveFixture fixture)
         {
@@ -182,12 +383,28 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
 
         private Story16_1TenantHistory History { get; }
 
-        public async Task InitializeMemberTenantAsync(string tenant)
+        public IReadModelStore Store => _services.GetRequiredService<IReadModelStore>();
+
+        public async Task<EventStoreDomainEventEnvelope> AdmitMemberTenantAsync(
+            string tenant, EventStoreDomainEventProcessor? processor = null)
         {
-            _sequence = 0;
-            await DeliverAsync(new TenantCreated(tenant, "Index live", null, _at), tenant);
-            await DeliverAsync(new UserAddedToTenant(tenant, Caller, TenantRole.TenantContributor), tenant);
+            EventStoreDomainEventEnvelope created = await CreateTenantAsync(tenant, processor);
+            _ = await DeliverAsync(new UserAddedToTenant(tenant, Caller, TenantRole.TenantContributor), tenant, 2, processor);
+            return created;
         }
+
+        public Task<EventStoreDomainEventEnvelope> CreateTenantAsync(string tenant, EventStoreDomainEventProcessor? processor = null)
+            => DeliverAsync(new TenantCreated(tenant, "Index live", null, _at), tenant, 1, processor);
+
+        public Task SeedReadyAsync(string tenant)
+            => ConversationTenantIndexFixture.SeedReadyAsync(Store, _stateStoreName, TenantIndexKey(tenant), TestContext.Current.CancellationToken);
+
+        public Task<ReadModelEntry<JsonObject>> ReadIndexAsync(string tenant)
+            => Store.GetAsync<JsonObject>(_stateStoreName, TenantIndexKey(tenant), TestContext.Current.CancellationToken);
+
+        public Task<ReadModelEntry<JsonObject>> ReadDetailStateAsync(string tenant, ConversationId conversation)
+            => Store.GetAsync<JsonObject>(_stateStoreName, Key("ConversationKey", new TenantId(tenant), conversation),
+                TestContext.Current.CancellationToken);
 
         public async Task<ConversationListResult> ListAsync(string tenant)
         {
@@ -197,13 +414,22 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                 TestContext.Current.CancellationToken);
         }
 
-        public Task<DomainProjectionHandlerResult> ProjectAsync(string tenant, ConversationId conversation, string dispatchId)
+        public async Task<ConversationDetailResult> DetailAsync(string tenant, ConversationId conversation)
         {
-            IReadModelStore store = _services.GetRequiredService<IReadModelStore>();
-            ConversationAsyncProjectionHandler handler = new(
+            using IServiceScope scope = _services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<ConversationQueryHandler>().GetAsync(
+                new GetConversationQuery(SchemaVersion.Current, new TenantId(tenant), Caller, "correlation-index-live", conversation),
+                TestContext.Current.CancellationToken);
+        }
+
+        public Task<DomainProjectionHandlerResult> ProjectAsync(ProjectionRequest request, string dispatchId)
+            => new ConversationAsyncProjectionHandler(
                 _services.GetRequiredService<ConversationProjectionMaterializer>(),
                 _services.GetRequiredService<ConversationProjectionReadModelWriter>(),
-                store);
+                Store).ProjectAsync(request, dispatchId, TestContext.Current.CancellationToken);
+
+        public ProjectionRequest CreateRequest(string tenant, ConversationId conversation)
+        {
             ConversationCreated created = new(
                 new ConversationEventMetadata(
                     SchemaVersion.Current,
@@ -215,7 +441,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                     _at,
                     new PartyId("party-index-live")),
                 Label: "Index live conversation");
-            ProjectionRequest request = new(
+            return new ProjectionRequest(
                 tenant,
                 ConversationProjectionHandler.ConversationDomain,
                 conversation.Value,
@@ -227,11 +453,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                     _at,
                     "correlation-index-live",
                     MessageId: $"message-{conversation.Value}")]);
-            return handler.ProjectAsync(request, dispatchId, TestContext.Current.CancellationToken);
         }
-
-        public async Task<JsonElement> ReadPersistedAsync(string key)
-            => await _client.GetStateAsync<JsonElement>(_stateStoreName, key, cancellationToken: TestContext.Current.CancellationToken);
 
         public Task DeleteAsync(string key)
             => _client.DeleteStateAsync(_stateStoreName, key, cancellationToken: TestContext.Current.CancellationToken);
@@ -242,7 +464,8 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
             _client.Dispose();
         }
 
-        private async Task DeliverAsync<TEvent>(TEvent @event, string tenant)
+        private async Task<EventStoreDomainEventEnvelope> DeliverAsync<TEvent>(
+            TEvent @event, string tenant, long sequence, EventStoreDomainEventProcessor? processor)
             where TEvent : IEventPayload
         {
             EventStoreDomainEventEnvelope envelope = new(
@@ -250,8 +473,8 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                 tenant,
                 "system",
                 @event.GetType().FullName!,
-                ++_sequence,
-                _at.AddSeconds(_sequence),
+                sequence,
+                _at.AddSeconds(sequence),
                 UniqueIdHelper.GenerateSortableUniqueStringId(),
                 "json",
                 JsonSerializer.SerializeToUtf8Bytes(@event, @event.GetType()))
@@ -260,9 +483,13 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                 UserId = "tenants-producer",
             };
             History.Append(envelope);
-            (await _services.GetRequiredService<EventStoreDomainEventProcessor>()
+            await ProcessAsync(envelope, processor);
+            return envelope;
+        }
+
+        public async Task ProcessAsync(EventStoreDomainEventEnvelope envelope, EventStoreDomainEventProcessor? processor = null)
+            => (await (processor ?? _services.GetRequiredService<EventStoreDomainEventProcessor>())
                     .ProcessAsync(envelope, TestContext.Current.CancellationToken))
                 .ShouldBe(EventStoreDomainEventProcessingResult.Processed);
-        }
     }
 }

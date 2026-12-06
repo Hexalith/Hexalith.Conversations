@@ -10,9 +10,9 @@ using System.Text;
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Server;
+using Hexalith.EventStore.Client.Gateway;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.DomainService;
-using Hexalith.EventStore.Testing.Fakes;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -22,14 +22,16 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Hexalith.Conversations.IntegrationTests.Projections;
 
 /// <summary>
-/// Compiles and loads the pre-Story-12.3 <c>Hexalith.Conversations.Server</c> binary from Git commit
-/// <see cref="PriorBaselineCommit"/> into an isolated <see cref="DerivedKeyPriorBinaryLoadContext"/>
-/// so Story 12.3 can rehearse a real <c>redeploy-then-rebuild</c> rollback and cross-binary query/cursor check.
+/// Compiles and loads a historical <c>Hexalith.Conversations.Server</c> binary into an isolated
+/// <see cref="DerivedKeyPriorBinaryLoadContext"/> for rollback rehearsal against the same read-model store.
 /// </summary>
 internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
 {
     /// <summary>The committed parent revision immediately preceding Story 12.3.</summary>
     internal const string PriorBaselineCommit = "b7c12907b4833ab1ade68641346c583dfebf1b18";
+
+    /// <summary>The parent of the AD-7 v2 lifecycle implementation, whose reader and writer use v1.</summary>
+    internal const string PreLifecycleCommit = "61711c3ab66782e827be6e8f517bdcf1f9807f7c";
 
     private readonly string _workDirectory;
     private readonly DerivedKeyPriorBinaryLoadContext _loadContext;
@@ -48,16 +50,20 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
     /// Extracts the prior-baseline <c>src/Hexalith.Conversations.Server</c> tree from Git, builds it against the
     /// test output's dependency assemblies, and loads it in an isolated <see cref="DerivedKeyPriorBinaryLoadContext"/>.
     /// </summary>
+    /// <param name="revision">The historical server revision to compile.</param>
     /// <returns>An initialized rollback harness.</returns>
-    internal static DerivedKeyPriorBinaryRollbackHarness LoadPriorBinary()
+    internal static DerivedKeyPriorBinaryRollbackHarness LoadPriorBinary(string revision = PriorBaselineCommit)
     {
         string repoRoot = LocateRepositoryRoot();
         string workDir = Path.Combine(Path.GetTempPath(), "story123-prior-server-" + Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(workDir);
         try
         {
-            ExtractPriorServerSources(repoRoot, workDir);
-            string projectPath = WriteTemporaryProject(workDir);
+            ExtractPriorServerSources(repoRoot, workDir, revision);
+            // Keep the friend assembly name required by Contracts while giving each archived interface
+            // its own identity in the common DispatchProxy module.
+            string assemblyVersion = revision == PreLifecycleCommit ? "1.0.0.1" : "1.0.0.2";
+            string projectPath = WriteTemporaryProject(workDir, assemblyVersion);
             RunProcess("dotnet", ["build", projectPath, "--configuration", "Debug", "-noAutoResponse", "-v", "quiet"], workDir);
 
             string dllPath = Path.Combine(workDir, "bin", "Debug", "net11.0", "Hexalith.Conversations.Server.dll");
@@ -86,14 +92,16 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
     /// <param name="stateStoreName">The configured state-store name.</param>
     /// <param name="timeProvider">The wall clock.</param>
     /// <param name="dataProtectionProvider">Optional shared data-protection provider for cross-binary cursor tests.</param>
-    /// <param name="allowedTenants">Authorized tenants.</param>
+    /// <param name="tenantHistory">The history client for the prior binary's durable Tenants enrollment, when used.</param>
+    /// <param name="allowedTenants">Allowed tenants for the compatibility proxy when no history client is supplied.</param>
     /// <returns>The built prior-binary host.</returns>
     internal WebApplication ComposePriorHost(
-        InMemoryReadModelStore store,
+        IReadModelStore store,
         IConfiguration componentConfiguration,
         string stateStoreName,
         TimeProvider timeProvider,
         IDataProtectionProvider? dataProtectionProvider,
+        IEventStoreGatewayClient? tenantHistory,
         params TenantId[] allowedTenants)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
@@ -107,23 +115,32 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
             ServerAssembly);
 
         builder.Services.AddSingleton<IReadModelStore>(store);
-        builder.Services.AddSingleton<IReadModelBatchStore>(store);
-        builder.Services.AddSingleton<IReadModelBatchStagingStore>(store);
+        builder.Services.AddSingleton((IReadModelBatchStore)store);
+        builder.Services.AddSingleton((IReadModelBatchStagingStore)store);
         builder.Services.AddSingleton(timeProvider);
 
-        Type tenantAccessInterface = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.IConversationTenantAccessService", throwOnError: true)!;
-        Type decisionType = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.ConversationTenantAccessDecision", throwOnError: true)!;
-        Type denialReasonType = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.ConversationTenantAccessDenialReason", throwOnError: true)!;
-        object tenantAccessProxy = DerivedKeyPriorTenantAccessProxy.Create(tenantAccessInterface, decisionType, denialReasonType, allowedTenants);
-        builder.Services.AddSingleton(tenantAccessInterface, tenantAccessProxy);
+        if (tenantHistory is not null)
+        {
+            builder.Services.AddSingleton(tenantHistory);
+        }
+        else
+        {
+            Type tenantAccessInterface = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.IConversationTenantAccessService", throwOnError: true)!;
+            Type decisionType = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.ConversationTenantAccessDecision", throwOnError: true)!;
+            Type denialReasonType = ServerAssembly.GetType("Hexalith.Conversations.Server.TenantAccess.ConversationTenantAccessDenialReason", throwOnError: true)!;
+            object tenantAccessProxy = DerivedKeyPriorTenantAccessProxy.Create(tenantAccessInterface, decisionType, denialReasonType, allowedTenants);
+            builder.Services.AddSingleton(tenantAccessInterface, tenantAccessProxy);
+        }
 
         Type tenantAccessExtensions = ServerAssembly.GetType(
             "Hexalith.Conversations.Server.TenantAccess.ConversationTenantAccessServiceCollectionExtensions",
             throwOnError: true)!;
         MethodInfo addTenantAccess = tenantAccessExtensions
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Single(m => m.Name == "AddConversationTenantAccess" && m.GetParameters().Length == 1);
-        _ = addTenantAccess.Invoke(null, [builder.Services]);
+            .Single(m => m.Name == "AddConversationTenantAccess" && m.GetParameters().Length == (tenantHistory is null ? 1 : 2));
+        _ = addTenantAccess.Invoke(null, tenantHistory is null
+            ? [builder.Services]
+            : [builder.Services, builder.Configuration]);
 
         Type queryExtensions = ServerAssembly.GetType(
             "Hexalith.Conversations.Server.Queries.ConversationQueryServiceCollectionExtensions",
@@ -198,18 +215,18 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
         throw new InvalidOperationException("Unable to locate the Hexalith.Conversations repository root for prior-binary rollback rehearsal.");
     }
 
-    private static void ExtractPriorServerSources(string repoRoot, string workDir)
+    private static void ExtractPriorServerSources(string repoRoot, string workDir, string revision)
     {
         string tarPath = Path.Combine(workDir, "prior-server.tar");
         RunProcess(
             "git",
-            ["-C", repoRoot, "archive", "--format=tar", "-o", tarPath, PriorBaselineCommit, "--", "src/Hexalith.Conversations.Server"],
+            ["-C", repoRoot, "archive", "--format=tar", "-o", tarPath, revision, "--", "src/Hexalith.Conversations.Server"],
             repoRoot);
         RunProcess("tar", ["-xf", tarPath, "-C", workDir], workDir);
         File.Delete(tarPath);
     }
 
-    private static string WriteTemporaryProject(string workDir)
+    private static string WriteTemporaryProject(string workDir, string assemblyVersion)
     {
         string baseDir = AppContext.BaseDirectory;
         StringBuilder references = new();
@@ -242,6 +259,7 @@ internal sealed class DerivedKeyPriorBinaryRollbackHarness : IDisposable
                 <TargetFramework>net11.0</TargetFramework>
                 <OutputType>Library</OutputType>
                 <AssemblyName>Hexalith.Conversations.Server</AssemblyName>
+                <AssemblyVersion>{assemblyVersion}</AssemblyVersion>
                 <RootNamespace>Hexalith.Conversations.Server</RootNamespace>
                 <Nullable>enable</Nullable>
                 <ImplicitUsings>enable</ImplicitUsings>

@@ -186,6 +186,8 @@ public sealed class Story16_3LiveFixture : IAsyncLifetime
         DateTimeOffset now = DateTimeOffset.UtcNow;
         await DeliverAsync(new TenantCreated(tenant, "Story 16.3", null, now), tenant, 1, now, token);
         await DeliverAsync(new UserAddedToTenant(tenant, Caller, TenantRole.TenantContributor), tenant, 2, now, token);
+        await ConversationTenantIndexFixture.SeedReadyAsync(Store, ConversationGatewayLiveFixture.StateStoreName,
+            Story16_2TenantIndexLiveTests.TenantIndexKey(tenant), token);
     }
 
     private async Task DeliverAsync<T>(T payload, string tenant, long sequence, DateTimeOffset timestamp, CancellationToken token)

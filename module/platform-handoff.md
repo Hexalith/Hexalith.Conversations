@@ -531,23 +531,18 @@ Result: **pending**. Story 16.1 entry remains null, trust empty, draft/backlog a
 earlier BLOCKED results remain historical. No runtime
 receipt/final pair or human acceptance is supplied by this source slice.
 
-## Story 16.2 read-state change — 2026-11-03
+<a id="story-162-read-state-change--2026-11-03"></a>
+
+## Tenant index recovery and rollback (AD-7, Stories 16.2 and 16.4)
 
 The tenant conversation index (`projection:conversations-index:{base64url(tenantId)}`)
-is now the tenant's only Conversations lifecycle record. Schema version 2 holds
-the lifecycle, per-conversation watermarks, entries and dispatch references in
-one compare-and-swap value. The tenants `TenantCreated` delivery creates it
-`Ready` and empty, create-only, before the Tenants projection handler runs. If
-that write fails, the delivery fails and is retried. With in-order delivery the
-tenant therefore stays unauthorized until its index exists.
-
-Out of order, that guarantee does not hold. When a later tenant event arrives
-before `TenantCreated`, the Tenants projection records the gap and recovers
-`TenantCreated` from gateway history without the Conversations initializer, so
-the tenant can become healthy with no index. Its list then reads `Unavailable`
-until `TenantCreated` itself is delivered. If a conversation is delivered first,
-the index becomes `Rebuilding` and stays so until the deferred tenant-wide
-rebuild.
+is the tenant's only Conversations list lifecycle record. Schema version 2 keeps
+the lifecycle, per-conversation watermarks, entries and dispatch references
+under one compare-and-swap. Tenants continues to process `TenantCreated` and
+membership events for authorization independently. Neither first delivery nor
+redelivery creates a Conversations index. An authorized tenant with no index
+is `Unavailable` even if it is newly provisioned. Neither index absence, a
+Tenants checkpoint nor a create-only write proves zero conversation history.
 
 List reads map the record without writing:
 
@@ -562,7 +557,9 @@ List reads map the record without writing:
 A missing or contradictory index now returns HTTP 503 from the REST list, where
 it returned 200 before (an empty current page, or `Rebuilding` for duplicates).
 Unauthorized and nonexistent tenants still read `Forbidden` before any index
-read. Detail reads are unchanged.
+read. Detail reads are unchanged. Index loss preserves detail records, but a
+detail without a matching index row remains `Rebuilding` / `mixed_generation`
+until its published generation can be verified.
 
 Replay takes identity and time only from validated event inputs. A missing
 identity or time, an identity reused with a different binding, or a generation
@@ -573,34 +570,78 @@ last-applied marker is the Unix epoch for observations on or after the epoch,
 or `0001-01-01T00:00:00.0000001Z` for earlier valid observations. The named
 projection route never persists that failure as a completed projection.
 
-Tenants created before Story 16.2 have a version 1 index or none. Their next
-conversation delivery rewrites a version 1 index, or creates a missing one, as
-version 2 `Rebuilding`; until then a missing index reads `Unavailable`. These
-tenants never become `Ready`: a redelivered `TenantCreated` leaves an existing
-index unchanged, and a per-conversation rebuild cannot prove tenant-wide
-coverage. Adopting the EventStore tenant shared rebuild is a follow-up story;
-until it lands these states are truthful. Do not hand-create or edit index
-records.
+A live delivery or a per-conversation replay can move a missing or v1 index to
+v2 `Rebuilding`. Queries return only rows that pass caller visibility and
+dispatch/generation checks. That progress and its conditional writes do not
+prove completeness, and one replay cannot promote the index to `Ready`.
+An independently proven `Ready` index can still return `Current`, including
+when empty.
 
-Story 16.2 owner actions:
+### Platform containment and rollback
 
-- [ ] Platform keeps `projection:conversations-index:*` keys under the same
-  no-expiry, no-eviction, create-only-capable state-store terms as the tenant
-  projection records. An evicted or lost index makes its tenant list
-  `Unavailable` until the follow-up rebuild exists, unless `TenantCreated` is
-  delivered again first. The host keeps delivery markers in memory, so a
-  redelivery after a restart recreates the lost index as `Ready(empty)`: the
-  list then reads `Current` and empty while the tenant's conversation details
-  remain. No index loss is recoverable before that rebuild.
-- [ ] The tenants subscription's unlimited retry, without dead-lettering (Story
-  16.1), now also covers index initialization.
+**Recovery flow** — Fence unsafe reads and writes → prove census, replay and
+cutover (blocked on owner capability) → verify publication and catch-up →
+reopen affected Current reads.
 
-Story 16.2 rollback: restore the previous Server build. Version 1 readers ignore
-the version 2 fields and read a missing index as an empty current tenant again
-(limitation D3). Keep the index keys; the restored writer rewrites them as
-version 1 on its next delivery. On roll-forward, indexes the old writer rewrote
-as version 1 read `Rebuilding`, and tenants created during the rollback window
-have no index and read `Unavailable` until the follow-up rebuild.
+1. Keep the existing no-expiry, no-eviction and conditional-write guarantees
+   for the tenant index. Preserve authoritative streams and derived state for
+   investigation. Do not hand-create, clear or overwrite index records to
+   make a list appear healthy. Do not reissue commands or external effects to
+   compensate for lost derived state.
+2. Before rollback or version overlap, drain or fence affected list routes
+   at ingress and at any internal query entry point reaching an unsafe
+   reader. A pre-v2 reader reports `Current` on absence and ignores v2
+   lifecycle. Fence old writers from the shared tenant-index keys, including
+   live projection and rebuild deliveries that can rewrite v2 to v1, and
+   old `TenantCreated` consumers that can publish false `Ready(empty)`.
+   Hold or reroute deliveries durably to compatible writers. Do not
+   acknowledge dropped work. Keep fences through restart and version overlap.
+   If a tenant cannot be isolated at those boundaries, fence the entire
+   affected route or writer population. Tenant authorization remains required
+   for all reads. Detail routes may remain open only with compatible
+   authorization and independently healthy detail data.
+3. Roll forward with the compatible reader and writer. Records rewritten as
+   v1 read `Rebuilding`. Absent records read `Unavailable` regardless of
+   tenant creation or redelivery. A `Ready` record published by the removed
+   initializer is indistinguishable on disk from a legitimately established
+   `Ready` record. Roll-forward does not downgrade it automatically. Treat
+   scopes with suspected loss or publication or missing trustworthy provenance
+   as affected, and keep their list route fenced until verified recovery.
+
+### EventStore owner dependency and reopening criteria
+
+The pinned EventStore `573d2757f05905fc0ccbf04cfe80e2f53ab8dce8` shared rebuild
+captures heads for enrolled owners under its source fence. No deployed
+installation coverage authority provides a complete Conversations stream
+census, including history before enrollment, or certifies a truly virgin
+tenant scope. An empty roster is not evidence of an empty tenant. The production
+Conversations index reader and writer use read-model CAS, not the shared epoch
+selection, fence and delivery journal. A CAS on that key alone cannot prove
+source coverage or a cutover that retains concurrent progress.
+
+Before reopening affected Current reads, EventStore and Conversations
+Projection must produce the following evidence on the deployed provider for the
+exact tenant and domain. Platform must verify it before removing fences.
+
+1. Certify the authoritative stream census or a truly virgin scope. Verify
+   every authoritative writer maintains the roster and honors its fence.
+   Record the tenant, source barrier and stream heads without content.
+2. Verify gap-free replay through every captured head and durable handoff of
+   later deliveries. Enroll the canonical readers and writers in the shared
+   epoch protocol or demonstrate an equivalent conditional cutover. Verify
+   later appends survive the cutoff, a superseded completion cannot win,
+   interrupted or duplicate delivery does not regress any watermark, and an
+   independent tenant is unaffected.
+3. Record the full-input manifest, every applied stream watermark, successful
+   conditional publication of the expected generation and completion of
+   handoff or catch-up. Check the published generation and query results
+   agree with that evidence. A successful Begin or Commit response alone
+   is not completion.
+
+Until that authority and evidence exist, tenant-wide recovery of missing,
+legacy and suspect Ready records, and Current lists for a fresh tenant without
+independently proven coverage, remain blocked. The fresh-tenant installed
+package journey still requires Current and does not qualify on this change.
 
 ## Pilot API source composition
 

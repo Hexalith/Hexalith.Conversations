@@ -24,11 +24,9 @@ using Hexalith.Conversations.Tests;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Queries;
 using Hexalith.EventStore.Client.Subscriptions;
-using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Contracts.Events;
 using Hexalith.EventStore.Contracts.Identity;
 using Hexalith.EventStore.Contracts.Projections;
-using Hexalith.EventStore.Contracts.Results;
 using Hexalith.EventStore.DomainService;
 using Hexalith.EventStore.Server.Events;
 using Hexalith.EventStore.Testing.Fakes;
@@ -83,8 +81,8 @@ public sealed class DerivedKeyLifecycleTests
         await using WebApplication app = ComposeHost(store, new DerivedKeyLifecycleFixedTimeProvider(OccurredAt.AddSeconds(5)), TenantA, TenantB);
         using IServiceScope scope = app.Services.CreateScope();
 
-        await InitializeTenantAsync(scope.ServiceProvider, TenantA, cancellationToken);
-        await InitializeTenantAsync(scope.ServiceProvider, TenantB, cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantB), cancellationToken);
 
         for (int index = 0; index < 4; index++)
         {
@@ -137,7 +135,7 @@ public sealed class DerivedKeyLifecycleTests
         InMemoryReadModelStore store = new();
         await using WebApplication app = ComposeHost(store, new DerivedKeyLifecycleFixedTimeProvider(OccurredAt.AddSeconds(10)), TenantA);
         using IServiceScope scope = app.Services.CreateScope();
-        await InitializeTenantAsync(scope.ServiceProvider, TenantA, cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
 
         ConversationId conv1 = new("conv-order-01");
         ConversationId conv2 = new("conv-order-02");
@@ -198,7 +196,7 @@ public sealed class DerivedKeyLifecycleTests
         InMemoryReadModelStore store = new();
         await using WebApplication app = ComposeHost(store, new DerivedKeyLifecycleFixedTimeProvider(OccurredAt.AddSeconds(10)), TenantA);
         using IServiceScope scope = app.Services.CreateScope();
-        await InitializeTenantAsync(scope.ServiceProvider, TenantA, cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
 
         for (int index = 0; index < 3; index++)
         {
@@ -301,7 +299,7 @@ public sealed class DerivedKeyLifecycleTests
         InMemoryReadModelStore store = new();
         await using WebApplication app = ComposeHost(store, new DerivedKeyLifecycleFixedTimeProvider(OccurredAt.AddSeconds(10)), TenantA);
         using IServiceScope initScope = app.Services.CreateScope();
-        await InitializeTenantAsync(initScope.ServiceProvider, TenantA, cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
 
         Task[] writes = Enumerable.Range(0, 8).Select(async index =>
         {
@@ -345,8 +343,8 @@ public sealed class DerivedKeyLifecycleTests
         ConversationId sibling = new("conv-sibling-002");
         AggregateIdentity siblingStream = new(TenantA.Value, ConversationProjectionHandler.ConversationDomain, sibling.Value);
 
-        // The authoritative tenant creation precedes these two streams. A complete offline replay can
-        // apply that history to fresh derived storage before it admits any readers.
+        // This fixture knows the full authoritative stream set. The production per-aggregate path does
+        // not use this knowledge as a tenant-wide recovery or as proof of publication cutover.
         await PersistEventAsync(eventState, tenantStream, new TenantCreated(TenantA.Value, "Rollback Tenant", null, OccurredAt.AddSeconds(-1)), cancellationToken);
         (await streamReader.RehydrateAsync(targetStream, null, cancellationToken)).ShouldBeNull();
         (await streamReader.RehydrateAsync(siblingStream, null, cancellationToken)).ShouldBeNull();
@@ -360,6 +358,8 @@ public sealed class DerivedKeyLifecycleTests
         using IServiceScope candidateScope = candidateApp.Services.CreateScope();
         IServiceProvider candidate = candidateScope.ServiceProvider;
         await ReplayTenantCreatedAsync(candidate, streamReader, tenantStream, cancellationToken);
+        candidateStore.Snapshot<JsonObject>(StateStoreName, TenantIndexKey(TenantA)).ShouldBeNull();
+        await ConversationTenantIndexFixture.SeedReadyAsync(candidateStore, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
         await DispatchInitialRequestAsync(candidate,
             await FromPersistedHistoryAsync(streamReader, siblingStream, "dispatch-rb-02", cancellationToken), cancellationToken);
         await DispatchInitialRequestAsync(candidate,
@@ -388,7 +388,7 @@ public sealed class DerivedKeyLifecycleTests
 
         using DerivedKeyPriorBinaryRollbackHarness priorHarness = DerivedKeyPriorBinaryRollbackHarness.LoadPriorBinary();
         await using (WebApplication priorApp = priorHarness.ComposePriorHost(
-            candidateStore, ComponentConfiguration, StateStoreName, clockA, sharedProtection, TenantA))
+            candidateStore, ComponentConfiguration, StateStoreName, clockA, sharedProtection, null, TenantA))
         {
             using IServiceScope priorScope = priorApp.Services.CreateScope();
             IServiceProvider prior = priorScope.ServiceProvider;
@@ -421,12 +421,12 @@ public sealed class DerivedKeyLifecycleTests
                 "DERIVED_KEY_TRANSITION_UNSAFE: Open must withhold deleted conversations until replay");
         }
 
-        // Deploy the prior binary with an offline replacement store. Replay TenantCreated at the empty
-        // historical cutoff, then both complete event streams before exposing the replacement to queries.
+        // Rehearse the historical pre-12.3 binary on a replacement store. It still has the unsafe
+        // TenantCreated initializer; the separate live rollback case exercises the pre-v2 reader and writer.
         InMemoryReadModelStore rollbackStore = new();
         DerivedKeyLifecycleFixedTimeProvider clockB = new(OccurredAt.AddSeconds(45));
         await using WebApplication rollbackApp = priorHarness.ComposePriorHost(
-            rollbackStore, ComponentConfiguration, StateStoreName, clockB, sharedProtection, TenantA);
+            rollbackStore, ComponentConfiguration, StateStoreName, clockB, sharedProtection, null, TenantA);
         using IServiceScope rollbackScope = rollbackApp.Services.CreateScope();
         IServiceProvider rollback = rollbackScope.ServiceProvider;
         await ReplayTenantCreatedAsync(rollback, streamReader, tenantStream, cancellationToken);
@@ -473,7 +473,7 @@ public sealed class DerivedKeyLifecycleTests
         await using WebApplication app = ComposeHost(store, timeProvider, null, rebuildBatches, TenantA);
         using IServiceScope scope = app.Services.CreateScope();
         IServiceProvider services = scope.ServiceProvider;
-        await InitializeTenantAsync(services, TenantA, cancellationToken);
+        await ConversationTenantIndexFixture.SeedReadyAsync(store, StateStoreName, TenantIndexKey(TenantA), cancellationToken);
         await DispatchInitialRequestAsync(services,
             await FromPersistedHistoryAsync(streamReader, siblingStream, "dispatch-interruption-sibling", cancellationToken), cancellationToken);
         ProjectionDispatchRequest request = await FromPersistedHistoryAsync(streamReader, targetStream, "rebuild-interrupted", cancellationToken);
@@ -535,22 +535,12 @@ public sealed class DerivedKeyLifecycleTests
                 TenantA, id, $"corr-{id.Value}", OccurredAt, Actor, $"caus-{id.Value}"),
             Label: label);
 
-    private static async Task PersistEventAsync(
+    private static Task PersistEventAsync(
         InMemoryStateManager state,
         AggregateIdentity identity,
         IEventPayload payload,
         CancellationToken cancellationToken)
-    {
-        EventPersister persister = new(state, NullLogger<EventPersister>.Instance, new NoOpEventPayloadProtectionService());
-        CommandEnvelope command = new(
-            UniqueIdHelper.GenerateSortableUniqueStringId(), identity.TenantId, identity.Domain, identity.AggregateId,
-            "Create", [], $"corr-{identity.AggregateId}", null, Caller, null);
-        EventPersistResult result = await persister.PersistEventsAsync(
-            identity, identity.Domain, command, DomainResult.Success([payload]), ServiceVersion, cancellationToken);
-        result.NewSequenceNumber.ShouldBe(1);
-        await state.SaveStateAsync(cancellationToken);
-        await state.ClearCacheAsync(cancellationToken);
-    }
+        => ProjectionSourceHistoryFixture.PersistFirstAsync(state, identity, payload, Caller, ServiceVersion, cancellationToken);
 
     private static async Task ReplayTenantCreatedAsync(
         IServiceProvider services,
@@ -577,19 +567,11 @@ public sealed class DerivedKeyLifecycleTests
         string dispatchId,
         CancellationToken cancellationToken)
     {
-        RehydrationResult history = (await reader.RehydrateAsync(identity, null, cancellationToken))!;
-        history.UsedSnapshot.ShouldBeFalse();
-        ((long)history.Events.Count).ShouldBe(history.CurrentSequence);
-        ProjectionEventDto[] events =
-        [
-            .. history.Events.Select(persisted => new ProjectionEventDto(
-                persisted.EventTypeName, persisted.Payload, persisted.SerializationFormat, persisted.SequenceNumber,
-                persisted.Timestamp, persisted.CorrelationId, persisted.MessageId, persisted.UserId)),
-        ];
+        ProjectionRequest projection = await ProjectionSourceHistoryFixture.ReadProjectionRequestAsync(
+            reader, identity, cancellationToken);
         ProjectionDispatchRoute[] routes = [new(identity.Domain, ProjectionType)];
         return new ProjectionDispatchRequest(
-            new ProjectionRequest(identity.TenantId, identity.Domain, identity.AggregateId, events),
-            [ProjectionType], dispatchId, ProjectionRouteCatalogFingerprint.Compute(AppId, ServiceVersion, routes));
+            projection, [ProjectionType], dispatchId, ProjectionRouteCatalogFingerprint.Compute(AppId, ServiceVersion, routes));
     }
 
     private static Task<ProjectionDispatchResponse> RebuildAsync(
@@ -701,28 +683,6 @@ public sealed class DerivedKeyLifecycleTests
         }
 
         return builder.Build();
-    }
-
-    private static async Task InitializeTenantAsync(IServiceProvider services, TenantId tenant, CancellationToken cancellationToken)
-    {
-        TenantCreated created = new(tenant.Value, $"Tenant {tenant.Value}", null, OccurredAt);
-        EventStoreDomainEventEnvelope envelope = new(
-            UniqueIdHelper.GenerateSortableUniqueStringId(),
-            tenant.Value,
-            "system",
-            typeof(TenantCreated).FullName!,
-            1,
-            OccurredAt,
-            UniqueIdHelper.GenerateSortableUniqueStringId(),
-            "json",
-            JsonSerializer.SerializeToUtf8Bytes(created))
-        {
-            Domain = "tenants",
-            UserId = "tenants-producer",
-        };
-        (await services.GetRequiredService<EventStoreDomainEventProcessor>()
-                .ProcessAsync(envelope, cancellationToken))
-            .ShouldBe(EventStoreDomainEventProcessingResult.Processed);
     }
 
     private static async Task DispatchCreatedAsync(

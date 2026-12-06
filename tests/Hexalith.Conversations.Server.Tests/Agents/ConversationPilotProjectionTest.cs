@@ -73,7 +73,13 @@ public sealed class ConversationPilotProjectionTest
         var token = TestContext.Current.CancellationToken;
         var store = new InMemoryReadModelStore();
         var writer = new ConversationProjectionReadModelWriter(store);
-        (await writer.InitializeTenantIndexAsync(F.Tenant, token)).ShouldBeTrue();
+        store.SeedRaw(ConversationProjectionReadModelKeys.StateStoreName,
+            ConversationProjectionReadModelKeys.TenantIndexKey(F.Tenant), new ConversationProjectionIndexReadModel
+        {
+            SchemaVersion = ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = ConversationProjectionIndexLifecycle.Ready,
+            Watermarks = new Dictionary<string, long>(StringComparer.Ordinal),
+        });
         var projection = new ConversationAsyncProjectionHandler(new(), writer, store, clock);
         var readStore = new ConversationProjectionReadStore(store);
         var queries = new ConversationQueryHandler(access, readStore, new(access, readStore),
