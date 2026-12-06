@@ -748,7 +748,7 @@
       },
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
-        "requested": "[3.0.6, )",
+        "requested": "[3.0.7, )",
         "resolved": "3.0.5",
         "contentHash": "JBu0023bLgtjD685X0jma5snEC5YCH7rdryq9TXEHlywaN7VFHYyl6bot7nhSydrk7SXnNil2v7Q7ads8lg6aQ==",
         "dependencies": {
