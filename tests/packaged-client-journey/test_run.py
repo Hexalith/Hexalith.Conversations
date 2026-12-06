@@ -8,6 +8,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+import xml.etree.ElementTree as ET
 
 from run import main, verify_gateway_retention, verify_host_configuration
 from status_outage import describe_resource
@@ -239,6 +240,37 @@ class JourneyRunnerTest(unittest.TestCase):
         repo_root = Path(__file__).resolve().parents[2]
         template_text = Path(__file__).with_name("platform-apphost.cs.template").read_text(encoding="utf-8")
         platform_text = (repo_root / "references/Hexalith.Platform/apphost.cs").read_text(encoding="utf-8")
+        builds_props = ET.fromstring(
+            (repo_root / "references/Hexalith.Builds/Props/Directory.Packages.props").read_text(encoding="utf-8"),
+        )
+        properties = {
+            element.tag: (element.text or "").strip()
+            for group in builds_props.findall("./PropertyGroup")
+            for element in group
+            if element.text
+        }
+        catalog_packages = {}
+        for item in builds_props.findall("./ItemGroup/PackageVersion"):
+            include = item.attrib.get("Include", "")
+            version = item.attrib.get("Version", "")
+            if version.startswith("$(") and version.endswith(")"):
+                version = properties.get(version[2:-1], version)
+            if include and version:
+                catalog_packages[include] = version
+
+        catalog_overrides = {
+            "#:sdk Aspire.AppHost.Sdk": properties["HexalithAspireAppHostSdkVersion"],
+            **{
+                f"#:package {name}": catalog_packages[name]
+                for name in (
+                    "Aspire.Hosting.Docker",
+                    "Aspire.Hosting.Kubernetes",
+                    "Aspire.Hosting.Redis",
+                    "Aspire.Hosting.Keycloak",
+                    "CommunityToolkit.Aspire.Hosting.Dapr",
+                )
+            },
+        }
 
         def active_header_directives(source):
             lines = source.splitlines()
@@ -256,7 +288,15 @@ class JourneyRunnerTest(unittest.TestCase):
 
         template_directives = active_header_directives(template_text)
         platform_directives = active_header_directives(platform_text)
-        self.assertEqual(platform_directives, template_directives)
+        self.assertEqual(len(platform_directives), len(template_directives))
+        for platform_directive, template_directive in zip(platform_directives, template_directives, strict=True):
+            platform_head = platform_directive.split("@", 1)[0]
+            template_head = template_directive.split("@", 1)[0]
+            self.assertEqual(platform_head, template_head)
+            if template_head in catalog_overrides:
+                self.assertEqual(f"{template_head}@{catalog_overrides[template_head]}", template_directive)
+            else:
+                self.assertEqual(platform_directive, template_directive)
         self.assertIn("#:package System.Security.Cryptography.Pkcs@11.0.0", template_directives)
 
     def test_apphost_template_builds_in_release_with_nuget_audit(self):
