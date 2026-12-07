@@ -92,9 +92,14 @@ public sealed class ConversationQueryHandler
 
         if (query.AdvisoryMetadataOnly)
         {
-            ConversationDetailResult advisory = query.NativeMembershipOnly || _advisoryMetadata is null
-                ? ConversationDetailResult.Unavailable(query.SchemaVersion)
-                : await _advisoryMetadata.ReadDetailAsync(query, cancellationToken).ConfigureAwait(false);
+            if (query.NativeMembershipOnly || _advisoryMetadata is null)
+            {
+                return ConversationDetailResult.Unavailable(query.SchemaVersion);
+            }
+
+            ConversationDetailResult advisory = await _advisoryMetadata
+                .ReadDetailAsync(query, cancellationToken)
+                .ConfigureAwait(false);
             _projectionReadService.RecordObservedFreshness(advisory.FreshnessState, advisory.ReasonCode);
             return advisory;
         }

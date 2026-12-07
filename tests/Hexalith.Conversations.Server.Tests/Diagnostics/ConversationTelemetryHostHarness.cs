@@ -64,6 +64,7 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
         TenantAccess = new ConversationTelemetryTestTenantAccessService();
         ProjectionStore = new ConversationTelemetryTestProjectionStore();
         ReadModelStore = new InMemoryReadModelStore();
+        ReadModelStoreWrapper = new ConversationTelemetryTestReadModelStore(ReadModelStore);
         MetricExporter = new ConversationTelemetryMetricExporter(ConversationTelemetryDefinitions.MeterName);
         LogExporter = new ConversationTelemetryLogExporter();
 
@@ -94,7 +95,7 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
                 services.AddSingleton<IConversationProjectionReadStore>(ProjectionStore);
 
                 services.RemoveAll<IReadModelStore>();
-                services.AddSingleton<IReadModelStore>(ReadModelStore);
+                services.AddSingleton<IReadModelStore>(ReadModelStoreWrapper);
 
                 services.RemoveAll<IRouteCatalogAuthority>();
                 services.AddSingleton(provider => new ResolutionRouteCatalog(
@@ -139,6 +140,9 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
 
     /// <summary>Gets the in-memory read-model store used by async projection dispatches.</summary>
     public InMemoryReadModelStore ReadModelStore { get; }
+
+    /// <summary>Gets the fault-injecting wrapper registered as <see cref="IReadModelStore"/>.</summary>
+    public ConversationTelemetryTestReadModelStore ReadModelStoreWrapper { get; }
 
     /// <summary>Gets the OpenTelemetry metric exporter attached to the host <see cref="MeterProvider"/>.</summary>
     public ConversationTelemetryMetricExporter MetricExporter { get; }

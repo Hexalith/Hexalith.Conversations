@@ -94,10 +94,26 @@ public sealed class ConversationAsyncProjectionHandler :
         string dispatchId,
         CancellationToken cancellationToken)
     {
-        DomainProjectionHandlerResult result = await ReconcileCoreAsync(request, dispatchId, cancellationToken)
-            .ConfigureAwait(false);
-        RecordPublicationOutcome(result);
-        return result;
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dispatchId);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        try
+        {
+            DomainProjectionHandlerResult result = await ReconcileCoreAsync(request, dispatchId, cancellationToken)
+                .ConfigureAwait(false);
+            RecordPublicationOutcome(result);
+            return result;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            RecordPublicationFailureReason(ProjectionDispatchReasonCodes.HandlerFailure);
+            throw;
+        }
     }
 
     private async Task<DomainProjectionHandlerResult> ReconcileCoreAsync(
@@ -355,13 +371,31 @@ public sealed class ConversationAsyncProjectionHandler :
         string operationId,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(operationId);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!string.Equals(request.Domain, Domain, StringComparison.Ordinal))
+        {
+            RecordPublicationFailureReason(ProjectionDispatchReasonCodes.UnsupportedRoute);
+            throw new ArgumentException("The projection route is not supported.", nameof(request));
+        }
+
         try
         {
             return await PrepareRebuildCoreAsync(request, operationId, cancellationToken).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (DomainProjectionRebuildRejectedException rejected)
         {
             RecordPublicationFailureReason(rejected.ReasonCode);
+            throw;
+        }
+        catch (Exception)
+        {
+            RecordPublicationFailureReason(ProjectionDispatchReasonCodes.HandlerFailure);
             throw;
         }
     }
@@ -371,14 +405,6 @@ public sealed class ConversationAsyncProjectionHandler :
         string operationId,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentException.ThrowIfNullOrWhiteSpace(operationId);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!string.Equals(request.Domain, Domain, StringComparison.Ordinal))
-        {
-            throw new ArgumentException("The projection route is not supported.", nameof(request));
-        }
-
         if (request.Events is not { Length: > 0 })
         {
             throw new DomainProjectionRebuildRejectedException(ProjectionDispatchReasonCodes.HandlerFailure);

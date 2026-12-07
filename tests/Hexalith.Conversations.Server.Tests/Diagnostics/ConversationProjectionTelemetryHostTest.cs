@@ -336,6 +336,175 @@ public sealed class ConversationProjectionTelemetryHostTest
     }
 
     /// <summary>
+    /// Conflicting <c>AdvisoryMetadataOnly</c> + <c>NativeMembershipOnly</c> flags and denied advisory reads
+    /// emit zero freshness or rebuild metrics, whereas an authorized advisory read encountering a store error
+    /// exports <c>freshness_class=unavailable</c> and <c>lag_class=unavailable</c>.
+    /// </summary>
+    [Fact]
+    public async Task AdvisoryMetadataOnlyConflictAndDeniedReadsShouldEmitZeroMetricsWhileAuthorizedStoreFailureEmitsUnavailable()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant);
+
+        // 1. Denied tenant with conflicting flags -> Unavailable without emitting telemetry
+        harness.TenantAccess.AllowReads = false;
+        ConversationDetailResult deniedConflict = await harness.PostDetailQueryAsync(
+            Tenant,
+            Conversation,
+            SentinelActor,
+            SentinelCorrelation,
+            ct,
+            """{"advisoryMetadataOnly":true,"nativeMembershipOnly":true}"""u8.ToArray());
+        deniedConflict.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+
+        // 2. Authorized tenant with conflicting flags -> Unavailable without emitting telemetry
+        harness.TenantAccess.AllowReads = true;
+        ConversationDetailResult authorizedConflict = await harness.PostDetailQueryAsync(
+            Tenant,
+            Conversation,
+            SentinelActor,
+            SentinelCorrelation,
+            ct,
+            """{"advisoryMetadataOnly":true,"nativeMembershipOnly":true}"""u8.ToArray());
+        authorizedConflict.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+
+        // 3. Denied tenant on advisory-only read -> Forbidden without emitting telemetry
+        harness.TenantAccess.AllowReads = false;
+        ConversationDetailResult deniedAdvisory = await harness.PostDetailQueryAsync(
+            Tenant,
+            Conversation,
+            SentinelActor,
+            SentinelCorrelation,
+            ct,
+            """{"advisoryMetadataOnly":true}"""u8.ToArray());
+        deniedAdvisory.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+
+        // 4. Authorized tenant on advisory-only read with missing metadata -> Forbidden without emitting telemetry
+        harness.TenantAccess.AllowReads = true;
+        ConversationDetailResult missingAdvisory = await harness.PostDetailQueryAsync(
+            Tenant,
+            Conversation,
+            SentinelActor,
+            SentinelCorrelation,
+            ct,
+            """{"advisoryMetadataOnly":true}"""u8.ToArray());
+        missingAdvisory.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+
+        harness.FlushTelemetry();
+        harness.MetricExporter.Points.ShouldNotContain(point =>
+            point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
+            || point.InstrumentName == ConversationTelemetryDefinitions.ProjectionRebuild.Name);
+
+        // 5. Authorized tenant on advisory-only read with backing store failure -> Unavailable emits freshness metric
+        harness.ReadModelStoreWrapper.GetException = new IOException("simulated advisory store outage");
+        ConversationDetailResult failedAdvisory = await harness.PostDetailQueryAsync(
+            Tenant,
+            Conversation,
+            SentinelActor,
+            SentinelCorrelation,
+            ct,
+            """{"advisoryMetadataOnly":true}"""u8.ToArray());
+        failedAdvisory.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+
+        harness.FlushTelemetry();
+        harness.MetricExporter.Points.ShouldContain(point =>
+            point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
+            && point.Value == 1L
+            && point.Tags.GetValueOrDefault("freshness_class") == "unavailable"
+            && point.Tags.GetValueOrDefault("lag_class") == "unavailable");
+    }
+
+    /// <summary>
+    /// Store exceptions during <c>ReconcileAsync</c> (via <c>POST /project/v2/reconcile</c>) and
+    /// <c>PrepareRebuildAsync</c>, as well as unsupported-domain rebuild preparation, export bounded
+    /// <c>conversations.publication.failures</c> metrics without altering exception or dispatch semantics.
+    /// </summary>
+    [Fact]
+    public async Task ReconcileAndPrepareRebuildExceptionsShouldExportBoundedPublicationFailures()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant);
+
+        string fingerprint = await harness.GetProjectionCatalogFingerprintAsync(ct);
+
+        // 1. Live POST /project/v2/reconcile hitting store IOException -> Indeterminate/HandlerFailure + transientfailure
+        harness.ReadModelStoreWrapper.GetException = new IOException("simulated reconcile store outage");
+        ProjectionRequest emptyEventsRequest = new(
+            SentinelTenant,
+            ConversationProjectionHandler.ConversationDomain,
+            SentinelConversation,
+            []);
+        ProjectionDispatchRequest reconcileRequest = new(
+            emptyEventsRequest,
+            [ConversationAsyncProjectionHandler.ConversationReadModelProjectionType],
+            "dispatch-reconcile-exception-1",
+            fingerprint);
+
+        ProjectionDispatchResponse reconcileResponse = await harness.PostAsyncProjectionReconcileAsync(reconcileRequest, ct);
+        ProjectionDispatchOutcome reconcileOutcome = reconcileResponse.Outcomes.Single();
+        reconcileOutcome.Status.ShouldBe(ProjectionDispatchStatus.Indeterminate);
+        reconcileOutcome.ReasonCode.ShouldBe(ProjectionDispatchReasonCodes.HandlerFailure);
+
+        // 2. PrepareRebuildAsync hitting store IOException -> IOException + transientfailure
+        ConversationEventMetadata createdMeta = new(
+            SchemaVersion.Current,
+            "event-rebuild-io-1",
+            ConversationEventType.ConversationCreated,
+            Tenant,
+            Conversation,
+            SentinelCorrelation,
+            BaselineUtc,
+            new PartyId(SentinelActor),
+            "cause-rebuild-io");
+        ConversationCreated created = new(createdMeta, Label: SentinelMessageContent);
+        ProjectionEventDto createdDto = new(
+            nameof(ConversationCreated),
+            JsonSerializer.SerializeToUtf8Bytes(created, JsonSerializerOptions.Web),
+            "json",
+            1,
+            BaselineUtc,
+            SentinelCorrelation,
+            "msg-rebuild-io-1",
+            SentinelActor);
+        ProjectionRequest validRebuildRequest = new(
+            SentinelTenant,
+            ConversationProjectionHandler.ConversationDomain,
+            SentinelConversation,
+            [createdDto]);
+        ProjectionRequest unsupportedDomainRebuildRequest = new(
+            SentinelTenant,
+            "unsupported-domain",
+            SentinelConversation,
+            [createdDto]);
+
+        using (IServiceScope scope = harness.Factory.Services.CreateScope())
+        {
+            ConversationAsyncProjectionHandler asyncHandler = scope.ServiceProvider
+                .GetServices<Hexalith.EventStore.DomainService.IAsyncDomainProjectionHandler>()
+                .OfType<ConversationAsyncProjectionHandler>()
+                .Single();
+
+            _ = await Should.ThrowAsync<IOException>(() =>
+                asyncHandler.PrepareRebuildAsync(validRebuildRequest, "rebuild-io-failure-1", ct));
+
+            harness.ReadModelStoreWrapper.GetException = null;
+            _ = await Should.ThrowAsync<ArgumentException>(() =>
+                asyncHandler.PrepareRebuildAsync(unsupportedDomainRebuildRequest, "rebuild-unsupported-domain-1", ct));
+        }
+
+        harness.FlushTelemetry();
+
+        harness.MetricExporter.Points.ShouldContain(point =>
+            point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name
+            && point.Value == 2L
+            && point.Tags.GetValueOrDefault("failure_class") == "transientfailure");
+        harness.MetricExporter.Points.ShouldContain(point =>
+            point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name
+            && point.Value == 1L
+            && point.Tags.GetValueOrDefault("failure_class") == "unsupportedschema");
+    }
+
+    /// <summary>
     /// Rebuild preparation rejecting a reused operation identity with <c>DeliveryIdentityConflict</c>
     /// exports <c>conversations.publication.failures</c> with <c>failure_class=replayrequired</c>.
     /// </summary>
