@@ -8,6 +8,7 @@ using Hexalith.Conversations.Contracts.Routing;
 using Hexalith.Conversations.EventStoreExtensions;
 using Hexalith.Conversations.Server;
 using Hexalith.Conversations.Server.Agents;
+using Hexalith.Conversations.Server.Diagnostics;
 using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Server.TenantAccess;
 using Hexalith.EventStore.DomainService;
@@ -32,6 +33,7 @@ builder.AddEventStoreDomainService(
 // discovers the adapter type itself; this registers its dependency graph.
 builder.Services.AddConversationTenantAccess(builder.Configuration, builder.Environment);
 builder.Services.AddScoped<ConversationPilotWriteAdmission>();
+builder.Services.AddConversationProjectionTelemetry();
 builder.Services.AddConversationQueries(builder.Configuration);
 
 // EXT-CONV-AI-1 deletion runtime: explicit opt-in only. Absent or false keeps this host's fail-closed Unavailable

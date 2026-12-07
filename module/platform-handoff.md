@@ -874,3 +874,7 @@ git ls-tree HEAD references/Hexalith.Platform references/Hexalith.EventStore
 The local source bundle provides an alternative for an operator who has the three base revisions. Extract it, check out each base identified in `candidate.json` in its own disposable checkout, then run `git apply --check` and `git apply` with that repository's patch. Prepare the producer-mapped Platform checkout with all three resulting source trees before building the packages and starting the AppHost.
 
 When verification ends, stop the local AppHost with `aspire stop --apphost "$PLATFORM_APPHOST"`. Shut down the separately managed disposable issuer and discard its local credentials.
+
+## Projection freshness observability
+
+`Hexalith.Conversations.Server` subscribes meter `Hexalith.Conversations` into the platform `Hexalith.EventStore.ServiceDefaults` OpenTelemetry `MeterProvider` (`OTEL_EXPORTER_OTLP_ENDPOINT`) and exports bounded projection freshness (`conversations.projection.freshness`), rebuild (`conversations.projection.rebuild`), and publication-failure (`conversations.publication.failures`) counters without tenant, conversation, actor, correlation, or message-content disclosure. See [Projection Freshness and Publication Failure Observability](../docs/runbooks/projection-freshness-observability.md) for expected classes and healthy-vs-degraded operator queries.

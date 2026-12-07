@@ -11,6 +11,7 @@ using System.Text.Json;
 using Hexalith.Conversations.Contracts.Identifiers;
 using Hexalith.Conversations.Contracts.Projections;
 using Hexalith.Conversations.Contracts.TrustStates;
+using Hexalith.Conversations.Server.Diagnostics;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Projections;
 using Hexalith.EventStore.DomainService;
@@ -50,6 +51,7 @@ public sealed class ConversationAsyncProjectionHandler :
     private readonly IReadModelStore _store;
     private readonly ConversationProjectionStoreOptions _storeOptions;
     private readonly ConversationResolutionMetadataPersistence _resolution;
+    private readonly IConversationProjectionTelemetry? _telemetry;
     private readonly TimeProvider _timeProvider;
     private readonly ConversationProjectionReadModelWriter _writer;
 
@@ -60,13 +62,15 @@ public sealed class ConversationAsyncProjectionHandler :
         IReadModelStore store,
         TimeProvider? timeProvider = null,
         IReadModelExpiringStore? expiringStore = null,
-        IOptions<ProjectionDispatchOptions>? dispatchOptions = null)
+        IOptions<ProjectionDispatchOptions>? dispatchOptions = null,
+        IConversationProjectionTelemetry? telemetry = null)
     {
         _materializer = materializer ?? throw new ArgumentNullException(nameof(materializer));
         _writer = writer ?? throw new ArgumentNullException(nameof(writer));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _storeOptions = writer.StoreOptions;
         _resolution = new(_store, _storeOptions);
+        _telemetry = telemetry;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _expiringStore = expiringStore ?? store as IReadModelExpiringStore;
         ProjectionDispatchOptions options = dispatchOptions?.Value ?? new ProjectionDispatchOptions();
@@ -90,7 +94,18 @@ public sealed class ConversationAsyncProjectionHandler :
         string dispatchId,
         CancellationToken cancellationToken)
     {
-        DomainProjectionHandlerResult retried = await ProjectAsync(request, dispatchId, cancellationToken)
+        DomainProjectionHandlerResult result = await ReconcileCoreAsync(request, dispatchId, cancellationToken)
+            .ConfigureAwait(false);
+        RecordPublicationOutcome(result);
+        return result;
+    }
+
+    private async Task<DomainProjectionHandlerResult> ReconcileCoreAsync(
+        ProjectionRequest request,
+        string dispatchId,
+        CancellationToken cancellationToken)
+    {
+        DomainProjectionHandlerResult retried = await ProjectCoreAsync(request, dispatchId, cancellationToken)
             .ConfigureAwait(false);
         if (retried.Status is ProjectionDispatchStatus.Completed or ProjectionDispatchStatus.AlreadyCompleted)
         {
@@ -131,6 +146,17 @@ public sealed class ConversationAsyncProjectionHandler :
 
     /// <inheritdoc/>
     public async Task<DomainProjectionHandlerResult> ProjectAsync(
+        ProjectionRequest request,
+        string dispatchId,
+        CancellationToken cancellationToken)
+    {
+        DomainProjectionHandlerResult result = await ProjectCoreAsync(request, dispatchId, cancellationToken)
+            .ConfigureAwait(false);
+        RecordPublicationOutcome(result);
+        return result;
+    }
+
+    private async Task<DomainProjectionHandlerResult> ProjectCoreAsync(
         ProjectionRequest request,
         string dispatchId,
         CancellationToken cancellationToken)
@@ -279,6 +305,35 @@ public sealed class ConversationAsyncProjectionHandler :
         }
     }
 
+    private void RecordPublicationOutcome(DomainProjectionHandlerResult result)
+    {
+        if (result.Status is ProjectionDispatchStatus.Completed or ProjectionDispatchStatus.AlreadyCompleted)
+        {
+            return;
+        }
+
+        RecordPublicationFailureReason(result.ReasonCode);
+    }
+
+    private void RecordPublicationFailureReason(string? reasonCode)
+    {
+        if (_telemetry is null)
+        {
+            return;
+        }
+
+        ConversationPublicationFailureClass failureClass = reasonCode switch
+        {
+            ProjectionDispatchReasonCodes.UnsupportedRoute or ProjectionDispatchReasonCodes.UnsupportedCapability
+                => ConversationPublicationFailureClass.UnsupportedSchema,
+            ProjectionDispatchReasonCodes.DeliveryIdentityConflict
+                => ConversationPublicationFailureClass.ReplayRequired,
+            _ => ConversationPublicationFailureClass.TransientFailure,
+        };
+
+        _telemetry.RecordPublicationFailure(failureClass, Guid.NewGuid().ToString("N")[..8]);
+    }
+
     private async Task<DomainProjectionHandlerResult> RejectObservedInputAsync(
         ProjectionRequest request, string dispatchId, CancellationToken cancellationToken)
     {
@@ -296,6 +351,22 @@ public sealed class ConversationAsyncProjectionHandler :
 
     /// <inheritdoc/>
     public async Task<DomainProjectionRebuildPlan> PrepareRebuildAsync(
+        ProjectionRequest request,
+        string operationId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await PrepareRebuildCoreAsync(request, operationId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DomainProjectionRebuildRejectedException rejected)
+        {
+            RecordPublicationFailureReason(rejected.ReasonCode);
+            throw;
+        }
+    }
+
+    private async Task<DomainProjectionRebuildPlan> PrepareRebuildCoreAsync(
         ProjectionRequest request,
         string operationId,
         CancellationToken cancellationToken)

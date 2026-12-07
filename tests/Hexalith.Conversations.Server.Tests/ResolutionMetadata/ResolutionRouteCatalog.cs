@@ -4,6 +4,7 @@ using Hexalith.Conversations.Commands;
 using Hexalith.Conversations.Contracts.Queries;
 using Hexalith.Conversations.Contracts.Routing;
 using Hexalith.Conversations.Server.Projections;
+using Hexalith.Conversations.Server.Queries;
 using Hexalith.EventStore.Contracts.Authorization;
 using Hexalith.EventStore.Contracts.Projections;
 using Hexalith.EventStore.Contracts.Routing;
@@ -23,9 +24,10 @@ namespace Hexalith.Conversations.Server.Tests.ResolutionMetadata;
 /// <param name="endpoints">The actual mapped SDK receiver endpoints.</param>
 /// <param name="includeDetailQuery">Whether to enroll the conversation detail receiver.</param>
 /// <param name="includePilotCreate">Whether to enroll the pilot create receiver and its admission policy.</param>
+/// <param name="includeListQuery">Whether to enroll the conversation list receiver.</param>
 internal sealed class ResolutionRouteCatalog(
     IServiceProvider services, string tenant, Func<IEnumerable<Endpoint>> endpoints, bool includeDetailQuery = false,
-    bool includePilotCreate = false) : IRouteCatalogAuthority
+    bool includePilotCreate = false, bool includeListQuery = false) : IRouteCatalogAuthority
 {
     /// <summary>Gets the exact application identity of the isolated owner.</summary>
     public const string AppId = "conversations-enrollment-fixture";
@@ -92,6 +94,17 @@ internal sealed class ResolutionRouteCatalog(
         if (includeDetailQuery)
         {
             var declaration = ConversationsCatalogDeclarations.Routes.Single(route => route.MessageType == GetConversationQuery.QueryType);
+            var operation = ConversationsCatalogDeclarations.CreateOperations(typeof(ConversationsAssemblyMarker).Assembly)
+                .Single(item => item.RouteId == declaration.RouteId);
+            declarations.Add(declaration);
+            operations.Add(operation);
+            targets.Add(new(declaration.RouteId, 1, RouteCatalogCodec.ComputeDeclarationDigest(declaration), AppId, "query",
+                declaration.ContractVersion, declaration.CredentialKind, declaration.Operation, false, tenant, operation.Digest));
+        }
+
+        if (includeListQuery)
+        {
+            var declaration = ConversationsCatalogDeclarations.Routes.Single(route => route.MessageType == ListConversationsDomainQueryHandler.ConversationListQueryType);
             var operation = ConversationsCatalogDeclarations.CreateOperations(typeof(ConversationsAssemblyMarker).Assembly)
                 .Single(item => item.RouteId == declaration.RouteId);
             declarations.Add(declaration);

@@ -8,8 +8,10 @@ using Hexalith.Conversations.Contracts.Routing;
 using Hexalith.Conversations.EventStoreExtensions;
 using Hexalith.Conversations.Server;
 using Hexalith.Conversations.Server.Agents;
-using Hexalith.Conversations.Server.Queries;
+using Hexalith.Conversations.Server.Diagnostics;
 using Hexalith.Conversations.Server.Projections;
+using Hexalith.Conversations.Server.Publication;
+using Hexalith.Conversations.Server.Queries;
 using Hexalith.Conversations.Server.TenantAccess;
 using Hexalith.EventStore.DomainService;
 using Hexalith.EventStore.ServiceDefaults;
@@ -58,6 +60,7 @@ public sealed class ConversationsDomainServiceHostCompositionTest
         ConfigureEnrollment(builder);
         builder.Services.AddConversationTenantAccess(builder.Configuration);
         builder.Services.AddScoped<ConversationPilotWriteAdmission>();
+        builder.Services.AddConversationProjectionTelemetry();
         builder.Services.AddConversationQueries(builder.Configuration);
 
         builder.Services.AddSingleton(new LegacyProjectionCatalogRegistration(
@@ -122,6 +125,21 @@ public sealed class ConversationsDomainServiceHostCompositionTest
     }
 
     /// <summary>
+    /// The composed host resolves projection freshness telemetry and publication services from DI.
+    /// </summary>
+    [Fact]
+    public async Task HostShouldResolveProjectionTelemetryAndPublicationServices()
+    {
+        await using WebApplication app = ComposeHost();
+
+        IConversationProjectionTelemetry telemetry = app.Services.GetRequiredService<IConversationProjectionTelemetry>();
+        telemetry.ShouldBeOfType<ConversationProjectionTelemetry>();
+
+        ConversationPublicationService publicationService = app.Services.GetRequiredService<ConversationPublicationService>();
+        publicationService.ShouldNotBeNull();
+    }
+
+    /// <summary>
     /// Every canonical EventStore domain-service endpoint is mapped via the SDK route table.
     /// </summary>
     [Theory]
@@ -181,6 +199,7 @@ public sealed class ConversationsDomainServiceHostCompositionTest
             "builder.AddEventStoreDomainService(",
             "builder.Services.AddConversationTenantAccess(builder.Configuration, builder.Environment);",
             "builder.Services.AddScoped<ConversationPilotWriteAdmission>();",
+            "builder.Services.AddConversationProjectionTelemetry();",
             "builder.Services.AddConversationQueries(builder.Configuration);",
             "builder.Services.AddConversationDeletionRuntimeHost(builder.Configuration, builder.Environment);",
             "builder.Services.AddSingleton(new LegacyProjectionCatalogRegistration(",

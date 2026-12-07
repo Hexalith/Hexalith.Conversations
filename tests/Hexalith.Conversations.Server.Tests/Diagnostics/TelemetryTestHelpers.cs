@@ -16,6 +16,8 @@ internal sealed class FakeMeterFactory : IMeterFactory
 
     public Meter Create(MeterOptions options)
     {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Scope ??= this;
         Meter meter = new(options);
         _meters.Add(meter);
         return meter;

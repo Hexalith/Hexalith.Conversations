@@ -92,13 +92,15 @@ public sealed class ConversationQueryHandler
 
         if (query.AdvisoryMetadataOnly)
         {
-            return query.NativeMembershipOnly || _advisoryMetadata is null
+            ConversationDetailResult advisory = query.NativeMembershipOnly || _advisoryMetadata is null
                 ? ConversationDetailResult.Unavailable(query.SchemaVersion)
                 : await _advisoryMetadata.ReadDetailAsync(query, cancellationToken).ConfigureAwait(false);
+            _projectionReadService.RecordObservedFreshness(advisory.FreshnessState, advisory.ReasonCode);
+            return advisory;
         }
 
         ConversationProjectionReadResult result = await _projectionReadService
-            .ReadDetailAsync(
+            .ReadDetailWithoutTelemetryAsync(
                 query.TenantId,
                 query.CallerPrincipalId,
                 query.TenantId,
@@ -108,6 +110,7 @@ public sealed class ConversationQueryHandler
 
         if (result.Projection is null)
         {
+            _projectionReadService.RecordObservedFreshness(result.FreshnessState, result.ReasonCode);
             if (result.FreshnessState == ProjectionTrustState.Unavailable)
             {
                 return ConversationDetailResult.Unavailable(query.SchemaVersion);
@@ -139,10 +142,12 @@ public sealed class ConversationQueryHandler
             cancellationToken: cancellationToken).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
-        return decision.IsAllowed && decision.Requirement == ConversationTenantAccessRequirement.Read
+        ConversationDetailResult finalResult = decision.IsAllowed && decision.Requirement == ConversationTenantAccessRequirement.Read
             && decision.TenantId == query.TenantId && decision.CallerPrincipalId == query.CallerPrincipalId
             ? detail
             : ConversationDetailResult.Hidden(query.SchemaVersion);
+        _projectionReadService.RecordObservedFreshness(finalResult.FreshnessState, finalResult.ReasonCode);
+        return finalResult;
     }
 
     private async ValueTask<ConversationDetailResult> ReadRequestedDetailAsync(
@@ -310,17 +315,17 @@ public sealed class ConversationQueryHandler
         catch (ConversationProjectionConsistencyException)
         {
             // A duplicated entry or a contradictory lifecycle record: nothing taken from it can be trusted.
-            return ContradictoryList(query.SchemaVersion);
+            return RecordAndReturnList(ContradictoryList(query.SchemaVersion));
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            return ConversationListResult.Unavailable(query.SchemaVersion);
+            return RecordAndReturnList(ConversationListResult.Unavailable(query.SchemaVersion));
         }
 
         // AD-7: an authorized tenant without its lifecycle record is unavailable, never an empty current page.
         if (snapshot.ReadState == ConversationProjectionIndexReadState.Missing)
         {
-            return ConversationListResult.Unavailable(query.SchemaVersion);
+            return RecordAndReturnList(ConversationListResult.Unavailable(query.SchemaVersion));
         }
 
         // Tenant-scoped poison guard: reject any row whose stored TenantId disagrees with the request scope
@@ -379,7 +384,7 @@ public sealed class ConversationQueryHandler
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            return ConversationListResult.Unavailable(query.SchemaVersion);
+            return RecordAndReturnList(ConversationListResult.Unavailable(query.SchemaVersion));
         }
 
         // A row that cannot prove one completed generation is withheld rather than shown; an in-flight dispatch
@@ -459,7 +464,7 @@ public sealed class ConversationQueryHandler
         };
         bool retryAfterRebuild = partialGeneration || snapshot.ReadState != ConversationProjectionIndexReadState.Ready;
 
-        return new ConversationListResult(
+        return RecordAndReturnList(new ConversationListResult(
             query.SchemaVersion,
             state,
             reason,
@@ -471,7 +476,13 @@ public sealed class ConversationQueryHandler
                 ? "No accessible matches."
                 : nextCursor is null
                 ? "Accessible results are complete for the supplied filters."
-                : "Use the cursor only with the same tenant, caller, filters, and ordering.");
+                : "Use the cursor only with the same tenant, caller, filters, and ordering."));
+    }
+
+    private ConversationListResult RecordAndReturnList(ConversationListResult result)
+    {
+        _projectionReadService.RecordObservedFreshness(result.FreshnessState, result.ReasonCode);
+        return result;
     }
 
     private static ConversationListResult ContradictoryList(SchemaVersion schemaVersion)

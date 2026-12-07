@@ -43,6 +43,33 @@ public sealed class ConversationProjectionReadService(
         ConversationId? conversationId,
         CancellationToken cancellationToken = default)
     {
+        ConversationProjectionReadResult result = await ReadDetailWithoutTelemetryAsync(
+            trustedTenantId,
+            callerPrincipalId,
+            routeTenantId,
+            conversationId,
+            cancellationToken)
+            .ConfigureAwait(false);
+        return EmitFreshnessTelemetryAndReturn(result);
+    }
+
+    /// <summary>
+    /// Reads a conversation detail projection through the fail-closed tenant and freshness boundary without emitting
+    /// telemetry so callers that apply additional post-read access or visibility filters can record the final outcome once.
+    /// </summary>
+    /// <param name="trustedTenantId">The trusted request tenant binding.</param>
+    /// <param name="callerPrincipalId">The caller principal identity.</param>
+    /// <param name="routeTenantId">The route tenant binding.</param>
+    /// <param name="conversationId">The conversation identity.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A non-disclosing projection read result.</returns>
+    internal async ValueTask<ConversationProjectionReadResult> ReadDetailWithoutTelemetryAsync(
+        TenantId? trustedTenantId,
+        string? callerPrincipalId,
+        TenantId? routeTenantId,
+        ConversationId? conversationId,
+        CancellationToken cancellationToken = default)
+    {
         if (trustedTenantId is null || routeTenantId is null || conversationId is null || string.IsNullOrWhiteSpace(callerPrincipalId))
         {
             return Forbidden();
@@ -75,15 +102,15 @@ public sealed class ConversationProjectionReadService(
         }
         catch (ConversationProjectionConsistencyException)
         {
-            return EmitFreshnessTelemetryAndReturn(new ConversationProjectionReadResult(
+            return new ConversationProjectionReadResult(
                 ProjectionTrustState.Rebuilding,
                 ProjectionFreshnessReasonCode.MixedGeneration,
                 null,
-                false));
+                false);
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            return EmitFreshnessTelemetryAndReturn(Unavailable());
+            return Unavailable();
         }
 
         if (models is null)
@@ -102,20 +129,20 @@ public sealed class ConversationProjectionReadService(
 
         if (!SameGeneration(models.Summary.Freshness, models.Detail.Freshness))
         {
-            return EmitFreshnessTelemetryAndReturn(new ConversationProjectionReadResult(
+            return new ConversationProjectionReadResult(
                 ProjectionTrustState.Rebuilding,
                 ProjectionFreshnessReasonCode.MixedGeneration,
                 null,
-                false));
+                false);
         }
 
         ProjectionFreshnessV1 freshness = models.Detail.Freshness;
         bool enabled = freshness.AllowsTrustBearingDecision();
-        return EmitFreshnessTelemetryAndReturn(new ConversationProjectionReadResult(
+        return new ConversationProjectionReadResult(
             freshness.FreshnessState,
             freshness.ReasonCode,
             enabled ? models.Detail : null,
-            enabled));
+            enabled);
     }
 
     private static ConversationProjectionReadResult Forbidden()
@@ -144,22 +171,43 @@ public sealed class ConversationProjectionReadService(
             null,
             false);
 
-    private ConversationProjectionReadResult EmitFreshnessTelemetryAndReturn(ConversationProjectionReadResult result)
+    /// <summary>
+    /// Records bounded projection freshness and rebuild telemetry for a non-forbidden read outcome.
+    /// </summary>
+    /// <param name="freshnessState">The observed projection trust state.</param>
+    /// <param name="reasonCode">The observed projection freshness reason code.</param>
+    internal void RecordObservedFreshness(
+        ProjectionTrustState freshnessState,
+        ProjectionFreshnessReasonCode reasonCode)
     {
-        if (_telemetry is not null && result.FreshnessState != ProjectionTrustState.Forbidden)
+        ArgumentNullException.ThrowIfNull(freshnessState);
+        ArgumentNullException.ThrowIfNull(reasonCode);
+
+        if (_telemetry is null || freshnessState == ProjectionTrustState.Forbidden)
         {
-            string safeCorrelationId = Guid.NewGuid().ToString("N")[..8];
-            ConversationProjectionFreshnessClass freshnessClass =
-                ConversationProjectionFreshnessClassifier.Classify(result.FreshnessState, result.ReasonCode);
-            ConversationProjectionLagClass lagClass =
-                ConversationProjectionFreshnessClassifier.ClassifyLag(result.ReasonCode);
-            _telemetry.RecordProjectionFreshnessState(freshnessClass, lagClass, safeCorrelationId);
-            if (result.FreshnessState == ProjectionTrustState.Rebuilding)
-            {
-                _telemetry.RecordProjectionRebuildProgress(ConversationProjectionFreshnessClass.Rebuilding, safeCorrelationId);
-            }
+            return;
         }
 
+        ConversationProjectionFreshnessClass freshnessClass =
+            ConversationProjectionFreshnessClassifier.Classify(freshnessState, reasonCode);
+        ConversationProjectionLagClass lagClass =
+            ConversationProjectionFreshnessClassifier.ClassifyLag(reasonCode);
+        if (lagClass == ConversationProjectionLagClass.None)
+        {
+            return;
+        }
+
+        string safeCorrelationId = Guid.NewGuid().ToString("N")[..8];
+        _telemetry.RecordProjectionFreshnessState(freshnessClass, lagClass, safeCorrelationId);
+        if (freshnessState == ProjectionTrustState.Rebuilding)
+        {
+            _telemetry.RecordProjectionRebuildProgress(ConversationProjectionFreshnessClass.Rebuilding, safeCorrelationId);
+        }
+    }
+
+    private ConversationProjectionReadResult EmitFreshnessTelemetryAndReturn(ConversationProjectionReadResult result)
+    {
+        RecordObservedFreshness(result.FreshnessState, result.ReasonCode);
         return result;
     }
 }

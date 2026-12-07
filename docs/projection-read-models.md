@@ -68,3 +68,7 @@ When projection metadata is contradictory (server `ProjectionGeneratedAt` preced
 `ConversationProjectionReadService` checks the local tenant access boundary before reading projection state. Denied, cross-tenant, malformed, and missing projection reads return hidden `Forbidden` semantics without touching or disclosing projection state. Projection store failures return `Unavailable` without a partial detail projection. Summary and detail freshness metadata must come from the same cursor/generation before the detail can be returned.
 
 This local evidence feeds forward into Story 1.8 retrieve/list behavior, Story 1.11 replay and schema-version proofs, Story 3.x operator trust surfaces, Story 4.2 client behavior, and Story 6.2 projection-lag observability.
+
+## Operator Observability
+
+Production projection freshness, rebuild progress, and publication-failure counters are published on meter `Hexalith.Conversations` through the host OpenTelemetry pipeline (`OTEL_EXPORTER_OTLP_ENDPOINT`). See [Projection Freshness and Publication Failure Observability](runbooks/projection-freshness-observability.md) for counter dimensions, non-disclosure guarantees, and healthy-vs-degraded queries.
