@@ -69,3 +69,4 @@ Release owners receive bounded full revalidation evidence and a signable additiv
 - Waits on epic-current-projection-proof-lifecycle because: current projection-proof lifecycle
 - Waits on epic-complete-preservation-manifest because: complete preservation manifest
 - Waits on epic-operational-projection-correctness-and-recovery because: operational projection correctness and recovery
+- Decision: (2026-12-07) Cross-epic impact from Story 16.4 Migration Plan (`migration-plan-story-16-4-tenant-index-recovery.md`): Story 16.4's external gate block holds Epic 15 (Stories 15.1–15.2) and Gate RG-15 blocked directly (Story 16.4 open, affected list routes fenced, and Story 9.3 fresh-tenant `Current` packaged-client qualification blocked on `08cf8cd4` with manual index seeding forbidden) and transitively via Epics 12, 13, 14, and Story 16.5.

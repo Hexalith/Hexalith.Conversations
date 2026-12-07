@@ -90,6 +90,14 @@ covers = ["R18", "R19", "R26"]
 after = [{ epic = 6, needs = "platform-owned hosting" }, { epic = 7, needs = "mechanical completion records" }, { epic = 10, needs = "unified evidence boundary" }]
 
 [[epic]]
+id = 16
+slug = "epic-operational-projection-correctness-and-recovery"
+title = "Operational Projection Correctness And Recovery"
+description = "Operators and authorized callers receive durable event-fed tenant authorization, deterministic replay time, truthful missing/legacy index recovery, and supported-host freshness telemetry."
+covers = ["R31"]
+after = [{ epic = 7, needs = "mechanical completion records" }]
+
+[[epic]]
 id = 12
 slug = "epic-universal-performance-restoration"
 title = "Universal Performance Restoration"
@@ -120,11 +128,3 @@ title = "Superseding Release Attestation"
 description = "Release owners receive bounded full revalidation evidence and a signable additive superseding attestation feeding Gate RG-15."
 covers = ["R20", "R30"]
 after = [{ epic = 7, needs = "mechanical completion records" }, { epic = 8, needs = "preserved UX governance" }, { epic = 9, needs = "portable conformance oracle" }, { epic = 10, needs = "unified evidence boundary" }, { epic = 11, needs = "thin-module authoring proof" }, { epic = 12, needs = "universal performance restoration" }, { epic = 13, needs = "current projection-proof lifecycle" }, { epic = 14, needs = "complete preservation manifest" }, { epic = 16, needs = "operational projection correctness and recovery" }]
-
-[[epic]]
-id = 16
-slug = "epic-operational-projection-correctness-and-recovery"
-title = "Operational Projection Correctness And Recovery"
-description = "Operators and authorized callers receive durable event-fed tenant authorization, deterministic replay time, truthful missing/legacy index recovery, and supported-host freshness telemetry."
-covers = ["R31"]
-after = [{ epic = 7, needs = "mechanical completion records" }]

@@ -61,3 +61,4 @@ Release owners receive one zero-gap, candidate-bound v3 preservation manifest ac
 - Waits on epic-unified-evidence-boundary because: unified evidence boundary
 - Waits on epic-current-projection-proof-lifecycle because: current projection-proof lifecycle
 - Waits on epic-operational-projection-correctness-and-recovery because: operational projection correctness and recovery
+- Decision: (2026-12-07) Cross-epic impact from Story 16.4 Migration Plan (`migration-plan-story-16-4-tenant-index-recovery.md`): Story 16.4's external gate block holds Epic 14 (Stories 14.1–14.3) blocked both directly (Epic 16 operational recovery proof and `module/platform-handoff.md` completion) and transitively via Epic 13 (Story 13.3 current projection proof chain feeding v3 preservation manifest denominators, bindings, and zero-gap validation). Also waits on in-review Stories 8.3 and 9.5.

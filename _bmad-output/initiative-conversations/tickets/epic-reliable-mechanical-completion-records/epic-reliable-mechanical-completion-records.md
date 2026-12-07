@@ -11,7 +11,7 @@ companions:
   - "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md"
 after:
   - "epic-prd-alignment-and-preservation-reconciliation"
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -54,3 +54,10 @@ Developers receive deterministic, candidate-bound completion records derived fro
 - Retrospective: epic-reliable-mechanical-completion-records-retrospective.md
 - Waits on epic-prd-alignment-and-preservation-reconciliation because: completed Story 6.2 platform-owned hosting baseline
 - Migration note: Preserved `status: in-progress` verbatim from v6 `sprint-status.yaml` although all tracked stories and retrospective are `done`.
+
+## Product Owner closure decision — 2026-12-07
+
+Decision: Close Epic 7 (`status: done`). Both **Done when** criteria are met.
+
+- All four stories (Stories 7.1–7.4) are `done`, and the [Epic 7 retrospective](epic-reliable-mechanical-completion-records-retrospective.md) is `done` (`verdict: accepted-with-open-items`).
+- Open retrospective follow-ups (items 33, 34, 36, and 37) remain tracked in [initiative-conversations.md](../../initiative-conversations.md#notes), with item 33 (historical-mode post-candidate check) carried onto Story 13.1's entry checklist. Closing Epic 7 unblocks Story 16.5 on the board.

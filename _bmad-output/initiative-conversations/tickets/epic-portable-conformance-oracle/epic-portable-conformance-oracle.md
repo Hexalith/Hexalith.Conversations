@@ -55,3 +55,4 @@ Domain authors receive a structurally tiered conformance oracle, verified publis
 
 - Retrospective: epic-portable-conformance-oracle-retrospective.md
 - Waits on epic-reliable-mechanical-completion-records because: mechanical completion-record pipeline
+- Decision: (2026-12-07) Cross-epic impact from Story 16.4 Migration Plan (`migration-plan-story-16-4-tenant-index-recovery.md`): Story 16.4 containment (`08cf8cd4`) removed unsafe `TenantCreated` index creation, so done Story 9.3's fresh-tenant `Current` list qualification does not pass on `08cf8cd4` (manual index seeding is forbidden per `docs/integration-guide.md`). Fresh-tenant `Current` list re-qualification must run after Story 16.4 delivers certified zero-history/recovery proof before Epic 15 / RG-15 closure.

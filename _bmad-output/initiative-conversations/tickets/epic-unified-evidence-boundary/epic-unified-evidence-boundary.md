@@ -12,7 +12,7 @@ companions:
 after:
   - "epic-reliable-mechanical-completion-records"
   - "epic-portable-conformance-oracle"
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -56,3 +56,9 @@ Reviewers receive one hardened non-shipping evidence-integrity boundary across g
 - Waits on epic-reliable-mechanical-completion-records because: mechanical completion-record pipeline
 - Waits on epic-portable-conformance-oracle because: structural portable conformance oracle
 - Migration note: Preserved `status: in-progress` verbatim from v6 `sprint-status.yaml` although all tracked stories and retrospective are `done`.
+
+## Product Owner closure decision — 2026-12-07
+
+Decision: Close Epic 10 (`status: done`). Both **Done when** criteria are met.
+
+- All four stories (Stories 10.1–10.4) are `done`, the [Epic 10 retrospective](epic-unified-evidence-boundary-retrospective.md) is `done` (`verdict: accepted-with-open-items` after A-3/A-4 repair), all Epic 10 retrospective action items (41–44) are `done`, and downstream Epic 11 is already closed.
