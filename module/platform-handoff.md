@@ -535,6 +535,15 @@ receipt/final pair or human acceptance is supplied by this source slice.
 
 ## Tenant index recovery and rollback (AD-7, Stories 16.2 and 16.4)
 
+**Story 16.4 owner handoff — OPEN.** Conversations baseline
+`08cf8cd4e80403e8486ff30b39e30fcc8864c4eb` removes the unsafe initializer.
+It does not recover the tenant index. Keep affected list routes fenced until
+EventStore, Conversations Projection and Platform verify the deployed evidence
+below. No deployed rehearsal or owner sign-off is recorded here.
+[Story 16.4 acceptance criteria](../_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/epics.md#story-164-recover-missing-and-legacy-tenant-indexes-truthfully)
+
+### Verified fail-closed behavior and evidence limits
+
 The tenant conversation index (`projection:conversations-index:{base64url(tenantId)}`)
 is the tenant's only Conversations list lifecycle record. Schema version 2 keeps
 the lifecycle, per-conversation watermarks, entries and dispatch references
@@ -577,71 +586,177 @@ prove completeness, and one replay cannot promote the index to `Ready`.
 An independently proven `Ready` index can still return `Current`, including
 when empty.
 
-### Platform containment and rollback
+The focused [live tenant-index tests](../tests/Hexalith.Conversations.IntegrationTests/Epic16/Story16_2TenantIndexLiveTests.cs)
+exercise the production consumer, projection and query logic against the
+Dapr/Redis read-model store. They cover delayed first delivery, index loss and
+exact redelivery across host recreation, preserved detail state, verified
+single-stream progress and tenant isolation. The delayed-delivery case reads its
+fixture stream from in-memory actor state, not the deployed EventStore gateway.
+The seeded `Ready` positive control verifies the reader, not genuine emptiness.
+The existing rollback test loads a **pre-v2** reader/writer (`61711c3a`) against
+the test store. It demonstrates missing-key false `Current` and v2-to-v1 rewrite,
+not the immediate-parent v2 initializer or deployed fence enforcement.
 
-**Recovery flow** — Fence unsafe reads and writes → prove census, replay and
-cutover (blocked on owner capability) → verify publication and catch-up →
-reopen affected Current reads.
+### Deployed recovery evidence by owner
 
-1. Keep the existing no-expiry, no-eviction and conditional-write guarantees
-   for the tenant index. Preserve authoritative streams and derived state for
-   investigation. Do not hand-create, clear or overwrite index records to
-   make a list appear healthy. Do not reissue commands or external effects to
-   compensate for lost derived state.
-2. Before rollback or version overlap, drain or fence affected list routes
-   at ingress and at any internal query entry point reaching an unsafe
-   reader. A pre-v2 reader reports `Current` on absence and ignores v2
-   lifecycle. Fence old writers from the shared tenant-index keys, including
-   live projection and rebuild deliveries that can rewrite v2 to v1, and
-   old `TenantCreated` consumers that can publish false `Ready(empty)`.
-   Hold or reroute deliveries durably to compatible writers. Do not
-   acknowledge dropped work. Keep fences through restart and version overlap.
-   If a tenant cannot be isolated at those boundaries, fence the entire
-   affected route or writer population. Tenant authorization remains required
-   for all reads. Detail routes may remain open only with compatible
-   authorization and independently healthy detail data.
-3. Roll forward with the compatible reader and writer. Records rewritten as
-   v1 read `Rebuilding`. Absent records read `Unavailable` regardless of
-   tenant creation or redelivery. A `Ready` record published by the removed
-   initializer is indistinguishable on disk from a legitimately established
-   `Ready` record. Roll-forward does not downgrade it automatically. Treat
-   scopes with suspected loss or publication or missing trustworthy provenance
-   as affected, and keep their list route fenced until verified recovery.
+EventStore `573d2757f05905fc0ccbf04cfe80e2f53ab8dce8` can capture enrolled
+owners' heads under its source fence (`SharedProjectionSourceRosterActor` caps
+at `10,000` owners and `1,000` pending write intents; capture fails closed
+above those bounds). No production `IInstallationCoverageAuthority` exists in
+that EventStore pin, and `EventStore:SharedProjectionSourceCapture:EnabledDomains`
+does not enable `conversation`. Conversations does not yet implement
+`IAsyncDomainSharedProjectionRebuildHandler` or enroll in
+`SharedProjectionEpochCoordinator`; its reader and writer use read-model
+compare-and-swap (CAS), not EventStore's shared epoch selection, fence and
+delivery journal. A CAS on the tenant-index key alone proves neither source
+coverage nor atomic cutover.
+[EventStore source roster and coverage contract](../references/Hexalith.EventStore/src/Hexalith.EventStore.Server/Projections/SharedProjectionSourceRosterActor.cs) ·
+[Story 16.4 migration and rollback plan](../_bmad-output/initiative-conversations/tickets/epic-operational-projection-correctness-and-recovery/migration-plan-story-16-4-tenant-index-recovery/migration-plan-story-16-4-tenant-index-recovery.md)
 
-### EventStore owner dependency and reopening criteria
+1. **Complete census or durable zero-history proof — EventStore.** Produce a
+   durable installation coverage receipt for the exact tenant and source domain
+   `conversation`. Reconcile every applicable authoritative stream to the
+   roster, including pre-enrollment streams and those with no index row or
+   delivery receipt. For a genuinely empty tenant, certify zero applicable
+   history through the cut under the same writer fence. Identify every source
+   writer, including first append and import or restore paths if enabled. Prove
+   each maintains roster membership and cannot bypass the fence. An empty
+   roster, a missing index, `TenantCreated` or a Tenants checkpoint proves none
+   of this.
+2. **Fenced stream heads — EventStore.** Resolve in-flight write intents against
+   durable source heads before capture. Seal one tenant/domain roster revision
+   under the source append fence. Retain the operation ID, coverage and
+   writer-enforcement receipts, source barrier, roster/page counts and
+   fingerprint, and every stream's sequence, position and history identity.
+   Race an existing-stream append and a first append to a new stream against
+   capture. Each commit must land in the sealed cut or in durable post-cut
+   delivery. An unresolved intent, failed page or inconsistent cut blocks
+   publication.
+3. **Gap-free replay — EventStore and Conversations Projection.** Replay
+   authoritative history for each captured stream in sequence through its
+   sealed head into a non-serving generation. Reconcile the full-input
+   manifest to the roster, contiguous sequence ranges, applied watermarks and
+   expected authorized rows and dispatch/generation bindings. A missing stream
+   or event, broken binding or head mismatch blocks publication. Duplicate
+   delivery must be idempotent and must not hide a gap.
+4. **Atomic cutover and catch-up — Conversations Projection and EventStore.**
+   Enroll canonical readers and all projection writers in
+   `IAsyncDomainSharedProjectionRebuildHandler` and
+   `SharedProjectionEpochCoordinator` (recording SDK epoch/journal control keys
+   in an ADR 0005 addendum and checking SM-C2 list latency).
+   Record the expected prior generation and fence, the winning conditional
+   publication, and the selected generation. Prove later appends survive the
+   switch, including streams created after the cut. Interrupt during replay,
+   before publication, and after the conditional write but before acknowledgement
+   or catch-up. Retry the same operation and dispatches, then submit a superseded
+   completion. Readers must select only the previous safe view or the fully
+   published generation. No stale win, mixed generation, lost append, duplicate
+   visible effect or regressed watermark is allowed. Exercise a first append
+   between the zero-history proof and publication. It must not be hidden by an
+   empty `Current` page at reopening.
+5. **Persisted and query-visible parity — Platform with both producers.** Verify
+   the selected generation, index rows and per-stream watermarks against the
+   sealed source ranges and post-cut delivery receipts. Require durable handoff
+   and catch-up through a recorded verification barrier with no unaccounted
+   pending dispatches. Compare all list pages to an independently computed
+   authorized result set, check the unaffected tenant's persisted state and
+   results, and verify cross-tenant access is denied. A successful Begin or
+   Commit response alone is not completion.
 
-The pinned EventStore `573d2757f05905fc0ccbf04cfe80e2f53ab8dce8` shared rebuild
-captures heads for enrolled owners under its source fence. No deployed
-installation coverage authority provides a complete Conversations stream
-census, including history before enrollment, or certifies a truly virgin
-tenant scope. An empty roster is not evidence of an empty tenant. The production
-Conversations index reader and writer use read-model CAS, not the shared epoch
-selection, fence and delivery journal. A CAS on that key alone cannot prove
-source coverage or a cutover that retains concurrent progress.
+### Platform Dapr/Redis rollback rehearsal — pending
 
-Before reopening affected Current reads, EventStore and Conversations
-Projection must produce the following evidence on the deployed provider for the
-exact tenant and domain. Platform must verify it before removing fences.
+Use a production-equivalent Platform deployment with synthetic tenants, real
+EventStore, Dapr sidecars and Redis. Use the same logical read-model keyspace
+across binary swaps in each rehearsal arm. Record the running image digests,
+source revisions, catalog, Dapr and Redis versions, app IDs, state component,
+key prefix and effective route, subscription and worker policies. The Platform
+source pin at baseline is `2673f5f020647b5746eaa576c453f8bd98d05056`. Confirm
+ETag and create-only behavior, no tenant-index expiry and protection from
+eviction. Probe the effective controls. An invocation policy does not by itself
+prove a subscription or same-process worker cannot write.
+[Dapr state concurrency](https://docs.dapr.io/reference/api/state_api/#concurrency) ·
+[Dapr invocation access policies](https://docs.dapr.io/operations/configuration/invoke-allowlist/)
 
-1. Certify the authoritative stream census or a truly virgin scope. Verify
-   every authoritative writer maintains the roster and honors its fence.
-   Record the tenant, source barrier and stream heads without content.
-2. Verify gap-free replay through every captured head and durable handoff of
-   later deliveries. Enroll the canonical readers and writers in the shared
-   epoch protocol or demonstrate an equivalent conditional cutover. Verify
-   later appends survive the cutoff, a superseded completion cannot win,
-   interrupted or duplicate delivery does not regress any watermark, and an
-   independent tenant is unaffected.
-3. Record the full-input manifest, every applied stream watermark, successful
-   conditional publication of the expected generation and completion of
-   handoff or catch-up. Check the published generation and query results
-   agree with that evidence. A successful Begin or Commit response alone
-   is not completion.
+1. **Baseline.** Commit authoritative history for a populated tenant and an
+   independent healthy control tenant. Include a pre-enrollment or unprojected
+   stream. Verify the populated list and detail, then remove only the derived
+   list index in the disposable rehearsal and restart. Preserve source, detail,
+   dispatch and authorization state. Also exercise a v1 legacy record, a tenant
+   provisioned during rollback, and a genuinely empty tenant candidate. At
+   `08cf8cd4`, verify absence stays `Unavailable` after exact `TenantCreated`
+   redelivery, and partial replay stays `Rebuilding`.
+2. **Hazard control, disconnected from traffic.** Deploy the immediate parent
+   `a84aa527367058d23d962061913a357bdf79d9ae` (`08cf8cd4^`), which still
+   registers the v2 initializer. On separate disposable scopes, redeliver the
+   exact `TenantCreated` after index loss and delay first delivery until after
+   a conversation commits with no list key. Verify the handler ran and wrote
+   v2 `Ready(empty)` using the create-only path. Probe as an authorized member
+   and capture false `Current` despite durable history. Roll forward over the
+   same persisted index and capture that even `08cf8cd4` still trusts that
+   `Ready` shape on a private diagnostic probe. Keep the negative control
+   separate from the fenced run.
+3. **Fence before deploying the parent.** In an equivalent clean fixture, close
+   affected lists at ingress (`GET /api/v1/conversations`) and at every internal
+   path to `conversation-list`, including gateway query submission and domain
+   `/query`. Drain in-flight requests and invalidate affected cached results.
+   Fence old `/tenants/events` consumers and old live projection, retry,
+   reconcile and rebuild writers from affected keys. Hold deliveries durably
+   or reroute to compatible writers. Do not acknowledge dropped work. If
+   tenant-level isolation cannot be proved, fence the entire affected route or
+   writer population. Preserve tenant authorization.
+4. **Prove the fences with the parent running.** Probe every list path with
+   valid affected-tenant credentials before and during overlap and after app
+   and sidecar restart. Every affected response must be blocked or degraded,
+   never `Current`. Exercise first delivery, redelivery and live/retry/rebuild
+   work through the deployed paths. Pair routing and delivery decisions with
+   before/after Redis-backed presence, schema, lifecycle, generation,
+   watermarks and ETag. Prove the old executable could not mutate shared
+   state. Attribute any allowed writes to the compatible writer and account
+   for all held deliveries. Verify the independent tenant as a positive read
+   control where the fence can be scoped.
+5. **Roll forward without reopening.** Keep both fences while redeploying
+   `08cf8cd4` or its compatible successor. Repeat public and internal probes,
+   including a fenced scope with the persisted suspect `Ready(empty)` from the
+   hazard control. No affected caller may see `Current`, even when a private
+   diagnostic probe sees that shape. Confirm no old writers remain eligible,
+   absent records stay absent on redelivery, and v1 or partial indexes read
+   `Rebuilding` on compatible diagnostic probes. Prove held or rerouted
+   deliveries survive restart and drain through the compatible path without
+   loss or double application. Repeat the fence probes after restart. A tenant
+   provisioned during rollback remains fenced without independent coverage,
+   regardless of whether the absent index or suspect `Ready` branch occurred.
 
-Until that authority and evidence exist, tenant-wide recovery of missing,
-legacy and suspect Ready records, and Current lists for a fresh tenant without
-independently proven coverage, remain blocked. The fresh-tenant installed
-package journey still requires Current and does not qualify on this change.
+### Reopening decision and operator receipt
+
+Keep list fences for missing, legacy and suspect `Ready` scopes, including
+scopes with unknown provenance. The old v2 initializer's `Ready` record is
+indistinguishable on disk from a legitimate one. Roll-forward does not
+downgrade it. Preserve authoritative streams and derived evidence. Do not
+hand-seed, clear or overwrite production keys, reissue commands or repeat
+external effects to make the list appear healthy. Keep detail routes open
+only with compatible authorization and independently healthy detail data.
+Tenant erase qualification remains separate.
+
+EventStore supplies the deployed coverage and capture receipts. Conversations
+Projection supplies the replay manifest, per-stream watermarks, publication
+and catch-up evidence. Platform links the rehearsal results, including both
+binary identities and the effective read/write fence matrix before and after
+roll-forward. Correlate route and delivery decisions with persisted state in a
+protected operator record. Retain scope and operation IDs, positions, counts
+and fingerprints without event bodies, conversation content or credentials.
+The owners still need to identify the deployed `IInstallationCoverageAuthority`
+component, protected receipt location, soak window, and whether post-roll-forward
+read fencing is tenant-scoped or whole-route (rollback overlap uses whole-route
+read and whole-writer fencing).
+
+**Go/no-go.** Only after all five gates and the rollback rehearsal pass may
+Platform reopen the verified scope and probe every affected list route against
+the proven generation. `Current(empty)` for a new tenant requires durable
+empty-scope proof. Any mismatch, unaccounted delivery, false `Current` or
+uncertain provenance keeps or restores the fence. Leave Story 16.4 open until
+owners attach the receipts and confirm the post-reopen probes. The fresh-tenant
+installed-package journey still requires `Current` and does not qualify on the
+containment fix.
 
 ## Pilot API source composition
 
