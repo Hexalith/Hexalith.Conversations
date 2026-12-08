@@ -98,12 +98,10 @@ public sealed class ConversationAsyncProjectionHandler :
         ArgumentException.ThrowIfNullOrWhiteSpace(dispatchId);
         cancellationToken.ThrowIfCancellationRequested();
 
+        DomainProjectionHandlerResult result;
         try
         {
-            DomainProjectionHandlerResult result = await ReconcileCoreAsync(request, dispatchId, cancellationToken)
-                .ConfigureAwait(false);
-            RecordPublicationOutcome(result);
-            return result;
+            result = await ReconcileCoreAsync(request, dispatchId, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -114,6 +112,9 @@ public sealed class ConversationAsyncProjectionHandler :
             RecordPublicationFailureReason(ProjectionDispatchReasonCodes.HandlerFailure);
             throw;
         }
+
+        RecordPublicationOutcome(result);
+        return result;
     }
 
     private async Task<DomainProjectionHandlerResult> ReconcileCoreAsync(
@@ -347,7 +348,14 @@ public sealed class ConversationAsyncProjectionHandler :
             _ => ConversationPublicationFailureClass.TransientFailure,
         };
 
-        _telemetry.RecordPublicationFailure(failureClass, Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            _telemetry.RecordPublicationFailure(failureClass, Guid.NewGuid().ToString("N")[..8]);
+        }
+        catch (Exception)
+        {
+            // A telemetry provider may throw after recording the counter. Never retry or mask the projection outcome.
+        }
     }
 
     private async Task<DomainProjectionHandlerResult> RejectObservedInputAsync(

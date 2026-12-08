@@ -97,10 +97,14 @@ public sealed class ConversationQueryHandler
                 return ConversationDetailResult.Unavailable(query.SchemaVersion);
             }
 
-            ConversationDetailResult advisory = await _advisoryMetadata
+            (ConversationDetailResult advisory, bool authorizationConfirmed) = await _advisoryMetadata
                 .ReadDetailAsync(query, cancellationToken)
                 .ConfigureAwait(false);
-            _projectionReadService.RecordObservedFreshness(advisory.FreshnessState, advisory.ReasonCode);
+            if (authorizationConfirmed)
+            {
+                _projectionReadService.RecordObservedFreshness(advisory.FreshnessState, advisory.ReasonCode);
+            }
+
             return advisory;
         }
 

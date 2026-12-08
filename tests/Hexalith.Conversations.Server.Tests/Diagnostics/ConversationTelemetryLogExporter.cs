@@ -44,6 +44,7 @@ internal sealed class ConversationTelemetryLogExporter : BaseExporter<LogRecord>
                 record.CategoryName ?? string.Empty,
                 record.FormattedMessage ?? string.Empty,
                 record.Body,
+                record.Exception?.ToString(),
                 attributes,
                 scopeAttributes));
         }

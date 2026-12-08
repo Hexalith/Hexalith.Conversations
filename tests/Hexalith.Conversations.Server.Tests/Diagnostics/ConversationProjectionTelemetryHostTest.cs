@@ -15,9 +15,16 @@ using Hexalith.Conversations.Contracts.Versioning;
 using Hexalith.Conversations.Server.Diagnostics;
 using Hexalith.Conversations.Server.Projections;
 using Hexalith.Conversations.Server.Publication;
+using Hexalith.Conversations.Server.Queries;
+using Hexalith.Conversations.Server.TenantAccess;
+using Hexalith.EventStore.Client.Queries;
 using Hexalith.EventStore.Contracts.Projections;
+using Hexalith.EventStore.DomainService;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using NSubstitute;
 
 using Shouldly;
 
@@ -336,12 +343,10 @@ public sealed class ConversationProjectionTelemetryHostTest
     }
 
     /// <summary>
-    /// Conflicting <c>AdvisoryMetadataOnly</c> + <c>NativeMembershipOnly</c> flags and denied advisory reads
-    /// emit zero freshness or rebuild metrics, whereas an authorized advisory read encountering a store error
-    /// exports <c>freshness_class=unavailable</c> and <c>lag_class=unavailable</c>.
+    /// Conflicting flags and denied or missing advisory reads emit no freshness or rebuild metrics.
     /// </summary>
     [Fact]
-    public async Task AdvisoryMetadataOnlyConflictAndDeniedReadsShouldEmitZeroMetricsWhileAuthorizedStoreFailureEmitsUnavailable()
+    public async Task ConflictingDeniedAndMissingAdvisoryReadsShouldEmitNoMetrics()
     {
         CancellationToken ct = TestContext.Current.CancellationToken;
         using ConversationTelemetryHostHarness harness = new(SentinelTenant);
@@ -390,13 +395,15 @@ public sealed class ConversationProjectionTelemetryHostTest
             """{"advisoryMetadataOnly":true}"""u8.ToArray());
         missingAdvisory.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
 
-        harness.FlushTelemetry();
-        harness.MetricExporter.Points.ShouldNotContain(point =>
-            point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
-            || point.InstrumentName == ConversationTelemetryDefinitions.ProjectionRebuild.Name);
+        AssertNoReadMetrics(harness);
+    }
 
-        // 5. Authorized tenant on advisory-only read with backing store failure -> Unavailable emits freshness metric
-        harness.ReadModelStoreWrapper.GetException = new IOException("simulated advisory store outage");
+    [Fact]
+    public async Task AuthorizedAdvisoryStoreFailureShouldEmitOneUnavailableMeasurement()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant, enableReadFaults: true);
+        harness.ReadModelStoreWrapper.ReadFailure = _ => new IOException("simulated advisory store outage");
         ConversationDetailResult failedAdvisory = await harness.PostDetailQueryAsync(
             Tenant,
             Conversation,
@@ -407,101 +414,177 @@ public sealed class ConversationProjectionTelemetryHostTest
         failedAdvisory.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
 
         harness.FlushTelemetry();
-        harness.MetricExporter.Points.ShouldContain(point =>
-            point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
-            && point.Value == 1L
-            && point.Tags.GetValueOrDefault("freshness_class") == "unavailable"
-            && point.Tags.GetValueOrDefault("lag_class") == "unavailable");
+        harness.MetricExporter.Points
+            .Where(point => point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
+                && point.Tags.GetValueOrDefault("freshness_class") == "unavailable"
+                && point.Tags.GetValueOrDefault("lag_class") == "unavailable")
+            .Select(point => point.Value).ShouldBe([1L]);
     }
 
-    /// <summary>
-    /// Store exceptions during <c>ReconcileAsync</c> (via <c>POST /project/v2/reconcile</c>) and
-    /// <c>PrepareRebuildAsync</c>, as well as unsupported-domain rebuild preparation, export bounded
-    /// <c>conversations.publication.failures</c> metrics without altering exception or dispatch semantics.
-    /// </summary>
-    [Fact]
-    public async Task ReconcileAndPrepareRebuildExceptionsShouldExportBoundedPublicationFailures()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task AdvisoryReadsShouldNotRecordFreshnessWhenEitherAccessCheckThrows(int successfulChecks)
     {
         CancellationToken ct = TestContext.Current.CancellationToken;
         using ConversationTelemetryHostHarness harness = new(SentinelTenant);
+        harness.TenantAccess.ReadFailure = () => successfulChecks-- == 0
+            ? new IOException("simulated tenant access outage")
+            : null;
+
+        ConversationDetailResult result = await harness.PostDetailQueryAsync(
+            Tenant, Conversation, SentinelActor, SentinelCorrelation, ct,
+            """{"advisoryMetadataOnly":true}"""u8.ToArray());
+
+        result.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+        successfulChecks.ShouldBe(-1);
+        AssertNoReadMetrics(harness);
+    }
+
+    [Fact]
+    public async Task UnconfiguredAdvisoryReaderShouldNotRecordFreshness()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant, configureServices: services =>
+        {
+            services.RemoveAll<ConversationQueryHandler>();
+            services.AddScoped(provider => new ConversationQueryHandler(
+                provider.GetRequiredService<IConversationTenantAccessService>(),
+                provider.GetRequiredService<IConversationProjectionReadStore>(),
+                provider.GetRequiredService<ConversationProjectionReadService>(),
+                provider.GetRequiredService<IQueryCursorCodec>()));
+        });
+
+        ConversationDetailResult result = await harness.PostDetailQueryAsync(
+            Tenant, Conversation, SentinelActor, SentinelCorrelation, ct,
+            """{"advisoryMetadataOnly":true}"""u8.ToArray());
+
+        result.FreshnessState.ShouldBe(ProjectionTrustState.Unavailable);
+        AssertNoReadMetrics(harness);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AsyncProjectionReadExceptionShouldExportOneBoundedFailureWithoutContent(bool rebuild)
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant, enableReadFaults: true);
 
         string fingerprint = await harness.GetProjectionCatalogFingerprintAsync(ct);
+        harness.ReadModelStoreWrapper.ReadFailure = _ => new IOException(SentinelMessageContent);
 
-        // 1. Live POST /project/v2/reconcile hitting store IOException -> Indeterminate/HandlerFailure + transientfailure
-        harness.ReadModelStoreWrapper.GetException = new IOException("simulated reconcile store outage");
-        ProjectionRequest emptyEventsRequest = new(
-            SentinelTenant,
-            ConversationProjectionHandler.ConversationDomain,
-            SentinelConversation,
-            []);
-        ProjectionDispatchRequest reconcileRequest = new(
-            emptyEventsRequest,
+        ProjectionDispatchRequest request = new(
+            rebuild ? CreateRebuildRequest() : EmptyProjectionRequest(),
             [ConversationAsyncProjectionHandler.ConversationReadModelProjectionType],
-            "dispatch-reconcile-exception-1",
-            fingerprint);
+            "projection-store-exception", fingerprint);
+        ProjectionDispatchResponse response = rebuild
+            ? await harness.PostAsyncProjectionRebuildAsync(request, ct)
+            : await harness.PostAsyncProjectionReconcileAsync(request, ct);
+        AssertHandlerFailure(response);
+        AssertFailureCount(harness, "transientfailure", 1);
 
-        ProjectionDispatchResponse reconcileResponse = await harness.PostAsyncProjectionReconcileAsync(reconcileRequest, ct);
-        ProjectionDispatchOutcome reconcileOutcome = reconcileResponse.Outcomes.Single();
-        reconcileOutcome.Status.ShouldBe(ProjectionDispatchStatus.Indeterminate);
-        reconcileOutcome.ReasonCode.ShouldBe(ProjectionDispatchReasonCodes.HandlerFailure);
-
-        // 2. PrepareRebuildAsync hitting store IOException -> IOException + transientfailure
-        ConversationEventMetadata createdMeta = new(
-            SchemaVersion.Current,
-            "event-rebuild-io-1",
-            ConversationEventType.ConversationCreated,
-            Tenant,
-            Conversation,
-            SentinelCorrelation,
-            BaselineUtc,
-            new PartyId(SentinelActor),
-            "cause-rebuild-io");
-        ConversationCreated created = new(createdMeta, Label: SentinelMessageContent);
-        ProjectionEventDto createdDto = new(
-            nameof(ConversationCreated),
-            JsonSerializer.SerializeToUtf8Bytes(created, JsonSerializerOptions.Web),
-            "json",
-            1,
-            BaselineUtc,
-            SentinelCorrelation,
-            "msg-rebuild-io-1",
-            SentinelActor);
-        ProjectionRequest validRebuildRequest = new(
-            SentinelTenant,
-            ConversationProjectionHandler.ConversationDomain,
-            SentinelConversation,
-            [createdDto]);
-        ProjectionRequest unsupportedDomainRebuildRequest = new(
-            SentinelTenant,
-            "unsupported-domain",
-            SentinelConversation,
-            [createdDto]);
-
-        using (IServiceScope scope = harness.Factory.Services.CreateScope())
+        harness.LogExporter.Entries.Where(entry => entry.CategoryName ==
+            typeof(ConversationProjectionTelemetry).FullName).Count(entry =>
+            entry.FormattedMessage.Contains("ConversationPublicationFailure", StringComparison.Ordinal))
+            .ShouldBe(1);
+        foreach (ConversationTelemetryLogEntry entry in harness.LogExporter.Entries)
         {
-            ConversationAsyncProjectionHandler asyncHandler = scope.ServiceProvider
-                .GetServices<Hexalith.EventStore.DomainService.IAsyncDomainProjectionHandler>()
-                .OfType<ConversationAsyncProjectionHandler>()
-                .Single();
-
-            _ = await Should.ThrowAsync<IOException>(() =>
-                asyncHandler.PrepareRebuildAsync(validRebuildRequest, "rebuild-io-failure-1", ct));
-
-            harness.ReadModelStoreWrapper.GetException = null;
-            _ = await Should.ThrowAsync<ArgumentException>(() =>
-                asyncHandler.PrepareRebuildAsync(unsupportedDomainRebuildRequest, "rebuild-unsupported-domain-1", ct));
+            AssertLogOmitsSentinels(entry, [SentinelMessageContent]);
         }
+    }
 
-        harness.FlushTelemetry();
+    [Fact]
+    public async Task UnsupportedDomainRebuildShouldEmitOneUnsupportedSchemaFailure()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant);
+        using IServiceScope scope = harness.Factory.Services.CreateScope();
+        ConversationAsyncProjectionHandler handler = GetProjectionHandler(scope.ServiceProvider);
 
-        harness.MetricExporter.Points.ShouldContain(point =>
-            point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name
-            && point.Value == 2L
-            && point.Tags.GetValueOrDefault("failure_class") == "transientfailure");
-        harness.MetricExporter.Points.ShouldContain(point =>
-            point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name
-            && point.Value == 1L
-            && point.Tags.GetValueOrDefault("failure_class") == "unsupportedschema");
+        _ = await Should.ThrowAsync<ArgumentException>(() => handler.PrepareRebuildAsync(
+            CreateRebuildRequest() with { Domain = "unsupported-domain" }, "rebuild-unsupported-domain-1", ct));
+
+        AssertFailureCount(harness, "unsupportedschema", 1);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public async Task ProjectionFailureMetricsShouldDistinguishCallerCancellation(
+        bool rebuild, bool callerCancellation)
+    {
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant, enableReadFaults: true);
+        using IServiceScope scope = harness.Factory.Services.CreateScope();
+        using CancellationTokenSource caller = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        bool readStarted = false;
+        harness.ReadModelStoreWrapper.ReadFailure = token =>
+        {
+            readStarted = true;
+            if (callerCancellation)
+            {
+                caller.Cancel();
+            }
+
+            return new OperationCanceledException(token);
+        };
+
+        ConversationAsyncProjectionHandler handler = GetProjectionHandler(scope.ServiceProvider);
+        _ = await Should.ThrowAsync<OperationCanceledException>(() => rebuild
+            ? handler.PrepareRebuildAsync(CreateRebuildRequest(), "rebuild-cancellation", caller.Token)
+            : handler.ReconcileAsync(EmptyProjectionRequest(), "reconcile-cancellation", caller.Token));
+
+        readStarted.ShouldBeTrue();
+        caller.IsCancellationRequested.ShouldBe(callerCancellation);
+        if (callerCancellation)
+        {
+            harness.FlushTelemetry();
+            harness.MetricExporter.Points.ShouldNotContain(point =>
+                point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name);
+        }
+        else
+        {
+            AssertFailureCount(harness, "transientfailure", 1);
+        }
+    }
+
+    [Fact]
+    public async Task ThrowingTelemetryShouldNotRetryRecordingOrReplaceProjectionFailure()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        IConversationProjectionTelemetry telemetry = Substitute.For<IConversationProjectionTelemetry>();
+        telemetry.When(candidate => candidate.RecordPublicationFailure(
+                Arg.Any<ConversationPublicationFailureClass>(), Arg.Any<string>()))
+            .Do(_ => throw new InvalidOperationException("simulated telemetry provider failure"));
+        using ConversationTelemetryHostHarness harness = new(SentinelTenant, enableReadFaults: true, configureServices: services =>
+        {
+            services.RemoveAll<IConversationProjectionTelemetry>();
+            services.AddSingleton(telemetry);
+        });
+
+        const string dispatchId = "reconcile-telemetry-failure";
+        ConversationProjectionStoreOptions storeOptions = harness.Factory.Services.GetRequiredService<ConversationProjectionStoreOptions>();
+        harness.ReadModelStore.SeedRaw(storeOptions.StateStoreName,
+            ConversationProjectionReadModelKeys.ResolutionProofKey(Tenant, Conversation),
+            new ConversationResolutionMetadataProof(null, Barrier: new(1, dispatchId)));
+        string fingerprint = await harness.GetProjectionCatalogFingerprintAsync(ct);
+        ProjectionDispatchResponse reconcileResponse = await harness.PostAsyncProjectionReconcileAsync(
+            new(EmptyProjectionRequest(), [ConversationAsyncProjectionHandler.ConversationReadModelProjectionType],
+                dispatchId, fingerprint), ct);
+        reconcileResponse.Outcomes.ShouldHaveSingleItem().Status.ShouldBe(ProjectionDispatchStatus.Retryable);
+        telemetry.Received(1).RecordPublicationFailure(ConversationPublicationFailureClass.TransientFailure, Arg.Any<string>());
+        telemetry.ClearReceivedCalls();
+
+        IOException storeError = new("simulated rebuild store failure");
+        harness.ReadModelStoreWrapper.ReadFailure = _ => storeError;
+        using IServiceScope scope = harness.Factory.Services.CreateScope();
+        ConversationAsyncProjectionHandler handler = GetProjectionHandler(scope.ServiceProvider);
+        IOException actual = await Should.ThrowAsync<IOException>(() =>
+            handler.PrepareRebuildAsync(CreateRebuildRequest(), "rebuild-telemetry-failure", ct));
+        actual.ShouldBeSameAs(storeError);
+        telemetry.Received(1).RecordPublicationFailure(ConversationPublicationFailureClass.TransientFailure, Arg.Any<string>());
     }
 
     /// <summary>
@@ -834,6 +917,51 @@ public sealed class ConversationProjectionTelemetryHostTest
         return new ConversationProjectedReadModels(summary, detail);
     }
 
+    private static ProjectionRequest EmptyProjectionRequest()
+        => new(SentinelTenant, ConversationProjectionHandler.ConversationDomain, SentinelConversation, []);
+
+    private static ProjectionRequest CreateRebuildRequest()
+    {
+        ConversationEventMetadata metadata = new(
+            SchemaVersion.Current, "event-telemetry-rebuild", ConversationEventType.ConversationCreated,
+            Tenant, Conversation, SentinelCorrelation, BaselineUtc, new PartyId(SentinelActor), "cause-telemetry-rebuild");
+        ConversationCreated created = new(metadata, Label: SentinelMessageContent);
+        ProjectionEventDto dto = new(
+            nameof(ConversationCreated), JsonSerializer.SerializeToUtf8Bytes(created, JsonSerializerOptions.Web),
+            "json", 1, BaselineUtc, SentinelCorrelation, "msg-telemetry-rebuild", SentinelActor);
+        return new(SentinelTenant, ConversationProjectionHandler.ConversationDomain, SentinelConversation, [dto])
+        {
+            RebuildSourceHeadSequence = 1,
+        };
+    }
+
+    private static ConversationAsyncProjectionHandler GetProjectionHandler(IServiceProvider services)
+        => services.GetServices<IAsyncDomainProjectionHandler>().OfType<ConversationAsyncProjectionHandler>().Single();
+
+    private static void AssertNoReadMetrics(ConversationTelemetryHostHarness harness)
+    {
+        harness.FlushTelemetry();
+        harness.MetricExporter.Points.ShouldNotContain(point =>
+            point.InstrumentName == ConversationTelemetryDefinitions.ProjectionFreshness.Name
+            || point.InstrumentName == ConversationTelemetryDefinitions.ProjectionRebuild.Name);
+    }
+
+    private static void AssertHandlerFailure(ProjectionDispatchResponse response)
+    {
+        ProjectionDispatchOutcome outcome = response.Outcomes.ShouldHaveSingleItem();
+        outcome.Status.ShouldBe(ProjectionDispatchStatus.Indeterminate);
+        outcome.ReasonCode.ShouldBe(ProjectionDispatchReasonCodes.HandlerFailure);
+    }
+
+    private static void AssertFailureCount(ConversationTelemetryHostHarness harness, string failureClass, long count)
+    {
+        harness.FlushTelemetry();
+        harness.MetricExporter.Points
+            .Where(point => point.InstrumentName == ConversationTelemetryDefinitions.PublicationFailures.Name
+                && point.Tags.GetValueOrDefault("failure_class") == failureClass)
+            .Select(point => point.Value).ShouldBe([count]);
+    }
+
     private static void ValidateApprovedTagValue(string key, string value)
     {
         switch (key)
@@ -862,6 +990,8 @@ public sealed class ConversationProjectionTelemetryHostTest
             {
                 entry.Body.ShouldNotContain(sentinel, Case.Insensitive);
             }
+
+            entry.ExceptionText?.ShouldNotContain(sentinel, Case.Insensitive);
 
             foreach ((string key, string value) in entry.Attributes)
             {

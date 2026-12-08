@@ -51,13 +51,19 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
     private const string Issuer = "conversations-telemetry-test-issuer";
     private const string AppId = ResolutionRouteCatalog.AppId;
 
+    private readonly BaseExportingMetricReader _metricReader;
     private readonly string _signingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ConversationTelemetryHostHarness"/> class.
     /// </summary>
     /// <param name="tenantId">The tenant identifier registered in the test route catalog.</param>
-    public ConversationTelemetryHostHarness(string tenantId)
+    /// <param name="enableReadFaults">Whether to install an adapter for injecting projection read faults.</param>
+    /// <param name="configureServices">Optional service substitutions for a test scenario.</param>
+    public ConversationTelemetryHostHarness(
+        string tenantId,
+        bool enableReadFaults = false,
+        Action<IServiceCollection>? configureServices = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantId);
 
@@ -66,6 +72,7 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
         ReadModelStore = new InMemoryReadModelStore();
         ReadModelStoreWrapper = new ConversationTelemetryTestReadModelStore(ReadModelStore);
         MetricExporter = new ConversationTelemetryMetricExporter(ConversationTelemetryDefinitions.MeterName);
+        _metricReader = new BaseExportingMetricReader(MetricExporter);
         LogExporter = new ConversationTelemetryLogExporter();
 
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -95,7 +102,9 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
                 services.AddSingleton<IConversationProjectionReadStore>(ProjectionStore);
 
                 services.RemoveAll<IReadModelStore>();
-                services.AddSingleton<IReadModelStore>(ReadModelStoreWrapper);
+                services.AddSingleton<IReadModelStore>(enableReadFaults ? ReadModelStoreWrapper : ReadModelStore);
+                services.RemoveAll<IReadModelBatchStore>();
+                services.AddSingleton<IReadModelBatchStore>(ReadModelStore);
 
                 services.RemoveAll<IRouteCatalogAuthority>();
                 services.AddSingleton(provider => new ResolutionRouteCatalog(
@@ -116,10 +125,11 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
                 services.Configure<RouteCatalogHostOptions>(options =>
                     options.Identity = new(AppId, AppId, fingerprint, fingerprint, fingerprint));
 
-                services.ConfigureOpenTelemetryMeterProvider(metrics =>
-                    metrics.AddReader(new PeriodicExportingMetricReader(MetricExporter, int.MaxValue, 5000)));
+                services.ConfigureOpenTelemetryMeterProvider(metrics => metrics.AddReader(_metricReader));
                 services.ConfigureOpenTelemetryLoggerProvider(logging =>
                     logging.AddProcessor(new SimpleLogRecordExportProcessor(LogExporter)));
+
+                configureServices?.Invoke(services);
             });
         });
 
@@ -141,7 +151,7 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
     /// <summary>Gets the in-memory read-model store used by async projection dispatches.</summary>
     public InMemoryReadModelStore ReadModelStore { get; }
 
-    /// <summary>Gets the fault-injecting wrapper registered as <see cref="IReadModelStore"/>.</summary>
+    /// <summary>Gets the optional fault-injecting adapter for the in-memory read-model store.</summary>
     public ConversationTelemetryTestReadModelStore ReadModelStoreWrapper { get; }
 
     /// <summary>Gets the OpenTelemetry metric exporter attached to the host <see cref="MeterProvider"/>.</summary>
@@ -286,12 +296,31 @@ internal sealed class ConversationTelemetryHostHarness : IDisposable
             .ConfigureAwait(false)).ShouldNotBeNull();
     }
 
+    /// <summary>Dispatches a named projection rebuild through the production HTTP endpoint.</summary>
+    /// <param name="dispatchRequest">The projection rebuild request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The projection dispatch response.</returns>
+    public async Task<ProjectionDispatchResponse> PostAsyncProjectionRebuildAsync(
+        ProjectionDispatchRequest dispatchRequest, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = CreateSignedRequest(
+            "/project/rebuild/v1", dispatchRequest, EventStoreWorkloadOperations.DomainServiceProject);
+        using HttpResponseMessage response = await Client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+        return (await response.Content
+            .ReadFromJsonAsync<ProjectionDispatchResponse>(JsonSerializerOptions.Web, cancellationToken)
+            .ConfigureAwait(false)).ShouldNotBeNull();
+    }
+
     /// <summary>
-    /// Flushes both the host <see cref="MeterProvider"/> and <see cref="LoggerProvider"/>.
+    /// Takes a fresh metric snapshot from the host provider and flushes its logger provider.
     /// </summary>
     public void FlushTelemetry()
     {
-        Factory.Services.GetRequiredService<MeterProvider>().ForceFlush(5000).ShouldBeTrue();
+        _ = Factory.Services.GetRequiredService<MeterProvider>();
+        // Collect on the test thread, with no background reader to coalesce sequential snapshots.
+        MetricExporter.Points.Clear();
+        _metricReader.Collect(5000).ShouldBeTrue();
         _ = Factory.Services.GetService<LoggerProvider>()?.ForceFlush(5000);
     }
 

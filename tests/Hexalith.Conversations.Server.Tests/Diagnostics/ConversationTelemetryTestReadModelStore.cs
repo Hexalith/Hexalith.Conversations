@@ -13,14 +13,12 @@ namespace Hexalith.Conversations.Server.Tests.Diagnostics;
 /// </summary>
 /// <param name="inner">The backing in-memory read-model store.</param>
 internal sealed class ConversationTelemetryTestReadModelStore(InMemoryReadModelStore inner)
-    : IReadModelStore, IReadModelExpiringStore
+    : IReadModelStore, IReadModelExpiringStore, IReadModelBatchStore, IReadModelBulkStore
 {
     private readonly InMemoryReadModelStore _inner = inner ?? throw new ArgumentNullException(nameof(inner));
 
-    /// <summary>
-    /// Gets or sets an optional exception thrown on <see cref="GetAsync{TValue}"/> and <see cref="GetCompactedAsync{TValue}"/>.
-    /// </summary>
-    public Exception? GetException { get; set; }
+    /// <summary>Gets or sets a fault injected when a projection read begins.</summary>
+    public Func<CancellationToken, Exception?>? ReadFailure { get; set; }
 
     /// <inheritdoc />
     public Task<ReadModelEntry<TValue>> GetAsync<TValue>(
@@ -29,9 +27,9 @@ internal sealed class ConversationTelemetryTestReadModelStore(InMemoryReadModelS
         CancellationToken cancellationToken = default)
         where TValue : class
     {
-        if (GetException is not null)
+        if (ReadFailure?.Invoke(cancellationToken) is { } failure)
         {
-            return Task.FromException<ReadModelEntry<TValue>>(GetException);
+            return Task.FromException<ReadModelEntry<TValue>>(failure);
         }
 
         return _inner.GetAsync<TValue>(storeName, key, cancellationToken);
@@ -44,13 +42,29 @@ internal sealed class ConversationTelemetryTestReadModelStore(InMemoryReadModelS
         CancellationToken cancellationToken = default)
         where TValue : class
     {
-        if (GetException is not null)
+        if (ReadFailure?.Invoke(cancellationToken) is { } failure)
         {
-            return Task.FromException<ReadModelEntry<TValue>>(GetException);
+            return Task.FromException<ReadModelEntry<TValue>>(failure);
         }
 
         return _inner.GetCompactedAsync<TValue>(storeName, key, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<ReadModelBulkEntry<TValue>>> GetManyAsync<TValue>(
+        string storeName,
+        IReadOnlyList<string> keys,
+        int parallelism,
+        CancellationToken cancellationToken = default)
+        where TValue : class
+        => _inner.GetManyAsync<TValue>(storeName, keys, parallelism, cancellationToken);
+
+    /// <inheritdoc />
+    public void ValidateBatch(ReadModelBatch batch) => _inner.ValidateBatch(batch);
+
+    /// <inheritdoc />
+    public Task<ReadModelBatchResult> ExecuteAsync(ReadModelBatch batch, CancellationToken cancellationToken = default)
+        => _inner.ExecuteAsync(batch, cancellationToken);
 
     /// <inheritdoc />
     public Task SaveAsync<TValue>(

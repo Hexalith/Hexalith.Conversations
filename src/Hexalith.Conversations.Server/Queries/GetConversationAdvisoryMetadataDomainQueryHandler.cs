@@ -52,29 +52,30 @@ public sealed class GetConversationAdvisoryMetadataDomainQueryHandler(
         return observation.Result is { } result ? Success(result) : QueryResult.Failure("safe-denial");
     }
 
-    /// <summary>Composes bounded detail from the authorized isolated metadata and its freshness.</summary>
-    internal async Task<ConversationDetailResult> ReadDetailAsync(GetConversationQuery query, CancellationToken cancellationToken)
+    /// <summary>Composes bounded detail and reports whether the tenant access checks completed successfully.</summary>
+    internal async Task<(ConversationDetailResult Result, bool AuthorizationConfirmed)> ReadDetailAsync(
+        GetConversationQuery query, CancellationToken cancellationToken)
     {
         var observation = await ReadAuthorizedAsync(query.TenantId, query.ConversationId, query.CallerPrincipalId,
             cancellationToken, requireMatchingGeneration: true)
             .ConfigureAwait(false);
         if (observation.Result is null)
         {
-            return ConversationDetailResult.Hidden(query.SchemaVersion);
+            return (ConversationDetailResult.Hidden(query.SchemaVersion), observation.AuthorizationConfirmed);
         }
 
         if (observation.Result is not { Incomplete: false, Metadata: { } metadata } || observation.Freshness is not { } freshness)
         {
-            return ConversationDetailResult.Unavailable(query.SchemaVersion);
+            return (ConversationDetailResult.Unavailable(query.SchemaVersion), observation.AuthorizationConfirmed);
         }
 
         var detail = new ConversationDetailsV1(freshness.ProjectionContractSchemaVersion, query.TenantId, query.ConversationId,
             freshness, metadata.LifecycleState, metadata.SafeLabel, ProjectId: metadata.ProjectId is null ? null : new ProjectId(metadata.ProjectId));
-        return ConversationDetailResult.Visible(query.SchemaVersion, detail, "Classified advisory evidence is available.")
-            with { ReadPurpose = ConversationResolutionScoringLabel.SupportedPurpose };
+        return (ConversationDetailResult.Visible(query.SchemaVersion, detail, "Classified advisory evidence is available.")
+            with { ReadPurpose = ConversationResolutionScoringLabel.SupportedPurpose }, observation.AuthorizationConfirmed);
     }
 
-    private async Task<(ConversationAdvisoryMetadataResult? Result, ProjectionFreshnessV1? Freshness)> ReadAuthorizedAsync(
+    private async Task<(ConversationAdvisoryMetadataResult? Result, ProjectionFreshnessV1? Freshness, bool AuthorizationConfirmed)> ReadAuthorizedAsync(
         TenantId tenant, ConversationId resource, string actor, CancellationToken cancellationToken, bool requireMatchingGeneration)
     {
         try
@@ -87,10 +88,14 @@ public sealed class GetConversationAdvisoryMetadataDomainQueryHandler(
                 return default;
 
             cancellationToken.ThrowIfCancellationRequested();
-            return observation;
+            return (observation.Result, observation.Freshness, true);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception) { return Unavailable(); }
+        catch (Exception)
+        {
+            var unavailable = Unavailable();
+            return (unavailable.Result, unavailable.Freshness, false);
+        }
     }
 
     private async Task<(ConversationAdvisoryMetadataResult? Result, ProjectionFreshnessV1? Freshness)> ReadCommittedEvidenceAsync(

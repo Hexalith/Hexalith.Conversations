@@ -23,6 +23,9 @@ internal sealed class ConversationTelemetryTestTenantAccessService : IConversati
     /// </summary>
     public int? RemainingAllowedReads { get; set; }
 
+    /// <summary>Gets or sets the failure thrown by a read check instead of granting or denying access.</summary>
+    public Func<Exception?>? ReadFailure { get; set; }
+
     /// <inheritdoc />
     public ValueTask<ConversationTenantAccessDecision> CheckAccessAsync(
         ConversationTenantAccessRequirement requirement,
@@ -35,6 +38,11 @@ internal sealed class ConversationTelemetryTestTenantAccessService : IConversati
         TenantId? idempotencyTenantId = null,
         CancellationToken cancellationToken = default)
     {
+        if (ReadFailure?.Invoke() is { } failure)
+        {
+            return ValueTask.FromException<ConversationTenantAccessDecision>(failure);
+        }
+
         bool allowed = AllowReads;
         if (allowed && RemainingAllowedReads.HasValue)
         {
