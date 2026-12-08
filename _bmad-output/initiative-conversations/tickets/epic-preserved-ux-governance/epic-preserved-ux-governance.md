@@ -11,7 +11,7 @@ companions:
   - "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md"
 after:
   - "epic-reliable-mechanical-completion-records"
-status: in-progress
+status: done
 risk: medium
 ---
 
@@ -53,3 +53,11 @@ Product and release owners receive deterministic zero-gap UX disposition contrac
 
 - Retrospective: epic-preserved-ux-governance-retrospective.md
 - Waits on epic-reliable-mechanical-completion-records because: mechanical completion-record pipeline
+
+## Product Owner closure decision — 2026-12-08
+
+Decision: Close Epic 8 (`status: done`) as `accepted-with-open-items`, as approved by the Product Owner. Both **Done when** criteria are met on the evidence in the [retrospective at commit `e03896ac`](epic-preserved-ux-governance-retrospective.md#acceptance-verdict).
+
+- All three stories are `done` with accepted verification. Story 8.1 delivered the versioned disposition contract, Story 8.2 proved zero-gap coverage of 52 UX decisions and 28 acceptances, and Story 8.3 verified isolated browser runs and a reviewable baseline refresh.
+- Required Epic 8 conformance, build, and evidence checks passed on the accepted records and replays. The wider October lane blocked by missing build imports was not counted as a pass. The missing literal `R1` citations in the plans are a traceability gap, not missing coverage or a failed execution check.
+- Keep the remaining follow-ups open, including successor-gate compatibility checks and deferred browser manifest and refresh-patch tests. The Client API snapshot was already completed in `602f6f52` and is not reopened. This closure clears the Epic 8 dependency only. It does not activate product UI, approve the preservation manifest, or authorize release under Gate RG-15.
