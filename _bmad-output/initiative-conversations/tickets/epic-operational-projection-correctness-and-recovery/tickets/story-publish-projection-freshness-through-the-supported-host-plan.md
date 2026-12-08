@@ -3,7 +3,7 @@ title: 'Publish projection freshness through the supported host'
 type: feature
 ticket: 5
 created: '2026-12-07'
-status: built
+status: done
 baseline_revision: 'e3fe6bb84b486b6e6a409f8ea22072c04b8fa2b9'
 route: full
 route_source: auto
@@ -144,3 +144,10 @@ factory.Services.GetRequiredService<MeterProvider>().ForceFlush(5000).ShouldBeTr
   - `mapped "$source_result" dotnet tests/Hexalith.Conversations.Server.Tests/bin/Debug/net11.0/Hexalith.Conversations.Server.Tests.dll -class Hexalith.Conversations.Server.Tests.HostComposition.ConversationsDomainServiceHostCompositionTest -failSkips` -- expected: all pass
 - Full validation (`docs/runbooks/current-change-validation.md`):
   - Build `Hexalith.Conversations.slnx` and run maintained test projects individually (plus `uv run --frozen pytest` and `python3 references/Hexalith.Builds/check.py`) -- expected: exit 0
+
+### Closure evidence
+
+- The accepted Conversations candidate is `edc9eeb9f04af4be4cfd5242f7901df80faaafe0`, with .NET SDK `11.0.100`, Module CLI `6.17.0`, and the released Platform revision `v2.19.6`. This supersedes the earlier tool-pin mismatch.
+- On that committed candidate, `python3 references/Hexalith.Builds/check.py` exited 0 after the Release builds and 3,624 unit-test passes, including all 2,047 Server tests.
+- [Hosted CI](https://github.com/Hexalith/Hexalith.Conversations/actions/runs/48059484703) passed on the same candidate, including Build and tests and Windows TestSupport.
+- The [host regressions](../../../../../tests/Hexalith.Conversations.Server.Tests/Diagnostics/ConversationProjectionTelemetryHostTest.cs) cover metric suppression for denied, conflicting, or unconfirmed advisory reads, bounded reconciliation and rebuild failures, caller cancellation, and telemetry non-disclosure. The operator guidance is in the [projection freshness runbook](../../../../../docs/runbooks/projection-freshness-observability.md).
