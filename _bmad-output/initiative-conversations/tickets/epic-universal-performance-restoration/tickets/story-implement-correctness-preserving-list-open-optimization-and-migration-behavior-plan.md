@@ -1,6 +1,6 @@
 ---
 ticket: 3
-status: in-review
+status: done
 type: feature
 baseline_revision: "f8d81ca843c855cd5b87677617600e97bdcdee2f"
 title: 'Story 12.3: Implement correctness-preserving list/open optimization and migration
@@ -636,3 +636,14 @@ Both verification patches are in `InvalidDerivedStateShouldFailClosedWithoutRepa
 - Build & run `AC-12.3-01`..`AC-12.3-05` (`Debug/net11.0`, `-automated sync -failSkips -trx artifacts/v9/12.3/...`) -- expected: exit `0`, 0 failed/skipped.
 - Run `AC-12.3-06` twice (byte equality) and `python3 -m pytest -q _bmad/scripts/tests/test_derived_key_correctness.py -k complete_fault_matrix --junitxml=artifacts/v9/12.3/AC-12.3-07.xml` -- expected: exit `0`.
 - Root `dotnet build Hexalith.Conversations.slnx`, individual maintained test projects, `python3 scripts/check-root-submodules.py --repository .`, `git diff --check` -- expected: all exit `0`.
+
+## Acceptance review — 2026-12-08
+
+Accepted as the pre-16.4 list/open optimization under the [7 December owner decision](../epic-universal-performance-restoration.md#notes). No in-scope review findings remain open.
+
+- **Source binding.** The [tracked correctness proof](../../../../../docs/release-evidence/derived-key-correctness-proof-v1.md) binds measured commit `be6e87cef84f3c01492cdc426b64fd224a1975cf` and its 12 root gitlinks. The product and test bytes landed unchanged in `b9ec3fdcbe6bcb4c69de12ffeebce151a5d24be2`. The only differences between those trees are the intervening CI/CD delivery's three configuration files and Builds gitlink. The proof remains bound to the measured tree, not current `main`.
+- **AC-12.3-01 through AC-12.3-05 passed.** Reviewed the before/after 100, 1,000, and 10,000 row profiles and verified all 13 retained acceptance results, including live Dapr/Redis, with no failures or skips. Open and both List pages reduced allocations. The approved read caps, zero read-side writes, rollback behavior, and frozen public contract held.
+- **AC-12.3-06 and AC-12.3-07 passed.** Recomputed the proof against its schema, payload digest, and deterministic Markdown rendering. The tracked pair matches the retained output byte for byte. The JUnit receipt matches all 131 cases in the committed fault inventory, with no failures or skips.
+- **Completion checks passed.** The measured candidate had clean Debug and Release solution builds, 3,704 passing tests across all 11 maintained .NET projects, and 35 passing tooling tests with 32 passing subtests. The root-submodule checker and story-scope whitespace checks passed in this review. AC-12.3-08 remains `waived`, never `PASS`. The retired evidence-boundary transition remains `not-applicable`.
+
+The live BMad v7 ticket records completion. The frozen intent, archived v6 sprint row, and proof pair were left unchanged. This decision does not certify tenant-index recovery or issue an SM-C2 verdict. Story 12.4 remains gated on Story 16.4 and owns the final four-path SM-C2 check against the enrolled list path.
