@@ -1,6 +1,6 @@
 ---
 ticket: 3
-status: built
+status: done
 type: bugfix
 title: Isolate browser evidence from reviewed baselines
 v6_key: 8-3-isolate-browser-evidence-from-reviewed-baselines
@@ -73,6 +73,12 @@ context:
   applied to a disposable baseline with all screenshot references resolving and
   the manual accessibility notes byte-identical. Incomplete, altered, and mixed
   runs produced no patch, and CRLF summaries generated the identical patch.
+
+### Closure evidence
+
+- Accepted on 2026-12-08 from the verification above and fix `9254a2cb244bb792ca3a646eee5200ec32a04903`, which has identical story changes in current history at `180efecf`. The fix restores baseline refresh at the relocated evidence path and stops before preview when preparation fails.
+- The recorded Release build completed with zero warnings or errors. The review rerun passed 3,724 tests across 11 native projects without skips, plus 37 maintained tooling tests and 12 packaged-client tooling tests. Two concurrent default Admin Web runs and one custom-parent run each passed all 14 tests, produced isolated evidence with matching digests, and left the checkout clean. The refresh applied in a disposable checkout without changing the manual accessibility notes.
+- Epic 8 remains in progress pending retrospective coverage of Story 8.3.
 
 ## Review Triage Log
 
