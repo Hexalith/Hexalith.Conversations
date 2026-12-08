@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-EVIDENCE = Path("_bmad-output/implementation-artifacts/evidence")
+EVIDENCE = Path("_bmad-output/initiative-conversations/evidence")
 BASELINES = {
     "responsive": EVIDENCE / "3-8a-responsive-layout-mobile-safe-triage",
     "accessibility": EVIDENCE / "3-8b-accessibility-tree-keyboard-screen-reader-safety",

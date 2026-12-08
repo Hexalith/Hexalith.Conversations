@@ -146,16 +146,22 @@ you enable reports.
 After both browser evidence tests pass, prepare a Git patch from the selected
 run. The command checks that both passing manifests identify the same run and
 verifies the files against their recorded digests. The patch covers generated
-files and screenshots and preserves the manual accessibility notes. Review
-the patch, then apply it from a clean baseline working tree.
+files and screenshots and preserves the manual accessibility notes.
 
 ```bash
-mkdir -p TestResults
-python3 scripts/prepare-browser-baseline-update.py /path/to/run-directory > TestResults/browser-baseline.patch
-git apply --stat --allow-empty TestResults/browser-baseline.patch
-git apply --allow-empty TestResults/browser-baseline.patch
-git status --short -- _bmad-output/implementation-artifacts/evidence
-git diff -- _bmad-output/implementation-artifacts/evidence
+mkdir -p TestResults &&
+    python3 scripts/prepare-browser-baseline-update.py /path/to/run-directory > TestResults/browser-baseline.patch &&
+    git apply --stat --allow-empty TestResults/browser-baseline.patch
+```
+
+If preparation succeeds, review the patch before applying it from a clean
+baseline working tree. A successful preparation can yield an empty patch if the
+generated evidence already matches the baseline.
+
+```bash
+git apply --allow-empty TestResults/browser-baseline.patch &&
+    git status --short -- _bmad-output/initiative-conversations/evidence &&
+    git diff -- _bmad-output/initiative-conversations/evidence
 ```
 
 ## Release package qualification

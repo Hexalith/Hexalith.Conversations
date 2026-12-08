@@ -1,11 +1,14 @@
 ---
 ticket: 3
-status: in-review
+status: built
 type: bugfix
 title: Isolate browser evidence from reviewed baselines
 v6_key: 8-3-isolate-browser-evidence-from-reviewed-baselines
 created: '2026-11-30'
 route: oneshot
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
 - docs/runbooks/current-change-validation.md
@@ -55,6 +58,21 @@ context:
   Windows-style summary line endings produced the same patch. The passing run's
   nine-file patch applied in the disposable checkout and the manual accessibility
   notes remained byte-identical.
+- After the evidence files moved, the baseline command generated an applicable
+  ten-file patch from a passing run without modifying the checkout. The patch
+  used the current evidence paths, including the rewritten screenshot references,
+  and left manual notes out. An invalid run stopped the documented preparation
+  chain before the patch preview.
+- The review rerun built the mapped Release solution with zero warnings and
+  errors. All 3,724 tests across 11 native projects passed with no skips, including
+  the live AppHost and integration tests. The maintained tooling suite passed 37
+  tests, and the packaged-client tooling suite passed 12 tests.
+- Two simultaneous default Admin Web runs and a run with a custom parent
+  containing spaces each passed all 14 tests. They produced three distinct evidence
+  directories, matched all file digests, and left the checkout clean. The refresh
+  applied to a disposable baseline with all screenshot references resolving and
+  the manual accessibility notes byte-identical. Incomplete, altered, and mixed
+  runs produced no patch, and CRLF summaries generated the identical patch.
 
 ## Review Triage Log
 
@@ -73,3 +91,15 @@ context:
 - Medium, deferred. The pre-existing test host chooses and releases a loopback port
   before starting its child. A competing healthy process could win that port before
   the child exits. No port collision occurred in the acceptance runs.
+- Medium, patched. The ticket-tree migration moved both baselines in
+  `c21a19c3dfbe345405bcb8cb7a6b33d9908c04d9`. Before the fix, a passing run could
+  not produce a patch because `git show` looked in the old directory. The script
+  and runbook now target the current baseline location.
+- False. The native runner reports the exact per-run path with the documented
+  `-showLiveOutput` switch. Default CI collection includes every run without
+  depending on console output. A caller selecting a different parent controls
+  collection for that parent.
+- Medium, patched. A bad run exited 1 during preparation while both subsequent
+  `git apply --allow-empty` invocations exited 0 on the empty file. The runbook
+  now checks preparation and diff preview together, before the separate review
+  and apply step.
