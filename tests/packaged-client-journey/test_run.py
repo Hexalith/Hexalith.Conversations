@@ -268,6 +268,7 @@ class JourneyRunnerTest(unittest.TestCase):
                     "Aspire.Hosting.Redis",
                     "Aspire.Hosting.Keycloak",
                     "CommunityToolkit.Aspire.Hosting.Dapr",
+                    "System.Text.Json",
                 )
             },
         }
@@ -288,6 +289,9 @@ class JourneyRunnerTest(unittest.TestCase):
 
         template_directives = active_header_directives(template_text)
         platform_directives = active_header_directives(platform_text)
+        cryptography_directive = f"#:package Microsoft.Bcl.Cryptography@{catalog_packages['Microsoft.Bcl.Cryptography']}"
+        self.assertIn(cryptography_directive, template_directives)
+        template_directives.remove(cryptography_directive)
         self.assertEqual(len(platform_directives), len(template_directives))
         for platform_directive, template_directive in zip(platform_directives, template_directives, strict=True):
             platform_head = platform_directive.split("@", 1)[0]
@@ -385,3 +389,5 @@ class JourneyRunnerTest(unittest.TestCase):
             assets = artifacts / "obj" / "apphost.cs" / "project.assets.json"
             libraries = json.loads(assets.read_text(encoding="utf-8"))["libraries"]
             self.assertIn("System.Security.Cryptography.Pkcs/11.0.0", libraries)
+            self.assertIn("Microsoft.Bcl.Cryptography/11.0.1", libraries)
+            self.assertIn("System.Text.Json/11.0.1", libraries)
