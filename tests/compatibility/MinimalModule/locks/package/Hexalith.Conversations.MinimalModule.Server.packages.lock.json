@@ -141,11 +141,6 @@
           "Grpc.Core.Api": "2.80.0"
         }
       },
-      "Microsoft.Bcl.Cryptography": {
-        "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
-      },
       "Microsoft.Extensions.AmbientMetadata.Application": {
         "type": "Transitive",
         "resolved": "11.0.1",
@@ -399,9 +394,9 @@
       },
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
-        "requested": "[3.0.7, )",
-        "resolved": "3.0.5",
-        "contentHash": "JBu0023bLgtjD685X0jma5snEC5YCH7rdryq9TXEHlywaN7VFHYyl6bot7nhSydrk7SXnNil2v7Q7ads8lg6aQ==",
+        "requested": "[3.0.8, )",
+        "resolved": "3.0.8",
+        "contentHash": "Kf3/HQJuNA7bBdxd/kRK8gbD0FmuWtyNQy7U+N2rVqM9nuyziJgmOI0yERQ1pNZlUs/5L43Z1DLcK+BTpvTgxg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2"
         }
@@ -457,6 +452,12 @@
         "requested": "[11.0.0, )",
         "resolved": "11.0.0",
         "contentHash": "FfqcYp1Y76iSwDxNik8ihG5qFEz6upOjmwE5XS86isTBSDSLQWSqTTfjwhFvDbGCw5BFItOGicBub1I86kl8zQ=="
+      },
+      "Microsoft.Bcl.Cryptography": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "FC0dFwWQH1P+oaCaHLT0pBYqzkHxEK0O7Ad1faVKx480/BFVw1t3a7q5pmWPVH/DqOsV8F+G+/BViy4oisbTAg=="
       },
       "Microsoft.Extensions.Configuration": {
         "type": "CentralTransitive",

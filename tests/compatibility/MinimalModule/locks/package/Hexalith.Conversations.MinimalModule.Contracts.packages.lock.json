@@ -20,9 +20,9 @@
       },
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
-        "requested": "[3.0.7, )",
-        "resolved": "3.0.5",
-        "contentHash": "JBu0023bLgtjD685X0jma5snEC5YCH7rdryq9TXEHlywaN7VFHYyl6bot7nhSydrk7SXnNil2v7Q7ads8lg6aQ==",
+        "requested": "[3.0.8, )",
+        "resolved": "3.0.8",
+        "contentHash": "Kf3/HQJuNA7bBdxd/kRK8gbD0FmuWtyNQy7U+N2rVqM9nuyziJgmOI0yERQ1pNZlUs/5L43Z1DLcK+BTpvTgxg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2"
         }

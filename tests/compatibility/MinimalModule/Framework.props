@@ -4,6 +4,7 @@
     <HexalithBuildsRoot Condition="'$(HexalithBuildsRoot)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../../../references/Hexalith.Builds'))</HexalithBuildsRoot>
     <ImportDirectoryPackagesProps>true</ImportDirectoryPackagesProps>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <DirectoryPackagesPropsPath>$(HexalithBuildsRoot)/Props/Directory.Packages.props</DirectoryPackagesPropsPath>
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>

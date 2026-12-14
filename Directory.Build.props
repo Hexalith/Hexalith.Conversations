@@ -55,4 +55,10 @@
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
+
+  <!-- Select the patched version over the transitive IdentityModel minimum. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Conversations.Server'
+                     Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.EventStoreExtensions'">
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+  </ItemGroup>
 </Project>

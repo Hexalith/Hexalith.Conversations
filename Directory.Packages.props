@@ -3,4 +3,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <Import Project="$(HexalithBuildsRoot)/Props/Directory.Packages.props" Condition="'$(HexalithVersionsLoaded)' != 'true'" />
+  <ItemGroup>
+    <!-- The pinned Platform catalog can predate the patched Cryptography package. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1"
+                    Condition="'@(PackageVersion->WithMetadataValue('Identity', 'Microsoft.Bcl.Cryptography'))' == ''" />
+  </ItemGroup>
 </Project>
