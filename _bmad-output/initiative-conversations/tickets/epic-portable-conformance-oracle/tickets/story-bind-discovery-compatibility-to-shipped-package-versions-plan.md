@@ -1,6 +1,6 @@
 ---
 ticket: 5
-status: in-review
+status: done
 type: feature
 baseline_revision: "f3d0f6cf5df12ff4b66c00d0a8be0f5b5bbb0177"
 title: Bind discovery compatibility to shipped package versions
