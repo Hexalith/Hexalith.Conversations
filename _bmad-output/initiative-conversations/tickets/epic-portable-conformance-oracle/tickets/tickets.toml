@@ -59,3 +59,39 @@ after = []
 hitl = false
 risk = "high"
 v6_key = "9-5-bind-discovery-compatibility-to-shipped-package-versions"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Decide conformance case dispositions"
+description = "Quality / CI records decisions on the 95 proposed retirements and the cross-project mapping. Engineering receives the reviewed inventory for coverage and verification."
+verify = "Reconcile the decision record to the December 17 CSV by case ID and review the evidence for each approved disposition."
+covers = ["R1", "R2"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Restore focused conformance coverage"
+description = "Engineering uses the reviewed inventory to close the projection, baseline pointer, on-disk fixture, and signed-source gaps. The verification story receives passing evidence and the approved successor mappings."
+verify = "Reconcile each scoped case ID and any additional retained case from Quality / CI to its approved successor and fresh passing evidence."
+covers = ["R1", "R2"]
+after = [6]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Verify retained conformance cases execute exactly once"
+description = "Engineering uses the reviewed inventory and focused-test evidence to enforce suite continuity, removal accountability, and exact execution in both conformance tiers. Quality / CI receives the passing run and fault evidence for A-1."
+verify = "Compare evaluated compilation and fresh Release results to the reviewed inventory, then show that the missing portable link exposes exactly nine case IDs."
+covers = ["R1", "R2"]
+after = [6, 7]
+hitl = true
+risk = "high"
+refine = true
