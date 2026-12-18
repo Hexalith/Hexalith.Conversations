@@ -28,6 +28,7 @@ REFRESHED_SHA256 = "aa5c16e4c7e6de5cb0f4547971660303a498e60a67c897beef484a811aae
 RENEWAL_SHA256 = "91ae7872a4fb45ed22535feb964300ee9d5e8dbe2b49d732e74f42f9aa87d346"
 RENEWED_DECISION_SHA256 = "155483bdd684da223fc4b8f593e6e5d54d24ae6531c5415d29f4e415a62cd22c"
 REQUEST_SHA256 = "f57a42288fd0b9b5a66740901cf2155cbc2ac25f5af286ea0eca6114f11cd159"
+AUTHORITY_REFERENCE = f"{REQUEST.relative_to(ROOT).as_posix()}#sha256={REQUEST_SHA256}"
 CSV_HEADERS = (
     "number case_id accepted_ledger accepted_tier proved group disposition quality_ci_action "
     "retirement_approval_found evidence_and_action current_references audit accepted_record accepted_source "
@@ -375,7 +376,7 @@ def check_decisions(decisions, inventory, request=None):
                    "targetRevision digestRule reviewedArtifacts coverageStory mappingApproval A-1")
             assert approval["schemaVersion"] == "conformance-case-dispositions-v2-quality-approval"
             assert approval["status"] == "approved"
-            nonempty(approval["authorityReference"])
+            assert approval["authorityReference"] == AUTHORITY_REFERENCE
             for key in ("requestId", "datePrecision", "targetRevision", "digestRule", "reviewedArtifacts",
                         "scope", "coverageStory", "mappingApproval", "limits", "A-1"):
                 assert approval[key] == request[key], key
@@ -474,8 +475,6 @@ def test_refreshed_inventory_and_request(expected):
     renewed = successor["decisions"][0]
     assert canonical_digest(renewed) == RENEWED_DECISION_SHA256
     assert renewed["evidence"]["sha256"] == RENEWAL_SHA256
-    approval = read_json(bound_file(renewed["evidence"]))
-    assert approval["authorityReference"] == f"{relative(REQUEST)}#sha256={REQUEST_SHA256}"
     # The request binds the v1 file as submitted, even after later decision appends.
     assert artifacts["baseLedger"] == {
         "path": relative(LEDGER), "sha256": digest(git("show", f"{REVISION}:{relative(LEDGER)}")),
@@ -518,18 +517,22 @@ def check_corroboration(evidence):
 TRX = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
 
+def passing_counters(total):
+    return {
+        **dict.fromkeys(("total", "executed", "passed"), str(total)),
+        **dict.fromkeys(("failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
+                         "notRunnable", "notExecuted", "disconnected", "warning", "completed",
+                         "inProgress", "pending"), "0"),
+    }
+
+
 def check_result(root, evidence):
     assert root.tag == f"{{{TRX}}}TestRun"
     assert all(node.tag.startswith(f"{{{TRX}}}") for node in root.iter())
     summary, = root.findall("ResultSummary", {"": TRX})
     assert summary.get("outcome") == "Completed"
     counters, = summary.findall("Counters", {"": TRX})
-    assert counters.attrib == {
-        **dict.fromkeys(("total", "executed", "passed"), "1"),
-        **dict.fromkeys(("failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
-                         "notRunnable", "notExecuted", "disconnected", "warning", "completed",
-                         "inProgress", "pending"), "0"),
-    }
+    assert counters.attrib == passing_counters(1)
     result, = root.findall("Results/UnitTestResult", {"": TRX})
     definition, = root.findall("TestDefinitions/UnitTest", {"": TRX})
     execution, = definition.findall("Execution", {"": TRX})
@@ -801,3 +804,16 @@ def test_renewal_preserves_submission_and_rejects_stale_approval(tmp_path, monke
         evidence["sha256"] = digest(path.read_bytes())
         with pytest.raises(AssertionError):
             check_decisions([decision], inventory, request)
+
+    original = tmp_path / "original.json"
+    original.write_text(json.dumps(approval), encoding="utf-8")
+    first = dict(renewed, evidence={"path": original.name, "sha256": digest(original.read_bytes())})
+    appended = dict(decision, approvalId="appended")
+    for reference in (AUTHORITY_REFERENCE, "another-request#sha256=" + REQUEST_SHA256):
+        path.write_text(json.dumps(dict(approval, approvalId="appended", authorityReference=reference)), encoding="utf-8")
+        evidence["sha256"] = digest(path.read_bytes())
+        if reference == AUTHORITY_REFERENCE:
+            check_decisions([first, appended], inventory, request)
+        else:
+            with pytest.raises(AssertionError):
+                check_decisions([first, appended], inventory, request)

@@ -272,25 +272,28 @@ public sealed class ConversationAsyncProjectionHandlerTest
 
         result.Status.ShouldBe(ProjectionDispatchStatus.Failed);
         result.ReasonCode.ShouldBe(ProjectionDispatchReasonCodes.HandlerFailure);
-        AssertOnlyAcceptedBarrier(store);
+        await AssertOnlyAcceptedBarrierAsync(store);
     }
 
     /// <summary>Proves the barrier check detects foreign content and additional tenant-index writes.</summary>
     [Fact]
-    public void RejectionProofShouldRejectForeignWritesOrContents()
+    public async Task RejectionProofShouldRejectForeignWritesOrContents()
     {
         InMemoryReadModelStore store = new();
         string key = ConversationProjectionReadModelKeys.ResolutionProofKey(Tenant, Conversation);
         string name = ConversationProjectionReadModelKeys.StateStoreName;
         store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "tenant-foreign")));
-        Should.Throw<ShouldAssertException>(() => AssertOnlyAcceptedBarrier(store));
+        await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
         store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "dispatch-foreign")));
-        AssertOnlyAcceptedBarrier(store);
+        await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
+
+        store = new();
+        store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "dispatch-foreign")));
         store.SeedRaw(name, ConversationProjectionReadModelKeys.TenantIndexKey(new TenantId("tenant-foreign")), new { Foreign = true });
-        Should.Throw<ShouldAssertException>(() => AssertOnlyAcceptedBarrier(store));
+        await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
     }
 
-    private static void AssertOnlyAcceptedBarrier(InMemoryReadModelStore store)
+    private static async Task AssertOnlyAcceptedBarrierAsync(InMemoryReadModelStore store)
     {
         store.Count.ShouldBe(1);
         const string key = "projection:conversations-resolution-proof:7de64a0b0fd18223c0a4467f152a239b50ff103e416cebd5fd1ec9d8b5677113:4e791e2de6fae64d5b262c2bd1ae14c26ee614710c8c690dc5fd9f09d26fece2";
@@ -304,6 +307,12 @@ public sealed class ConversationAsyncProjectionHandlerTest
         proof.Barrier.ShouldNotBeNull();
         store.Snapshot<ConversationProjectedReadModels>(ConversationProjectionReadModelKeys.StateStoreName,
             ConversationProjectionReadModelKeys.ConversationKey(Tenant, Conversation)).ShouldBeNull();
+
+        // The fake issues one globally increasing ETag per write, including overwritten or deleted values.
+        const string sentinel = "after-rejection";
+        string name = ConversationProjectionReadModelKeys.StateStoreName;
+        store.SeedRaw(name, sentinel, new { Marker = true });
+        (await store.TryReadEtagAsync(name, sentinel, TestContext.Current.CancellationToken)).Etag.ShouldBe("2");
     }
 
     [Fact]

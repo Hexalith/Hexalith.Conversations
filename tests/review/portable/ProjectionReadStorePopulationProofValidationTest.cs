@@ -455,7 +455,21 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             var end = (DateTimeOffset)times.Attribute("finish")!;
             begin.ShouldBeGreaterThanOrEqualTo(started);
             end.ShouldBeLessThanOrEqualTo(finished);
-            trx.Elements(ns + "ResultSummary").Single().Attribute("outcome")!.Value.ShouldBe("Completed");
+            XElement summary = trx.Elements(ns + "ResultSummary").Single();
+            summary.Attribute("outcome")!.Value.ShouldBe("Completed");
+            XElement counters = summary.Elements(ns + "Counters").Single();
+            int total = trx.Element(ns + "Results")!.Elements(ns + "UnitTestResult").Count();
+            foreach (string counter in new[] { "total", "executed", "passed" })
+            {
+                ((int)counters.Attribute(counter)!).ShouldBe(total);
+            }
+
+            foreach (string counter in new[] { "failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
+                "notRunnable", "notExecuted", "disconnected", "warning", "completed", "inProgress", "pending" })
+            {
+                ((int)counters.Attribute(counter)!).ShouldBe(0);
+            }
+
             foreach (string name in names)
             {
                 XElement result = trx.Element(ns + "Results")!.Elements(ns + "UnitTestResult").Single(r => (string?)r.Attribute("testName") == name);
@@ -463,17 +477,28 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                 var start = (DateTimeOffset)result.Attribute("startTime")!;
                 start.ShouldBeInRange(begin, end);
                 ((DateTimeOffset)result.Attribute("endTime")!).ShouldBeInRange(start, end);
-                XElement definition = trx.Element(ns + "TestDefinitions")!.Elements(ns + "UnitTest")
-                    .Single(d => d.Attribute("id")!.Value == result.Attribute("testId")!.Value);
+                XElement definition = ExactDefinition(trx.Element(ns + "TestDefinitions")!, name);
+                definition.Attribute("id")!.Value.ShouldBe(result.Attribute("testId")!.Value);
                 definition.Attribute("name")!.Value.ShouldBe(name);
                 definition.Attribute("storage")!.Value.ShouldBe(live);
                 definition.Elements(ns + "Execution").Single().Attribute("id")!.Value.ShouldBe(result.Attribute("executionId")!.Value);
                 XElement method = definition.Elements(ns + "TestMethod").Single();
                 method.Attribute("adapterTypeName")!.Value.ShouldStartWith($"executor://{runId}/xunit.v3/");
                 method.Attribute("codeBase")!.Value.ShouldBe(live);
-                (method.Attribute("className")!.Value + "." + method.Attribute("name")!.Value).ShouldBe(name);
             }
         }
+    }
+
+    private static XElement ExactDefinition(XElement definitions, string name)
+    {
+        int split = name.LastIndexOf('.');
+        XNamespace ns = definitions.Name.Namespace;
+        return definitions.Elements(ns + "UnitTest").Single(definition =>
+        {
+            XElement method = definition.Elements(ns + "TestMethod").Single();
+            return (string?)method.Attribute("className") == name[..split]
+                && (string?)method.Attribute("name") == name[(split + 1)..];
+        });
     }
 
     /// <summary>Proves both exact key families and both gateway scenarios are mandatory.</summary>
@@ -494,6 +519,13 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         var gateway = changed["gatewayBoundaryEvidence"]!;
         gateway["scenarios"]!.AsArray().RemoveAt(0);
         Should.Throw<ShouldAssertException>(() => ValidateGatewayScenarios(JsonSerializer.SerializeToElement(gateway)));
+
+        const string name = "Projections.Gateway.Dispatch";
+        var definitions = XElement.Parse("""<TestDefinitions><UnitTest><TestMethod className="Projections.Gateway" name="Dispatch"/></UnitTest></TestDefinitions>""");
+        XElement method = ExactDefinition(definitions, name).Element("TestMethod")!;
+        method.SetAttributeValue("className", "Projections");
+        method.SetAttributeValue("name", "Gateway.Dispatch");
+        Should.Throw<InvalidOperationException>(() => ExactDefinition(definitions, name));
     }
 
     private static JsonElement ValidateRouteAndKeys(JsonElement proof)

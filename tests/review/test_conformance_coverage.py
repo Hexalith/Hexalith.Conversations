@@ -16,11 +16,13 @@ from uuid import UUID
 
 import pytest
 
-from capture_conformance import LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, git
+from capture_conformance import (
+    LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_archived_paths, git, gitlinks, verify_mapping,
+)
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
     RENEWED_DECISION_SHA256, canonical_digest, check_corroboration, check_decisions, digest, read_json,
-    relative, submitted_binding,
+    passing_counters, relative, submitted_binding,
 )
 
 GATEWAY = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests."
@@ -126,7 +128,8 @@ def index_receipt(root, run):
     definitions = definition_group.findall("{*}UnitTest")
     assert len(definition_group) == len(definitions)
     by_id = {definition.attrib["id"]: definition for definition in definitions}
-    assert len(by_id) == len(definitions) == len(results) == int(counters.attrib["total"]) > 0
+    assert len(by_id) == len(definitions) == len(results) > 0
+    assert counters.attrib == passing_counters(len(results))
     assert {r.attrib["testId"] for r in results} == by_id.keys()
     assert len({r.attrib["executionId"] for r in results}) == len(results)
     entries, = root.findall("{*}TestEntries")
@@ -135,6 +138,7 @@ def index_receipt(root, run):
     assert {tuple(e.attrib[k] for k in key) for e in entries.findall("{*}TestEntry")} == {
         tuple(r.attrib[k] for k in key) for r in results
     }
+    by_method = {}
     for result in results:
         for field in ("testId", "executionId"):
             assert str(UUID(result.attrib[field])) == result.attrib[field]
@@ -143,26 +147,24 @@ def index_receipt(root, run):
         assert definition.attrib["name"] == result.attrib["testName"]
         execution, = definition.findall("{*}Execution")
         method, = definition.findall("{*}TestMethod")
+        by_method.setdefault((method.attrib["className"], method.attrib["name"]), []).append(definition)
         assert execution.attrib["id"] == result.attrib["executionId"]
         assert definition.attrib["storage"] == method.attrib["codeBase"] == run["codeBase"]
         assert method.attrib["adapterTypeName"].startswith(f"executor://{run['runId']}/xunit.v3/")
-    assert int(counters.attrib["passed"]) == sum(r.attrib["outcome"] == "Passed" for r in results)
+    assert all(r.attrib["outcome"] == "Passed" for r in results)
     assert type(run["exitCode"]) is int and run["exitCode"] == 0, "An unfiltered lane failed"
     assert summary.attrib["outcome"] == "Completed"
-    for field in ("total", "executed", "passed"):
-        assert int(counters.attrib[field]) == len(results)
-    assert all(v == "0" for k, v in counters.attrib.items() if k not in ("total", "executed", "passed"))
-    return results, by_id
+    return results, by_method
 
 
 def exact_pass(index, run, name):
     results, definitions = index
     result, = [r for r in results if r.attrib["testName"] == name]
     assert result.attrib["outcome"] == "Passed", name
-    definition, = [d for d in definitions.values() if d.attrib["name"] == name]
+    class_name, method_name = name.rsplit(".", 1)
+    definition, = definitions.get((class_name, method_name), [])
+    assert definition.attrib["name"] == name
     assert definition.attrib["id"] == result.attrib["testId"]
-    method, = definition.findall("{*}TestMethod")
-    assert name == method.attrib["className"] + "." + method.attrib["name"]
     return {"testId": definition.attrib["id"], "executionId": result.attrib["executionId"],
             "testName": name, "runId": run["runId"]}
 
@@ -194,6 +196,7 @@ def reconcile(directory):
     assert re.fullmatch("[a-f0-9]{40}", base)
     git("merge-base", "--is-ancestor", base, "HEAD")
     git("merge-base", "--is-ancestor", revision, base)
+    assert gitlinks(base) == record["source"]["gitlinks"]
     source_hash = canonical_digest(record["source"])
     runs = record["runs"]
     assert all(str(UUID(run["runId"])) == run["runId"] for run in runs.values())
@@ -202,6 +205,8 @@ def reconcile(directory):
     assert read_json(directory / "support.json") == {lane: runs[lane] for lane in SUPPORT}
     assert record["configuration"] in ("Release", "Debug")
     assert re.fullmatch("[a-f0-9]{64}", record["mappingSha256"])
+    verify_mapping(directory / "mapping.json", record["mappingSha256"], record["configuration"],
+                   Path(runs[PORTABLE]["codeBase"]).parents[5])
     indices = {}
     previous = None
     for lane, run in runs.items():
@@ -211,6 +216,8 @@ def reconcile(directory):
     rows, blobs = [], {}
     for case in cases:
         row = {key: case[key] for key in ("number", "caseId", "acceptedLedger", "group", "obligation", "requiredClosureIds")}
+        if "additionalRequirement" in case:
+            row["additionalRequirement"] = case["additionalRequirement"]
         row.update(source_binding(case, revision, blobs))
         row["portable"] = exact_pass(indices[PORTABLE], runs[PORTABLE], case["caseId"])
         if case["number"] in (66, 68):
@@ -276,6 +283,7 @@ def observed():
 def test_reconcile_all_assigned_passes(observed):
     report, directory = observed
     assert reconcile(directory) == report
+    assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {39, 46, 68, 103}
     assert all(r["exitCode"] == 0 for r in report["runs"].values()), "An unfiltered lane failed"
 
 
@@ -292,6 +300,7 @@ def test_original_disposition_cannot_approve_refreshed_inventory(monkeypatch):
     "duplicate", "absent", "failed", "skipped", "stale", "wrong-definition", "wrong-method",
     "wrong-run", "wrong-execution", "substitution", "wrong-candidate", "wrong-assembly", "wrong-receipt",
     "duplicate-definition", "outside-run", "failed-process", "wrong-adapter", "missing-entry", "wrong-entry",
+    "missing-counter", "alias",
 ])
 def test_bad_receipts_cannot_supply_a_pass(observed, fault):
     report, directory = observed
@@ -308,6 +317,11 @@ def test_bad_receipts_cannot_supply_a_pass(observed, fault):
     definition, = [d for d in root.find("{*}TestDefinitions") if d.get("id") == result.get("testId")]
     if fault == "duplicate":
         results.append(result)
+    elif fault == "missing-counter":
+        del root.find("{*}ResultSummary/{*}Counters").attrib["notExecuted"]
+    elif fault == "alias":
+        other = next(d for d in root.find("{*}TestDefinitions") if d is not definition)
+        other.find("{*}TestMethod").attrib.update(definition.find("{*}TestMethod").attrib)
     elif fault == "failed-process":
         run["exitCode"] = 1
     elif fault == "absent":
@@ -344,27 +358,94 @@ def test_bad_receipts_cannot_supply_a_pass(observed, fault):
         exact_pass(index_receipt(root, run), run, name)
 
 
-@pytest.mark.parametrize("lane", SUPPORT)
-def test_missing_projection_result_cannot_be_replaced_by_another_pass(observed, lane):
+@pytest.mark.parametrize("lane", LANES)
+@pytest.mark.parametrize("fault", ["absent", "shifted-dot"])
+def test_missing_scenario_cannot_be_replaced_by_another_pass(observed, lane, fault):
     report, directory = observed
     run = report["runs"][lane]
     root = ET.parse(directory / (lane + ".trx")).getroot()
     # Keep a complete, green TRX and change only the scenario identity.
-    name = RECOVERY.get(lane, SUPPORT[lane])[-1]
+    name = report["cases"][0]["caseId"] if lane == PORTABLE else RECOVERY.get(lane, SUPPORT[lane])[-1]
     result, = [r for r in root.find("{*}Results") if r.get("testName") == name]
-    result.set("testName", name + "Other")
+    definition, = [d for d in root.find("{*}TestDefinitions") if d.get("id") == result.get("testId")]
+    method = definition.find("{*}TestMethod")
+    if fault == "absent":
+        result.set("testName", name + "Other")
+        definition.set("name", name + "Other")
+        method.set("name", method.get("name") + "Other")
+    else:
+        namespace, class_name, method_name = name.rsplit(".", 2)
+        method.set("className", namespace)
+        method.set("name", class_name + "." + method_name)
+    index = index_receipt(root, run)
     with pytest.raises((AssertionError, ValueError)):
-        exact_pass(index_receipt(root, run), run, name)
+        exact_pass(index, run, name)
 
 
-if __name__ == "__main__":
+@pytest.mark.parametrize("name", [
+    "_bmad-output/planning-artifacts/prd.md",
+    "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
+])
+def test_archived_original_must_remain_absent(tmp_path, name):
+    check_archived_paths(tmp_path)
+    original = tmp_path / name
+    original.parent.mkdir(parents=True)
+    original.write_bytes(b"restored after capture")
+    with pytest.raises(AssertionError):
+        check_archived_paths(tmp_path)
+
+
+@pytest.mark.parametrize("mode, configuration", [("source", "Debug"), ("package", "Release")])
+def test_mapping_binds_configuration_and_producer_payload(tmp_path, mode, configuration):
+    path = tmp_path / "mapping.json"
+    payload = dict(Mode=mode, Root=str(tmp_path), ActiveModule="Hexalith.Conversations",
+                   Entries=[], HasGit=True, PlatformIdentity=None, IdentityFindings=[{"Message": "a b"}])
+    expected = digest(json.dumps(payload, separators=(",", ":")).encode())
+    payload["ContentHash"] = expected
+    path.write_text(json.dumps(payload, indent=2))
+    verify_mapping(path, expected, configuration, tmp_path)
+    with pytest.raises(AssertionError):
+        verify_mapping(path, expected, "Debug" if configuration == "Release" else "Release", tmp_path)
+    with pytest.raises(AssertionError):
+        verify_mapping(path, "0" * 64, configuration, tmp_path)
+    path.write_text(json.dumps(payload | {"IdentityFindings": []}))
+    with pytest.raises(AssertionError):
+        verify_mapping(path, expected, configuration, tmp_path)
+
+
+def test_reconcile_requires_exact_submitted_bytes_without_writing(tmp_path, monkeypatch):
+    report = tmp_path / "report.json"
+    monkeypatch.setitem(globals(), "REPORT", report)
+    monkeypatch.setitem(globals(), "capture", lambda: tmp_path)
+    monkeypatch.setitem(globals(), "reconcile", lambda _: {"credit": 0})
+    args = ["--reconcile", str(UUID(int=1))]
+    with pytest.raises(FileNotFoundError):
+        main(args)
+    main(["--collect"])
+    main(args)
+    changed = report.read_bytes() + b" "
+    report.write_bytes(changed)
+    with pytest.raises(AssertionError, match="Submitted evidence"):
+        main(args)
+    assert report.read_bytes() == changed
+
+
+def main(argv=None):
     if sys.flags.optimize:
         raise SystemExit("Review assertions must be active")
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--collect", action="store_true", help="Build and execute the four unfiltered review lanes")
     action.add_argument("--reconcile", type=UUID, help="Re-open an existing local capture on this exact candidate")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     measured = reconcile(capture() if args.collect else RUNS / str(args.reconcile))
     assert REPORT.resolve() == REPORT and not REPORT.is_symlink()
-    REPORT.write_text(json.dumps(measured, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload = (json.dumps(measured, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if args.collect:
+        REPORT.write_bytes(payload)
+    else:
+        assert REPORT.read_bytes() == payload, "Submitted evidence differs from the capture"
+
+
+if __name__ == "__main__":
+    main()

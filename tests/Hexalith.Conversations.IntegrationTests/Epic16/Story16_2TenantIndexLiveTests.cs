@@ -146,10 +146,10 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
             await original.SeedReadyAsync(tenant);
             originalRequest = original.CreateRequest(tenant, conversation);
             (await original.ProjectAsync(originalRequest, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
-            ConversationListResult populated = await original.ListAsync(tenant);
+            var (populated, detail) = await QueryWithoutWritesAsync(original);
             populated.FreshnessState.ShouldBe(ProjectionTrustState.Current);
             populated.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(conversation);
-            (await original.DetailAsync(tenant, conversation)).FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            detail.FreshnessState.ShouldBe(ProjectionTrustState.Current);
             originalDetail = await original.ReadDetailStateAsync(tenant, conversation);
             originalDetail.Value.ShouldNotBeNull();
             await original.DeleteAsync(TenantIndexKey(tenant));
@@ -158,20 +158,21 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
 
         using (LiveReplica restarted = new(fixture))
         {
-            AssertUnavailable(await restarted.ListAsync(tenant));
+            AssertUnavailable((await QueryWithoutWritesAsync(restarted)).List);
             await restarted.ProcessAsync(created);
-            AssertUnavailable(await restarted.ListAsync(tenant));
+            var (missing, unverified) = await QueryWithoutWritesAsync(restarted);
+            AssertUnavailable(missing);
             (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
             (await restarted.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(originalDetail.ETag);
-            AssertUnverifiedDetail(await restarted.DetailAsync(tenant, conversation));
-            (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
+            AssertUnverifiedDetail(unverified);
             (await restarted.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
             (await restarted.DetailAsync(peer, conversation)).Details.ShouldBeNull();
 
             (await restarted.ProjectAsync(laterRequest, laterDispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
-            AssertRebuilding(await restarted.ListAsync(tenant), tenant, later);
+            var (rebuilding, pending) = await QueryWithoutWritesAsync(restarted);
+            AssertRebuilding(rebuilding, tenant, later);
             AssertStoredRebuilding(await restarted.ReadIndexAsync(tenant), later);
-            AssertUnverifiedDetail(await restarted.DetailAsync(tenant, conversation));
+            AssertUnverifiedDetail(pending);
         }
 
         using LiveReplica retried = new(fixture);
@@ -182,21 +183,39 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         // Only reprojecting the original stream makes its row verifiable again. Replaying a known stream
         // does not prove that these are all of the tenant's streams.
         (await retried.ProjectAsync(originalRequest, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
-        var beforeQueries = await retried.ReadIndexAsync(tenant);
-        ConversationListResult partial = await retried.ListAsync(tenant);
+        var (partial, restored) = await QueryWithoutWritesAsync(retried);
         AssertRebuilding(partial, tenant, conversation, later);
         var falseCurrent = new ConversationListResult(partial.SchemaVersion, ProjectionTrustState.Current,
             ProjectionFreshnessReasonCode.Current, partial.Conversations, partial.Page, partial.SafeNextAction);
         Should.Throw<ShouldAssertException>(() => AssertRebuilding(falseCurrent, tenant, conversation, later));
         AssertStoredRebuilding(await retried.ReadIndexAsync(tenant), conversation, later);
-        ConversationDetailResult restored = await retried.DetailAsync(tenant, conversation);
         restored.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         restored.Details.ShouldNotBeNull().ConversationId.ShouldBe(conversation);
         (await retried.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
-        (await retried.ReadIndexAsync(tenant)).ETag.ShouldBe(beforeQueries.ETag);
         var peerAfterReplay = await retried.ReadIndexAsync(peer);
         peerAfterReplay.ETag.ShouldBe(untouchedPeer.ETag);
         JsonNode.DeepEquals(peerAfterReplay.Value, untouchedPeer.Value).ShouldBeTrue();
+
+        async Task<(ConversationListResult List, ConversationDetailResult Detail)> QueryWithoutWritesAsync(LiveReplica replica)
+        {
+            var index = await replica.ReadIndexAsync(tenant);
+            var detail = await replica.ReadDetailStateAsync(tenant, conversation);
+            var list = await replica.ListAsync(tenant);
+            await AssertUnchangedAsync();
+            var result = await replica.DetailAsync(tenant, conversation);
+            await AssertUnchangedAsync();
+            return (list, result);
+
+            async Task AssertUnchangedAsync()
+            {
+                var currentIndex = await replica.ReadIndexAsync(tenant);
+                var currentDetail = await replica.ReadDetailStateAsync(tenant, conversation);
+                currentIndex.ETag.ShouldBe(index.ETag);
+                currentDetail.ETag.ShouldBe(detail.ETag);
+                JsonNode.DeepEquals(currentIndex.Value, index.Value).ShouldBeTrue();
+                JsonNode.DeepEquals(currentDetail.Value, detail.Value).ShouldBeTrue();
+            }
+        }
     }
 
     /// <summary>The pre-v2 writer can rewrite Ready as v1, and roll-forward cannot certify v1 or absent indexes.</summary>

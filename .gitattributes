@@ -198,3 +198,6 @@ docs/release-evidence/conformance-case-dispositions-v1-row96.trx.xml -text
 docs/release-evidence/conformance-case-dispositions-v2-row96.trx.xml -text
 tests/Hexalith.Conversations.TestSupport.Tests/EvidenceManifestTests.cs -text diff
 tests/Hexalith.Conversations.TestSupport/EvidenceManifest.cs -text diff
+
+# Preserve Story 9.7's hashed projection test and its existing CRLF line endings.
+tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs -text diff whitespace=cr-at-eol
