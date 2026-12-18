@@ -3,9 +3,12 @@
 import csv
 import hashlib
 import json
+import re
+import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
-from pathlib import Path
+from datetime import date
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -13,12 +16,35 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/release-evidence"
 TRACE = ROOT / "_bmad-output/test-artifacts/trace"
 LEDGER = EVIDENCE / "conformance-case-dispositions-v1.json"
+SUCCESSOR = EVIDENCE / "conformance-case-dispositions-v2.json"
+REQUEST = EVIDENCE / "conformance-case-dispositions-v2-review-request.json"
 METHOD = "Hexalith.Conversations.TestSupport.Tests.EvidenceManifestTests.SignablePayloadShouldBeRecomputed"
-REVISION = "ac6ed4c6e34e3560a4f9a5db1c8ec2c783f7599d"
-# Pin the proposed inventory separately from the append-only decision log.
+REVISION = "47607579840c580ee8bd5b09b1b5370748a45af7"
+DIGEST_RULE = "SHA-256 of inventory as UTF-8 JSON with sorted keys, compact separators and literal Unicode"
 INVENTORY_SHA256 = "dbf299b13f2ed6d893f866e6752c4add72ffdbbae5ca73d19125e84a12963e20"
 APPROVAL_SHA256 = "8f526fad68e0656a2ada67c361dce71322c16119e67a7dc0943d993bfd139558"
 DECISION_SHA256 = "2ecdcf62730f462878a93b93d40d8d1b205733f628fe443754be21c0825c1875"
+REFRESHED_SHA256 = "aa5c16e4c7e6de5cb0f4547971660303a498e60a67c897beef484a811aaed192"
+RENEWAL_SHA256 = "91ae7872a4fb45ed22535feb964300ee9d5e8dbe2b49d732e74f42f9aa87d346"
+RENEWED_DECISION_SHA256 = "155483bdd684da223fc4b8f593e6e5d54d24ae6531c5415d29f4e415a62cd22c"
+REQUEST_SHA256 = "f57a42288fd0b9b5a66740901cf2155cbc2ac25f5af286ea0eca6114f11cd159"
+CSV_HEADERS = (
+    "number case_id accepted_ledger accepted_tier proved group disposition quality_ci_action "
+    "retirement_approval_found evidence_and_action current_references audit accepted_record accepted_source "
+    "before_removal change_in_ebf0f5f0 method source source_exists accepted_revision reviewed_revision "
+    "original_tier_approval approval_scope"
+).split()
+SOURCE_FILES = {
+    "audit": TRACE / "traceability-matrix-epic-conversations--e9.md",
+    "caseIndex": TRACE / "missing-cases-epic-conversations--e9.csv",
+    "story92": EVIDENCE / "story-9.2-final-record-v2.json",
+    "ownerApproval": EVIDENCE / "preservation-traceability-manifest-v3-owner-approval.json",
+    "rc1": EVIDENCE / "preservation-traceability-manifest-v3.json",
+    "beforeDisposition": EVIDENCE / "conformance-oracle-tiering-disposition-v2.json",
+    "tierApproval": EVIDENCE / "conformance-oracle-tiering-approvals-v2.json",
+    "migrationApproval": EVIDENCE / "conformance-oracle-tiering-migration-approval-v7.json",
+    "procedureGuide": EVIDENCE / "classification-change-procedure-v1.md",
+}
 
 
 def digest(data):
@@ -31,7 +57,7 @@ def canonical_digest(value):
 
 def unique_keys(items):
     result = dict(items)
-    assert len(items) == len(result), "duplicate JSON key"
+    assert len(items) == len(result), "duplicate key"
     return result
 
 
@@ -39,39 +65,88 @@ def read_json(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique_keys)
 
 
-def bound_file(binding):
-    relative = Path(binding["path"])
-    assert not relative.is_absolute() and ".." not in relative.parts
-    path = (ROOT / relative).resolve(strict=True)
-    assert path.is_relative_to(ROOT) and path.is_file()
+def fields(obj, names):
+    assert isinstance(obj, dict) and obj.keys() == set(names.split()), names
+
+
+def nonempty(*values):
+    assert all(isinstance(v, str) and v.strip() for v in values)
+
+
+def relative(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def bound_file(binding, expected_path=None):
+    fields(binding, "path sha256")
+    name = binding["path"]
+    nonempty(name)
+    assert ":" not in name and not PureWindowsPath(name).drive and "\\" not in name
+    assert not {"", ".", ".."}.intersection(name.split("/"))
+    if expected_path:
+        assert name == relative(expected_path)
+    path = ROOT
+    for part in name.split("/"):
+        path /= part
+        assert not path.is_symlink(), path
+    assert path.resolve(strict=True).is_relative_to(ROOT) and path.is_file()
     assert digest(path.read_bytes()) == binding["sha256"], path
     return path
 
 
 def audited_cases():
-    trace = (TRACE / "traceability-matrix-epic-conversations--e9.md").read_text(encoding="utf-8")
-    decision = trace.split("## Review decision\n")[1].split("\n## ")[0]
-    path = TRACE / "missing-cases-epic-conversations--e9.csv"
-    assert f"({path.name}) has SHA-256 `{digest(path.read_bytes())}`" in decision
+    trace = SOURCE_FILES["audit"].read_text(encoding="utf-8")
+    headings = re.split(r"^## (.+)$", trace, flags=re.MULTILINE)
+    sections = [text for title, text in zip(headings[1::2], headings[2::2], strict=True)
+                if title.strip() == "Review decision"]
+    assert len(sections) == 1, "expected exactly one Review decision section"
+    path = SOURCE_FILES["caseIndex"]
+    assert f"({path.name}) has SHA-256 `{digest(path.read_bytes())}`" in sections[0]
     with path.open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
+        reader = csv.DictReader(stream, strict=True)
+        assert reader.fieldnames == CSV_HEADERS, "case index headers"
+        rows = list(reader)
+    assert all(None not in row and None not in row.values() for row in rows), "case index width"
     assert len(rows) == len({row["case_id"] for row in rows}) == 109
     assert len({row["accepted_ledger"] for row in rows}) == 109
     return rows
 
 
 def accepted_cases():
-    story = read_json(EVIDENCE / "story-9.2-final-record-v2.json")
+    story = read_json(SOURCE_FILES["story92"])
+    assert story["storyId"] == "9.2"
     execution = story["conformanceExecution"]
-    disposition = read_json(bound_file(execution["beforeDisposition"]))
-    migration = read_json(bound_file(execution["approval"]))
-    changes = dict(migration["binding"]["changedAssertionRows"])
+    assert execution["execution"]["completePassingExecution"] is True
+    disposition = read_json(bound_file(execution["beforeDisposition"], SOURCE_FILES["beforeDisposition"]))
+    migration = read_json(bound_file(execution["approval"], SOURCE_FILES["migrationApproval"]))
+    assert migration["status"] == "approved" and migration["role"] == "Quality owner"
+    assert migration["binding"]["role"] == migration["role"]
+    changes = unique_keys(migration["binding"]["changedAssertionRows"])
+    assert len(changes) == execution["changedAssertionRows"]
+    assert all(re.fullmatch("[0-9a-f]{64}", value or "") for value in changes.values())
     assert migration["binding"]["migrationProposalSha256"] == execution["proposalSha256"]
+
+    tier = read_json(SOURCE_FILES["tierApproval"])
+    decision = tier["decision"]
+    assert tier["storyId"] == "9.1" and tier["status"] == decision["state"] == "approved"
+    assert decision["role"] == "Quality owner"
+    assert decision["approvedMembershipSha256"] == tier["proposal"]["membershipSha256"]
+    approved = unique_keys([(row["id"], row) for row in tier["proposal"]["assertions"]])
+    assert len(approved) == len(disposition["assertions"]) == 452
     frozen = {}
     for assertion in disposition["assertions"]:
+        row = approved.pop(assertion["id"])
+        assert row["tier"] == assertion["tier"] and row["strengthSha256"] == assertion["strengthSha256"]
+        assert assertion["approval"] == {
+            "approvalId": decision["approvalId"], "membershipSha256": decision["approvedMembershipSha256"],
+            "rowSha256": row["rowSha256"],
+        }
         identity = assertion["preSplitResultIdentity"]
-        if identity["lane"] != "executed":
+        if identity["lane"] in {"excluded-historical-class", "excluded-historical-method"}:
+            assert identity["results"] == [] and identity["executed"] == 0
             continue
+        assert identity["lane"] == "executed"
+        assert len(identity["results"]) == identity["executed"] > 0
         for result in identity["results"]:
             name = result["testName"]
             # Even pre-split failures belong to the floor. PASS comes from Story 9.2.
@@ -108,19 +183,24 @@ def accepted_cases():
     return execution["sourceRevisionId"], subjects, frozen, changes
 
 
+def distinct(values):
+    assert isinstance(values, list) and len(values) == len(set(values))
+    return set(values)
+
+
 def preservation():
     approval = read_json(EVIDENCE / "preservation-traceability-manifest-v3-owner-approval.json")
     assert approval["decision"] == "approved" and approval["status"] == "effective"
-    manifest = read_json(bound_file(approval["manifestBinding"]))
+    manifest = read_json(bound_file({key: approval["manifestBinding"][key] for key in ("path", "sha256")}, SOURCE_FILES["rc1"]))
     assert manifest["manifestVersion"] == "3.0.0-rc.1"
     assert manifest["immutabilityPolicy"]["mode"] == "strict-add-only"
     denominator = manifest["testDenominator"]
-    original = set(denominator["originalV1Floor"]["testIds"])
-    approved = set(denominator["laterApprovedAdditions"]["testIds"])
-    pending = set(denominator["currentCandidate"]["pendingAdditionIds"])
+    original = distinct(denominator["originalV1Floor"]["testIds"])
+    approved = distinct(denominator["laterApprovedAdditions"]["testIds"])
+    pending = distinct(denominator["currentCandidate"]["pendingAdditionIds"])
     assert (len(original), len(approved), len(pending)) == (214, 170, 89)
-    assert original | approved == set(denominator["laterApprovedAdditions"]["cumulativeTestIds"])
-    assert original | approved | pending == set(denominator["currentCandidate"]["testIds"])
+    assert original | approved == distinct(denominator["laterApprovedAdditions"]["cumulativeTestIds"])
+    assert original | approved | pending == distinct(denominator["currentCandidate"]["testIds"])
     assert len(original | approved | pending) == 473
     closures = defaultdict(list)
     for obligation in manifest["obligations"]:
@@ -135,16 +215,83 @@ def expected():
     return audited_cases(), accepted_cases(), preservation()
 
 
+EXTRA_REQUIREMENTS = {
+    39: "unique ownership across areas", 46: "CL-service-defaults-greenfield-consumption-1",
+    60: "every accepted diagnostic code", 68: "zero cross-tenant writes",
+    73: "14 named baseline suites", 78: "owned plumbing-only rationale",
+    79: "original Story 5.1 counts", 85: "14 Server imports against 13 recorded",
+    103: "four-entry limit",
+}
+CASE_KEYS = """
+    number caseId group auditProposal acceptedLedger acceptedRecord acceptedSource originalTier approvedTier
+    tierApproval preSplitStrengthSha256 acceptedOutcome rc1Membership requiredClosureIds obligation scope
+    proposal successorId rationaleRef owner approval portableEvidence coverageStory
+"""
+
+
+def check_metadata(inventory, artifact):
+    fields(inventory, "status preparedOn acceptedRevision executionFloor auditRevision A-1 reviewRequest "
+           "authority handoff sources groupReviews row96 cases")
+    assert inventory["A-1"] == "open" and inventory["status"] == "pending Quality / CI review"
+    assert inventory["preparedOn"] == "2026-12-18"
+    assert "109 exact IDs" in inventory["reviewRequest"] and "only as corroboration" in inventory["reviewRequest"]
+    floor = inventory["executionFloor"]
+    fields(floor, "portable module-internal excludedControls rule")
+    assert (floor["portable"], floor["module-internal"], floor["excludedControls"]) == (325, 90, 3)
+    assert "AC-9.2-06 and AC-9.2-07" in floor["rule"] and "full strength" in floor["rule"]
+    authority = inventory["authority"]
+    fields(authority, "requirements tiering rule scopeChange decisionProtocol")
+    assert authority["requirements"] == (
+        "_bmad-output/initiative-conversations/prd-Conversations-2026-06-02/prd-Conversations-2026-06-02.md#L348-L378"
+    )
+    assert authority["tiering"] == (
+        "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md#L122-L148"
+    )
+    assert "FR-20 and SM-C1 protect approved and pending additions" in authority["rule"]
+    assert "refer any scope change to the requirement owner" in authority["scopeChange"]
+    assert "Pending decisions block completion and A-1" in authority["decisionProtocol"]
+    handoff = inventory["handoff"]
+    fields(handoff, "recipients inventory artifact 9.7 9.8")
+    assert handoff["recipients"] == ["9.7", "9.8"] and handoff["artifact"] == relative(artifact)
+    assert handoff["inventory"] == "all 109 cases"
+    assert "104 exact portable cases outside G1 and G2" in handoff["9.7"]
+    assert "five G1 and G2 cases and verify all 109" in handoff["9.8"]
+    groups = inventory["groupReviews"]
+    assert groups.keys() == {c["group"] for c in inventory["cases"]}
+    for group, review in groups.items():
+        fields(review, "requirement rationale artifacts")
+        nonempty(review["requirement"], review["rationale"])
+        assert review["requirement"].startswith(("FR-", "SM-", "Story 9.2"))
+        assert review["artifacts"] and distinct(review["artifacts"]) <= inventory["sources"].keys()
+    assert "no closure" in groups["H02"]["rationale"]
+    assert "consumed-path exceptions" in groups["H03"]["rationale"]
+    assert "no portable execution" in groups["E1"]["rationale"]
+
+
 def check_cases(inventory, expected):
     audit, (revision, subjects, frozen, changes), (original, approved, pending, closures) = expected
     assert inventory["acceptedRevision"] == revision
     cases = inventory["cases"]
     assert len(cases) == len(audit)
     assert len({c["caseId"] for c in cases}) == len(audit)
+    assert Counter(c["coverageStory"] for c in cases) == {"9.7": 104, "9.8": 5}
     counts = Counter()
     for number, (case, row) in enumerate(zip(cases, audit, strict=True), 1):
         name = row["case_id"]
         group = row["group"]
+        keys = CASE_KEYS
+        if number in EXTRA_REQUIREMENTS:
+            keys += " additionalRequirement"
+            assert EXTRA_REQUIREMENTS[number] in case["additionalRequirement"]
+        if group == "E1":
+            keys += " mappingApproval corroborationRef"
+        if name in changes:
+            keys += " migrationRowSha256"
+            assert case["migrationRowSha256"] == changes[name]
+            assert re.fullmatch("[0-9a-f]{64}", changes[name] or "")
+        fields(case, keys)
+        scope = "inactive UX archive" if group == "H13" else "rc.1 strict-add-only"
+        assert case["scope"] == "Story 9.2 portable release gate and " + scope
         assert revision == row["accepted_revision"]
         assert inventory["auditRevision"] == row["reviewed_revision"]
         assert case["number"] == number == int(row["number"])
@@ -154,12 +301,12 @@ def check_cases(inventory, expected):
         assert case["acceptedOutcome"] == "PASS"
         assert case["acceptedRecord"] == row["accepted_record"]
         assert case["acceptedSource"] == row["accepted_source"]
+        assert case["acceptedSource"].startswith(f'{revision[:7]}:{frozen[name]["sourcePath"]}:')
         assert frozen[name]["sourcePath"] == row["source"]
         assert case["originalTier"] == row["accepted_tier"] == "portable"
         assert case["approvedTier"] == frozen[name]["tier"] == "portable"
         assert case["tierApproval"] == frozen[name]["approval"]["approvalId"] == row["original_tier_approval"]
         assert case["preSplitStrengthSha256"] == frozen[name]["strengthSha256"]
-        assert case.get("migrationRowSha256") == changes.get(name)
         assert case["obligation"] == row["proved"]
         assert case["auditProposal"] == row["disposition"]
         assert case["rationaleRef"] == "groupReviews/" + group
@@ -195,136 +342,341 @@ def check_cases(inventory, expected):
 
 
 def check_review(ledger, expected):
-    assert set(ledger) == {"schemaVersion", "digestRule", "inventorySha256", "inventory", "decisions"}
-    assert ledger["schemaVersion"] == "conformance-case-dispositions-v1"
+    fields(ledger, "schemaVersion digestRule inventorySha256 inventory decisions")
+    assert ledger["schemaVersion"] == LEDGER.stem and ledger["digestRule"] == DIGEST_RULE
     inventory = ledger["inventory"]
+    check_metadata(inventory, LEDGER)
     check_cases(inventory, expected)
-    assert inventory["A-1"] == "open" and inventory["status"] == "pending Quality / CI review"
-    assert inventory["handoff"]["recipients"] == ["9.7", "9.8"]
-    assert inventory["handoff"]["inventory"] == "all 109 cases"
     assert canonical_digest(inventory) == ledger["inventorySha256"] == INVENTORY_SHA256
     check_decisions(ledger["decisions"], inventory)
+    first = ledger["decisions"][0]
+    assert canonical_digest(first) == DECISION_SHA256
+    assert first["evidence"]["sha256"] == APPROVAL_SHA256
 
 
-def check_decisions(decisions, inventory):
-    # Pending fields describe the immutable submission. Only an independently
-    # reviewed append can resolve them, and only for the exact enumerated IDs.
-    assert len(decisions) == 1
-    decision = decisions[0]
-    evidence = decision["evidence"]
-    assert evidence["sha256"] == APPROVAL_SHA256
-    approval = read_json(bound_file(evidence))
-    assert decision["approvalId"] == approval["approvalId"] == "story-9.6-quality-ci-2026-12-18"
-    assert decision["approvedOn"] == approval["approvedOn"] == "2026-12-18"
-    assert decision["owner"] == approval["approver"] == "conversation user"
-    assert decision["role"] == approval["role"] == "Quality / CI owner"
-    assert approval["statement"] == "I approve as Quality / CI owner"
-    assert decision["inventorySha256"] == approval["inventorySha256"] == INVENTORY_SHA256
-    assert decision["caseIds"] == [case["caseId"] for case in inventory["cases"]]
-    assert decision["decision"] == "retain" and decision["retirementsRejected"] == 95
-    assert decision["gapsRequiringEvidence"] == 13 and decision["row96"] == "corroboration only"
-    assert decision["portableEvidence"] == "fresh full-strength PASS required"
-    assert decision["A-1"] == "open" and decision["handoff"] == ["9.7", "9.8"]
-    assert canonical_digest(decision) == DECISION_SHA256
+def check_decisions(decisions, inventory, request=None):
+    # Check every append semantically before checking the frozen first decision's pins.
+    assert isinstance(decisions, list) and decisions
+    inventory_hash = canonical_digest(inventory)
+    ids = [case["caseId"] for case in inventory["cases"]]
+    groups = Counter(case["group"][0] for case in inventory["cases"])
+    seen = set()
+    for decision in decisions:
+        fields(decision, "approvalId approvedOn owner role inventorySha256 evidence decision scope rationale caseIds "
+               "retirementsRejected gapsRequiringEvidence row96 portableEvidence handoff A-1")
+        approval = read_json(bound_file(decision["evidence"]))
+        common = "approvalId approvedOn approver role statement mechanism inventorySha256 scope limits"
+        if request is None:
+            fields(approval, common)
+            assert "109 case IDs" in approval["scope"] and "solely as corroboration" in approval["scope"]
+            assert "A-1 stays open" in approval["limits"] and "no waiver" in approval["limits"]
+        else:
+            fields(approval, common + " schemaVersion status authorityReference requestId datePrecision "
+                   "targetRevision digestRule reviewedArtifacts coverageStory mappingApproval A-1")
+            assert approval["schemaVersion"] == "conformance-case-dispositions-v2-quality-approval"
+            assert approval["status"] == "approved"
+            nonempty(approval["authorityReference"])
+            for key in ("requestId", "datePrecision", "targetRevision", "digestRule", "reviewedArtifacts",
+                        "scope", "coverageStory", "mappingApproval", "limits", "A-1"):
+                assert approval[key] == request[key], key
+        nonempty(decision["approvalId"], decision["owner"], decision["approvedOn"], decision["scope"],
+                 decision["rationale"], approval["mechanism"], approval["scope"], approval["limits"])
+        assert decision["approvalId"] == approval["approvalId"] and decision["approvalId"] not in seen
+        seen.add(decision["approvalId"])
+        assert decision["approvedOn"] == approval["approvedOn"]
+        assert date.fromisoformat(decision["approvedOn"]) >= date.fromisoformat(inventory["preparedOn"])
+        assert decision["owner"] == approval["approver"]
+        assert decision["role"] == approval["role"] == "Quality / CI owner"
+        assert approval["statement"] == "I approve as Quality / CI owner"
+        assert decision["inventorySha256"] == approval["inventorySha256"] == inventory_hash
+        assert decision["caseIds"] == ids
+        assert decision["decision"] == "retain" and decision["retirementsRejected"] == groups["H"]
+        assert decision["gapsRequiringEvidence"] == groups["G"] and decision["row96"] == "corroboration only"
+        assert decision["portableEvidence"] == "fresh full-strength PASS required"
+        assert decision["A-1"] == "open" and decision["handoff"] == ["9.7", "9.8"]
 
 
-@pytest.mark.parametrize("fault", [
-    "no-approval", "missing-id", "duplicate-id", "stale-inventory", "wrong-owner",
-    "altered-evidence", "retirement", "portable-credit", "premature-closure",
-])
-def test_decision_faults(fault):
-    ledger = read_json(LEDGER)
-    decisions = ledger["decisions"]
-    decision = decisions[0]
-    if fault == "no-approval":
-        decisions.clear()
-    elif fault == "missing-id":
-        decision["caseIds"].pop()
-    elif fault == "duplicate-id":
-        decision["caseIds"][0] = decision["caseIds"][1]
-    elif fault == "stale-inventory":
-        decision["inventorySha256"] = "0" * 64
-    elif fault == "wrong-owner":
-        decision["role"] = "plan reviewer"
-    elif fault == "altered-evidence":
-        decision["evidence"]["sha256"] = "0" * 64
-    elif fault == "retirement":
-        decision["decision"] = "retire"
-    elif fault == "portable-credit":
-        decision["row96"] = "substitute"
-    elif fault == "premature-closure":
-        decision["A-1"] = "closed"
-    with pytest.raises(AssertionError):
-        check_decisions(decisions, ledger["inventory"])
+def check_payload(attestation):
+    artifacts = attestation["sourceArtifacts"]
+    assert len(artifacts) == 32
+    for row in artifacts:
+        for key in ("path", "sha256", "role"):
+            nonempty(row[key])
+            assert not set("\t\r\n").intersection(row[key])
+    payload = "".join(f"{r['path']}\t{r['sha256']}\t{r['role']}\n" for r in artifacts)
+    assert digest(payload.encode("utf-8")) == attestation["attestation"]["signablePayloadHash"]
 
 
 def test_inventory_and_sources(expected):
     ledger = read_json(LEDGER)
     check_review(ledger, expected)
     inventory = ledger["inventory"]
-    for binding in inventory["sources"].values():
-        bound_file(binding)
     sources = inventory["sources"]
-    for review in inventory["groupReviews"].values():
-        assert review["artifacts"] and set(review["artifacts"]) <= sources.keys()
+    assert SOURCE_FILES.keys() <= sources.keys()
+    for key, binding in sources.items():
+        bound_file(binding, SOURCE_FILES.get(key, EVIDENCE / f"{key}.json"))
     signed = sources["consume-promote-keep-inventory-v1"]
     log = read_json(bound_file(signed))["changeLog"]
     assert [(item["type"], item["resolution"]) for item in log] == [("challenge", "upheld")] * 3
     supplement = read_json(bound_file(sources["consume-promote-keep-story-6-2-disposition-v1"]))
     assert supplement["baseInventory"] == signed
-    attestation = read_json(bound_file(sources["success-metric-report-and-attestation-v1"]))
-    artifacts = attestation["sourceArtifacts"]
-    assert len(artifacts) == 32
-    payload = "".join(f"{r['path']}\t{r['sha256']}\t{r['role']}\n" for r in artifacts)
-    assert digest(payload.encode("utf-8")) == attestation["attestation"]["signablePayloadHash"]
+    check_payload(read_json(bound_file(sources["success-metric-report-and-attestation-v1"])))
+    # The pre-rebase run is archived, never substituted for the reachable capture.
+    archived = inventory["row96"]
+    check_result(ET.parse(bound_file(archived["receipt"])).getroot(), archived)
+
+
+def submitted_binding(successor):
+    # Reconstruct the exact pre-decision file using its original JSON formatting.
+    submitted = dict(successor, decisions=[])
+    data = (json.dumps(submitted, ensure_ascii=False, indent=2) + "\n").encode()
+    return {"path": relative(SUCCESSOR), "sha256": digest(data)}
+
+
+def test_refreshed_inventory_and_request(expected):
+    base = read_json(LEDGER)
+    successor = read_json(SUCCESSOR)
+    fields(successor, "schemaVersion baseLedger baseInventorySha256 projection digestRule inventorySha256 "
+           "handoff row96 decisions")
+    assert successor["schemaVersion"] == SUCCESSOR.stem and successor["digestRule"] == DIGEST_RULE
+    assert successor["baseLedger"] == relative(LEDGER)
+    assert successor["baseInventorySha256"] == canonical_digest(base["inventory"]) == INVENTORY_SHA256
+    assert successor["projection"] == (
+        "Inherit the base inventory, replacing only row96 and handoff.artifact. "
+        "Decisions apply only to their own inventory digest."
+    )
+    inventory = base["inventory"]
+    inventory["handoff"]["artifact"] = relative(SUCCESSOR)
+    assert successor["handoff"] == inventory["handoff"]
+    inventory["row96"] = successor["row96"]
+    check_metadata(inventory, SUCCESSOR)
+    check_cases(inventory, expected)
     check_corroboration(inventory["row96"])
+    assert canonical_digest(inventory) == successor["inventorySha256"] == REFRESHED_SHA256
+    assert digest(REQUEST.read_bytes()) == REQUEST_SHA256
+    request = read_json(REQUEST)
+    fields(request, "schemaVersion requestId status requestedOn datePrecision requestedRole targetRevision "
+           "digestRule inventorySha256 reviewedArtifacts scope coverageStory mappingApproval limits A-1")
+    assert request["schemaVersion"] == REQUEST.stem
+    assert request["requestId"] == "story-9.6-quality-ci-renewal-" + REFRESHED_SHA256[:12]
+    assert request["status"] == "pending" and request["requestedRole"] == "Quality / CI owner"
+    assert request["requestedOn"] == "2026-12-18" and request["datePrecision"] == "day"
+    assert request["targetRevision"] == REVISION and request["inventorySha256"] == REFRESHED_SHA256
+    assert request["digestRule"] == DIGEST_RULE and request["A-1"] == "open"
+    assert request["coverageStory"] == Counter(c["coverageStory"] for c in inventory["cases"])
+    assert "95 retirements" in request["scope"] and "13 gaps" in request["scope"]
+    assert "still requires its own PASS" in request["mappingApproval"]
+    assert "No waiver, execution credit" in request["limits"]
+    artifacts = request["reviewedArtifacts"]
+    fields(artifacts, "ledger baseLedger priorApproval receipt caseIndex")
+    assert artifacts["ledger"] == submitted_binding(successor)
+    check_decisions(successor["decisions"], inventory, request)
+    renewed = successor["decisions"][0]
+    assert canonical_digest(renewed) == RENEWED_DECISION_SHA256
+    assert renewed["evidence"]["sha256"] == RENEWAL_SHA256
+    approval = read_json(bound_file(renewed["evidence"]))
+    assert approval["authorityReference"] == f"{relative(REQUEST)}#sha256={REQUEST_SHA256}"
+    # The request binds the v1 file as submitted, even after later decision appends.
+    assert artifacts["baseLedger"] == {
+        "path": relative(LEDGER), "sha256": digest(git("show", f"{REVISION}:{relative(LEDGER)}")),
+    }
+    assert artifacts["priorApproval"] == base["decisions"][0]["evidence"]
+    assert artifacts["caseIndex"] == inventory["sources"]["caseIndex"]
+    assert artifacts["receipt"] == inventory["row96"]["receipt"]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, timeout=30)
 
 
 def check_corroboration(evidence):
+    fields(evidence, "outcome executedAtUtc scope portableCredit revision sourceMapping assembly method source "
+           "helper comparison acceptedSourceSha256 receipt producerPackageSha256 assemblySha256")
     assert evidence["revision"] == REVISION
+    git("merge-base", "--is-ancestor", REVISION, "HEAD")
+    pin = git("ls-tree", REVISION, "references/Hexalith.Builds").decode().split()
+    assert pin[:2] == ["160000", "commit"]
+    assert evidence["sourceMapping"] == f"Debug net11.0 using Builds 6.21.0 at {pin[2]}"
+    assert evidence["producerPackageSha256"] == "0ad5cf79fc1de9f01ce11427e9b878f7b1b18772848a6faafd26c1439b1e477b"
+    assert re.fullmatch("[0-9a-f]{64}", evidence["assemblySha256"])
     assert evidence["method"] == METHOD
     assert evidence["assembly"] == "Hexalith.Conversations.TestSupport.Tests.dll"
     assert evidence["outcome"] == "PASS" and evidence["portableCredit"] is False
-    bound_file(evidence["source"])
-    bound_file(evidence["helper"])
-    root = ET.parse(bound_file(evidence["receipt"])).getroot()
-    check_result(root, evidence)
+    assert evidence["scope"] == "declared-order payload corroboration only"
+    nonempty(evidence["comparison"])
+    for key, path in {
+        "source": "tests/Hexalith.Conversations.TestSupport.Tests/EvidenceManifestTests.cs",
+        "helper": "tests/Hexalith.Conversations.TestSupport/EvidenceManifest.cs",
+    }.items():
+        fields(evidence[key], "path sha256")
+        assert evidence[key]["path"] == path
+        assert digest(git("show", f"{REVISION}:{path}")) == evidence[key]["sha256"]
+    receipt = bound_file(evidence["receipt"], EVIDENCE / "conformance-case-dispositions-v2-row96.trx.xml")
+    check_result(ET.parse(receipt).getroot(), evidence)
+
+
+TRX = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
 
 def check_result(root, evidence):
-    summary, = root.findall("{*}ResultSummary")
+    assert root.tag == f"{{{TRX}}}TestRun"
+    assert all(node.tag.startswith(f"{{{TRX}}}") for node in root.iter())
+    summary, = root.findall("ResultSummary", {"": TRX})
     assert summary.get("outcome") == "Completed"
-    counters, = summary.findall("{*}Counters")
-    for key in ("total", "executed", "passed"):
-        assert counters.get(key) == "1"
-    assert all(value == "0" for key, value in counters.attrib.items() if key not in {"total", "executed", "passed"})
-    result, = root.findall("{*}Results/{*}UnitTestResult")
-    assert result.get("testName") == METHOD and result.get("outcome") == "Passed"
-    assert result.get("startTime") == evidence["executedAtUtc"]
-    definition, = root.findall("{*}TestDefinitions/{*}UnitTest")
-    assert definition.get("id") == result.get("testId")
-    execution, = definition.findall("{*}Execution")
-    assert execution.get("id") == result.get("executionId")
-    method, = definition.findall("{*}TestMethod")
-    assert method.get("className") + "." + method.get("name") == METHOD
-    assert Path(method.get("codeBase")).name == evidence["assembly"]
+    counters, = summary.findall("Counters", {"": TRX})
+    assert counters.attrib == {
+        **dict.fromkeys(("total", "executed", "passed"), "1"),
+        **dict.fromkeys(("failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
+                         "notRunnable", "notExecuted", "disconnected", "warning", "completed",
+                         "inProgress", "pending"), "0"),
+    }
+    result, = root.findall("Results/UnitTestResult", {"": TRX})
+    definition, = root.findall("TestDefinitions/UnitTest", {"": TRX})
+    execution, = definition.findall("Execution", {"": TRX})
+    entry, = root.findall("TestEntries/TestEntry", {"": TRX})
+    assert result.get("testName") == definition.get("name") == evidence["method"]
+    assert result.get("outcome") == "Passed" and result.get("startTime") == evidence["executedAtUtc"]
+    nonempty(result.get("testId"), result.get("executionId"), result.get("testListId"))
+    assert definition.get("id") == result.get("testId") == entry.get("testId")
+    assert execution.get("id") == result.get("executionId") == entry.get("executionId")
+    assert result.get("testListId") == entry.get("testListId")
+    method, = definition.findall("TestMethod", {"": TRX})
+    class_name, name = evidence["method"].rsplit(".", 1)
+    assert method.get("className") == class_name and method.get("name") == name
+    nonempty(method.get("codeBase"), definition.get("storage"))
+    path = method.get("codeBase").replace("\\", "/")
+    assert path == definition.get("storage").replace("\\", "/")
+    assert path.rsplit("/", 1)[-1] == evidence["assembly"]
 
 
 @pytest.mark.parametrize("key, value", [
-    ("outcome", "Failed"), ("testName", "Other.PassingCase"), ("executionId", "unrelated"),
+    ("caseIds", []), ("inventorySha256", "0" * 64), ("role", "plan reviewer"),
+    ("owner", "unrelated"), ("approvedOn", "2026-12-17"), ("approvalId", "foreign"),
+    ("decision", "retire"), ("row96", "substitute"), ("A-1", "closed"), ("scope", " "),
+    ("rationale", ""), ("retirementsRejected", 94), ("gapsRequiringEvidence", 12),
+    ("portableEvidence", "waived"), ("handoff", ["9.7"]), ("unexpected", True),
 ])
-def test_row96_requires_the_exact_passing_result(key, value):
-    evidence = read_json(LEDGER)["inventory"]["row96"]
-    root = ET.parse(bound_file(evidence["receipt"])).getroot()
-    root.find("{*}Results/{*}UnitTestResult").set(key, value)
+def test_decision_faults(key, value):
+    ledger = read_json(LEDGER)
+    ledger["decisions"][0][key] = value
     with pytest.raises(AssertionError):
+        check_decisions(ledger["decisions"], ledger["inventory"])
+
+
+def test_decision_evidence_and_ids():
+    ledger = read_json(LEDGER)
+    decision = ledger["decisions"][0]
+    ids = decision["caseIds"]
+    for decisions in ([], [decision, decision], [dict(decision, caseIds=ids[:-1])],
+                      [dict(decision, caseIds=ids[1:] + ids[1:2])],
+                      [dict(decision, evidence=dict(decision["evidence"], sha256="0" * 64))]):
+        with pytest.raises(AssertionError):
+            check_decisions(decisions, ledger["inventory"])
+
+
+def test_append_requires_its_own_approval(tmp_path, monkeypatch):
+    ledger = read_json(LEDGER)
+    first = ledger["decisions"][0]
+    approval = read_json(bound_file(first["evidence"]))
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    decisions = []
+    for key in ("first", "second"):
+        path = tmp_path / f"{key}.json"
+        path.write_text(json.dumps(dict(approval, approvalId=key)), encoding="utf-8")
+        evidence = {"path": path.name, "sha256": digest(path.read_bytes())}
+        decisions.append(dict(first, evidence=evidence, approvalId=key))
+    check_decisions(decisions, ledger["inventory"])
+    for key, value in [("role", "reviewer"), ("statement", ""), ("scope", ""), ("limits", ""),
+                       ("mechanism", ""), ("inventorySha256", REFRESHED_SHA256), ("extra", True)]:
+        path.write_text(json.dumps(dict(approval, approvalId="second") | {key: value}), encoding="utf-8")
+        evidence["sha256"] = digest(path.read_bytes())
+        with pytest.raises(AssertionError):
+            check_decisions(decisions, ledger["inventory"])
+
+
+@pytest.mark.parametrize("name", ["../proof", "/proof", "C:proof", "C:\\proof", "alias", "dir/proof", "a//proof"])
+def test_bound_file_rejects_aliases(tmp_path, monkeypatch, name):
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    (tmp_path / "proof").write_bytes(b"proof")
+    if name == "alias":
+        (tmp_path / name).symlink_to("proof")
+    if name == "dir/proof":
+        (tmp_path / "dir").symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(AssertionError):
+        bound_file({"path": name, "sha256": digest(b"proof")})
+
+
+@pytest.mark.parametrize("key, delimiter", [("role", "\n"), ("path", "\t"), ("sha256", "\r")])
+def test_payload_rejects_ambiguous_rows(key, delimiter):
+    row = dict(path="file", sha256="a" * 64, role="source")
+    row[key] += delimiter
+    payload = "{path}\t{sha256}\t{role}\n".format(**row) * 32
+    with pytest.raises(AssertionError):
+        check_payload({"sourceArtifacts": [row] * 32, "attestation": {"signablePayloadHash": digest(payload.encode())}})
+
+
+@pytest.mark.parametrize("tag, key, value", [
+    ("UnitTestResult", "outcome", "Failed"), ("UnitTestResult", "testName", "Other.PassingCase"),
+    ("UnitTestResult", "startTime", "yesterday"), ("UnitTestResult", "executionId", "unrelated"),
+    ("ResultSummary", "outcome", "Failed"), ("Counters", "failed", None), ("Counters", "error", None),
+    ("Counters", "passed", "0"), ("Counters", "executed", "2"), ("Counters", "notExecuted", "1"),
+    ("UnitTest", "id", None), ("Execution", "id", ""), ("UnitTest", "storage", "wrong.dll"),
+    ("TestEntry", "executionId", None), ("TestEntry", "testId", "other"), ("TestEntry", "testListId", ""),
+    ("TestMethod", "name", None), ("TestMethod", "className", None), ("TestMethod", "codeBase", None),
+])
+def test_row96_requires_the_exact_passing_result(tag, key, value):
+    evidence = read_json(SUCCESSOR)["row96"]
+    root = ET.parse(bound_file(evidence["receipt"])).getroot()
+    node = root.find(f".//{{{TRX}}}{tag}")
+    if value is None:
+        del node.attrib[key]
+    else:
+        node.set(key, value)
+    with pytest.raises(AssertionError):
+        check_result(root, evidence)
+
+
+@pytest.mark.parametrize("fault", ["namespace", "extra-result", "missing-entry", "empty-ids", "missing-ids",
+                                   "dot-shift", "wrong-assembly", "method"])
+def test_trx_structure(fault):
+    evidence = read_json(SUCCESSOR)["row96"]
+    root = ET.parse(bound_file(evidence["receipt"])).getroot()
+    ns = {"": TRX}
+    definition = root.find("TestDefinitions/UnitTest", ns)
+    method = definition.find("TestMethod", ns)
+    method.set("codeBase", method.get("codeBase").replace("/", "\\"))
+    check_result(root, evidence)
+    if fault == "namespace":
+        method.tag = "{other}TestMethod"
+    elif fault == "extra-result":
+        root.find("Results", ns).append(root.find("Results/UnitTestResult", ns))
+    elif fault == "missing-entry":
+        root.remove(root.find("TestEntries", ns))
+    elif fault in {"empty-ids", "missing-ids"}:
+        for node in root.iter():
+            for key in ("testId", "executionId", "id"):
+                if key in node.attrib:
+                    if fault == "empty-ids":
+                        node.set(key, "")
+                    else:
+                        del node.attrib[key]
+    elif fault == "dot-shift":
+        cls, part, name = METHOD.rsplit(".", 2)
+        method.set("className", cls)
+        method.set("name", part + "." + name)
+    elif fault == "wrong-assembly":
+        definition.set("storage", "other.dll")
+        method.set("codeBase", "other.dll")
+    else:
+        evidence["method"] = "Other.Test"
+    with pytest.raises((AssertionError, ValueError)):
         check_result(root, evidence)
 
 
 @pytest.mark.parametrize("fault", [
     "duplicate", "missing", "foreign", "wrong-ledger", "altered-tier", "retirement",
     "pending-closure", "pending-membership", "substitution", "wrong-story", "unapproved-decision",
-    "false-approval", "false-mapping",
+    "false-approval", "false-mapping", "scope", "extra", "null-migration", "additional",
 ])
 def test_review_faults(expected, fault):
     ledger = read_json(LEDGER)
@@ -350,7 +702,16 @@ def test_review_faults(expected, fault):
     elif fault == "wrong-story":
         cases[84]["coverageStory"] = "9.7"
     elif fault == "unapproved-decision":
-        ledger["decisions"].append({"caseIds": [cases[0]["caseId"]], "decision": "retire"})
+        first = ledger["decisions"][0]
+        ledger["decisions"].append(dict(first, approvalId="unapproved"))
+    elif fault == "scope":
+        cases[0]["scope"] = "archive"
+    elif fault == "extra":
+        cases[0]["waiver"] = True
+    elif fault == "null-migration":
+        cases[0]["migrationRowSha256"] = None
+    elif fault == "additional":
+        cases[38]["additionalRequirement"] = "waive"
     elif fault == "false-approval":
         cases[103]["approval"] = "approved"
     elif fault == "false-mapping":
@@ -358,6 +719,85 @@ def test_review_faults(expected, fault):
     # Exercise the semantic checks before the independent byte pin.
     with pytest.raises(AssertionError):
         if fault == "unapproved-decision":
-            check_review(ledger, expected)
+            check_decisions(ledger["decisions"], ledger["inventory"])
         else:
             check_cases(ledger["inventory"], expected)
+
+
+@pytest.mark.parametrize("fault", ["subheading", "duplicate-heading", "duplicate-header", "missing", "extra"])
+def test_audit_structure(tmp_path, monkeypatch, fault):
+    path = tmp_path / "cases.csv"
+    trace = tmp_path / "trace.md"
+    headers = CSV_HEADERS.copy()
+    row = ["value"] * len(headers)
+    if fault == "duplicate-header":
+        headers[1] = headers[0]
+    elif fault == "missing":
+        row.pop()
+    elif fault == "extra":
+        row.append("extra")
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        csv.writer(stream).writerows([headers, row])
+    title = "## Review decision\n"
+    if fault == "subheading":
+        title = "#" + title
+    if fault == "duplicate-heading":
+        title *= 2
+    trace.write_text(f"{title}({path.name}) has SHA-256 `{digest(path.read_bytes())}`", encoding="utf-8")
+    monkeypatch.setitem(SOURCE_FILES, "caseIndex", path)
+    monkeypatch.setitem(SOURCE_FILES, "audit", trace)
+    with pytest.raises(AssertionError, match="Review decision section|case index headers|case index width"):
+        audited_cases()
+
+
+@pytest.mark.parametrize("section, key", [
+    ("authority", "rule"), ("authority", "scopeChange"), ("handoff", "9.8"), ("executionFloor", "rule"),
+    ("H02", "rationale"), ("H03", "requirement"), ("G1", "rationale"), ("E1", "requirement"),
+])
+def test_metadata_faults(section, key):
+    inventory = read_json(LEDGER)["inventory"]
+    target = inventory if section in inventory else inventory["groupReviews"]
+    target[section][key] = ""
+    with pytest.raises(AssertionError):
+        check_metadata(inventory, LEDGER)
+
+
+@pytest.mark.parametrize("fault", ["source-path", "helper-sha", "revision", "scope", "portable-credit"])
+def test_corroboration_faults(fault):
+    row = read_json(SUCCESSOR)["row96"]
+    if fault == "source-path":
+        row["source"] = row["helper"]
+    elif fault == "helper-sha":
+        row["helper"]["sha256"] = "0" * 64
+    elif fault == "revision":
+        row["revision"] = "0" * 40
+    elif fault == "scope":
+        row["scope"] = "portable"
+    else:
+        row["portableCredit"] = True
+    with pytest.raises(AssertionError):
+        check_corroboration(row)
+
+
+def test_renewal_preserves_submission_and_rejects_stale_approval(tmp_path, monkeypatch):
+    base = read_json(LEDGER)
+    inventory = base["inventory"]
+    successor = read_json(SUCCESSOR)
+    request = read_json(REQUEST)
+    inventory.update(row96=successor["row96"], handoff=successor["handoff"])
+    previous = base["decisions"][0]
+    with pytest.raises(AssertionError):
+        check_decisions([previous], inventory, request)
+
+    renewed = successor["decisions"][0]
+    approval = read_json(bound_file(renewed["evidence"]))
+    assert submitted_binding(successor) == request["reviewedArtifacts"]["ledger"]
+    path = tmp_path / "fault.json"
+    evidence = {"path": path.name}
+    decision = dict(renewed, evidence=evidence)
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    for fault in ("authorityReference", "status", "targetRevision", "mappingApproval", "reviewedArtifacts"):
+        path.write_text(json.dumps(approval | {fault: ""}), encoding="utf-8")
+        evidence["sha256"] = digest(path.read_bytes())
+        with pytest.raises(AssertionError):
+            check_decisions([decision], inventory, request)

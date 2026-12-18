@@ -55,4 +55,7 @@
     <Compile Include="../Hexalith.Conversations.Conformance.Tests/TenantIsolationConformanceSuite.cs" Link="TenantIsolationConformanceSuite.cs" />
     <Compile Include="../Hexalith.Conversations.Conformance.Tests/TenantIsolationConformanceSuiteTest.cs" Link="TenantIsolationConformanceSuiteTest.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(ConformanceEvidenceReview)' == 'true'">
+    <Compile Include="../review/portable/*.cs" Link="Review/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

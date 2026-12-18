@@ -7,7 +7,7 @@ namespace Hexalith.Conversations.Conformance.Tests;
 
 /// <summary>Validates the committed API fixtures against the current exported Contracts surface.</summary>
 [Collection(ReleaseEvidenceArtifactCollection.Name)]
-public sealed class ReleaseBaselineValidationTest
+public sealed partial class ReleaseBaselineValidationTest
 {
     private const string ContractsNamespacePrefix = "Hexalith.Conversations.Contracts";
     private const string SnapshotArtifactFileName = "public-contract-shape-baseline-v1.json";
@@ -80,6 +80,60 @@ public sealed class ReleaseBaselineValidationTest
             .ShouldBe(liveExportedTypeCount, "Current snapshot type count differs from the live exported contract surface.");
         currentSnapshotDoc.RootElement.GetProperty("typeCount").GetInt32()
             .ShouldBe(currentSnapshotDoc.RootElement.GetProperty("types").GetArrayLength());
+    }
+
+    /// <summary>The baseline pointed at the existing v1 Contracts snapshot with matching assembly/count, and successor count matched payload and live exports.</summary>
+    [Fact]
+    public void BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface()
+    {
+        ValidatePointer(ReleaseEvidenceDirectory());
+        CurrentSnapshotTypeCountMatchesItsPayloadAndLiveSurface();
+    }
+
+    /// <summary>Rejects mismatched v1 pointers and missing deliveries independently of live v4.</summary>
+    [Fact]
+    public void BaselinePointerShouldRejectDrift()
+    {
+        DirectoryInfo temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            string snapshot = Path.Combine(temp.FullName, SnapshotArtifactFileName);
+            string baseline = Path.Combine(temp.FullName, "release-baseline-v1.json");
+            var document = System.Text.Json.Nodes.JsonNode.Parse(RepositoryLocator.ReadAllBytes(
+                Path.Combine(ReleaseEvidenceDirectory(), "release-baseline-v1.json")))!;
+            File.WriteAllText(baseline, document.ToJsonString());
+            Should.Throw<FileNotFoundException>(() => ValidatePointer(temp.FullName));
+            File.Copy(Path.Combine(ReleaseEvidenceDirectory(), SnapshotArtifactFileName), snapshot);
+            ValidatePointer(temp.FullName);
+            var pointer = document["publicContractShapeSnapshot"]!;
+            foreach (string field in new[] { "artifact", "assembly", "exportedPublicTypeCount" })
+            {
+                var original = pointer[field]!.DeepClone();
+                pointer[field] = field == "exportedPublicTypeCount" ? 197 : "other.json";
+                File.WriteAllText(baseline, document.ToJsonString());
+                Should.Throw<ShouldAssertException>(() => ValidatePointer(temp.FullName));
+                pointer[field] = original;
+            }
+        }
+        finally
+        {
+            temp.Delete(true);
+        }
+    }
+
+    private static void ValidatePointer(string directory)
+    {
+        using JsonDocument baseline = JsonDocument.Parse(RepositoryLocator.ReadAllBytes(
+            Path.Combine(directory, "release-baseline-v1.json"), directory));
+        JsonElement pointer = baseline.RootElement.GetProperty("publicContractShapeSnapshot");
+        string file = pointer.GetProperty("artifact").GetString()!;
+        file.ShouldBe(SnapshotArtifactFileName);
+        pointer.GetProperty("assembly").GetString().ShouldBe(ContractsNamespacePrefix);
+        pointer.GetProperty("exportedPublicTypeCount").GetInt32().ShouldBe(196);
+        using JsonDocument snapshot = JsonDocument.Parse(RepositoryLocator.ReadAllBytes(Path.Combine(directory, file), directory));
+        snapshot.RootElement.GetProperty("assembly").GetString().ShouldBe(ContractsNamespacePrefix);
+        snapshot.RootElement.GetProperty("typeCount").GetInt32().ShouldBe(196);
+        snapshot.RootElement.GetProperty("types").GetArrayLength().ShouldBe(196);
     }
 
     private static JsonDocument LoadCommittedJson(string fileName)

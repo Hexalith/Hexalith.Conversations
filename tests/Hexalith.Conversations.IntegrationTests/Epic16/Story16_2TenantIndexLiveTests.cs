@@ -164,6 +164,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
             (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
             (await restarted.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(originalDetail.ETag);
             AssertUnverifiedDetail(await restarted.DetailAsync(tenant, conversation));
+            (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
             (await restarted.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
             (await restarted.DetailAsync(peer, conversation)).Details.ShouldBeNull();
 
@@ -181,13 +182,21 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         // Only reprojecting the original stream makes its row verifiable again. Replaying a known stream
         // does not prove that these are all of the tenant's streams.
         (await retried.ProjectAsync(originalRequest, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
-        AssertRebuilding(await retried.ListAsync(tenant), tenant, conversation, later);
+        var beforeQueries = await retried.ReadIndexAsync(tenant);
+        ConversationListResult partial = await retried.ListAsync(tenant);
+        AssertRebuilding(partial, tenant, conversation, later);
+        var falseCurrent = new ConversationListResult(partial.SchemaVersion, ProjectionTrustState.Current,
+            ProjectionFreshnessReasonCode.Current, partial.Conversations, partial.Page, partial.SafeNextAction);
+        Should.Throw<ShouldAssertException>(() => AssertRebuilding(falseCurrent, tenant, conversation, later));
         AssertStoredRebuilding(await retried.ReadIndexAsync(tenant), conversation, later);
         ConversationDetailResult restored = await retried.DetailAsync(tenant, conversation);
         restored.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         restored.Details.ShouldNotBeNull().ConversationId.ShouldBe(conversation);
         (await retried.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
-        (await retried.ReadIndexAsync(peer)).ETag.ShouldBe(untouchedPeer.ETag);
+        (await retried.ReadIndexAsync(tenant)).ETag.ShouldBe(beforeQueries.ETag);
+        var peerAfterReplay = await retried.ReadIndexAsync(peer);
+        peerAfterReplay.ETag.ShouldBe(untouchedPeer.ETag);
+        JsonNode.DeepEquals(peerAfterReplay.Value, untouchedPeer.Value).ShouldBeTrue();
     }
 
     /// <summary>The pre-v2 writer can rewrite Ready as v1, and roll-forward cannot certify v1 or absent indexes.</summary>

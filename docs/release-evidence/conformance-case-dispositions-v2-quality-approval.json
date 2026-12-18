@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "conformance-case-dispositions-v2-quality-approval",
+  "status": "approved",
+  "approvalId": "story-9.6-quality-ci-2026-12-18-v2",
+  "approvedOn": "2026-12-18",
+  "datePrecision": "day",
+  "approver": "conversation user",
+  "role": "Quality / CI owner",
+  "statement": "I approve as Quality / CI owner",
+  "mechanism": "The conversation user selected this statement in direct response to the renewal request for the refreshed inventory. The role is self-attested. No cryptographic signature or external identity verification is claimed.",
+  "authorityReference": "docs/release-evidence/conformance-case-dispositions-v2-review-request.json#sha256=f57a42288fd0b9b5a66740901cf2155cbc2ac25f5af286ea0eca6114f11cd159",
+  "requestId": "story-9.6-quality-ci-renewal-aa5c16e4c7e6",
+  "targetRevision": "47607579840c580ee8bd5b09b1b5370748a45af7",
+  "digestRule": "SHA-256 of inventory as UTF-8 JSON with sorted keys, compact separators and literal Unicode",
+  "inventorySha256": "aa5c16e4c7e6de5cb0f4547971660303a498e60a67c897beef484a811aaed192",
+  "reviewedArtifacts": {
+    "ledger": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v2.json",
+      "sha256": "a4eefd6802aab5f325d34c2583395d4ede155863be83c0ece501e29a3180c232"
+    },
+    "baseLedger": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v1.json",
+      "sha256": "ecdcc82c4057327dee40d75769374696e16d59898ea33a1535270cf9d5eca526"
+    },
+    "priorApproval": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v1-quality-approval.json",
+      "sha256": "8f526fad68e0656a2ada67c361dce71322c16119e67a7dc0943d993bfd139558"
+    },
+    "receipt": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v2-row96.trx.xml",
+      "sha256": "552b6e358d14288cb41466f33d539f094c32cd93e6a47939b82a79b307543a9b"
+    },
+    "caseIndex": {
+      "path": "_bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv",
+      "sha256": "ef210c08e56f35a4e8918fe3d46b4fac8024a117def5e6ebc7517f7269faefd5"
+    }
+  },
+  "scope": "Retain all 109 exact portable IDs, tiers, full assertion strength and group rationales. Reject all 95 retirements and require fresh evidence for all 13 gaps.",
+  "coverageStory": {
+    "9.7": 104,
+    "9.8": 5
+  },
+  "mappingApproval": "Row 96 TestSupport PASS corroborates the declared-order payload only. The exact portable case still requires its own PASS.",
+  "limits": "All 109 require fresh portable results. No waiver, execution credit, FR-20 change or release authorization.",
+  "A-1": "open"
+}

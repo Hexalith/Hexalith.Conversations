@@ -195,3 +195,6 @@ tests/Hexalith.Conversations.Server.Tests/Agents/ConversationDeletionBackfillTes
 # Preserve Story 9.6's reviewed case index and native row 96 receipt across checkouts.
 _bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv text eol=lf
 docs/release-evidence/conformance-case-dispositions-v1-row96.trx.xml -text
+docs/release-evidence/conformance-case-dispositions-v2-row96.trx.xml -text
+tests/Hexalith.Conversations.TestSupport.Tests/EvidenceManifestTests.cs -text diff
+tests/Hexalith.Conversations.TestSupport/EvidenceManifest.cs -text diff

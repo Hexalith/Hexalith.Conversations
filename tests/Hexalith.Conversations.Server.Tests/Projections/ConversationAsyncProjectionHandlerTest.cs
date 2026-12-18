@@ -272,7 +272,32 @@ public sealed class ConversationAsyncProjectionHandlerTest
 
         result.Status.ShouldBe(ProjectionDispatchStatus.Failed);
         result.ReasonCode.ShouldBe(ProjectionDispatchReasonCodes.HandlerFailure);
+        AssertOnlyAcceptedBarrier(store);
+    }
+
+    /// <summary>Proves the barrier check detects foreign content and additional tenant-index writes.</summary>
+    [Fact]
+    public void RejectionProofShouldRejectForeignWritesOrContents()
+    {
+        InMemoryReadModelStore store = new();
+        string key = ConversationProjectionReadModelKeys.ResolutionProofKey(Tenant, Conversation);
+        string name = ConversationProjectionReadModelKeys.StateStoreName;
+        store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "tenant-foreign")));
+        Should.Throw<ShouldAssertException>(() => AssertOnlyAcceptedBarrier(store));
+        store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "dispatch-foreign")));
+        AssertOnlyAcceptedBarrier(store);
+        store.SeedRaw(name, ConversationProjectionReadModelKeys.TenantIndexKey(new TenantId("tenant-foreign")), new { Foreign = true });
+        Should.Throw<ShouldAssertException>(() => AssertOnlyAcceptedBarrier(store));
+    }
+
+    private static void AssertOnlyAcceptedBarrier(InMemoryReadModelStore store)
+    {
         store.Count.ShouldBe(1);
+        const string key = "projection:conversations-resolution-proof:7de64a0b0fd18223c0a4467f152a239b50ff103e416cebd5fd1ec9d8b5677113:4e791e2de6fae64d5b262c2bd1ae14c26ee614710c8c690dc5fd9f09d26fece2";
+        var entries = store.SnapshotRawEntries(ConversationProjectionReadModelKeys.StateStoreName);
+        entries.Keys.ShouldHaveSingleItem().ShouldBe(key);
+        var expected = new ConversationResolutionMetadataProof(null, Barrier: new(1, "dispatch-foreign"));
+        entries[key].ShouldBe(JsonSerializer.SerializeToUtf8Bytes(expected, JsonOptions));
         var proof = store.Snapshot<ConversationResolutionMetadataProof>(ConversationProjectionReadModelKeys.StateStoreName,
             ConversationProjectionReadModelKeys.ResolutionProofKey(Tenant, Conversation))!;
         proof.Current.ShouldBeNull();

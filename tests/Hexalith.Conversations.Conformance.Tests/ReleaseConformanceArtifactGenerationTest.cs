@@ -8,6 +8,8 @@ using System.Text.Json;
 using Hexalith.Conversations.Contracts.Conformance;
 using Hexalith.Conversations.Testing.Fixtures;
 
+using Hexalith.Conversations.TestSupport;
+
 using Shouldly;
 
 using Xunit;
@@ -179,6 +181,43 @@ public sealed class ReleaseConformanceArtifactGenerationTest
         string secondJson = JsonSerializer.Serialize(second, WebOptions);
 
         firstJson.ShouldBe(secondJson);
+    }
+
+    /// <summary>Building, writing and rereading the fixture at its evidence path yielded a non-null artifact with zero validation errors.</summary>
+    [Fact]
+    public void GenerateAndSaveFixtureArtifactFile()
+    {
+        const string file = "release-conformance-artifact-v1-fixture.json";
+        DirectoryInfo scratch = Directory.CreateTempSubdirectory();
+        try
+        {
+            string output = Path.Combine(scratch.FullName, file);
+            byte[] generated = JsonSerializer.SerializeToUtf8Bytes(BuildFromCoreFixture(), new JsonSerializerOptions(WebOptions) { WriteIndented = true });
+            File.WriteAllBytes(output, generated);
+            string digest = EvidenceManifest.HashBytes(generated);
+            ValidateDelivery(output, scratch.FullName, digest);
+            File.WriteAllText(output, "{}");
+            Should.Throw<ShouldAssertException>(() => ValidateDelivery(output, scratch.FullName, digest));
+            File.Delete(output);
+            Should.Throw<FileNotFoundException>(() => ValidateDelivery(output, scratch.FullName, digest));
+        }
+        finally
+        {
+            scratch.Delete(true);
+        }
+
+        string root = RepositoryLocator.FindRepositoryRoot();
+        ValidateDelivery(Path.Combine(root, "docs", "release-evidence", file), root,
+            "782e747fb586407a4772bb1682a25663901b133267f1b92369d553767413ca15");
+    }
+
+    private static void ValidateDelivery(string path, string root, string digest)
+    {
+        byte[] bytes = RepositoryLocator.ReadAllBytes(path, root);
+        EvidenceManifest.HashBytes(bytes).ShouldBe(digest);
+        var parsed = JsonSerializer.Deserialize<ReleaseConformanceArtifactV1>(bytes, WebOptions);
+        parsed.ShouldNotBeNull();
+        ReleaseConformanceArtifactV1.ValidateArtifact(parsed).ShouldBeEmpty();
     }
 
     [Fact]

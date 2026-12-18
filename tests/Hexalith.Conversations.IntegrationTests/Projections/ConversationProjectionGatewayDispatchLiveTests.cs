@@ -165,6 +165,11 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
                 ConversationKey(tenantId, conversationId),
                 TestContext.Current.CancellationToken);
         first.Value.ShouldNotBeNull();
+        var firstIndex = await store.GetAsync<ConversationProjectionIndexReadModel>(
+            ConversationGatewayLiveFixture.StateStoreName, TenantIndexKey(tenantId), TestContext.Current.CancellationToken);
+        firstIndex.Value.ShouldNotBeNull().Summaries.ShouldHaveSingleItem().ConversationId.Value.ShouldBe(conversationId);
+        byte[] persistedDetail = JsonSerializer.SerializeToUtf8Bytes(first.Value);
+        byte[] persistedIndex = JsonSerializer.SerializeToUtf8Bytes(firstIndex.Value);
 
         await orchestrator.UpdateProjectionAsync(identity, TestContext.Current.CancellationToken);
 
@@ -180,6 +185,8 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
                 TestContext.Current.CancellationToken);
 
         second.Value.ShouldNotBeNull();
+        JsonSerializer.SerializeToUtf8Bytes(second.Value).ShouldBe(persistedDetail);
+        JsonSerializer.SerializeToUtf8Bytes(index.Value).ShouldBe(persistedIndex);
         second.Value!.Detail.Freshness.LastAppliedEventPosition
             .ShouldBe(first.Value!.Detail.Freshness.LastAppliedEventPosition);
         index.Value.ShouldNotBeNull();
