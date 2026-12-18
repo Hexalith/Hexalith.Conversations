@@ -17,10 +17,6 @@ public sealed class ConversationResolutionRebuildCompletionTest
     private static string ProofKey => ConversationProjectionReadModelKeys.ResolutionProofKey(ResolutionMetadataFixture.Tenant, ResolutionMetadataFixture.Conversation);
     private static string MetadataKey => ConversationProjectionReadModelKeys.ResolutionMetadataKey(ResolutionMetadataFixture.Tenant, ResolutionMetadataFixture.Conversation);
 
-    private static ProjectionDispatchRequest Rebuild(ResolutionEnrollmentFixture fixture, string catalog)
-        => fixture.Dispatch(catalog, fixture.Input.Events[^1].MessageId!, fixture.Input with
-            { RebuildSourceHeadSequence = fixture.Input.Events[^1].SequenceNumber });
-
     private static async Task<Dictionary<string, string>> SnapshotAsync(ResolutionEnrollmentFixture fixture)
     {
         var values = new Dictionary<string, string>();
@@ -42,7 +38,7 @@ public sealed class ConversationResolutionRebuildCompletionTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = Rebuild(fixture, catalog);
+        var request = fixture.Rebuild(catalog);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request)).Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/commit/v1", request)).Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         var metadata = await fixture.MetadataAsync();
@@ -89,7 +85,7 @@ public sealed class ConversationResolutionRebuildCompletionTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = Rebuild(fixture, catalog);
+        var request = fixture.Rebuild(catalog);
         string target = boundary switch
         {
             "prepared" => ProofKey, "proof" => ProofKey, "metadata" => MetadataKey,
@@ -187,7 +183,7 @@ public sealed class ConversationResolutionRebuildCompletionTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = Rebuild(fixture, catalog);
+        var request = fixture.Rebuild(catalog);
         await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/commit/v1", request)).Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         var metadata = await fixture.MetadataAsync();
@@ -237,7 +233,7 @@ public sealed class ConversationResolutionRebuildCompletionTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = Rebuild(fixture, catalog);
+        var request = fixture.Rebuild(catalog);
         await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request);
         await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/commit/v1", request);
         var models = (await fixture.Store.GetAsync<ConversationProjectedReadModels>("statestore",
@@ -320,7 +316,7 @@ public sealed class ConversationResolutionRebuildCompletionTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = Rebuild(fixture, catalog);
+        var request = fixture.Rebuild(catalog);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request)).Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/commit/v1", request)).Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         var metadata = await fixture.MetadataAsync();

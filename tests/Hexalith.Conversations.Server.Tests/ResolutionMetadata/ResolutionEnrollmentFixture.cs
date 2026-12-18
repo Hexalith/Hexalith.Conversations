@@ -91,6 +91,11 @@ internal sealed class ResolutionEnrollmentFixture : IAsyncDisposable, IHttpReque
     public ProjectionDispatchRequest Dispatch(string fingerprint, string id = "enrolled-original", ProjectionRequest? input = null)
         => new(input ?? Input, [Route], id, fingerprint);
 
+    /// <summary>Creates an operator rebuild with a dispatch identity distinct from the source head.</summary>
+    internal ProjectionDispatchRequest Rebuild(string fingerprint)
+        => Dispatch(fingerprint, "resolution-rebuild", Input with
+            { RebuildSourceHeadSequence = Input.Events[^1].SequenceNumber });
+
     public Task<ProjectionOwnerProofResult> OwnerAsync(string fingerprint, string? tenant = null,
         string? aggregate = null, string? route = null)
         => PostAsync<ProjectionOwnerProofResult>("/project/source-guard/owner-proof/v1", new ProjectionOwnerProofRequest(

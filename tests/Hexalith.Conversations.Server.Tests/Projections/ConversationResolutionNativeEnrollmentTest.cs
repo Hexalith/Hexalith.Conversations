@@ -314,8 +314,7 @@ public sealed class ConversationResolutionNativeEnrollmentTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         var catalog = await fixture.CatalogAsync();
-        var request = fixture.Dispatch(catalog.CatalogFingerprint!, fixture.Input.Events[^1].MessageId!,
-            fixture.Input with { RebuildSourceHeadSequence = fixture.Input.Events[^1].SequenceNumber });
+        var request = fixture.Rebuild(catalog.CatalogFingerprint!);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request))
             .Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         (await fixture.OwnerAsync(catalog.CatalogFingerprint!)).Proof.ShouldBeNull();

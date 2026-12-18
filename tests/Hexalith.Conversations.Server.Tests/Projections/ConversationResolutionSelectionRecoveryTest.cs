@@ -214,8 +214,7 @@ public sealed class ConversationResolutionSelectionRecoveryTest
     {
         await using var fixture = new ResolutionEnrollmentFixture();
         string catalog = (await fixture.CatalogAsync()).CatalogFingerprint!;
-        var request = fixture.Dispatch(catalog, fixture.Input.Events[^1].MessageId!,
-            fixture.Input with { RebuildSourceHeadSequence = fixture.Input.Events[^1].SequenceNumber });
+        var request = fixture.Rebuild(catalog);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/stage/v1", request))
             .Outcomes[0].Status.ShouldBe(ProjectionDispatchStatus.Completed);
         (await fixture.PostAsync<ProjectionDispatchResponse>("/project/rebuild/commit/v1", request))
