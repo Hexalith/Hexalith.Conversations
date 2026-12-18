@@ -1,0 +1,11 @@
+{
+  "approvalId": "story-9.6-quality-ci-2026-12-18",
+  "approvedOn": "2026-12-18",
+  "approver": "conversation user",
+  "role": "Quality / CI owner",
+  "statement": "I approve as Quality / CI owner",
+  "mechanism": "Direct response to the Story 9.6 case review request in this conversation. The role is self-attested. No cryptographic signature or external identity verification is claimed.",
+  "inventorySha256": "dbf299b13f2ed6d893f866e6752c4add72ffdbbae5ca73d19125e84a12963e20",
+  "scope": "Accept the proposed dispositions and group rationales for all 109 case IDs in the reviewed inventory. Preserve each exact portable ID, approved tier and full assertion strength. Reject all 95 retirements, require fresh evidence for all 13 gaps and accept the row 96 TestSupport PASS solely as corroboration of the declared-order payload hash.",
+  "limits": "The exact portable case in row 96 still requires its own passing result. All 109 cases require fresh portable evidence. A-1 stays open. This approval grants no waiver, change to FR-20, execution credit or release authorization."
+}

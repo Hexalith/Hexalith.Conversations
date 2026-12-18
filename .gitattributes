@@ -191,3 +191,7 @@ tests/Hexalith.Conversations.Server.Tests/Agents/ConversationAdmissionSafeguardT
 tests/Hexalith.Conversations.Server.Tests/Agents/ConversationAgentLocalFixture.cs whitespace=cr-at-eol
 tests/Hexalith.Conversations.Server.Tests/Agents/ConversationAgentSixSeamTests.cs whitespace=cr-at-eol
 tests/Hexalith.Conversations.Server.Tests/Agents/ConversationDeletionBackfillTests.cs whitespace=cr-at-eol
+
+# Preserve Story 9.6's reviewed case index and native row 96 receipt across checkouts.
+_bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv text eol=lf
+docs/release-evidence/conformance-case-dispositions-v1-row96.trx.xml -text
