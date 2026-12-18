@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1.0",
+  "evaluated_at": "2026-12-17T18:39:07.696676+00:00",
+  "repo": "Conversations",
+  "target": {
+    "type": "epic",
+    "id": "conversations--e9",
+    "label": "Epic 9 · Portable Conformance Oracle"
+  },
+  "collection_status": "COLLECTED",
+  "gate_basis": "priority_thresholds",
+  "gate_status": "FAIL",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  },
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-epic-conversations--e9.md",
+    "trace_report_url": "",
+    "artifact_url": "",
+    "journey_evidence_url": ""
+  },
+  "rationale": "A-1 remains open with 109 unresolved approved identities. The scoped formal trace covers 3 of 15 P0 rows fully against a 100% threshold. This finding applies only to the audit and does not revise candidate acceptance.",
+  "p0_status": "NOT_MET",
+  "p1_status": "NOT_MET",
+  "overall_status": "NOT_MET",
+  "critical_open": 12
+}

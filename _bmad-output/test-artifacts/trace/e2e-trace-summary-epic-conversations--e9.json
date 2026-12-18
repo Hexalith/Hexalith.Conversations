@@ -1,0 +1,334 @@
+{
+  "schema_version": "0.3.0",
+  "snapshot_at": "2026-12-17T18:39:07.696676+00:00",
+  "repo": "Conversations",
+  "target": {
+    "type": "epic",
+    "id": "conversations--e9",
+    "label": "Epic 9 · Portable Conformance Oracle"
+  },
+  "collection_status": "COLLECTED",
+  "gate_basis": "priority_thresholds",
+  "gate_status": "FAIL",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  },
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-epic-conversations--e9.md",
+    "trace_report_url": "",
+    "artifact_url": "",
+    "journey_evidence_url": ""
+  },
+  "collection_mode": "contract_static",
+  "inventory_basis": "acceptance_criteria",
+  "source_sha": "d00e628fe47d0b02aa6531e7db7a70c897752cde",
+  "decision_mode": "deterministic",
+  "evaluator": "Codex",
+  "confidence": "high",
+  "oracle": {
+    "resolution_mode": "formal_requirements",
+    "confidence": "high",
+    "sources": [
+      "_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/epic-portable-conformance-oracle.md",
+      "_bmad-output/initiative-conversations/tickets/epic-portable-conformance-oracle/epic-portable-conformance-oracle-retrospective.md",
+      "docs/release-evidence/story-9.2-final-record-v2.json",
+      ".artifacts/epic-9-conformance/current-tree.json",
+      "ebf0f5f0^..ebf0f5f0"
+    ],
+    "external_pointer_status": "not_used",
+    "synthetic": false,
+    "granularity": "requirements",
+    "rows": [
+      {
+        "id": "conversations--e9--R1",
+        "kind": "requirement",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "NONE",
+        "contributors": [],
+        "parent": "parent R20",
+        "missing_behaviors": [
+          "Behavior and contracts are provably preserved — the full release-gate conformance suite (tenant isolation, idempotency, contract validation, redaction replay, provider portability, projection freshness, governance audit-pairing) passes on the refactored module; public/adopter-facing contract shapes are unchanged (or changes explicitly approved and recorded); every removed test is justified as plumbing-only in the change record — no conformance test silently dropped."
+        ]
+      },
+      {
+        "id": "conversations--e9--R2",
+        "kind": "requirement",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "NONE",
+        "contributors": [],
+        "parent": "parent R24",
+        "missing_behaviors": [
+          "Provide a structurally tiered portable conformance oracle and verify published client compatibility, typed errors, and read-scope isolation."
+        ]
+      },
+      {
+        "id": "conversations--e9-s1--AC-1",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "NONE",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s1--AC-2",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s1--AC-3",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s1--AC-4",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "NONE",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s2--AC-1",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s2--AC-2",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s2--AC-3",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "NONE",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s3--AC-1",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "FULL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s3--AC-2",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "FULL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s3--AC-3",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "FULL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s4--AC-1",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s4--AC-2",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s5--AC-1",
+        "kind": "exception",
+        "priority": "P1",
+        "priority_basis": "inferred",
+        "coverage": "FULL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s5--AC-2",
+        "kind": "exception",
+        "priority": "P0",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s5--AC-3",
+        "kind": "exception",
+        "priority": "P1",
+        "priority_basis": "inferred",
+        "coverage": "FULL",
+        "exception": "unlinked"
+      },
+      {
+        "id": "conversations--e9-s5--AC-4",
+        "kind": "exception",
+        "priority": "P1",
+        "priority_basis": "inferred",
+        "coverage": "PARTIAL",
+        "exception": "unlinked"
+      }
+    ]
+  },
+  "coverage": {
+    "inventory": {
+      "total": 18,
+      "covered": 5,
+      "pct": 27
+    },
+    "priority_breakdown": {
+      "P0": {
+        "total": 15,
+        "covered": 3,
+        "pct": 20
+      },
+      "P1": {
+        "total": 3,
+        "covered": 2,
+        "pct": 66
+      },
+      "P2": {
+        "total": 0,
+        "covered": 0,
+        "pct": 100
+      },
+      "P3": {
+        "total": 0,
+        "covered": 0,
+        "pct": 100
+      }
+    },
+    "by_level": {
+      "unit": {
+        "tests": 1,
+        "criteria_covered": 1
+      },
+      "component": {
+        "tests": 9,
+        "criteria_covered": 8
+      },
+      "api": {
+        "tests": 0,
+        "criteria_covered": 0
+      },
+      "e2e": {
+        "tests": 3,
+        "criteria_covered": 3
+      },
+      "other": {
+        "tests": 2,
+        "criteria_covered": 2
+      },
+      "live": {
+        "tests": 0,
+        "criteria_covered": 0
+      }
+    }
+  },
+  "tests": {
+    "files": 9,
+    "cases": 15,
+    "skipped_cases": 0,
+    "fixme_cases": 0,
+    "pending_cases": 0
+  },
+  "risk_summary": {
+    "critical_open": 12,
+    "high_open": 0,
+    "medium_open": 0,
+    "low_open": 0
+  },
+  "heuristics": {
+    "endpoint_gaps": 0,
+    "auth_negative_path_status": "present",
+    "error_path_status": "present",
+    "ui_journey_status": "not_applicable",
+    "ui_state_status": "not_applicable"
+  },
+  "live_evidence": {
+    "present": false,
+    "results_file": "_bmad-output/test-artifacts/live-verification-results.json",
+    "freshness": "not_provided",
+    "recorded_source_sha": "",
+    "current_source_sha": "d00e628fe47d0b02aa6531e7db7a70c897752cde",
+    "producer": "",
+    "counted": 0,
+    "stale": 0,
+    "unverifiable": 0,
+    "failed": 0,
+    "contradicted": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "unmatched": 0,
+    "invalid": 0,
+    "requirements_live_only": []
+  },
+  "blockers": [
+    {
+      "id": "A-1",
+      "severity": "critical",
+      "reason": "109 approved portable identities absent from both supplied tier runs without reviewed dispositions."
+    }
+  ],
+  "rejected_evidence": [],
+  "recommendations": [
+    "Review each disposition with Quality / CI.",
+    "Check compiled and executed case membership across both tiers.",
+    "Cover G1 through G6 and prove fault detection."
+  ],
+  "gate_criteria": {
+    "p0_coverage_required": "100%",
+    "p0_coverage_actual": "20%",
+    "p0_status": "NOT_MET",
+    "p1_coverage_target": "90%",
+    "p1_coverage_minimum": "80%",
+    "p1_coverage_actual": "66%",
+    "p1_status": "NOT_MET",
+    "overall_coverage_minimum": "80%",
+    "overall_coverage_actual": "27%",
+    "overall_status": "NOT_MET"
+  },
+  "a1": {
+    "accepted_candidate": "af51d8f3c34dfe5680aef18e1735764980372f0e",
+    "approved": 415,
+    "retained": 306,
+    "missing": 109,
+    "documented_retirements": 0,
+    "proposed_retirements_pending_quality_ci": 95,
+    "equivalent_outside_tiers_pending_mapping": 1,
+    "requires_test": 13,
+    "case_index": "_bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv"
+  }
+}
