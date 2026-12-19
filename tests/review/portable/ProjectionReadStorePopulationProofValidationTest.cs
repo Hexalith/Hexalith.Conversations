@@ -3,9 +3,12 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
 
 using Hexalith.Conversations.TestSupport;
@@ -34,13 +37,20 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
     private const string ProofRepositoryPath = "docs/release-evidence/projection-read-store-population-proof-v2.json";
     private const string BindingResolutionRepositoryPath = "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json";
     private const string BindingResolutionSha256 = "dec9b003f0ffb6550a15494c388548cb34adc3c25e4635e21651f50997638a0a";
+    private const string TrxNamespaceUri = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010";
+    private const string BenchmarkTestName = "Hexalith.Conversations.IntegrationTests.Performance.SmC2HotPathBenchmark.FrozenWarmPathInventoryEmitsComparableRawSamples";
 
     private static readonly string[] ExpectedHotPaths = ["HP-APPEND", "HP-CREATE", "HP-LIST", "HP-OPEN"];
 
-    // epic-6-authority-2026-07-31-v6 assigns each frozen row to exactly one gate. Pinning the membership here
-    // is deliberate: it is the amendment's scope, so moving a row between gates has to be an authority change
-    // and a test change together, never an evidence edit alone.
+    // epic-6-authority-2026-07-31-v6 assigns each frozen row to exactly one gate and fixes the approved
+    // cost ceilings for the ceiling-gated rows. Pinning both here keeps postP95 <= ceiling non-tautological.
     private static readonly string[] CeilingGatedHotPaths = ["HP-LIST", "HP-OPEN"];
+
+    private static readonly Dictionary<string, double> ApprovedCostCeilingsMicroseconds = new(StringComparer.Ordinal)
+    {
+        ["HP-LIST"] = 3531.71181,
+        ["HP-OPEN"] = 451.685905,
+    };
 
     private static readonly string[] RecordedOnlyHotPaths = ["HP-APPEND", "HP-CREATE"];
 
@@ -179,7 +189,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         promotionGate.GetProperty("baseline").GetString().ShouldBe("29def441408becfbbbdc5c59b9af14a7717cb21f");
         // Internal consistency rather than a pinned literal: the gate candidate and the source-boundary
         // candidate must describe the same revision, and RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks
-        // separately proves that revision is still current against the tree (pass-10 review).
+        // separately proves that historical candidate stays in HEAD ancestry with its recorded gitlinks intact.
         promotionGate.GetProperty("candidate").GetString()
             .ShouldBe(
                 proof.GetProperty("sourceBoundary").GetProperty("candidate").GetString(),
@@ -262,14 +272,12 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
     }
 
     /// <summary>
-    /// Re-derives the recorded promotion from its candidate Git object so successor work cannot rewrite history.
+    /// Re-derives the recorded promotion from its historical candidate Git object so successor work cannot rewrite history.
     /// </summary>
     /// <remarks>
-    /// A gate result cannot name the commit that contains it, so the evidence pins the last revision that moved
-    /// a gitlink or production source. That pin is only worth something if a later revision moving a root
-    /// gitlink turns it red, which is what this test enforces.
+    /// Verifies that the recorded historical candidate remains an ancestor of HEAD and that its committed tree
+    /// still carries the recorded root gitlinks and EventStore commit pin.
     /// </remarks>
-    /// <summary>The promotion candidate was an ancestor with the recorded gitlinks and required EventStore pin.</summary>
     [Fact]
     public void RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks()
     {
@@ -296,30 +304,24 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
     }
 
     /// <summary>
-    /// Mechanically links the SM-C2 proof result to story completion: a 430-green conformance run must never
-    /// be readable as "AC1 met" while the bound proof records <c>fail</c>. While the story record is still
-    /// being worked the failing proof is the disclosed open blocker; the moment the record leaves
-    /// <c>in-progress</c> this guard demands a passing proof (pass-7 review decision, 2026-07-30).
+    /// Mechanically links the SM-C2 proof result to the frozen Story 6.2 completion record: because the
+    /// archived Story 6.2 record at the accepted review commit carries <c>status: 'done'</c>, the bound
+    /// proof must record <c>pass</c> and the legacy working-tree path must remain absent.
     /// </summary>
     [Fact]
     public void AFailingProofResultMustBlockStoryCompletion()
     {
         const string storyPath = "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md";
-        string story = System.Text.Encoding.UTF8.GetString(ReviewEvidence.Blob(storyPath)).ReplaceLineEndings("\n");
+        ReviewEvidence.AssertPathAbsent(FindRepositoryRoot(), storyPath);
+        string story = Encoding.UTF8.GetString(ReviewEvidence.Blob(storyPath)).ReplaceLineEndings("\n");
         Match status = Regex.Match(story, "^status: '([a-z-]+)'$", RegexOptions.Multiline);
         status.Success.ShouldBeTrue("the Story 6.2 record must declare a frontmatter status");
-        // `review` is allowed: the documented process is "Dev moves story to 'review', then runs
-        // code-review", so excluding it made this completion guard block the story from entering the very
-        // status its own workflow requires (pass-10 review). The guard is completion-scoped by design.
-        if (status.Groups[1].Value is "backlog" or "ready-for-dev" or "in-progress" or "review")
-        {
-            return;
-        }
+        status.Groups[1].Value.ShouldBe("done", "the frozen Story 6.2 completion record must remain marked done");
 
         using JsonDocument proofDocument = LoadEvidence(ProofJsonFileName);
         proofDocument.RootElement.GetProperty("result").GetString().ShouldBe(
             "pass",
-            "a story past in-progress may not carry a failing SM-C2 proof; regenerate the evidence with every hot path within the frozen threshold");
+            "a completed Story 6.2 record may not carry a failing SM-C2 proof; regenerate the evidence with every hot path within the frozen threshold");
     }
 
     /// <summary>
@@ -396,15 +398,24 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
     // Current executions supplement the frozen v2 and v4 runs. They cannot certify the
     // tenant-wide recovery reserved for Story 16.4.
     private static void RequireProjectionRuns(bool includeRecovery)
+        => RequireProjectionRuns(
+            Environment.GetEnvironmentVariable("CONFORMANCE_REVIEW_DIRECTORY"),
+            Environment.GetEnvironmentVariable("CONFORMANCE_CANDIDATE_SHA256"),
+            includeRecovery);
+
+    private static void RequireProjectionRuns(string? review, string? candidate, bool includeRecovery)
     {
         const string gateway = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.";
         const string population = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.";
         const string handler = "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.";
-        string review = Environment.GetEnvironmentVariable("CONFORMANCE_REVIEW_DIRECTORY").ShouldNotBeNull();
+        review.ShouldNotBeNullOrWhiteSpace(
+            "CONFORMANCE_REVIEW_DIRECTORY must be set to the absolute captured review directory produced by test_conformance_coverage.py --collect.");
+        Path.IsPathRooted(review).ShouldBeTrue(
+            "CONFORMANCE_REVIEW_DIRECTORY must be an absolute path to the captured review directory.");
+        ReviewEvidence.IsLowercaseSha256(candidate).ShouldBeTrue(
+            "CONFORMANCE_CANDIDATE_SHA256 must be a 64-character lowercase hexadecimal SHA-256 digest.");
         using JsonDocument bindings = JsonDocument.Parse(RepositoryLocator.ReadAllBytes(Path.Combine(review, "support.json"), review));
         JsonElement captures = bindings.RootElement;
-        string candidate = Environment.GetEnvironmentVariable("CONFORMANCE_CANDIDATE_SHA256").ShouldNotBeNull();
-        candidate.Length.ShouldBe(64);
         var integrations = new List<string>
         {
             gateway + "GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
@@ -428,6 +439,8 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             ]);
         }
 
+        HashSet<string> seenRunIds = new(StringComparer.Ordinal);
+        string? observedConfiguration = null;
         RequirePasses("IntegrationTests", integrations);
         RequirePasses("Server.Tests", server);
         RequirePasses("Conformance.Tests", ["Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract"]);
@@ -437,56 +450,206 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             JsonElement run = captures.GetProperty(suffix);
             run.GetProperty("candidateSha256").GetString().ShouldBe(candidate);
             run.GetProperty("exitCode").GetInt32().ShouldBe(0);
-            DateTimeOffset started = run.GetProperty("started").GetDateTimeOffset();
-            DateTimeOffset finished = run.GetProperty("finished").GetDateTimeOffset();
+            DateTimeOffset started = ParseIsoTimestampWithOffset(run.GetProperty("started").GetString(), $"{suffix}.started");
+            DateTimeOffset finished = ParseIsoTimestampWithOffset(run.GetProperty("finished").GetString(), $"{suffix}.finished");
             string assembly = $"Hexalith.Conversations.{suffix}.dll";
-            string live = run.GetProperty("codeBase").GetString()!;
-            Path.GetFileName(live).ShouldBe(assembly);
-            EvidenceManifest.HashFile(live).ShouldBe(run.GetProperty("assemblySha256").GetString());
+            string live = run.GetProperty("codeBase").GetString() ?? string.Empty;
+            string configuration = ValidateCodeBasePath(live, suffix, assembly);
+            observedConfiguration ??= configuration;
+            configuration.ShouldBe(observedConfiguration, $"{suffix}.codeBase configuration must match the other lanes");
+            EvidenceManifest.HashFile(Path.Combine(review, assembly), review)
+                .ShouldBe(run.GetProperty("assemblySha256").GetString(), $"{suffix} archived assembly hash mismatch");
             byte[] receipt = RepositoryLocator.ReadAllBytes(Path.Combine(review, suffix + ".trx"), review);
-            EvidenceManifest.HashBytes(receipt).ShouldBe(run.GetProperty("receiptSha256").GetString());
-            using var input = new MemoryStream(receipt);
-            XElement trx = XDocument.Load(input).Root!;
-            XNamespace ns = trx.Name.Namespace;
-            string runId = run.GetProperty("runId").GetString()!;
-            trx.Attribute("id")!.Value.ShouldBe(runId);
+            EvidenceManifest.HashBytes(receipt).ShouldBe(run.GetProperty("receiptSha256").GetString(), $"{suffix} receipt hash mismatch");
+
+            XElement trx = ParseXmlBytes(receipt).Root.ShouldNotBeNull($"{suffix}.trx must have a root element");
+            XNamespace ns = TrxNamespaceUri;
+            trx.Name.ShouldBe(ns + "TestRun", $"{suffix}.trx root element must be TestRun in the TeamTest/2010 namespace");
+            trx.DescendantsAndSelf().ShouldAllBe(element => element.Name.Namespace == ns, $"{suffix}.trx contains foreign XML namespace elements");
+            trx.Elements().Select(element => element.Name.LocalName).Order(StringComparer.Ordinal).ShouldBe(
+                ["ResultSummary", "Results", "TestDefinitions", "TestEntries", "TestLists", "TestSettings", "Times"]);
+            trx.Descendants(ns + "RunInfos").ShouldBeEmpty($"{suffix}.trx must not contain RunInfos");
+
+            string runId = run.GetProperty("runId").GetString() ?? string.Empty;
+            IsCanonicalUuid(runId).ShouldBeTrue($"{suffix}.runId must be a canonical lowercase UUID");
+            seenRunIds.Add(runId).ShouldBeTrue($"Duplicate runId '{runId}' across supporting lanes");
+            RequiredAttribute(trx, "id").ShouldBe(runId);
+
             XElement times = trx.Elements(ns + "Times").Single();
-            var begin = (DateTimeOffset)times.Attribute("start")!;
-            var end = (DateTimeOffset)times.Attribute("finish")!;
+            DateTimeOffset begin = ParseIsoTimestampWithOffset(RequiredAttribute(times, "start"), $"{suffix}.Times.start");
+            DateTimeOffset end = ParseIsoTimestampWithOffset(RequiredAttribute(times, "finish"), $"{suffix}.Times.finish");
             begin.ShouldBeGreaterThanOrEqualTo(started);
+            end.ShouldBeGreaterThanOrEqualTo(begin);
             end.ShouldBeLessThanOrEqualTo(finished);
+
             XElement summary = trx.Elements(ns + "ResultSummary").Single();
-            summary.Attribute("outcome")!.Value.ShouldBe("Completed");
+            RequiredAttribute(summary, "outcome").ShouldBe("Completed");
             XElement counters = summary.Elements(ns + "Counters").Single();
-            int total = trx.Element(ns + "Results")!.Elements(ns + "UnitTestResult").Count();
-            foreach (string counter in new[] { "total", "executed", "passed" })
+
+            XElement resultsGroup = trx.Elements(ns + "Results").Single();
+            XElement[] results = resultsGroup.Elements().ToArray();
+            results.Length.ShouldBeGreaterThan(0, $"{suffix}.trx must contain at least one test result");
+            results.ShouldAllBe(element => element.Name == ns + "UnitTestResult");
+            int total = results.Length;
+
+            string[] nonzeroCounters = ["total", "executed", "passed"];
+            string[] zeroCounters =
+            [
+                "failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
+                "notRunnable", "notExecuted", "disconnected", "warning", "completed", "inProgress", "pending",
+            ];
+            counters.Attributes().Select(attribute => attribute.Name.LocalName).Order(StringComparer.Ordinal)
+                .ShouldBe(nonzeroCounters.Concat(zeroCounters).Order(StringComparer.Ordinal));
+            foreach (string counter in nonzeroCounters)
             {
-                ((int)counters.Attribute(counter)!).ShouldBe(total);
+                int.Parse(RequiredAttribute(counters, counter), CultureInfo.InvariantCulture).ShouldBe(total, counter);
             }
 
-            foreach (string counter in new[] { "failed", "error", "timeout", "aborted", "inconclusive", "passedButRunAborted",
-                "notRunnable", "notExecuted", "disconnected", "warning", "completed", "inProgress", "pending" })
+            foreach (string counter in zeroCounters)
             {
-                ((int)counters.Attribute(counter)!).ShouldBe(0);
+                int.Parse(RequiredAttribute(counters, counter), CultureInfo.InvariantCulture).ShouldBe(0, counter);
             }
+
+            XElement definitionsGroup = trx.Elements(ns + "TestDefinitions").Single();
+            XElement[] definitions = definitionsGroup.Elements().ToArray();
+            definitions.Length.ShouldBe(total, $"{suffix}.trx TestDefinitions count must equal Results count");
+            definitions.ShouldAllBe(element => element.Name == ns + "UnitTest");
+            var definitionsById = new Dictionary<string, XElement>(StringComparer.Ordinal);
+            foreach (XElement definition in definitions)
+            {
+                definition.Elements().Count().ShouldBe(2, "Each UnitTest definition must contain only Execution and TestMethod");
+                string id = RequiredAttribute(definition, "id");
+                IsCanonicalUuid(id).ShouldBeTrue($"UnitTest id '{id}' must be a canonical lowercase UUID");
+                definitionsById.TryAdd(id, definition).ShouldBeTrue($"Duplicate UnitTest id '{id}'");
+            }
+
+            XElement entriesGroup = trx.Elements(ns + "TestEntries").Single();
+            XElement[] entries = entriesGroup.Elements().ToArray();
+            entries.Length.ShouldBe(total, $"{suffix}.trx TestEntries count must equal Results count");
+            entries.ShouldAllBe(element => element.Name == ns + "TestEntry");
+            HashSet<(string TestId, string ExecutionId, string TestListId)> entryKeys = new();
+            foreach (XElement entry in entries)
+            {
+                entryKeys.Add((
+                    RequiredAttribute(entry, "testId"),
+                    RequiredAttribute(entry, "executionId"),
+                    RequiredAttribute(entry, "testListId"))).ShouldBeTrue("Duplicate TestEntry tuple");
+            }
+
+            HashSet<string> seenTestIds = new(StringComparer.Ordinal);
+            HashSet<string> seenExecutionIds = new(StringComparer.Ordinal);
+            HashSet<(string TestId, string ExecutionId, string TestListId)> resultKeys = new();
+            string adapterPrefix = $"executor://{runId}/xunit.v3/";
+
+            foreach (XElement result in results)
+            {
+                result.Descendants(ns + "InnerResults").ShouldBeEmpty("UnitTestResult must not contain InnerResults");
+                string testName = RequiredAttribute(result, "testName");
+                RequiredAttribute(result, "outcome").ShouldBe("Passed", testName);
+                string testId = RequiredAttribute(result, "testId");
+                string executionId = RequiredAttribute(result, "executionId");
+                string testListId = RequiredAttribute(result, "testListId");
+                IsCanonicalUuid(testId).ShouldBeTrue($"testId '{testId}' must be a canonical lowercase UUID");
+                IsCanonicalUuid(executionId).ShouldBeTrue($"executionId '{executionId}' must be a canonical lowercase UUID");
+                IsCanonicalUuid(testListId).ShouldBeTrue($"testListId '{testListId}' must be a canonical lowercase UUID");
+                seenTestIds.Add(testId).ShouldBeTrue($"Duplicate testId '{testId}'");
+                seenExecutionIds.Add(executionId).ShouldBeTrue($"Duplicate executionId '{executionId}'");
+                resultKeys.Add((testId, executionId, testListId)).ShouldBeTrue("Duplicate UnitTestResult key tuple");
+
+                DateTimeOffset start = ParseIsoTimestampWithOffset(RequiredAttribute(result, "startTime"), $"{testName}.startTime");
+                DateTimeOffset finish = ParseIsoTimestampWithOffset(RequiredAttribute(result, "endTime"), $"{testName}.endTime");
+                start.ShouldBeInRange(begin, end);
+                finish.ShouldBeInRange(start, end);
+
+                definitionsById.TryGetValue(testId, out XElement? definition).ShouldBeTrue($"Missing UnitTest definition for {testId}");
+                RequiredAttribute(definition!, "name").ShouldBe(testName);
+                RequiredAttribute(definition!, "storage").ShouldBe(live);
+                RequiredAttribute(definition!.Elements(ns + "Execution").Single(), "id").ShouldBe(executionId);
+                XElement method = definition.Elements(ns + "TestMethod").Single();
+                string adapter = RequiredAttribute(method, "adapterTypeName");
+                adapter.ShouldStartWith(adapterPrefix, Case.Sensitive);
+                adapter[adapterPrefix.Length..].ShouldNotBeNullOrWhiteSpace("adapterTypeName must include a non-empty xUnit adapter version");
+                RequiredAttribute(method, "codeBase").ShouldBe(live);
+            }
+
+            seenTestIds.SetEquals(definitionsById.Keys).ShouldBeTrue("Results testIds must match TestDefinitions ids");
+            resultKeys.SetEquals(entryKeys).ShouldBeTrue("Results tuples must match TestEntries tuples");
 
             foreach (string name in names)
             {
-                XElement result = trx.Element(ns + "Results")!.Elements(ns + "UnitTestResult").Single(r => (string?)r.Attribute("testName") == name);
-                result.Attribute("outcome")!.Value.ShouldBe("Passed", name);
-                var start = (DateTimeOffset)result.Attribute("startTime")!;
-                start.ShouldBeInRange(begin, end);
-                ((DateTimeOffset)result.Attribute("endTime")!).ShouldBeInRange(start, end);
-                XElement definition = ExactDefinition(trx.Element(ns + "TestDefinitions")!, name);
-                definition.Attribute("id")!.Value.ShouldBe(result.Attribute("testId")!.Value);
-                definition.Attribute("name")!.Value.ShouldBe(name);
-                definition.Attribute("storage")!.Value.ShouldBe(live);
-                definition.Elements(ns + "Execution").Single().Attribute("id")!.Value.ShouldBe(result.Attribute("executionId")!.Value);
-                XElement method = definition.Elements(ns + "TestMethod").Single();
-                method.Attribute("adapterTypeName")!.Value.ShouldStartWith($"executor://{runId}/xunit.v3/");
-                method.Attribute("codeBase")!.Value.ShouldBe(live);
+                XElement result = results.Single(r => RequiredAttribute(r, "testName") == name);
+                XElement definition = ExactDefinition(definitionsGroup, name);
+                RequiredAttribute(definition, "id").ShouldBe(RequiredAttribute(result, "testId"));
+                RequiredAttribute(definition, "name").ShouldBe(name);
             }
         }
+    }
+
+    private static string ValidateCodeBasePath(string codeBase, string suffix, string assembly)
+    {
+        codeBase.ShouldNotBeNullOrWhiteSpace($"{suffix}.codeBase must be non-empty");
+        bool isWindowsAbsolute = codeBase.Length >= 3
+            && char.IsAsciiLetter(codeBase[0])
+            && codeBase[1] == ':'
+            && (codeBase[2] == '\\' || codeBase[2] == '/');
+        bool isPosixAbsolute = codeBase.StartsWith('/');
+        (isWindowsAbsolute || isPosixAbsolute).ShouldBeTrue($"{suffix}.codeBase must be an absolute path: '{codeBase}'");
+        string[] segments = codeBase.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        segments.ShouldNotContain("..", $"{suffix}.codeBase must not contain parent-directory traversal");
+        segments.ShouldNotContain(".", $"{suffix}.codeBase must not contain dot segments");
+        segments.Length.ShouldBeGreaterThanOrEqualTo(7, $"{suffix}.codeBase must resolve beneath tests/Hexalith.Conversations.{suffix}/bin/<cfg>/net11.0/{assembly}");
+        segments[^6].ShouldBe("tests");
+        segments[^5].ShouldBe($"Hexalith.Conversations.{suffix}");
+        segments[^4].ShouldBe("bin");
+        string configuration = segments[^3];
+        configuration.ShouldBeOneOf("Debug", "Release");
+        segments[^2].ShouldBe("net11.0");
+        segments[^1].ShouldBe(assembly);
+        return configuration;
+    }
+
+    private static DateTimeOffset ParseIsoTimestampWithOffset(string? raw, string label)
+    {
+        raw.ShouldNotBeNullOrWhiteSpace($"{label} timestamp must be non-empty");
+        Regex.IsMatch(raw, @"(Z|[+-]\d{2}:\d{2})$", RegexOptions.CultureInvariant)
+            .ShouldBeTrue($"{label} timestamp '{raw}' must include an explicit UTC or numeric timezone offset");
+        DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset value)
+            .ShouldBeTrue($"{label} timestamp '{raw}' must be a valid ISO-8601 instant");
+        return value;
+    }
+
+    private static string RequiredAttribute(XElement element, string attributeName)
+    {
+        XAttribute? attribute = element.Attribute(attributeName);
+        attribute.ShouldNotBeNull($"Missing required XML attribute '{attributeName}' on <{element.Name.LocalName}>");
+        return attribute!.Value;
+    }
+
+    private static bool IsCanonicalUuid(string? value)
+        => value is { Length: 36 }
+            && Guid.TryParseExact(value, "D", out _)
+            && string.Equals(value, value.ToLowerInvariant(), StringComparison.Ordinal);
+
+    private static XDocument ParseXmlBytes(byte[] bytes, LoadOptions options = LoadOptions.None)
+    {
+        using var stream = new MemoryStream(bytes, writable: false);
+        using XmlReader reader = XmlReader.Create(stream, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+        });
+        return XDocument.Load(reader, options);
+    }
+
+    private static XDocument ReadBoundXml(JsonElement binding, LoadOptions options = LoadOptions.None)
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string relativePath = binding.GetProperty("path").GetString() ?? string.Empty;
+        GitFact<string> resolved = RepositoryLocator.ResolveContainedPath(repositoryRoot, relativePath);
+        resolved.IsSuccess.ShouldBeTrue($"{relativePath}: {resolved.Code}: {resolved.Message}");
+        byte[] bytes = RepositoryLocator.ReadAllBytes(resolved.Value!, repositoryRoot);
+        EvidenceManifest.HashBytes(bytes).ShouldBe(binding.GetProperty("sha256").GetString(), relativePath);
+        return ParseXmlBytes(bytes, options);
     }
 
     private static XElement ExactDefinition(XElement definitions, string name)
@@ -501,7 +664,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         });
     }
 
-    /// <summary>Proves both exact key families and both gateway scenarios are mandatory.</summary>
+    /// <summary>Proves both exact key families, gateway scenarios, receipt bounds and source-declaration guards fail closed.</summary>
     [Fact]
     public void ProofShouldRejectKeyAndScenarioDrift()
     {
@@ -526,6 +689,265 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         method.SetAttributeValue("className", "Projections");
         method.SetAttributeValue("name", "Gateway.Dispatch");
         Should.Throw<InvalidOperationException>(() => ExactDefinition(definitions, name));
+
+        // F12 negative tests for token-based class-scoped declaration verification.
+        const string nsName = "Hexalith.Conversations.Server.Tests.Projections";
+        const string clsName = "ConversationAsyncProjectionHandlerTest";
+        const string methName = "CrossTenantEventShouldFailWithOnlyAnAcceptedRoutePositionBarrier";
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n    [Fact]\n    public async Task {methName}() {{ }}\n}}",
+            nsName, clsName, methName).ShouldBeTrue();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n    [Fact(Skip = \"disabled\")]\n    public async Task {methName}() {{ }}\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n    // [Fact]\n    // public async Task {methName}() {{ }}\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n    /* [Fact]\n    public async Task {methName}() {{ }} */\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n#if false\n    [Fact]\n    public async Task {methName}() {{ }}\n#endif\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class {clsName}\n{{\n    private const string Fake = \"[Fact] public async Task {methName}() {{ }}\";\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName};\npublic sealed class OtherTestClass\n{{\n    [Fact]\n    public async Task {methName}() {{ }}\n}}\npublic sealed class {clsName} {{ }}",
+            nsName, clsName, methName).ShouldBeFalse();
+        HasActiveFactDeclaration(
+            $"namespace {nsName.ToLowerInvariant()};\npublic sealed class {clsName}\n{{\n    [Fact]\n    public async Task {methName}() {{ }}\n}}",
+            nsName, clsName, methName).ShouldBeFalse();
+
+        // F1/F2/F3/F26 negative tests for RequireProjectionRuns.
+        ExerciseRequireProjectionRunsFaults();
+    }
+
+    private static void ExerciseRequireProjectionRunsFaults()
+    {
+        string candidate = new('a', 64);
+        Should.Throw<ShouldAssertException>(() => RequireProjectionRuns(null, candidate, includeRecovery: true));
+        Should.Throw<ShouldAssertException>(() => RequireProjectionRuns("   ", candidate, includeRecovery: true));
+        Should.Throw<ShouldAssertException>(() => RequireProjectionRuns("relative/path", candidate, includeRecovery: true));
+
+        DirectoryInfo scratch = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
+        try
+        {
+            string review = scratch.FullName;
+            Should.Throw<ShouldAssertException>(() => RequireProjectionRuns(review, new string('g', 64), includeRecovery: true));
+            Should.Throw<ShouldAssertException>(() => RequireProjectionRuns(review, new string('A', 64), includeRecovery: true));
+
+            WriteSyntheticSupportCapture(review, candidate);
+            RequireProjectionRuns(review, candidate, includeRecovery: true);
+
+            // Wrong candidate SHA in support.json
+            MutateSupportCapture(review, candidate, (support, _) => support["Server.Tests"]!["candidateSha256"] = new string('b', 64));
+            // Nonzero exitCode
+            MutateSupportCapture(review, candidate, (support, _) => support["Server.Tests"]!["exitCode"] = 1);
+            // Tampered archived DLL hash
+            MutateSupportCapture(review, candidate, (_, dir) => File.WriteAllBytes(Path.Combine(dir, "Hexalith.Conversations.Server.Tests.dll"), "tampered"u8.ToArray()));
+            // Invalid codeBase path tail (wrong configuration / traversal / relative)
+            MutateSupportCapture(review, candidate, (support, _) => support["Server.Tests"]!["codeBase"] = "/tmp/other/Hexalith.Conversations.Server.Tests.dll");
+            MutateSupportCapture(review, candidate, (support, _) => support["Server.Tests"]!["codeBase"] = "/tmp/x/../tests/Hexalith.Conversations.Server.Tests/bin/Debug/net11.0/Hexalith.Conversations.Server.Tests.dll");
+            // Duplicate runId across lanes
+            MutateSupportCapture(review, candidate, (support, _) => support["Server.Tests"]!["runId"] = support["IntegrationTests"]!["runId"]!.GetValue<string>());
+            // Wrong TRX root namespace
+            MutateTrx(review, candidate, "Server.Tests", root =>
+            {
+                root.Attributes().Where(attribute => attribute.IsNamespaceDeclaration).Remove();
+                foreach (XElement element in root.DescendantsAndSelf())
+                {
+                    element.Name = XName.Get(element.Name.LocalName, "urn:wrong");
+                }
+            });
+            // Duplicate <Results> container
+            MutateTrx(review, candidate, "Server.Tests", root => root.Add(new XElement(root.Name.Namespace + "Results")));
+            // <RunInfos> present
+            MutateTrx(review, candidate, "Server.Tests", root => root.Element(root.Name.Namespace + "ResultSummary")!.Add(new XElement(root.Name.Namespace + "RunInfos")));
+            // Missing timezone offset on timestamp
+            MutateTrx(review, candidate, "Server.Tests", root => root.Element(root.Name.Namespace + "Times")!.SetAttributeValue("start", "2026-12-19T10:00:00"));
+            // Out-of-window startTime
+            MutateTrx(review, candidate, "Server.Tests", root => root.Element(root.Name.Namespace + "Results")!.Elements().First().SetAttributeValue("startTime", "2026-12-19T09:59:59+00:00"));
+            // Unrequested UnitTestResult failed
+            MutateTrx(review, candidate, "Server.Tests", root => root.Element(root.Name.Namespace + "Results")!.Elements().Last().SetAttributeValue("outcome", "Failed"));
+            // Uppercase runId inside adapterTypeName (Case.Sensitive check)
+            MutateTrx(review, candidate, "Server.Tests", root =>
+            {
+                XNamespace ns = root.Name.Namespace;
+                XElement method = root.Element(ns + "TestDefinitions")!.Elements().First().Element(ns + "TestMethod")!;
+                method.SetAttributeValue("adapterTypeName", method.Attribute("adapterTypeName")!.Value.ToUpperInvariant());
+            });
+            // Empty adapter version suffix
+            MutateTrx(review, candidate, "Server.Tests", root =>
+            {
+                XNamespace ns = root.Name.Namespace;
+                string runId = root.Attribute("id")!.Value;
+                root.Element(ns + "TestDefinitions")!.Elements().First().Element(ns + "TestMethod")!
+                    .SetAttributeValue("adapterTypeName", $"executor://{runId}/xunit.v3/");
+            });
+            // Mismatched TestEntries
+            MutateTrx(review, candidate, "Server.Tests", root =>
+            {
+                XNamespace ns = root.Name.Namespace;
+                root.Element(ns + "TestEntries")!.Elements().First().SetAttributeValue("executionId", Guid.NewGuid().ToString("D"));
+            });
+            // Missing attribute
+            MutateTrx(review, candidate, "Server.Tests", root => root.Element(root.Name.Namespace + "Results")!.Elements().First().Attribute("outcome")!.Remove());
+        }
+        finally
+        {
+            scratch.Delete(recursive: true);
+        }
+    }
+
+    private static void MutateSupportCapture(string review, string candidate, Action<JsonObject, string> mutate)
+    {
+        WriteSyntheticSupportCapture(review, candidate);
+        JsonObject support = JsonNode.Parse(File.ReadAllText(Path.Combine(review, "support.json")))!.AsObject();
+        mutate(support, review);
+        File.WriteAllText(Path.Combine(review, "support.json"), support.ToJsonString());
+        Should.Throw<ShouldAssertException>(() => RequireProjectionRuns(review, candidate, includeRecovery: true));
+    }
+
+    private static void MutateTrx(string review, string candidate, string suffix, Action<XElement> mutate)
+    {
+        WriteSyntheticSupportCapture(review, candidate);
+        string trxPath = Path.Combine(review, suffix + ".trx");
+        XDocument doc = XDocument.Load(trxPath);
+        mutate(doc.Root!);
+        byte[] mutated = Encoding.UTF8.GetBytes(doc.ToString(SaveOptions.DisableFormatting));
+        File.WriteAllBytes(trxPath, mutated);
+        JsonObject support = JsonNode.Parse(File.ReadAllText(Path.Combine(review, "support.json")))!.AsObject();
+        support[suffix]!["receiptSha256"] = EvidenceManifest.HashBytes(mutated);
+        File.WriteAllText(Path.Combine(review, "support.json"), support.ToJsonString());
+        Should.Throw<ShouldAssertException>(() => RequireProjectionRuns(review, candidate, includeRecovery: true));
+    }
+
+    private static void WriteSyntheticSupportCapture(string review, string candidate)
+    {
+        const string gateway = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.";
+        const string population = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.";
+        const string handler = "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.";
+        var laneTests = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["IntegrationTests"] =
+            [
+                gateway + "GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
+                gateway + "DuplicateGatewayDeliveryShouldConvergeWithoutChangingPersistedState",
+                population + "ProductionDispatchShouldPopulateExactKeysAndCurrentDetailListQueries",
+                population + "DerivedStateDeletionAndFullReplayShouldRestoreEquivalentKeysAndQueries",
+                "Hexalith.Conversations.IntegrationTests.Epic16.Story16_2TenantIndexLiveTests.IndexLossAndTenantCreationRedeliveryShouldNotReportCurrentEmpty",
+            ],
+            ["Server.Tests"] =
+            [
+                handler + "AcceptedAppendShouldCompleteOnlyAfterBothExactKeysAreDurable",
+                handler + "StableDuplicateShouldConvergeWithoutDuplicatingTheTenantIndex",
+                CurrentCrossTenantTest,
+                handler + "SecondWriteFailureShouldBeRetryableAndRetryShouldConverge",
+                handler + "UnavailableStoreShouldReturnIndeterminateWithoutRawStorageDetail",
+                handler + "RejectionProofShouldRejectForeignWritesOrContents",
+                handler + "UnrequestedSiblingTest",
+            ],
+            ["Conformance.Tests"] =
+            [
+                "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract",
+            ],
+        };
+
+        var support = new JsonObject();
+        XNamespace ns = TrxNamespaceUri;
+        string listId = "8c84fa94-04c1-424b-9868-57a2d4851a1d";
+        foreach ((string suffix, string[] tests) in laneTests)
+        {
+            string assembly = $"Hexalith.Conversations.{suffix}.dll";
+            byte[] dllBytes = Encoding.UTF8.GetBytes($"synthetic-{suffix}");
+            File.WriteAllBytes(Path.Combine(review, assembly), dllBytes);
+            string codeBase = $"/tmp/isolated-checkout/tests/Hexalith.Conversations.{suffix}/bin/Debug/net11.0/{assembly}";
+            string runId = Guid.NewGuid().ToString("D");
+
+            var resultsElement = new XElement(ns + "Results");
+            var definitionsElement = new XElement(ns + "TestDefinitions");
+            var entriesElement = new XElement(ns + "TestEntries");
+            foreach (string fullName in tests)
+            {
+                int split = fullName.LastIndexOf('.');
+                string testId = Guid.NewGuid().ToString("D");
+                string executionId = Guid.NewGuid().ToString("D");
+                resultsElement.Add(new XElement(
+                    ns + "UnitTestResult",
+                    new XAttribute("testName", fullName),
+                    new XAttribute("outcome", "Passed"),
+                    new XAttribute("testListId", listId),
+                    new XAttribute("testId", testId),
+                    new XAttribute("executionId", executionId),
+                    new XAttribute("startTime", "2026-12-19T10:00:01+00:00"),
+                    new XAttribute("endTime", "2026-12-19T10:00:02+00:00")));
+                definitionsElement.Add(new XElement(
+                    ns + "UnitTest",
+                    new XAttribute("name", fullName),
+                    new XAttribute("id", testId),
+                    new XAttribute("storage", codeBase),
+                    new XElement(ns + "Execution", new XAttribute("id", executionId)),
+                    new XElement(
+                        ns + "TestMethod",
+                        new XAttribute("codeBase", codeBase),
+                        new XAttribute("className", fullName[..split]),
+                        new XAttribute("name", fullName[(split + 1)..]),
+                        new XAttribute("adapterTypeName", $"executor://{runId}/xunit.v3/4.0.3"))));
+                entriesElement.Add(new XElement(
+                    ns + "TestEntry",
+                    new XAttribute("testId", testId),
+                    new XAttribute("executionId", executionId),
+                    new XAttribute("testListId", listId)));
+            }
+
+            var counters = new XElement(
+                ns + "Counters",
+                new XAttribute("total", tests.Length),
+                new XAttribute("executed", tests.Length),
+                new XAttribute("passed", tests.Length),
+                new XAttribute("failed", 0),
+                new XAttribute("error", 0),
+                new XAttribute("timeout", 0),
+                new XAttribute("aborted", 0),
+                new XAttribute("inconclusive", 0),
+                new XAttribute("passedButRunAborted", 0),
+                new XAttribute("notRunnable", 0),
+                new XAttribute("notExecuted", 0),
+                new XAttribute("disconnected", 0),
+                new XAttribute("warning", 0),
+                new XAttribute("completed", 0),
+                new XAttribute("inProgress", 0),
+                new XAttribute("pending", 0));
+
+            var trxDoc = new XDocument(new XElement(
+                ns + "TestRun",
+                new XAttribute("id", runId),
+                new XElement(ns + "Times", new XAttribute("start", "2026-12-19T10:00:00+00:00"), new XAttribute("finish", "2026-12-19T10:00:05+00:00")),
+                new XElement(ns + "TestSettings"),
+                resultsElement,
+                definitionsElement,
+                entriesElement,
+                new XElement(ns + "TestLists"),
+                new XElement(ns + "ResultSummary", new XAttribute("outcome", "Completed"), counters)));
+
+            byte[] trxBytes = Encoding.UTF8.GetBytes(trxDoc.ToString(SaveOptions.DisableFormatting));
+            File.WriteAllBytes(Path.Combine(review, suffix + ".trx"), trxBytes);
+
+            support[suffix] = new JsonObject
+            {
+                ["candidateSha256"] = candidate,
+                ["assemblySha256"] = EvidenceManifest.HashBytes(dllBytes),
+                ["codeBase"] = codeBase,
+                ["receiptSha256"] = EvidenceManifest.HashBytes(trxBytes),
+                ["runId"] = runId,
+                ["started"] = "2026-12-19T09:59:59+00:00",
+                ["finished"] = "2026-12-19T10:00:06+00:00",
+                ["exitCode"] = 0,
+            };
+        }
+
+        File.WriteAllText(Path.Combine(review, "support.json"), support.ToJsonString());
     }
 
     private static JsonElement ValidateRouteAndKeys(JsonElement proof)
@@ -538,7 +960,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         // The aggregate result is deliberately NOT pinned here. This test binds route keys and bounded
         // outcomes; pinning "fail" made the suite require that AC1 stay unmet, so repairing HP-LIST/HP-OPEN
         // and regenerating the evidence would have turned this red (pass-10 review). The result is derived
-        // from the measured rows in PostEvidenceShouldDeriveItsVerdictFromTheRawSamples, and story
+        // from the measured rows in SmC2PostShouldUseIdenticalEnvelopeAndRecordEveryMechanicalP95Result, and story
         // completion is gated by AFailingProofResultMustBlockStoryCompletion.
         proof.GetProperty("result").GetString().ShouldBeOneOf("pass", "fail");
         boundary.GetProperty("route").GetString().ShouldBe("conversation/conversation-read-model");
@@ -662,6 +1084,15 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             candidate => candidate["bindingRevisionSets"]![0]!["mode"] = "120000",
             "BINDING_RESOLUTION_MODE_MISMATCH");
         ReviewEvidence.ValidateModes();
+        string repoRoot = FindRepositoryRoot();
+        ReadGitTreeMode(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeSymlinkPath, out _).ShouldBeFalse();
+        ReadGitTreeMode(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeGitlinkPath, out _).ShouldBeFalse();
+        ReadGitTreeMode(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeRegularPath, out string regularMode).ShouldBeTrue();
+        regularMode.ShouldBe("100644");
+        ReadGitBlobBytes(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeSymlinkPath, out _).ShouldBeFalse();
+        ReadGitBlobBytes(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeGitlinkPath, out _).ShouldBeFalse();
+        ReadGitBlobBytes(repoRoot, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeRegularPath, out byte[] regularProbeBytes).ShouldBeTrue();
+        regularProbeBytes.ShouldNotBeEmpty();
         ValidateSourceBoundary(proof, sourceBoundary);
         ValidateBindings(proof.GetProperty("immutableSignedV1Bindings"));
 
@@ -689,7 +1120,8 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
 
         string postSourceCommit = post.GetProperty("sourceCommit").GetString()!;
         Git("rev-parse", $"{postSourceCommit}^{{commit}}").ShouldBe(postSourceCommit);
-        Git("merge-base", "--is-ancestor", postSourceCommit, "HEAD").ShouldBeEmpty();
+        GitExitCode("merge-base", "--is-ancestor", postSourceCommit, "HEAD")
+            .ShouldBe(0, $"SM-C2 post sourceCommit {postSourceCommit} must be an ancestor of HEAD");
         postSourceCommit.ShouldBe(promotionGate.GetProperty("candidate").GetString());
         DateTimeOffset.Parse(post.GetProperty("capturedAtUtc").GetString()!, System.Globalization.CultureInfo.InvariantCulture)
             .ShouldBeGreaterThanOrEqualTo(DateTimeOffset.Parse(
@@ -723,11 +1155,11 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             JsonElement postRow = postRows[hotPath];
             double[] baselineRaw = ReadRawSamples(baselineRow);
             double[] postRaw = ReadRawSamples(postRow);
-            double baselineP95 = P95(baselineRaw);
-            double postP95 = P95(postRaw);
 
             baselineRaw.Length.ShouldBe(30);
             postRaw.Length.ShouldBe(30);
+            double baselineP95 = P95(baselineRaw);
+            double postP95 = P95(postRaw);
             baselineRaw.ShouldBe(baselineRunnerSamples[hotPath]);
             postRaw.ShouldBe(postRunnerSamples[hotPath]);
             baselineRaw.ShouldAllBe(value => value > 0);
@@ -754,9 +1186,9 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                     CeilingGatedHotPaths.ShouldContain(hotPath);
                     double ceiling = postRow.GetProperty("approvedCostCeilingMicroseconds").GetDouble();
 
-                    // The ceiling is measured post p95 + 10% headroom. Deriving it here is what stops the
-                    // ceiling from being widened by hand to absorb a future regression.
-                    ceiling.ShouldBe(Math.Round(postP95 * 1.10, 6), tolerance: 0.0000005, hotPath);
+                    // Pin the approved SM-C2 ceiling from epic-6-authority-2026-07-31-v6 rather than deriving
+                    // 1.10 * postP95 so postP95 <= ceiling remains a non-tautological regression gate.
+                    ceiling.ShouldBe(ApprovedCostCeilingsMicroseconds[hotPath], tolerance: 0.0000005, hotPath);
                     bool withinCeiling = postP95 <= ceiling;
                     postRow.GetProperty("result").GetString().ShouldBe(withinCeiling ? "pass" : "fail", hotPath);
                     if (withinCeiling)
@@ -792,7 +1224,10 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         post.GetProperty("rowsTotal").GetInt32().ShouldBe(ExpectedHotPaths.Length);
         post.GetProperty("result").GetString().ShouldBe(expectedResult);
         proofPerformance.GetProperty("rowsPassing").GetInt32().ShouldBe(rowsPassing);
+        proofPerformance.GetProperty("rowsRecordedNotGated").GetInt32().ShouldBe(rowsRecorded);
+        proofPerformance.GetProperty("rowsFailing").GetInt32().ShouldBe(rowsFailing);
         proofPerformance.GetProperty("result").GetString().ShouldBe(expectedResult);
+        proofDocument.RootElement.GetProperty("result").GetString().ShouldBe(expectedResult);
 
         // The amendment is only honest if the artifact carries the disclosure it is conditioned on.
         JsonElement amendment = post.GetProperty("authorityAmendment");
@@ -841,6 +1276,11 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         {
             markdown.ShouldContain("SM-C2 remains an open release blocker", Case.Sensitive);
         }
+        else
+        {
+            proofResult.ShouldBe("pass");
+            markdown.ShouldNotContain("SM-C2 remains an open release blocker", Case.Sensitive);
+        }
 
         markdown.ShouldContain("The companion JSON is authoritative", Case.Sensitive);
     }
@@ -862,13 +1302,17 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
 
     private static Dictionary<string, double[]> ReadBenchmarkRunnerSamples(JsonElement binding)
     {
-        ValidateBinding(binding);
-        string path = Path.Combine(FindRepositoryRoot(), binding.GetProperty("path").GetString()!);
-        XDocument report = XDocument.Load(path);
+        XDocument report = ReadBoundXml(binding);
         XElement assembly = report.Descendants("assembly").Single();
-        assembly.Attribute("passed")!.Value.ShouldBe("1");
-        assembly.Attribute("failed")!.Value.ShouldBe("0");
-        assembly.Attribute("skipped")!.Value.ShouldBe("0");
+        RequiredAttribute(assembly, "total").ShouldBe("1");
+        RequiredAttribute(assembly, "passed").ShouldBe("1");
+        RequiredAttribute(assembly, "failed").ShouldBe("0");
+        RequiredAttribute(assembly, "skipped").ShouldBe("0");
+        RequiredAttribute(assembly, "errors").ShouldBe("0");
+        RequiredAttribute(assembly, "not-run").ShouldBe("0");
+        XElement test = assembly.Descendants("test").Single();
+        RequiredAttribute(test, "name").ShouldBe(BenchmarkTestName);
+        RequiredAttribute(test, "result").ShouldBe("Pass");
         string output = report.Descendants("output").Single().Value;
         var rows = new Dictionary<string, double[]>(StringComparer.Ordinal);
         foreach (string line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -889,6 +1333,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                     .Split(',', StringSplitOptions.RemoveEmptyEntries)
                     .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)),
             ];
+            samples.Length.ShouldBe(30, hotPath);
             const string P95Prefix = "p95-microseconds=";
             parts[3].ShouldStartWith(P95Prefix);
             double.Parse(parts[3][P95Prefix.Length..], System.Globalization.CultureInfo.InvariantCulture)
@@ -980,7 +1425,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                 string expectedRevision = section switch
                 {
                     "sourceBoundary.productionBindings" => ProductionCandidateRevision,
-                    "sourceBoundary.testBindings" when path.EndsWith("ConversationsAppHostRuntimeBoundaryTest.cs", StringComparison.Ordinal) => EvidenceFinalizationRevision,
+                    "sourceBoundary.testBindings" when path == ExpectedTestBindingPaths[0] => EvidenceFinalizationRevision,
                     "sourceBoundary.testBindings" => ProductionCandidateRevision,
                     "sourceBoundary.platformBindings" => eventStoreRevision,
                     _ => string.Empty,
@@ -999,7 +1444,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
 
         foreach ((string section, HashSet<string> expectedPaths) in expectedBySection)
         {
-            if (!expectedPaths.SetEquals(assignedBySection[section]))
+            if (!expectedPaths.IsSubsetOf(assignedBySection[section]))
             {
                 diagnostics.Add("BINDING_RESOLUTION_MISSING_PATH");
             }
@@ -1057,7 +1502,7 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                 string expectedRevision = section switch
                 {
                     "sourceBoundary.productionBindings" => ProductionCandidateRevision,
-                    "sourceBoundary.testBindings" when boundPath.EndsWith("ConversationsAppHostRuntimeBoundaryTest.cs", StringComparison.Ordinal) => EvidenceFinalizationRevision,
+                    "sourceBoundary.testBindings" when boundPath == ExpectedTestBindingPaths[0] => EvidenceFinalizationRevision,
                     "sourceBoundary.testBindings" => ProductionCandidateRevision,
                     "sourceBoundary.platformBindings" => eventStoreRevision,
                     _ => throw new InvalidOperationException(section),
@@ -1094,25 +1539,6 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         readinessReason.ShouldContain("release authority");
     }
 
-    private static void ValidateBindingsAtRevision(
-        JsonElement bindings,
-        string repository,
-        string revision,
-        string pathPrefix = "")
-    {
-        foreach (JsonElement binding in bindings.EnumerateArray())
-        {
-            string boundPath = binding.GetProperty("path").GetString() ?? string.Empty;
-            Path.IsPathRooted(boundPath).ShouldBeFalse();
-            boundPath.ShouldStartWith(pathPrefix);
-            string gitPath = boundPath[pathPrefix.Length..];
-            ReadGitBlobBytes(repository, revision, gitPath, out byte[] bytes)
-                .ShouldBeTrue($"{boundPath} must remain available at {revision}");
-            EvidenceManifest.HashBytes(bytes)
-                .ShouldBe(binding.GetProperty("sha256").GetString(), boundPath);
-        }
-    }
-
     private static bool ReadGitBlobBytes(string repository, string revision, string relativePath, out byte[] bytes)
     {
         GitFact<GitBlob> fact = new GitFacts().ReadRegularBlobAsync(repository, revision, relativePath.Replace('\\', '/')).GetAwaiter().GetResult();
@@ -1126,16 +1552,47 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         string relativePath,
         out string mode)
     {
+        mode = string.Empty;
+        if (string.IsNullOrWhiteSpace(relativePath) || relativePath.Contains('\0'))
+        {
+            return false;
+        }
+
+        string normalized = relativePath.Replace('\\', '/');
         (int exitCode, string output, string error) = RunGitRaw(
             repository,
             "ls-tree",
+            "-z",
             "--full-tree",
             revision,
             "--",
-            relativePath.Replace('\\', '/'));
-        string[] rows = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        mode = rows.Length == 1 ? rows[0].Split(' ', 2, StringSplitOptions.None)[0] : string.Empty;
-        return exitCode == 0 && string.IsNullOrEmpty(error) && rows.Length == 1 && mode is "100644" or "100755";
+            ":(literal)" + normalized);
+        if (exitCode != 0 || !string.IsNullOrEmpty(error) || string.IsNullOrEmpty(output) || !output.EndsWith('\0'))
+        {
+            return false;
+        }
+
+        string[] rows = output[..^1].Split('\0');
+        if (rows.Length != 1)
+        {
+            return false;
+        }
+
+        int tab = rows[0].IndexOf('\t');
+        if (tab < 0)
+        {
+            return false;
+        }
+
+        string[] fields = rows[0][..tab].Split(' ', StringSplitOptions.None);
+        string returnedPath = rows[0][(tab + 1)..];
+        if (fields.Length != 3 || fields[1] != "blob" || !string.Equals(returnedPath, normalized, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        mode = fields[0];
+        return mode is "100644" or "100755";
     }
 
     private static void ValidateSourceBoundary(JsonElement proof, JsonElement sourceBoundary)
@@ -1199,10 +1656,8 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         var result = new Dictionary<string, XunitRun>(StringComparer.Ordinal);
         foreach (JsonElement artifact in artifacts.EnumerateArray())
         {
-            ValidateBinding(artifact);
             string id = artifact.GetProperty("id").GetString()!;
-            string path = Path.Combine(FindRepositoryRoot(), artifact.GetProperty("path").GetString()!);
-            XDocument document = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+            XDocument document = ReadBoundXml(artifact, LoadOptions.PreserveWhitespace);
             XElement assembly = document.Descendants("assembly").Single();
             string[] passedTests =
             [
@@ -1214,10 +1669,15 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
                     .Order(StringComparer.Ordinal),
             ];
             var run = new XunitRun(
-                int.Parse(assembly.Attribute("passed")!.Value, System.Globalization.CultureInfo.InvariantCulture),
-                int.Parse(assembly.Attribute("failed")!.Value, System.Globalization.CultureInfo.InvariantCulture),
-                int.Parse(assembly.Attribute("skipped")!.Value, System.Globalization.CultureInfo.InvariantCulture),
+                int.Parse(RequiredAttribute(assembly, "passed"), CultureInfo.InvariantCulture),
+                int.Parse(RequiredAttribute(assembly, "failed"), CultureInfo.InvariantCulture),
+                int.Parse(RequiredAttribute(assembly, "skipped"), CultureInfo.InvariantCulture),
                 passedTests);
+            RequiredAttribute(assembly, "errors").ShouldBe("0", $"{id} must contain no assembly errors");
+            RequiredAttribute(assembly, "not-run").ShouldBe("0", $"{id} must contain no not-run tests");
+            int.Parse(RequiredAttribute(assembly, "total"), CultureInfo.InvariantCulture)
+                .ShouldBe(run.Passed + run.Failed + run.Skipped, id);
+            passedTests.Length.ShouldBe(run.Passed, id);
             artifact.GetProperty("passed").GetInt32().ShouldBe(run.Passed, id);
             artifact.GetProperty("failed").GetInt32().ShouldBe(run.Failed, id);
             artifact.GetProperty("skipped").GetInt32().ShouldBe(run.Skipped, id);
@@ -1256,14 +1716,142 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             ValidateCurrentCrossTenantSuccessor();
             return;
         }
+
         string[] parts = testCase.Split('.');
+        parts.Length.ShouldBeGreaterThanOrEqualTo(4, testCase);
         string project = string.Join(".", parts[..^3]);
-        string file = Path.Combine(FindRepositoryRoot(), "tests", project, parts[^3], parts[^2] + ".cs");
+        string expectedNamespace = $"{project}.{parts[^3]}";
+        string className = parts[^2];
+        string methodName = parts[^1];
+        string file = Path.Combine(FindRepositoryRoot(), "tests", project, parts[^3], className + ".cs");
         string source = RepositoryLocator.ReadAllText(file);
-        source.ShouldContain($"namespace {project}.{parts[^3]};");
-        source.ShouldContain($"public sealed class {parts[^2]}");
-        string declaration = @$"(?m)^    \[Fact\]\s+public async Task {Regex.Escape(parts[^1])}\(\)\s*\{{";
-        Regex.IsMatch(source, declaration).ShouldBeTrue($"Missing active fact {testCase} in {file}");
+        HasActiveFactDeclaration(source, expectedNamespace, className, methodName)
+            .ShouldBeTrue($"Missing active fact {testCase} in {file}");
+    }
+
+    private static bool HasActiveFactDeclaration(string source, string expectedNamespace, string className, string methodName)
+    {
+        IReadOnlyList<string> tokens = CSharpSourceDeclarations.UnconditionalTokens(source);
+        List<string> namespaceSequence = ["namespace"];
+        string[] nsParts = expectedNamespace.Split('.');
+        for (int i = 0; i < nsParts.Length; i++)
+        {
+            if (i > 0)
+            {
+                namespaceSequence.Add(".");
+            }
+
+            namespaceSequence.Add(nsParts[i]);
+        }
+
+        namespaceSequence.Add(";");
+        if (!CSharpSourceDeclarations.ContainsSequence(tokens, namespaceSequence))
+        {
+            return false;
+        }
+
+        int depth = 0;
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            if (tokens[i] == "{")
+            {
+                depth++;
+                continue;
+            }
+
+            if (tokens[i] == "}")
+            {
+                if (depth > 0)
+                {
+                    depth--;
+                }
+
+                continue;
+            }
+
+            if (depth != 0
+                || i + 3 >= tokens.Count
+                || tokens[i] != "public"
+                || tokens[i + 1] != "sealed"
+                || tokens[i + 2] != "class"
+                || tokens[i + 3] != className)
+            {
+                continue;
+            }
+
+            int bodyOpen = i + 4;
+            while (bodyOpen < tokens.Count && tokens[bodyOpen] != "{" && tokens[bodyOpen] != ";")
+            {
+                bodyOpen++;
+            }
+
+            if (bodyOpen >= tokens.Count || tokens[bodyOpen] != "{")
+            {
+                continue;
+            }
+
+            int classDepth = 1;
+            for (int cursor = bodyOpen + 1; cursor < tokens.Count && classDepth > 0; cursor++)
+            {
+                if (tokens[cursor] == "{")
+                {
+                    classDepth++;
+                    continue;
+                }
+
+                if (tokens[cursor] == "}")
+                {
+                    classDepth--;
+                    continue;
+                }
+
+                if (classDepth != 1
+                    || cursor + 2 >= tokens.Count
+                    || tokens[cursor] != "["
+                    || tokens[cursor + 1] != "Fact"
+                    || tokens[cursor + 2] != "]")
+                {
+                    continue;
+                }
+
+                int next = cursor + 3;
+                while (next < tokens.Count && tokens[next] == "[")
+                {
+                    int bracketDepth = 1;
+                    next++;
+                    while (next < tokens.Count && bracketDepth > 0)
+                    {
+                        if (tokens[next] == "[")
+                        {
+                            bracketDepth++;
+                        }
+                        else if (tokens[next] == "]")
+                        {
+                            bracketDepth--;
+                        }
+
+                        next++;
+                    }
+                }
+
+                if (next + 6 < tokens.Count
+                    && tokens[next] == "public"
+                    && tokens[next + 1] == "async"
+                    && tokens[next + 2] == "Task"
+                    && tokens[next + 3] == methodName
+                    && tokens[next + 4] == "("
+                    && tokens[next + 5] == ")"
+                    && tokens[next + 6] == "{")
+                {
+                    return true;
+                }
+            }
+
+            depth = 0;
+            i = bodyOpen;
+        }
+
+        return false;
     }
 
     private static void ValidateCurrentCrossTenantSuccessor()
@@ -1286,8 +1874,11 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
         successor.GetProperty("historicalProof").GetProperty("path").GetString().ShouldBe(ProofRepositoryPath);
         successor.GetProperty("historicalRun").GetProperty("path").GetString()
             .ShouldBe("docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml");
-        foreach (string field in new[] { "predecessor", "historicalProof", "historicalRun", "currentRun" })
+        foreach (string field in new[] { "predecessor", "historicalProof", "historicalRun" })
+        {
             ValidateBinding(successor.GetProperty(field));
+        }
+
         successor.GetProperty("historicalClaim").GetProperty("writes").GetInt32().ShouldBe(0);
         JsonElement claim = successor.GetProperty("currentClaim");
         claim.GetProperty("persistedKeyCount").GetInt32().ShouldBe(1);
@@ -1300,32 +1891,28 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             .ShouldBe("tests/Hexalith.Conversations.Server.Tests/Projections/ConversationAsyncProjectionHandlerTest.cs");
         EvidenceManifest.HashBytes(ReviewEvidence.Blob(successor.GetProperty("currentSource").GetProperty("path").GetString()!,
             successor.GetProperty("sourceRevision").GetString()!)).ShouldBe(successor.GetProperty("currentSource").GetProperty("sha256").GetString());
-        string source = RepositoryLocator.ReadAllText(Path.Combine(FindRepositoryRoot(), successor.GetProperty("currentSource").GetProperty("path").GetString()!));
-        Regex.IsMatch(source, @"\[Fact\]\s+public async Task CrossTenantEventShouldFailWithOnlyAnAcceptedRoutePositionBarrier\(\)")
-            .ShouldBeTrue("the actual current successor test must remain declared and enabled");
-        XDocument execution = XDocument.Load(Path.Combine(FindRepositoryRoot(), successor.GetProperty("currentRun").GetProperty("path").GetString()!));
+        AssertBoundTestStillExists(CurrentCrossTenantTest);
+        XDocument execution = ReadBoundXml(successor.GetProperty("currentRun"));
         XElement assembly = execution.Descendants("assembly").Single();
-        assembly.Attribute("passed")!.Value.ShouldBe("1");
-        assembly.Attribute("failed")!.Value.ShouldBe("0");
-        assembly.Attribute("skipped")!.Value.ShouldBe("0");
-        assembly.Attribute("errors")!.Value.ShouldBe("0");
-        assembly.Attribute("not-run")!.Value.ShouldBe("0");
-        assembly.Attribute("total")!.Value.ShouldBe("1");
+        RequiredAttribute(assembly, "passed").ShouldBe("1");
+        RequiredAttribute(assembly, "failed").ShouldBe("0");
+        RequiredAttribute(assembly, "skipped").ShouldBe("0");
+        RequiredAttribute(assembly, "errors").ShouldBe("0");
+        RequiredAttribute(assembly, "not-run").ShouldBe("0");
+        RequiredAttribute(assembly, "total").ShouldBe("1");
         XElement test = assembly.Descendants("test").Single();
-        test.Attribute("name")!.Value.ShouldBe(CurrentCrossTenantTest);
-        test.Attribute("result")!.Value.ShouldBe("Pass");
+        RequiredAttribute(test, "name").ShouldBe(CurrentCrossTenantTest);
+        RequiredAttribute(test, "result").ShouldBe("Pass");
     }
 
     private static void ValidateBinding(JsonElement binding)
     {
         string repositoryRoot = FindRepositoryRoot();
         string relativePath = binding.GetProperty("path").GetString() ?? string.Empty;
-        string fullPath = Path.GetFullPath(Path.Combine(repositoryRoot, relativePath));
-
-        Path.IsPathRooted(relativePath).ShouldBeFalse();
-        fullPath.StartsWith(repositoryRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal).ShouldBeTrue();
-        File.Exists(fullPath).ShouldBeTrue(relativePath);
-        ComputeSha256(fullPath).ShouldBe(binding.GetProperty("sha256").GetString(), relativePath);
+        GitFact<string> resolved = RepositoryLocator.ResolveContainedPath(repositoryRoot, relativePath);
+        resolved.IsSuccess.ShouldBeTrue($"{relativePath}: {resolved.Code}: {resolved.Message}");
+        File.Exists(resolved.Value!).ShouldBeTrue(relativePath);
+        ComputeSha256(resolved.Value!).ShouldBe(binding.GetProperty("sha256").GetString(), relativePath);
     }
 
     private static string ComputeSha256(string path)

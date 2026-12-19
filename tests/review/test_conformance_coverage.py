@@ -458,6 +458,11 @@ def test_missing_scenario_cannot_be_replaced_by_another_pass(tmp_path, lane, fau
     "_bmad-output/planning-artifacts/prd.md",
     "_bmad-output/planning-artifacts/architecture.md",
     "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
+    "_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py",
+    "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md",
+    "_bmad-output/planning-artifacts/ux-requirement-map.md",
+    "_bmad-output/planning-artifacts/ux-design-specification.md",
+    "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md",
 ])
 def test_archived_original_must_remain_absent(tmp_path, name):
     check_archived_paths(tmp_path)

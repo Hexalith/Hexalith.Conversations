@@ -153,10 +153,22 @@ public sealed class ConversationAsyncProjectionHandlerTest
             ConversationProjectionReadModelKeys.ResolutionMetadataKey(Tenant, Conversation))!.NativeSourceProof.ShouldBeNull();
         await Should.ThrowAsync<ConversationProjectionConsistencyException>(async () =>
             await readStore.ReadResolutionMetadataAsync(Tenant, Conversation, TestContext.Current.CancellationToken));
-        inner.Snapshot<ConversationProjectionIndexReadModel>(
+        ConversationProjectionIndexReadModel? completedIndex = inner.Snapshot<ConversationProjectionIndexReadModel>(
             ConversationProjectionReadModelKeys.StateStoreName,
-            ConversationProjectionReadModelKeys.TenantIndexKey(Tenant))!
-            .Summaries.ShouldHaveSingleItem();
+            ConversationProjectionReadModelKeys.TenantIndexKey(Tenant));
+        completedIndex.ShouldNotBeNull();
+        completedIndex!.Summaries.ShouldHaveSingleItem();
+        completedIndex.Dispatches[Conversation.Value].IsPending.ShouldBeFalse();
+        inner.Snapshot<ConversationProjectionDispatchLedger>(
+            ConversationProjectionReadModelKeys.StateStoreName,
+            ConversationProjectionReadModelKeys.DispatchLedgerKey("dispatch-partial"))!
+            .Status.ShouldBe(ConversationProjectionDispatchStatus.Completed);
+        (await readStore.ReadAsync(Tenant, Conversation, TestContext.Current.CancellationToken)).ShouldNotBeNull();
+        ConversationProjectionIndexSnapshot completedSnapshot = await readStore.ListAsync(
+            Tenant,
+            TestContext.Current.CancellationToken);
+        completedSnapshot.HasIncompleteDispatch.ShouldBeFalse();
+        completedSnapshot.Summaries.ShouldHaveSingleItem().ConversationId.ShouldBe(Conversation);
     }
 
     /// <summary>Terminal reconciliation retries a partial generation before considering compensation.</summary>

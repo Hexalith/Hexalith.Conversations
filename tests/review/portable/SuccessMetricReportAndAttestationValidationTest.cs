@@ -4,7 +4,6 @@
 // </copyright>
 
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 
 using Hexalith.Conversations.TestSupport;
@@ -161,20 +160,22 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         JsonElement sourceArtifacts = doc.RootElement.GetProperty("sourceArtifacts");
 
         sourceArtifacts.GetArrayLength().ShouldBe(32);
-        sourceArtifacts.EnumerateArray().Select(e => e.GetProperty("path").GetString()).Distinct().Count().ShouldBe(32);
+        sourceArtifacts.EnumerateArray()
+            .Select(e => NormalizeRepositoryRelativePath(e.GetProperty("path").GetString() ?? string.Empty))
+            .Distinct(StringComparer.Ordinal)
+            .Count()
+            .ShouldBe(32);
 
         foreach (JsonElement entry in sourceArtifacts.EnumerateArray())
         {
             string path = entry.GetProperty("path").GetString() ?? string.Empty;
             string sha256 = entry.GetProperty("sha256").GetString() ?? string.Empty;
-            string fullPath = Path.GetFullPath(Path.Combine(root, path));
 
             path.ShouldNotBeNullOrWhiteSpace();
             Path.IsPathRooted(path).ShouldBeFalse($"Source artifact path '{path}' must be repository-relative.");
-            fullPath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                .ShouldBeTrue($"Source artifact path '{path}' must stay inside the repository root.");
-            sha256.Length.ShouldBe(64);
-            sha256.ShouldAllBe(character => Uri.IsHexDigit(character));
+            GitFact<string> contained = RepositoryLocator.ResolveContainedPath(root, path);
+            contained.IsSuccess.ShouldBeTrue($"Source artifact path '{path}' must stay inside the repository root: {contained.Code}: {contained.Message}");
+            ReviewEvidence.IsLowercaseSha256(sha256).ShouldBeTrue($"Source artifact '{path}' must declare a 64-character lowercase SHA-256 hex digest.");
             ValidateSignedSource(path, sha256);
 
             path.ShouldNotContain("bin/", Case.Insensitive);
@@ -183,6 +184,7 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         }
 
         ReviewEvidence.ValidateModes();
+        ValidateLocalModeWrappers(root);
     }
 
     /// <summary>Pinned decision and OQ-2 bytes, signed status, report/summary hashes, payload and source identity agreed.</summary>
@@ -191,10 +193,10 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
     {
         // Terminate the trust chain in source. Without this, editing the report and the decision that
         // declares its hash together satisfies every assertion in the suite.
-        ComputeFileSha256(Path.Combine(ReleaseEvidenceDirectory(), ReleaseOwnerDecisionFileName))
-            .ShouldBe(ReleaseOwnerDecisionSha256, "The signed release-owner decision must remain byte-identical to the pinned record.");
-        ComputeFileSha256(Path.Combine(ReleaseEvidenceDirectory(), OqTwoDecisionFileName))
-            .ShouldBe(OqTwoDecisionSha256, "The OQ-2 target-interpretation decision must remain byte-identical to the pinned record.");
+        string evidenceDirectory = ReleaseEvidenceDirectory();
+        ValidatePinnedDecisionDigests(
+            Path.Combine(evidenceDirectory, ReleaseOwnerDecisionFileName),
+            Path.Combine(evidenceDirectory, OqTwoDecisionFileName));
 
         using JsonDocument decisionDoc = LoadEvidenceArtifact(ReleaseOwnerDecisionFileName);
         JsonElement signedSource = decisionDoc.RootElement.GetProperty("sourceAttestation");
@@ -203,11 +205,11 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         signedSource.GetProperty("artifact").GetString().ShouldBe(SignedEvidenceDirectory + JsonArtifactFileName);
         signedSource.GetProperty("summary").GetString().ShouldBe(SignedEvidenceDirectory + MarkdownArtifactFileName);
 
-        ComputeFileSha256(Path.Combine(ReleaseEvidenceDirectory(), JsonArtifactFileName))
+        ComputeFileSha256(Path.Combine(evidenceDirectory, JsonArtifactFileName))
             .ShouldBe(
                 signedSource.GetProperty("artifactSha256").GetString(),
                 "The signed v1 report must remain byte-identical to the record the release owner signed.");
-        ComputeFileSha256(Path.Combine(ReleaseEvidenceDirectory(), MarkdownArtifactFileName))
+        ComputeFileSha256(Path.Combine(evidenceDirectory, MarkdownArtifactFileName))
             .ShouldBe(
                 signedSource.GetProperty("summarySha256").GetString(),
                 "The signed v1 summary must remain byte-identical to the record the release owner signed.");
@@ -237,92 +239,79 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
 
         JsonElement sourceArtifacts = doc.RootElement.GetProperty("sourceArtifacts");
         sourceArtifacts.GetArrayLength().ShouldBe(32);
-        sourceArtifacts.EnumerateArray().Select(e => e.GetProperty("path").GetString()).Distinct().Count().ShouldBe(32);
+        sourceArtifacts.EnumerateArray()
+            .Select(e => NormalizeRepositoryRelativePath(e.GetProperty("path").GetString() ?? string.Empty))
+            .Distinct(StringComparer.Ordinal)
+            .Count()
+            .ShouldBe(32);
 
-        int supersededVerifiedAgainstHistory = 0;
+        HashSet<string> observedArchivedAtStory92 = new(StringComparer.Ordinal);
+        HashSet<string> verifiedSupersessions = new(StringComparer.Ordinal);
 
         foreach (JsonElement entry in sourceArtifacts.EnumerateArray())
         {
             string path = entry.GetProperty("path").GetString() ?? string.Empty;
-            string sha256 = (entry.GetProperty("sha256").GetString() ?? string.Empty).ToLowerInvariant();
-            string resolvedPath = ResolveArchivedSourceArtifactPath(path);
-            if (resolvedPath != path)
-            {
-                Path.Exists(RepositoryLocator.ContainedFile(Path.Combine(root, path), root)).ShouldBeFalse(path);
-            }
-            string fullPath = Path.GetFullPath(Path.Combine(root, resolvedPath));
+            string sha256 = entry.GetProperty("sha256").GetString() ?? string.Empty;
 
             path.ShouldNotBeNullOrWhiteSpace();
             Path.IsPathRooted(path).ShouldBeFalse($"Source artifact path '{path}' must be repository-relative.");
-            Path.IsPathRooted(resolvedPath).ShouldBeFalse($"Resolved source artifact path '{resolvedPath}' must be repository-relative.");
-            fullPath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                .ShouldBeTrue($"Resolved source artifact path '{resolvedPath}' must stay inside the repository root.");
-            if (ArchivedAtStory92.Contains(path))
-            {
-                File.Exists(fullPath).ShouldBeFalse(path);
-                EvidenceManifest.HashBytes(ReviewEvidence.Blob(path)).ShouldBe(sha256, path);
-                continue;
-            }
-
-            File.Exists(fullPath).ShouldBeTrue($"Source artifact '{path}' must exist at its current location '{resolvedPath}'.");
-
-            sha256.Length.ShouldBe(64);
-            sha256.ShouldAllBe(character => Uri.IsHexDigit(character));
+            ReviewEvidence.IsLowercaseSha256(sha256).ShouldBeTrue($"Source artifact '{path}' must declare a 64-character lowercase SHA-256 hex digest.");
 
             path.ShouldNotContain("bin/", Case.Insensitive);
             path.ShouldNotContain("obj/", Case.Insensitive);
             path.ShouldNotContain("/generated/", Case.Insensitive);
 
-            if (string.Equals(ComputeFileSha256(fullPath), sha256, StringComparison.Ordinal))
+            string normalizedPath = NormalizeRepositoryRelativePath(path);
+            string resolvedPath = ResolveArchivedSourceArtifactPath(path);
+            Path.IsPathRooted(resolvedPath).ShouldBeFalse($"Resolved source artifact path '{resolvedPath}' must be repository-relative.");
+            if (!string.Equals(resolvedPath, path, StringComparison.Ordinal))
+            {
+                ReviewEvidence.AssertPathAbsent(root, path);
+            }
+
+            GitFact<string> containedResolved = RepositoryLocator.ResolveContainedPath(root, resolvedPath);
+            containedResolved.IsSuccess.ShouldBeTrue(
+                $"Resolved source artifact path '{resolvedPath}' must stay inside the repository root: {containedResolved.Code}: {containedResolved.Message}");
+            string fullPath = containedResolved.Value!;
+
+            if (ArchivedAtStory92.Contains(normalizedPath))
+            {
+                ReviewEvidence.AssertPathAbsent(root, path);
+                EvidenceManifest.HashBytes(ReviewEvidence.Blob(path)).ShouldBe(sha256, path);
+                EvidenceManifest.HashBytes(ReviewEvidence.Blob(path, SignedV1SourceCommit)).ShouldBe(sha256, path);
+                observedArchivedAtStory92.Add(normalizedPath).ShouldBeTrue(path);
+                continue;
+            }
+
+            File.Exists(fullPath).ShouldBeTrue($"Source artifact '{path}' must exist at its current location '{resolvedPath}'.");
+
+            string currentSha256 = ComputeFileSha256(fullPath);
+            if (string.Equals(currentSha256, sha256, StringComparison.Ordinal))
             {
                 continue;
             }
 
-            // Current-content equality is the default for every declared artifact. Only an explicitly
-            // reviewed supersession may drift, and only to its content at the signed source identity.
-            // Signed release evidence can never appear in that list.
-            string normalizedPath = NormalizeRepositoryRelativePath(path);
-            normalizedPath.StartsWith(SignedEvidenceDirectory, StringComparison.OrdinalIgnoreCase).ShouldBeFalse(
-                $"Signed release evidence '{path}' must remain byte-identical to the signed v1 manifest.");
-            SupersededByCorrectiveAuthority.ShouldContain(
-                normalizedPath,
-                $"Source artifact '{path}' drifted from the signed v1 manifest but is not a reviewed supersession. Add it to SupersededByCorrectiveAuthority only with recorded corrective authority.");
-
-            // Name-based exceptions do not authorize a new replacement at the same path.
-            ValidateReplacement(resolvedPath, ComputeFileSha256(fullPath));
-            TryReadGitBlobSha256(SignedV1SourceCommit, path, out string historicalSha256).ShouldBeTrue(
-                $"Superseded source artifact '{path}' must exist at signed source commit {SignedV1SourceCommit}.");
-            historicalSha256.ShouldBe(
+            ValidateDriftedSourceArtifact(
+                root,
+                path,
+                resolvedPath,
+                currentSha256,
                 sha256,
-                $"Superseded source artifact '{path}' must match the signed v1 manifest hash at commit {SignedV1SourceCommit}.");
-            supersededVerifiedAgainstHistory++;
+                SupersededByCorrectiveAuthority,
+                verifiedSupersessions);
         }
 
-        // A run that verified nothing against history must not look like a run that verified everything.
-        supersededVerifiedAgainstHistory.ShouldBe(
-            SupersededByCorrectiveAuthority.Length,
-            "Every reviewed supersession must actually be verified against the signed source commit.");
+        observedArchivedAtStory92.SetEquals(ArchivedAtStory92).ShouldBeTrue(
+            "All 16 ArchivedAtStory92 source artifacts must be observed and verified at both the accepted review commit and the signed v1 source commit.");
+        ValidateSupersessionVerificationCompleteness(verifiedSupersessions, SupersededByCorrectiveAuthority);
     }
 
     /// <summary>At most four normalized, existing supersessions were allowed and none could target signed evidence.</summary>
     [Fact]
     public void SupersessionAllowlistShouldStayNarrowAndExcludeSignedEvidence()
     {
-        SupersededByCorrectiveAuthority.Length.ShouldBeLessThanOrEqualTo(
-            4,
-            "The supersession allowlist is a reviewed exception list, not a general escape hatch.");
-
         SupersededByCorrectiveAuthority.ShouldBe(["_bmad-output/planning-artifacts/architecture.md", "docs/domain-module-authoring-template.md"]);
-        var ledger = new AssertionLedger();
-        BoundaryAssertions.SignedEvidenceIsNotAllowlisted(ledger, "signed", FindRepositoryRoot(), SupersededByCorrectiveAuthority).ShouldBeTrue();
-        ledger.Evaluate().Passed.ShouldBeTrue();
-        foreach (string path in SupersededByCorrectiveAuthority)
-        {
-            path.ShouldBe(NormalizeRepositoryRelativePath(path), "Allowlist entries must already be normalized.");
-            path.StartsWith(SignedEvidenceDirectory, StringComparison.OrdinalIgnoreCase).ShouldBeFalse(
-                $"Signed release evidence '{path}' may never be superseded in place.");
-            File.Exists(Path.Combine(FindRepositoryRoot(), ResolveArchivedSourceArtifactPath(path))).ShouldBeTrue($"Allowlisted supersession '{path}' must exist.");
-        }
+        ValidateSupersessionAllowlist(FindRepositoryRoot(), SupersededByCorrectiveAuthority);
     }
 
     /// <summary>Only the approved archive held the unchanged legacy PRD.</summary>
@@ -330,10 +319,12 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
     public void ArchivedLegacyPrdRelocationShouldStayNarrowAndContentIdentical()
     {
         string root = FindRepositoryRoot();
-        File.Exists(Path.Combine(root, ArchivedLegacyPrdSourcePath)).ShouldBeFalse(
+        ReviewEvidence.AssertPathAbsent(
+            root,
+            ArchivedLegacyPrdSourcePath,
             "The superseded root PRD must not reappear as a competing planning artifact.");
 
-        string archivedPath = Path.Combine(root, ArchivedLegacyPrdPath);
+        string archivedPath = RepositoryLocator.ContainedFile(Path.Combine(root, ArchivedLegacyPrdPath), root);
         File.Exists(archivedPath).ShouldBeTrue("The relocated legacy PRD must remain available for signed-v1 provenance.");
         ComputeFileSha256(archivedPath).ShouldBe(
             "a5d0ebef4f6565a87ae29cf378a811ff0d1b30423dcb71ecde180775bb373abb",
@@ -441,20 +432,18 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
     {
         using JsonDocument doc = LoadStoryArtifact();
         JsonElement root = doc.RootElement;
-        StringBuilder manifest = new();
+        var manifest = new EvidenceManifest();
 
         foreach (JsonElement artifact in root.GetProperty("sourceArtifacts").EnumerateArray())
         {
-            manifest.Append(artifact.GetProperty("path").GetString());
-            manifest.Append('\t');
-            manifest.Append(artifact.GetProperty("sha256").GetString());
-            manifest.Append('\t');
-            manifest.Append(artifact.GetProperty("role").GetString());
-            manifest.Append('\n');
+            manifest.Add(
+                artifact.GetProperty("path").GetString()!,
+                artifact.GetProperty("sha256").GetString()!,
+                artifact.GetProperty("role").GetString()!);
         }
 
-        root.GetProperty("sourceArtifacts").GetArrayLength().ShouldBe(32);
-        string actualHash = ComputeTextSha256(manifest.ToString());
+        manifest.Rows.Count.ShouldBe(32);
+        string actualHash = manifest.ComputeSignablePayloadHash(SignablePayloadOrder.Declared);
         root.GetProperty("attestation").GetProperty("signablePayloadHash").GetString().ShouldBe(actualHash);
     }
 
@@ -590,24 +579,12 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
                 $"Cannot verify the recorded evidence boundary: history for {baselineCommit}..{storyDoneCommit} is unavailable in this clone (shallow, partial, or non-repository checkout).");
         }
 
-        string[] actualChangedFiles = RunGit("diff", "--name-only", $"{baselineCommit}..{storyDoneCommit}")
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .OrderBy(static path => path, StringComparer.Ordinal)
-            .ToArray();
-
-        actualChangedFiles.ShouldBe(expectedChangedFiles);
-
-        // Isolate the mode columns instead of substring-matching the whole raw diff: a blob hash or a
-        // file name can legitimately contain "160000".
-        foreach (string rawLine in RunGit("diff", "--raw", $"{baselineCommit}..{storyDoneCommit}")
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            // Raw format: :<srcmode> <dstmode> <srcsha> <dstsha> <status>\t<path>
-            string[] fields = rawLine.TrimStart(':').Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            fields.Length.ShouldBeGreaterThanOrEqualTo(2, $"Unexpected git raw diff line: '{rawLine}'.");
-            fields[0].ShouldNotBe("160000", $"Recorded evidence boundary must exclude submodule gitlinks: '{rawLine}'.");
-            fields[1].ShouldNotBe("160000", $"Recorded evidence boundary must exclude submodule gitlinks: '{rawLine}'.");
-        }
+        var ledger = new AssertionLedger();
+        GitFact<IReadOnlyList<GitDiffEntry>> diff = ReadGitDiff(baselineCommit, storyDoneCommit);
+        BoundaryAssertions.HistoryAvailable(ledger, "final-diff:history", diff).ShouldBeTrue(diff.Message);
+        BoundaryAssertions.ChangedPaths(ledger, "final-diff:changed-paths", expectedChangedFiles, diff).ShouldBeTrue();
+        BoundaryAssertions.NoGitlinks(ledger, "final-diff:no-gitlinks", diff).ShouldBeTrue();
+        ledger.Evaluate().Passed.ShouldBeTrue();
     }
 
     /// <summary>Report strings excluded forbidden generated, build and machine-local evidence references.</summary>
@@ -666,36 +643,55 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         => RepositoryLocator.FindRepositoryRoot();
 
     /// <summary>
-    /// Normalizes a declared repository-relative path so a spelling difference cannot move an artifact out
-    /// of the signed-evidence strictness branch.
+    /// Normalizes a declared repository-relative path, collapsing interior '.', '..', and '//' segments so a
+    /// spelling difference cannot move an artifact out of the signed-evidence strictness branch.
     /// </summary>
     private static string NormalizeRepositoryRelativePath(string path)
     {
-        string normalized = path.Replace('\\', '/').Trim();
-
-        while (normalized.StartsWith("./", StringComparison.Ordinal))
+        string replaced = path.Replace('\\', '/').Trim().TrimStart('/');
+        List<string> segments = [];
+        foreach (string segment in replaced.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            normalized = normalized[2..];
+            if (segment == ".")
+            {
+                continue;
+            }
+
+            if (segment == "..")
+            {
+                if (segments.Count > 0 && segments[^1] != "..")
+                {
+                    segments.RemoveAt(segments.Count - 1);
+                }
+                else
+                {
+                    segments.Add("..");
+                }
+
+                continue;
+            }
+
+            segments.Add(segment);
         }
 
-        return normalized.TrimStart('/');
+        return string.Join('/', segments);
     }
 
     private static string ResolveArchivedSourceArtifactPath(string path)
-        => string.Equals(
-            NormalizeRepositoryRelativePath(path),
-            ArchivedLegacyPrdSourcePath,
-            StringComparison.Ordinal)
+    {
+        string normalized = NormalizeRepositoryRelativePath(path);
+        return string.Equals(normalized, ArchivedLegacyPrdSourcePath, StringComparison.Ordinal)
             ? ArchivedLegacyPrdPath
-            : path == "_bmad-output/planning-artifacts/architecture.md"
+            : string.Equals(normalized, "_bmad-output/planning-artifacts/architecture.md", StringComparison.Ordinal)
                 ? "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md"
                 : path;
+    }
 
     private static string ComputeFileSha256(string path)
         => EvidenceManifest.HashFile(path);
 
-    private static string ComputeTextSha256(string content)
-        => EvidenceManifest.HashText(content);
+    private static string ComputeFileSha256(string path, string root)
+        => EvidenceManifest.HashFile(path, root);
 
     private static void AssertCommitIdentity(string commit, string name)
     {
@@ -716,34 +712,244 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         return commit;
     }
 
+    private static GitFact<IReadOnlyList<GitDiffEntry>> ReadGitDiff(string baselineCommit, string storyDoneCommit)
+        => new GitFacts().ReadDiffAsync(FindRepositoryRoot(), baselineCommit, storyDoneCommit).GetAwaiter().GetResult();
+
     private static bool GitRevisionIsAvailable(string revision)
-        => TryRunGit(out _, "rev-parse", "--verify", "--quiet", revision + "^{commit}");
+    {
+        GitFact<string> fact = new GitFacts().ResolveRevisionAsync(FindRepositoryRoot(), revision).GetAwaiter().GetResult();
+        if (fact.IsSuccess)
+        {
+            return true;
+        }
+
+        if (string.Equals(fact.Code, "HISTORY_UNAVAILABLE", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        fact.IsSuccess.ShouldBeTrue($"Unexpected Git revision failure for '{revision}': {fact.Code}: {fact.Message}");
+        return false;
+    }
+
+    private static void ValidatePinnedDecisionDigests(
+        string releaseOwnerDecisionPath,
+        string oqTwoDecisionPath,
+        string? owningRoot = null)
+    {
+        string root = owningRoot ?? FindRepositoryRoot();
+        ComputeFileSha256(releaseOwnerDecisionPath, root)
+            .ShouldBe(ReleaseOwnerDecisionSha256, "The signed release-owner decision must remain byte-identical to the pinned record.");
+        ComputeFileSha256(oqTwoDecisionPath, root)
+            .ShouldBe(OqTwoDecisionSha256, "The OQ-2 target-interpretation decision must remain byte-identical to the pinned record.");
+    }
+
+    private static void ValidateDriftedSourceArtifact(
+        string root,
+        string path,
+        string resolvedPath,
+        string currentSha256,
+        string expectedSha256,
+        IReadOnlyList<string> allowlist,
+        HashSet<string> verifiedSupersessions)
+    {
+        // Current-content equality is the default for every declared artifact. Only an explicitly
+        // reviewed supersession may drift, and only to its content at the signed source identity.
+        // Signed release evidence can never appear in that list.
+        var ledger = new AssertionLedger();
+        BoundaryAssertions.SignedEvidenceIsNotAllowlisted(ledger, "drifted", root, [path, resolvedPath])
+            .ShouldBeTrue($"Signed release evidence '{path}' must remain byte-identical to the signed v1 manifest.");
+        ledger.Evaluate().Passed.ShouldBeTrue();
+
+        string normalizedPath = NormalizeRepositoryRelativePath(path);
+        allowlist.ShouldContain(
+            normalizedPath,
+            $"Source artifact '{path}' drifted from the signed v1 manifest but is not a reviewed supersession. Add it to SupersededByCorrectiveAuthority only with recorded corrective authority.");
+
+        // Name-based exceptions do not authorize a new replacement at the same path.
+        ValidateReplacement(resolvedPath, currentSha256);
+        TryReadGitBlobSha256(SignedV1SourceCommit, path, out string historicalSha256).ShouldBeTrue(
+            $"Superseded source artifact '{path}' must exist at signed source commit {SignedV1SourceCommit}.");
+        historicalSha256.ShouldBe(
+            expectedSha256,
+            $"Superseded source artifact '{path}' must match the signed v1 manifest hash at commit {SignedV1SourceCommit}.");
+        verifiedSupersessions.Add(normalizedPath).ShouldBeTrue($"Duplicate supersession entry '{normalizedPath}'.");
+    }
+
+    private static void ValidateSupersessionVerificationCompleteness(
+        IReadOnlySet<string> verifiedSupersessions,
+        IReadOnlyList<string> allowlist)
+    {
+        // A run that verified nothing against history must not look like a run that verified everything.
+        HashSet<string> expected = allowlist.Select(NormalizeRepositoryRelativePath).ToHashSet(StringComparer.Ordinal);
+        verifiedSupersessions.SetEquals(expected).ShouldBeTrue(
+            "Every reviewed supersession must actually be verified against the signed source commit.");
+    }
+
+    private static void ValidateSupersessionAllowlist(string root, IReadOnlyList<string> allowlist)
+    {
+        allowlist.Count.ShouldBeLessThanOrEqualTo(
+            4,
+            "The supersession allowlist is a reviewed exception list, not a general escape hatch.");
+
+        string[] resolvedEntries = allowlist.Select(ResolveArchivedSourceArtifactPath).ToArray();
+        var ledger = new AssertionLedger();
+        BoundaryAssertions.SignedEvidenceIsNotAllowlisted(ledger, "signed-raw", root, allowlist).ShouldBeTrue();
+        BoundaryAssertions.SignedEvidenceIsNotAllowlisted(ledger, "signed-resolved", root, resolvedEntries).ShouldBeTrue();
+        ledger.Evaluate().Passed.ShouldBeTrue();
+
+        foreach (string path in allowlist)
+        {
+            path.ShouldBe(NormalizeRepositoryRelativePath(path), "Allowlist entries must already be normalized.");
+            string resolved = ResolveArchivedSourceArtifactPath(path);
+            GitFact<string> contained = RepositoryLocator.ResolveContainedPath(root, resolved);
+            contained.IsSuccess.ShouldBeTrue($"Allowlisted supersession '{path}' must stay contained: {contained.Code}: {contained.Message}");
+            File.Exists(contained.Value!).ShouldBeTrue($"Allowlisted supersession '{path}' must exist at '{resolved}'.");
+        }
+    }
+
+    private static void ValidateLocalModeWrappers(string root)
+    {
+        TryReadGitBlobSha256In(root, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeSymlinkPath, out _).ShouldBeFalse();
+        TryReadGitBlobSha256In(root, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeGitlinkPath, out _).ShouldBeFalse();
+        TryReadGitBlobSha256In(root, ReviewEvidence.ModeProbeRevision, ReviewEvidence.ModeProbeRegularPath, out string regularSha).ShouldBeTrue();
+        ReviewEvidence.IsLowercaseSha256(regularSha).ShouldBeTrue();
+
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource(ReviewEvidence.ModeProbeSymlinkPath, regularSha, ReviewEvidence.ModeProbeRevision));
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource(ReviewEvidence.ModeProbeGitlinkPath, regularSha, ReviewEvidence.ModeProbeRevision));
+        ValidateSignedSource(ReviewEvidence.ModeProbeRegularPath, regularSha, ReviewEvidence.ModeProbeRevision);
+
+        Should.Throw<ShouldAssertException>(() => ValidateReplacement(ReviewEvidence.ModeProbeSymlinkPath, regularSha));
+        Should.Throw<ShouldAssertException>(() => ValidateReplacement(ReviewEvidence.ModeProbeGitlinkPath, regularSha));
+        ValidateReplacement(ReviewEvidence.ModeProbeRegularPath, regularSha);
+    }
 
     private static void ValidateReplacement(string resolvedPath, string digest)
     {
-        const string reviewBaseline = "47607579840c580ee8bd5b09b1b5370748a45af7";
-        EvidenceManifest.HashBytes(ReviewEvidence.Blob(resolvedPath, reviewBaseline)).ShouldBe(digest, resolvedPath);
+        EvidenceManifest.HashBytes(ReviewEvidence.Blob(resolvedPath, ReviewEvidence.ModeProbeRevision)).ShouldBe(digest, resolvedPath);
     }
 
-    private static void ValidateSignedSource(string path, string digest)
+    private static void ValidateSignedSource(string path, string digest, string revision = SignedV1SourceCommit)
     {
+        path.ShouldNotContain("\\");
+        path.IndexOfAny(['*', '?', '[']).ShouldBe(-1, $"Glob characters are forbidden in signed source path '{path}'.");
         RepositoryLocator.ResolveContainedPath(FindRepositoryRoot(), path).IsSuccess.ShouldBeTrue(path);
-        EvidenceManifest.HashBytes(ReviewEvidence.Blob(path, SignedV1SourceCommit)).ShouldBe(digest, path);
+        EvidenceManifest.HashBytes(ReviewEvidence.Blob(path, revision)).ShouldBe(digest, path);
     }
 
-    /// <summary>Checks path escapes, digest substitution and forbidden signed evidence exceptions.</summary>
+    /// <summary>Checks path escapes, digest substitution, nonregular blobs, decision pins, absence guards and supersession gates.</summary>
     [Fact]
     public void SignedManifestShouldRejectTampering()
     {
+        string root = FindRepositoryRoot();
         using JsonDocument report = LoadStoryArtifact();
-        var row = report.RootElement.GetProperty("sourceArtifacts")[0];
-        Should.Throw<ShouldAssertException>(() => ValidateSignedSource(row.GetProperty("path").GetString()!, new string('0', 64)));
-        Should.Throw<ShouldAssertException>(() => ValidateSignedSource("../escape", row.GetProperty("sha256").GetString()!));
+        JsonElement row = report.RootElement.GetProperty("sourceArtifacts")[0];
+        string validPath = row.GetProperty("path").GetString()!;
+        string validSha = row.GetProperty("sha256").GetString()!;
+
+        // Signed source hash and path-escape guards (traversal, backslash, absolute, glob).
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource(validPath, new string('0', 64)));
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource("../escape", validSha));
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource(@"docs\release-evidence\file.json", validSha));
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource("/etc/passwd", validSha));
+        Should.Throw<ShouldAssertException>(() => ValidateSignedSource("docs/release-evidence/*.json", validSha));
         Should.Throw<ShouldAssertException>(() => ValidateReplacement("docs/domain-module-authoring-template.md", new string('0', 64)));
-        var ledger = new AssertionLedger();
-        BoundaryAssertions.SignedEvidenceIsNotAllowlisted(ledger, "signed", FindRepositoryRoot(),
-            [SignedEvidenceDirectory + JsonArtifactFileName]).ShouldBeFalse();
-        ledger.Evaluate().Passed.ShouldBeFalse();
+
+        // Nonregular blob wrappers (F5).
+        ValidateLocalModeWrappers(root);
+
+        // Row 102 drifted-artifact gate: unauthorized non-signed drift, signed-evidence drift, and incomplete verification.
+        Should.Throw<ShouldAssertException>(() => ValidateDriftedSourceArtifact(
+            root,
+            "docs/runbooks/current-change-validation.md",
+            "docs/runbooks/current-change-validation.md",
+            new string('0', 64),
+            new string('1', 64),
+            SupersededByCorrectiveAuthority,
+            new HashSet<string>(StringComparer.Ordinal)));
+        Should.Throw<ShouldAssertException>(() => ValidateDriftedSourceArtifact(
+            root,
+            "docs/./release-evidence/" + JsonArtifactFileName,
+            SignedEvidenceDirectory + JsonArtifactFileName,
+            new string('0', 64),
+            new string('1', 64),
+            [SignedEvidenceDirectory + JsonArtifactFileName],
+            new HashSet<string>(StringComparer.Ordinal)));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionVerificationCompleteness(
+            new HashSet<string>(StringComparer.Ordinal) { SupersededByCorrectiveAuthority[0] },
+            SupersededByCorrectiveAuthority));
+
+        // Row 103 allowlist gate: >4 entries, signed evidence, glob, unnormalized, missing file.
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["a", "b", "c", "d", "e"]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            [SignedEvidenceDirectory + JsonArtifactFileName]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["docs/release-evidence"]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["docs/./release-evidence/" + JsonArtifactFileName]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["docs/*.md"]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["./docs/domain-module-authoring-template.md"]));
+        Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(
+            root,
+            ["docs/does-not-exist-for-supersession-test.md"]));
+
+        // Scratch-directory faults for row 97 decision digest tampering and F8/F10 vacated-path & symlink checks.
+        DirectoryInfo scratch = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
+        try
+        {
+            string scratchRoot = scratch.FullName;
+            string evidenceDir = ReleaseEvidenceDirectory();
+            string goodOwner = Path.Combine(scratchRoot, ReleaseOwnerDecisionFileName);
+            string goodOq2 = Path.Combine(scratchRoot, OqTwoDecisionFileName);
+            File.Copy(Path.Combine(evidenceDir, ReleaseOwnerDecisionFileName), goodOwner);
+            File.Copy(Path.Combine(evidenceDir, OqTwoDecisionFileName), goodOq2);
+            ValidatePinnedDecisionDigests(goodOwner, goodOq2, scratchRoot);
+
+            string badOwner = Path.Combine(scratchRoot, "bad-owner.json");
+            File.WriteAllText(badOwner, "{}");
+            Should.Throw<ShouldAssertException>(() => ValidatePinnedDecisionDigests(badOwner, goodOq2, scratchRoot));
+
+            string badOq2 = Path.Combine(scratchRoot, "bad-oq2.json");
+            File.WriteAllText(badOq2, "{}");
+            Should.Throw<ShouldAssertException>(() => ValidatePinnedDecisionDigests(goodOwner, badOq2, scratchRoot));
+
+            // F8: AssertPathAbsent must pass when absent and fail for regular file, directory, dangling symlink, and directory symlink.
+            ReviewEvidence.AssertPathAbsent(scratchRoot, "vacated/absent.md");
+
+            Directory.CreateDirectory(Path.Combine(scratchRoot, "vacated"));
+            File.WriteAllText(Path.Combine(scratchRoot, "vacated", "file.md"), "reappeared");
+            Should.Throw<ShouldAssertException>(() => ReviewEvidence.AssertPathAbsent(scratchRoot, "vacated/file.md"));
+
+            Directory.CreateDirectory(Path.Combine(scratchRoot, "vacated", "dir"));
+            Should.Throw<ShouldAssertException>(() => ReviewEvidence.AssertPathAbsent(scratchRoot, "vacated/dir"));
+
+            File.CreateSymbolicLink(Path.Combine(scratchRoot, "vacated", "dangling.md"), Path.Combine(scratchRoot, "does-not-exist"));
+            Should.Throw<ShouldAssertException>(() => ReviewEvidence.AssertPathAbsent(scratchRoot, "vacated/dangling.md"));
+
+            string targetDir = Path.Combine(scratchRoot, "real-dir");
+            Directory.CreateDirectory(targetDir);
+            Directory.CreateSymbolicLink(Path.Combine(scratchRoot, "vacated", "dir-link"), targetDir);
+            Should.Throw<ShouldAssertException>(() => ReviewEvidence.AssertPathAbsent(scratchRoot, "vacated/dir-link"));
+
+            // F10: Allowlist replacement symlink must be rejected.
+            string targetFile = Path.Combine(scratchRoot, "real.md");
+            File.WriteAllText(targetFile, "target");
+            File.CreateSymbolicLink(Path.Combine(scratchRoot, "linked-replacement.md"), targetFile);
+            Should.Throw<ShouldAssertException>(() => ValidateSupersessionAllowlist(scratchRoot, ["linked-replacement.md"]));
+        }
+        finally
+        {
+            scratch.Delete(recursive: true);
+        }
     }
 
     private static bool TryReadGitBlobSha256(string revision, string repositoryRelativePath, out string sha256)
@@ -758,24 +964,6 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
         GitFact<GitBlob> blob = new GitFacts().ReadRegularBlobAsync(repositoryRoot, revision, repositoryRelativePath).GetAwaiter().GetResult();
         sha256 = blob.Value?.Sha256 ?? string.Empty;
         return blob.IsSuccess;
-    }
-
-    private static string RunGit(params string[] arguments)
-    {
-        bool succeeded = TryRunGit(out string output, out string error, arguments);
-        succeeded.ShouldBeTrue($"git {string.Join(' ', arguments)} failed: {error}");
-        return output;
-    }
-
-    private static bool TryRunGit(out string output, params string[] arguments)
-        => TryRunGit(out output, out _, arguments);
-
-    private static bool TryRunGit(out string output, out string error, params string[] arguments)
-    {
-        GitFact<GitCommandResult> fact = new GitFacts().RunAsync(FindRepositoryRoot(), arguments).GetAwaiter().GetResult();
-        output = fact.IsSuccess ? Encoding.UTF8.GetString(fact.Value!.Stdout) : string.Empty;
-        error = fact.IsSuccess ? Encoding.UTF8.GetString(fact.Value!.Stderr) : fact.Code + ": " + fact.Message;
-        return fact.IsSuccess && fact.Value!.ExitCode == 0;
     }
 
     private static void CollectStringValues(JsonElement element, string path, List<(string Path, string Value)> values)

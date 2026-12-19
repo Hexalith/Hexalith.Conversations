@@ -152,6 +152,11 @@ public sealed class ConversationProjectionReadStorePopulationLiveTests
         rebuilt.Outcomes.ShouldHaveSingleItem().Status.ShouldBe(ProjectionDispatchStatus.Completed);
         store.Snapshot<ConversationProjectedReadModels>(StateStoreName, ConversationKey()).ShouldNotBeNull();
         store.Snapshot<ConversationProjectionIndexReadModel>(StateStoreName, TenantIndexKey()).ShouldNotBeNull();
+        ConversationProjectionDispatchLedger? rebuiltLedger = store.Snapshot<ConversationProjectionDispatchLedger>(
+            StateStoreName,
+            DispatchLedgerKey("rebuild-live-001"));
+        rebuiltLedger.ShouldNotBeNull();
+        rebuiltLedger!.Status.ShouldBe(ConversationProjectionDispatchStatus.Completed);
 
         (ConversationDetailResult afterDetail, ConversationListResult afterList) = await QueryAsync(scope.ServiceProvider);
         afterDetail.FreshnessState.ShouldBe(ProjectionTrustState.Current);

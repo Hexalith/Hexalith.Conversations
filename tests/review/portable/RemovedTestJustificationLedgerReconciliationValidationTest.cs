@@ -102,7 +102,9 @@ public sealed class RemovedTestJustificationLedgerReconciliationValidationTest
             string artifactPath = sourceArtifacts.GetProperty(propertyName).GetString() ?? string.Empty;
             artifactPath.ShouldNotBeNullOrWhiteSpace();
             Path.IsPathRooted(artifactPath).ShouldBeFalse($"Source artifact '{propertyName}' must be repository-relative.");
-            File.Exists(Path.Combine(root, artifactPath)).ShouldBeTrue($"Source artifact '{propertyName}' must exist at '{artifactPath}'.");
+            GitFact<string> resolved = RepositoryLocator.ResolveContainedPath(root, artifactPath);
+            resolved.IsSuccess.ShouldBeTrue($"Source artifact '{propertyName}' must stay contained within the repository at '{artifactPath}': {resolved.Code}: {resolved.Message}");
+            File.Exists(resolved.Value!).ShouldBeTrue($"Source artifact '{propertyName}' must exist at '{artifactPath}'.");
         }
     }
 

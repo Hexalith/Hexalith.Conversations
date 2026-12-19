@@ -19,11 +19,14 @@ public sealed class PreservationTraceabilityManifestValidationTest
     private const string ManifestPath = "docs/release-evidence/preservation-traceability-manifest-v3-rc2.json";
     private const string MarkdownPath = "docs/release-evidence/preservation-traceability-manifest-v3-rc2.md";
     private const string SchemaPath = "docs/release-evidence/preservation-traceability-manifest-v3-rc2.schema.json";
+    private const string GeneratorPath = "_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py";
     private const string Rc1Path = "docs/release-evidence/preservation-traceability-manifest-v3.json";
     private const string Rc1ApprovalPath = "docs/release-evidence/preservation-traceability-manifest-v3-owner-approval.json";
     private const string PrdPath = "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md";
     private const string UxMapPath = "_bmad-output/planning-artifacts/ux-requirement-map.md";
     private const string UxSpecificationPath = "_bmad-output/planning-artifacts/ux-design-specification.md";
+    private const string ManifestSha256 = "d033756c84680dc6e671368966c60a1e2ee120965ea04dd0edf4e760cb702864";
+    private const string SchemaSha256 = "2ae52028517ca00f9c0a6e8c736b77a664f7092bbbc45b89d52b522dd4c95bf8";
     private const string Rc1Sha256 = "a85f6b6c544790a21523f9f37c3b5f1cbb0586ba3f79fb58b80516207d57f3fc";
     private const string Rc1ApprovalSha256 = "23e07e8339d8822c35ef665d44a60238e237c4c29e37560d6f475585dd27df5a";
     private const string CandidateDigestAlgorithm = "sha256-path-mode-hash-size-overlay-v2";
@@ -40,6 +43,8 @@ public sealed class PreservationTraceabilityManifestValidationTest
     [Fact]
     public void V2SchemaShouldBeSeparateClosedAndGoverned()
     {
+        ComputeFileSha256(FullPath(SchemaPath)).ShouldBe(SchemaSha256);
+        ComputeFileSha256(FullPath(ManifestPath)).ShouldBe(ManifestSha256);
         using JsonDocument schema = LoadJson(SchemaPath);
         JsonElement root = schema.RootElement;
         root.GetProperty("$schema").GetString().ShouldBe("https://json-schema.org/draft/2020-12/schema");
@@ -50,7 +55,8 @@ public sealed class PreservationTraceabilityManifestValidationTest
         root.GetProperty("properties").GetProperty("lineage").GetProperty("additionalProperties").GetBoolean().ShouldBeFalse();
         ComputeFileSha256(FullPath(Rc1Path)).ShouldBe(Rc1Sha256);
         ComputeFileSha256(FullPath(Rc1ApprovalPath)).ShouldBe(Rc1ApprovalSha256);
-        string generator = Encoding.UTF8.GetString(ReviewEvidence.Blob("_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py"));
+        ReviewEvidence.AssertPathAbsent(RepositoryRoot(), GeneratorPath);
+        string generator = Encoding.UTF8.GetString(ReviewEvidence.Blob(GeneratorPath));
         generator.ShouldNotContain("--bootstrap");
         generator.ShouldContain("--require-green");
         generator.ShouldContain("--run-conformance");
@@ -58,6 +64,7 @@ public sealed class PreservationTraceabilityManifestValidationTest
         generator.ShouldContain("validated_receipt");
         generator.ShouldContain("conformance-semantic-results.json");
         JsonElement overlaySchema = root.GetProperty("properties").GetProperty("sourceBinding").GetProperty("properties").GetProperty("ownerReviewOverlay");
+        overlaySchema.GetProperty("additionalProperties").GetBoolean().ShouldBeFalse();
         overlaySchema.GetProperty("properties").TryGetProperty("committed", out _).ShouldBeFalse();
         overlaySchema.GetProperty("properties").GetProperty("candidateKind").GetProperty("const").GetString().ShouldBe(CandidateKind);
         JsonElement commandSummarySchema = root.GetProperty("$defs").GetProperty("commandBinding").GetProperty("properties").GetProperty("summary");
@@ -94,9 +101,13 @@ public sealed class PreservationTraceabilityManifestValidationTest
     [Fact]
     public void MarkdownProjectionShouldBeByteExact()
     {
-        using JsonDocument manifest = LoadJson(ManifestPath);
-        string expected = RenderMarkdown(manifest.RootElement, ComputeFileSha256(FullPath(ManifestPath)));
-        RepositoryLocator.ReadAllText(FullPath(MarkdownPath), Encoding.UTF8).Replace("\r\n", "\n", StringComparison.Ordinal).ShouldBe(expected);
+        byte[] manifestBytes = RepositoryLocator.ReadAllBytes(FullPath(ManifestPath));
+        string manifestSha256 = EvidenceManifest.HashBytes(manifestBytes);
+        manifestSha256.ShouldBe(ManifestSha256);
+        using JsonDocument manifest = JsonDocument.Parse(manifestBytes);
+        string expected = RenderMarkdown(manifest.RootElement, manifestSha256);
+        string markdown = new UTF8Encoding(false, true).GetString(RepositoryLocator.ReadAllBytes(FullPath(MarkdownPath)));
+        markdown.ReplaceLineEndings("\n").ShouldBe(expected);
     }
 
     private static IReadOnlyDictionary<string, string> ExtractRequirementAndUxSourceHashes()
@@ -160,35 +171,73 @@ public sealed class PreservationTraceabilityManifestValidationTest
 
     private static string RenderMarkdown(JsonElement manifest, string jsonSha256)
     {
-        JsonElement current = manifest.GetProperty("testDenominator").GetProperty("currentCandidate");
+        string manifestVersion = manifest.GetProperty("manifestVersion").GetString()!;
+        manifestVersion.ShouldBe("3.0.0-rc.2");
+        string status = manifest.GetProperty("status").GetString()!;
+        status.ShouldNotBeNullOrWhiteSpace();
+        string approvalState = manifest.GetProperty("approval").GetProperty("state").GetString()!;
+        approvalState.ShouldNotBeNullOrWhiteSpace();
+        string predecessorVersion = manifest.GetProperty("lineage").GetProperty("predecessorVersion").GetString()!;
+        predecessorVersion.ShouldNotBeNullOrWhiteSpace();
         string candidateDigest = manifest.GetProperty("sourceBinding").GetProperty("ownerReviewOverlay").GetProperty("candidateDigest").GetString()!;
+        ReviewEvidence.IsLowercaseSha256(candidateDigest).ShouldBeTrue("candidateDigest must be a 64-character lowercase SHA-256 hex digest.");
+
+        JsonElement denominator = manifest.GetProperty("testDenominator");
+        JsonElement current = denominator.GetProperty("currentCandidate");
+        int testCount = current.GetProperty("testCount").GetInt32();
+        int passed = current.GetProperty("passed").GetInt32();
+        int failed = current.GetProperty("failed").GetInt32();
+        int skipped = current.GetProperty("skipped").GetInt32();
+        int notRun = current.GetProperty("notRun").GetInt32();
+        (passed + failed + skipped + notRun).ShouldBe(testCount);
+        current.GetProperty("testIds").GetArrayLength().ShouldBe(testCount);
+
+        int v1FloorCount = denominator.GetProperty("originalV1Floor").GetProperty("testCount").GetInt32();
+        int approvedCumulativeCount = denominator.GetProperty("laterApprovedAdditions").GetProperty("approvedCumulativeCount").GetInt32();
+        int pendingAdditionCount = current.GetProperty("pendingAdditionCount").GetInt32();
+        current.GetProperty("pendingAdditionIds").GetArrayLength().ShouldBe(pendingAdditionCount);
+        int categoryMappingCount = manifest.GetProperty("categoryMappings").GetArrayLength();
+        string categoryMappingText = categoryMappingCount == 7 ? "seven" : categoryMappingCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        int obligationCount = manifest.GetProperty("obligations").GetArrayLength();
+        int governedDispositionCount = manifest.GetProperty("governedDispositions").GetArrayLength();
+
+        JsonElement gates = manifest.GetProperty("gateStates");
+        string fr20 = gates.GetProperty("FR-20").GetProperty("state").GetString()!;
+        string smC1 = gates.GetProperty("SM-C1").GetProperty("state").GetString()!;
+        string smC2 = gates.GetProperty("SM-C2").GetProperty("state").GetString()!;
+        string oq1 = gates.GetProperty("OQ-1").GetProperty("state").GetString()!;
+        string hold = gates.GetProperty("implementationHold").GetProperty("state").GetString()!;
+
         return "# Preservation Traceability Manifest v3 — Remediated Successor\n\n"
-            + $"- Version: `{manifest.GetProperty("manifestVersion").GetString()}`\n"
-            + "- Status: `pending-owner-approval`\n"
+            + $"- Version: `{manifestVersion}`\n"
+            + $"- Status: `{status}`\n"
             + $"- Source candidate: `{CandidateDigestAlgorithm}:{candidateDigest}`\n"
             + $"- Canonical JSON SHA-256: `{jsonSha256}`\n"
-            + "- Predecessor: approved immutable `3.0.0-rc.1`\n"
-            + "- Successor approval: `pending`\n\n"
-            + "The successor retains exactly 473 fully qualified test IDs, the 214-test v1 floor, the 384-test approved cumulative floor, "
-            + $"89 pending additions, seven category mappings, 969 obligation identities, and 277 governed dispositions. The bound Conformance run is {current.GetProperty("passed").GetInt32()}/{current.GetProperty("testCount").GetInt32()} with {current.GetProperty("failed").GetInt32()} failed, {current.GetProperty("skipped").GetInt32()} skipped, and {current.GetProperty("notRun").GetInt32()} not-run tests.\n\n"
-            + "Gate state remains fail-closed: FR-20 `PENDING`, SM-C1 `PENDING`, SM-C2 `FAILED`, OQ-1 `BLOCKED`, implementation hold `ACTIVE`. Green validation is not approval and does not activate legacy requirements, grants, release authority, waiver, signature, or ownership.\n";
+            + $"- Predecessor: approved immutable `{predecessorVersion}`\n"
+            + $"- Successor approval: `{approvalState}`\n\n"
+            + $"The successor retains exactly {testCount} fully qualified test IDs, the {v1FloorCount}-test v1 floor, the {approvedCumulativeCount}-test approved cumulative floor, "
+            + $"{pendingAdditionCount} pending additions, {categoryMappingText} category mappings, {obligationCount} obligation identities, and {governedDispositionCount} governed dispositions. The bound Conformance run is {passed}/{testCount} with {failed} failed, {skipped} skipped, and {notRun} not-run tests.\n\n"
+            + $"Gate state remains fail-closed: FR-20 `{fr20}`, SM-C1 `{smC1}`, SM-C2 `{smC2}`, OQ-1 `{oq1}`, implementation hold `{hold}`. Green validation is not approval and does not activate legacy requirements, grants, release authority, waiver, signature, or ownership.\n";
     }
 
     private static bool IsRequirementOrUx(string? kind)
         => kind is "initiative-fr" or "feature-fr" or "feature-nfr" or "ux-decision" or "ux-acceptance";
 
     private static string[] FrozenLines(string path)
-        => Encoding.UTF8.GetString(ReviewEvidence.Blob(path)).ReplaceLineEndings("\n").Split('\n');
+    {
+        ReviewEvidence.AssertPathAbsent(RepositoryRoot(), path);
+        return new UTF8Encoding(false, true).GetString(ReviewEvidence.Blob(path)).ReplaceLineEndings("\n").Split('\n');
+    }
 
     private static string Normalize(string value)
-        => Regex.Replace(value.Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), "\\s+", " ");
+        => Regex.Replace(value.ReplaceLineEndings("\n").Trim(), "\\s+", " ");
 
     private static string Slug(string value)
         => Regex.Replace(value.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
 
     private static JsonDocument LoadJson(string repositoryPath)
     {
-        return JsonDocument.Parse(RepositoryLocator.ReadAllText(FullPath(repositoryPath), Encoding.UTF8));
+        return JsonDocument.Parse(RepositoryLocator.ReadAllBytes(FullPath(repositoryPath)));
     }
     private static string FullPath(string repositoryPath)
         => Path.GetFullPath(Path.Combine(RepositoryRoot(), repositoryPath));

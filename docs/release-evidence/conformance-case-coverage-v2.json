@@ -8,19 +8,19 @@
   "ledger": "docs/release-evidence/conformance-case-dispositions-v2.json",
   "inventorySha256": "aa5c16e4c7e6de5cb0f4547971660303a498e60a67c897beef484a811aaed192",
   "decisionSha256": "155483bdd684da223fc4b8f593e6e5d54d24ae6531c5415d29f4e415a62cd22c",
-  "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+  "candidateSha256": "06ae12a9020876916b166ea8ab43517516085f620e3bc6b1fbfcbed84e59d67b",
   "signedSourceRevision": "c6670fac7347ecd7240f7bab7e5e23147c8dfc65",
-  "captureId": "14546560-98ac-4297-81ee-8afc35296955",
-  "captureSha256": "c02471d842826b207a8b56b700157d4f32873981d0853605ccc251969ecd27a1",
-  "supportSha256": "8b738f4c6cc92000da492c181bd1161d18801d89d2db180d84b6c4fcda6f4814",
-  "reconcilerSha256": "328ae1a032fdeb3a26e82c91888da231ae00034d70b370b032e98135bd46cbd9",
-  "baselineRevision": "5e2677a9ab116f26883c6fe5605b05a97d10c5b3",
+  "captureId": "f74d72ee-515d-4838-9b28-1de2799c07be",
+  "captureSha256": "a7ef519df1a845e5ada5a7554ce220c8f89870e61ff4800708e5e191aada8b75",
+  "supportSha256": "abceeed612ca3e156921325804a9133459393f39802bab7a5801c637f083c705",
+  "reconcilerSha256": "647faf9e11d629e265a4dbbb1670f33fb8a9c6741c622f9912dd364ee54180cf",
+  "baselineRevision": "898b7960c9122a9035e1d60b8c8f9f852db61b31",
   "source": {
-    "sourcesSha256": "107eb0587986d497330cdb362659b85fd51457085b002c92266b6d4d81582d68",
+    "sourcesSha256": "adcd46e49724a1fb5119d3c0cb462fcda71ad761dbf62081683fb7a81d99643b",
     "fileCount": 1192,
     "gitlinks": {
       "references/Hexalith.AI.Tools": "7a3614d04561da0da044d9b26eff6011333880e7",
-      "references/Hexalith.Builds": "b3f1e2a9c67a0c974a022697707aab8cfb7a3247",
+      "references/Hexalith.Builds": "7f20f3d471439d1941fdad63098abf09fac43b06",
       "references/Hexalith.Commons": "43c6a4dbf274f9ac2e7e1a292eeb3e01a3775716",
       "references/Hexalith.EventStore": "a4790079368b969986f846cf5bb7742aa775b676",
       "references/Hexalith.Folders": "931da9dc81dcc30dfc5eb0e83ce29d01208d3b46",
@@ -34,46 +34,46 @@
     }
   },
   "configuration": "Debug",
-  "mappingSha256": "62a777304552a03eadf956ffd03571950e1be119a57e900211cc4977aa8d3ff1",
+  "mappingSha256": "b294f4081a1cabf3fc82f082f3f839ca47055f8c481162cf4acf566277fb43c9",
   "runs": {
     "Server.Tests": {
-      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
-      "assemblySha256": "48ebe4eabaae57319f5dbd2ba178cdb89653a11c513a02e09647a7be15428de2",
-      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Server.Tests/bin/Debug/net11.0/Hexalith.Conversations.Server.Tests.dll",
-      "receiptSha256": "0e4ed5a4370a4f7e1dcf4fc853ee290959dfce2a2f4ec33ff9708d69c6d0665a",
-      "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1",
-      "started": "2026-12-18T23:06:10.697488+00:00",
-      "finished": "2026-12-18T23:07:29.524461+00:00",
+      "candidateSha256": "06ae12a9020876916b166ea8ab43517516085f620e3bc6b1fbfcbed84e59d67b",
+      "assemblySha256": "a035279766d8258acb7d9cb12e61fc6fec64bfd80e62aadb5d94a9cf157b81f7",
+      "codeBase": "/tmp/story97-groupb-ogBLbS/source/tests/Hexalith.Conversations.Server.Tests/bin/Debug/net11.0/Hexalith.Conversations.Server.Tests.dll",
+      "receiptSha256": "2ae0d602d2484132aeefae1f10fde1e5e41e8fb84e242ac35a3e1b3f3b4696ce",
+      "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667",
+      "started": "2026-12-19T16:06:28.805780+00:00",
+      "finished": "2026-12-19T16:07:13.418726+00:00",
       "exitCode": 0
     },
     "IntegrationTests": {
-      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
-      "assemblySha256": "52e87d332e50948283f2c66e75cc9256238b758b2b82b31dab9b9411afa36cb2",
-      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.IntegrationTests/bin/Debug/net11.0/Hexalith.Conversations.IntegrationTests.dll",
-      "receiptSha256": "81d4b78859cf5cbbf9bdc95fe2e31b8a9aec3095c791fe786dd67fd042f6326c",
-      "runId": "5879c947-a574-41bf-a793-a01018a16bf3",
-      "started": "2026-12-18T23:08:05.985555+00:00",
-      "finished": "2026-12-18T23:15:18.841528+00:00",
+      "candidateSha256": "06ae12a9020876916b166ea8ab43517516085f620e3bc6b1fbfcbed84e59d67b",
+      "assemblySha256": "4c2b1f99cc38b7983c1a19d98f88c1e73558d66e08bcbfc42b0e2737adfa5cb4",
+      "codeBase": "/tmp/story97-groupb-ogBLbS/source/tests/Hexalith.Conversations.IntegrationTests/bin/Debug/net11.0/Hexalith.Conversations.IntegrationTests.dll",
+      "receiptSha256": "984b76067f40210d3edeffbbace71bf246d90562b8ec34f76209b63a30da0ec8",
+      "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997",
+      "started": "2026-12-19T16:07:32.741748+00:00",
+      "finished": "2026-12-19T16:12:59.377638+00:00",
       "exitCode": 0
     },
     "Conformance.Tests": {
-      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
-      "assemblySha256": "8669f2b747d933b49248f6eee99a86098c4a07352def564fb8ea57ad5df2c6c2",
-      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Tests.dll",
-      "receiptSha256": "82825da603a93c677be8d698fc2c6863b9da3e860e7f754adfc247ca8c202179",
-      "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f",
-      "started": "2026-12-18T23:15:28.396854+00:00",
-      "finished": "2026-12-18T23:15:28.962447+00:00",
+      "candidateSha256": "06ae12a9020876916b166ea8ab43517516085f620e3bc6b1fbfcbed84e59d67b",
+      "assemblySha256": "7439528b3db6f8342935f9cae3c845230a36db00f0c7f3f77ad11d77f72b5b11",
+      "codeBase": "/tmp/story97-groupb-ogBLbS/source/tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Tests.dll",
+      "receiptSha256": "829dec47187d968ec06f7f6363f39e7e9d0ffc9987cd6bc0f72dfd1fce236913",
+      "runId": "136006ef-3b8c-49c0-b7f2-5bd73c2c5e7a",
+      "started": "2026-12-19T16:13:10.038872+00:00",
+      "finished": "2026-12-19T16:13:10.608317+00:00",
       "exitCode": 0
     },
     "Conformance.Portable.Tests": {
-      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
-      "assemblySha256": "bcf7b3eb36618a9bda83a791b02873a64c8b28964a21844d20a5996a28e65b1d",
-      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Conformance.Portable.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Portable.Tests.dll",
-      "receiptSha256": "c4396baadf7c1549eeb07175f9d018f7b04f83e0411d19ac74ecead63cfc898d",
-      "runId": "440d0169-f341-45a5-9059-dbf7719e612b",
-      "started": "2026-12-18T23:15:35.817392+00:00",
-      "finished": "2026-12-18T23:16:13.373507+00:00",
+      "candidateSha256": "06ae12a9020876916b166ea8ab43517516085f620e3bc6b1fbfcbed84e59d67b",
+      "assemblySha256": "92151dae40af2be8611b182b20da027fc06d70766ad096d1960a10fd53dfa0a2",
+      "codeBase": "/tmp/story97-groupb-ogBLbS/source/tests/Hexalith.Conversations.Conformance.Portable.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Portable.Tests.dll",
+      "receiptSha256": "60b0dbaa178967dd8a6023d14810efd7289f3f808b05949c45116bfbb8b55a5e",
+      "runId": "211db105-346f-4ecf-a891-8144ebe6272a",
+      "started": "2026-12-19T16:13:17.088930+00:00",
+      "finished": "2026-12-19T16:14:04.760194+00:00",
       "exitCode": 0
     }
   },
@@ -280,10 +280,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "1ae797c3-74da-4253-8d7e-011ee3b03439",
-        "executionId": "1ae797c3-74da-4253-8d7e-011ee3b03439",
+        "testId": "2f22b6ad-1c36-4f7f-9268-865320009e7b",
+        "executionId": "2f22b6ad-1c36-4f7f-9268-865320009e7b",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryReExpressionShouldBeGreenAndAnchored",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -305,10 +305,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "3203f14e-93f6-434d-9ad6-27eb7370c907",
-        "executionId": "3203f14e-93f6-434d-9ad6-27eb7370c907",
+        "testId": "de5e4b0d-71de-4595-a579-feaeff4db0cb",
+        "executionId": "de5e4b0d-71de-4595-a579-feaeff4db0cb",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryRetireOrRetargetEntryShouldNameItsOwningStory",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -330,10 +330,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "89cc94ce-dd0f-4c36-a7ac-1641d9e73745",
-        "executionId": "89cc94ce-dd0f-4c36-a7ac-1641d9e73745",
+        "testId": "451fec7a-94ae-4a3d-94b9-c6e3998ea226",
+        "executionId": "451fec7a-94ae-4a3d-94b9-c6e3998ea226",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory21StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -355,10 +355,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "33dfc33b-2e2c-4af2-a03c-657e4bfab91d",
-        "executionId": "33dfc33b-2e2c-4af2-a03c-657e4bfab91d",
+        "testId": "2d7484d6-7acd-40d4-abb5-04ed89aa987b",
+        "executionId": "2d7484d6-7acd-40d4-abb5-04ed89aa987b",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory22StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -380,10 +380,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "3ee5ac63-76b6-4381-bf61-c7cfb3a11b0a",
-        "executionId": "3ee5ac63-76b6-4381-bf61-c7cfb3a11b0a",
+        "testId": "122e5e94-43ba-450b-bf00-044d07d8513b",
+        "executionId": "122e5e94-43ba-450b-bf00-044d07d8513b",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory23StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -405,10 +405,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "044e7b81-8a40-4de1-8877-e183079701ff",
-        "executionId": "044e7b81-8a40-4de1-8877-e183079701ff",
+        "testId": "b7f9bf45-51db-4108-8c5c-314dc2ff2236",
+        "executionId": "b7f9bf45-51db-4108-8c5c-314dc2ff2236",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory24StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -430,10 +430,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "bfb987b7-e2d5-4762-9fd5-44c87bace9b2",
-        "executionId": "bfb987b7-e2d5-4762-9fd5-44c87bace9b2",
+        "testId": "473165cd-502a-4df3-8c02-48d119afee79",
+        "executionId": "473165cd-502a-4df3-8c02-48d119afee79",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory25StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -455,10 +455,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "3ecc5e45-62a5-48d0-8de5-65fd738db819",
-        "executionId": "3ecc5e45-62a5-48d0-8de5-65fd738db819",
+        "testId": "cb066872-665b-468d-83fa-71627af540a2",
+        "executionId": "cb066872-665b-468d-83fa-71627af540a2",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory26StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -480,10 +480,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e9874dfb-0847-4184-8b70-5ab87042a9bb",
-        "executionId": "e9874dfb-0847-4184-8b70-5ab87042a9bb",
+        "testId": "26800c3c-06e2-448d-b86e-4f52b4e9337b",
+        "executionId": "26800c3c-06e2-448d-b86e-4f52b4e9337b",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory27StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -505,10 +505,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "d8502f65-c1cf-4412-81c9-9f6efb16cf47",
-        "executionId": "d8502f65-c1cf-4412-81c9-9f6efb16cf47",
+        "testId": "714644a7-8a2a-483d-853d-d54b3769d919",
+        "executionId": "714644a7-8a2a-483d-853d-d54b3769d919",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory33StructuralDispositionShouldBeAnchoredAndGreen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -530,10 +530,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "9af04edd-33ea-4688-bd2b-fab4b0d544bb",
-        "executionId": "9af04edd-33ea-4688-bd2b-fab4b0d544bb",
+        "testId": "f1dbcdb6-b601-4b47-bf4f-2b64c86bbe19",
+        "executionId": "f1dbcdb6-b601-4b47-bf4f-2b64c86bbe19",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.GenerateAndSaveAtRiskTestRegisterFile",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -555,10 +555,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e5dd403d-f4f6-48ed-a031-74400b495984",
-        "executionId": "e5dd403d-f4f6-48ed-a031-74400b495984",
+        "testId": "300fd4bf-2de6-466b-bb8a-6a638dd789d3",
+        "executionId": "300fd4bf-2de6-466b-bb8a-6a638dd789d3",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldBeContentSafe",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -580,10 +580,10 @@
       "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "57378eae-1cfb-421a-aa9a-ed4b5f1d365f",
-        "executionId": "57378eae-1cfb-421a-aa9a-ed4b5f1d365f",
+        "testId": "33b0cbb2-9aa6-49d2-a36e-67cfe9adb821",
+        "executionId": "33b0cbb2-9aa6-49d2-a36e-67cfe9adb821",
         "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldEnumerateEveryAtRiskTestDeterministically",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -605,10 +605,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "4e2de617-534a-4942-8387-03f62e122874",
-        "executionId": "4e2de617-534a-4942-8387-03f62e122874",
+        "testId": "79a5f8bc-4f00-4e3c-b68b-426efd96231f",
+        "executionId": "79a5f8bc-4f00-4e3c-b68b-426efd96231f",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.BothProcedureArtifactsAndTheGovernedInventoryShouldBeCommitted",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -630,10 +630,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e818f0b7-4ab7-4278-9a20-86e14391447c",
-        "executionId": "e818f0b7-4ab7-4278-9a20-86e14391447c",
+        "testId": "775f3208-63e0-43e1-9723-158c767c974d",
+        "executionId": "775f3208-63e0-43e1-9723-158c767c974d",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ChangeLogEntrySchemaShouldDefineBothEntryTypes",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -655,10 +655,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "36208f9f-1ca5-46f5-9eb2-e5e04707857d",
-        "executionId": "36208f9f-1ca5-46f5-9eb2-e5e04707857d",
+        "testId": "c1f36e1e-b75b-4427-91dd-cedbd78ea9dd",
+        "executionId": "c1f36e1e-b75b-4427-91dd-cedbd78ea9dd",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldBeAcceptedAndDeclareGovernance",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -680,10 +680,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "1d962f77-8ca7-4cfc-ad68-99921baf243c",
-        "executionId": "1d962f77-8ca7-4cfc-ad68-99921baf243c",
+        "testId": "dd8af570-4cfd-4bd6-8180-798e9b90cf00",
+        "executionId": "dd8af570-4cfd-4bd6-8180-798e9b90cf00",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldPassScopedContentSafetyScan",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -705,10 +705,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "b973cd58-88fa-43ba-a090-be489807897c",
-        "executionId": "b973cd58-88fa-43ba-a090-be489807897c",
+        "testId": "5d8c68ea-c0a5-42da-88d5-941f7e5c9728",
+        "executionId": "5d8c68ea-c0a5-42da-88d5-941f7e5c9728",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EntryTemplateShouldProvideCopyPasteableShapesForBothTypes",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -730,10 +730,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "a48ee796-a2fe-4f89-9699-fa181df95619",
-        "executionId": "a48ee796-a2fe-4f89-9699-fa181df95619",
+        "testId": "65824ffa-88fd-4340-9421-0c54486fdf51",
+        "executionId": "65824ffa-88fd-4340-9421-0c54486fdf51",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryEntryShouldTargetARealInventoryAreaId",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -755,10 +755,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "c92c25c0-2f0c-466c-807e-73296a2fec98",
-        "executionId": "c92c25c0-2f0c-466c-807e-73296a2fec98",
+        "testId": "281e2fc2-6d20-4183-ae85-5f13044417b1",
+        "executionId": "281e2fc2-6d20-4183-ae85-5f13044417b1",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryRealReclassificationEntryShouldBeAppliedToTheLiveClassification",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -780,10 +780,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "b261881d-1ea0-4664-8be5-561d02638dc8",
-        "executionId": "b261881d-1ea0-4664-8be5-561d02638dc8",
+        "testId": "7fdb11f3-9533-4596-96af-5d7ce85dbbd7",
+        "executionId": "7fdb11f3-9533-4596-96af-5d7ce85dbbd7",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryReclassifiedChallengeShouldHaveAMatchingReclassificationEntry",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -805,10 +805,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "89880ed2-dc1a-4ac4-8bed-dd4cb2972a52",
-        "executionId": "89880ed2-dc1a-4ac4-8bed-dd4cb2972a52",
+        "testId": "b931ceaf-3f8f-473d-ac71-7c2bcde23838",
+        "executionId": "b931ceaf-3f8f-473d-ac71-7c2bcde23838",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryWorkedExampleShouldConformToItsTypeSchema",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -830,10 +830,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "9d9755f7-6cd6-4a55-97ee-03c433f2675b",
-        "executionId": "9d9755f7-6cd6-4a55-97ee-03c433f2675b",
+        "testId": "4756a861-769a-4ceb-a532-316fdf7deeed",
+        "executionId": "4756a861-769a-4ceb-a532-316fdf7deeed",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.FoldingEachReclassificationExampleShouldPreserveFr2InvariantAndRecomputePlumbing",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -855,10 +855,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "43f4ef4e-cbc0-4dcc-8fac-f191108f0208",
-        "executionId": "43f4ef4e-cbc0-4dcc-8fac-f191108f0208",
+        "testId": "19069379-77f3-4f87-a5fc-d83b9d872ab3",
+        "executionId": "19069379-77f3-4f87-a5fc-d83b9d872ab3",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.GovernedInventoryShouldBackReferenceStoryOneFiveForBidirectionalDiscoverability",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -880,10 +880,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "a53c3a8b-b4be-40bc-b734-6d7bae3fd40d",
-        "executionId": "a53c3a8b-b4be-40bc-b734-6d7bae3fd40d",
+        "testId": "181db365-a448-4d83-b213-d2e214ac7ca5",
+        "executionId": "181db365-a448-4d83-b213-d2e214ac7ca5",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.InventoryChangeLogShouldBeAnArrayAndEveryRealEntryShouldConform",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -905,10 +905,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "86fc9aa7-4f2a-4d10-a170-a635a35b22a4",
-        "executionId": "86fc9aa7-4f2a-4d10-a170-a635a35b22a4",
+        "testId": "4d5f5c01-4c41-4ccd-8353-cb035cc3f21c",
+        "executionId": "4d5f5c01-4c41-4ccd-8353-cb035cc3f21c",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureMarkdownShouldDocumentTheFiveStepProcedureAndCanonicalLog",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -930,10 +930,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "17f6d314-ae6d-4dd4-98a7-30459f1cadcd",
-        "executionId": "17f6d314-ae6d-4dd4-98a7-30459f1cadcd",
+        "testId": "ef3c22a1-f29f-4aea-9341-4f173ecdb629",
+        "executionId": "ef3c22a1-f29f-4aea-9341-4f173ecdb629",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureRecordedBaselineShouldMatchTheGovernedInventory",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -955,10 +955,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "bafb20aa-050a-4aec-92b7-a22395ef76fb",
-        "executionId": "bafb20aa-050a-4aec-92b7-a22395ef76fb",
+        "testId": "62374524-6dff-44d6-9fb4-0d888e8fb9bf",
+        "executionId": "62374524-6dff-44d6-9fb4-0d888e8fb9bf",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ReclassificationEntriesShouldNotOverrideApproxLocOrPaths",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -980,10 +980,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "8d3e2f32-2359-4b26-91d6-e81a16fd709d",
-        "executionId": "8d3e2f32-2359-4b26-91d6-e81a16fd709d",
+        "testId": "da12a9c6-9b61-4c58-80e7-6448cd43cb89",
+        "executionId": "da12a9c6-9b61-4c58-80e7-6448cd43cb89",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExampleEntriesShouldNotLeakIntoTheRealInventoryChangeLog",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1005,10 +1005,10 @@
       "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "f9ea9d09-d379-4c63-9d7e-c0a239b09e25",
-        "executionId": "f9ea9d09-d379-4c63-9d7e-c0a239b09e25",
+        "testId": "efca1973-2a4d-4a0b-bd52-58f4fe36f744",
+        "executionId": "efca1973-2a4d-4a0b-bd52-58f4fe36f744",
         "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExamplesShouldIncludeAnUpheldChallengeAndAReclassification",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1030,10 +1030,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "d59020cd-de38-43e4-acfd-42e2c261509f",
-        "executionId": "d59020cd-de38-43e4-acfd-42e2c261509f",
+        "testId": "97d5ff83-2545-4091-a367-76f344bf0573",
+        "executionId": "97d5ff83-2545-4091-a367-76f344bf0573",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.AddendumFirstPassShouldBeExplicitlyConfirmedOrCorrected",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1055,10 +1055,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "083f8d04-94bb-4578-af64-0fb9c4666e98",
-        "executionId": "083f8d04-94bb-4578-af64-0fb9c4666e98",
+        "testId": "f9e072f1-df62-49f6-a92e-ff14e07d959b",
+        "executionId": "f9e072f1-df62-49f6-a92e-ff14e07d959b",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.BothJsonAndMarkdownSiblingArtifactsShouldBeCommitted",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1080,10 +1080,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "9050916f-65bc-486f-bbf6-5f2da487e484",
-        "executionId": "9050916f-65bc-486f-bbf6-5f2da487e484",
+        "testId": "ffb60be2-aef6-4dec-aebb-95fc259daa33",
+        "executionId": "ffb60be2-aef6-4dec-aebb-95fc259daa33",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldBeAcceptedAndDeclareFr2Governance",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1105,10 +1105,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "272c60c4-3d05-4fd8-af60-445b58b510fb",
-        "executionId": "272c60c4-3d05-4fd8-af60-445b58b510fb",
+        "testId": "eb5e3481-c3ec-459e-af6a-7877d52bf14b",
+        "executionId": "eb5e3481-c3ec-459e-af6a-7877d52bf14b",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldPassScopedContentSafetyScan",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1130,10 +1130,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "432a8f63-27e8-4902-a434-0afae2c4aff4",
-        "executionId": "432a8f63-27e8-4902-a434-0afae2c4aff4",
+        "testId": "0a387653-a4b0-4bb1-bb7e-4856962dcb8b",
+        "executionId": "0a387653-a4b0-4bb1-bb7e-4856962dcb8b",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ConsumePromoteCrossReferencesShouldUseWellFormedFrAndStoryIdentifiers",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1155,10 +1155,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "88f5ed53-c63d-40a5-9718-9543c5e2e0ff",
-        "executionId": "88f5ed53-c63d-40a5-9718-9543c5e2e0ff",
+        "testId": "f34a0f3e-41c8-4d73-bb6d-ec0fc6c248ee",
+        "executionId": "f34a0f3e-41c8-4d73-bb6d-ec0fc6c248ee",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryAreaShouldAppearExactlyOnceWithASingleValidClassification",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1180,10 +1180,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "c45a3c3e-d684-45e4-9f1f-ecffd6532900",
-        "executionId": "c45a3c3e-d684-45e4-9f1f-ecffd6532900",
+        "testId": "1dc30b8a-3a52-44af-a662-649ba2f5fa2d",
+        "executionId": "1dc30b8a-3a52-44af-a662-649ba2f5fa2d",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryConsumeOrPromoteEntryShouldNameItsCapabilityFrAndOwningStory",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1205,10 +1205,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "d02c9f68-0a24-47c2-86a9-61f6656c0d2e",
-        "executionId": "d02c9f68-0a24-47c2-86a9-61f6656c0d2e",
+        "testId": "d101e989-037c-463e-8502-df1a1c998321",
+        "executionId": "d101e989-037c-463e-8502-df1a1c998321",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.InventoryShouldRecordVersioningConventionAndLeaveOpenQuestionsOpen",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1231,10 +1231,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "e85e9342-28c6-43da-aa15-26d7d6d45e6c",
-        "executionId": "e85e9342-28c6-43da-aa15-26d7d6d45e6c",
+        "testId": "7de2ec31-f535-4292-ba5f-e2cdc25e9428",
+        "executionId": "7de2ec31-f535-4292-ba5f-e2cdc25e9428",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.NoSourceFileShouldBeDoubleCountedAcrossAreas",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1256,10 +1256,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "27a5c410-4409-4b96-8260-bf6f113c349e",
-        "executionId": "27a5c410-4409-4b96-8260-bf6f113c349e",
+        "testId": "90dfcf1f-f31d-450d-a7c4-036cc0b3461e",
+        "executionId": "90dfcf1f-f31d-450d-a7c4-036cc0b3461e",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PerAreaLocShouldReconcileToTheRecordedSourceTotal",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1281,10 +1281,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "0a1265ce-76d4-4482-9e91-d9e7c310cf1e",
-        "executionId": "0a1265ce-76d4-4482-9e91-d9e7c310cf1e",
+        "testId": "db21e0dd-e3cb-4ba4-8196-5bb311b61de3",
+        "executionId": "db21e0dd-e3cb-4ba4-8196-5bb311b61de3",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingBaselineShouldEqualConsumePlusPromoteLoc",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1306,10 +1306,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "d1ac043b-ffff-45b4-b144-9a60bd7d7f60",
-        "executionId": "d1ac043b-ffff-45b4-b144-9a60bd7d7f60",
+        "testId": "f9944fc4-74e0-415f-a00c-c9e3c60d3f67",
+        "executionId": "f9944fc4-74e0-415f-a00c-c9e3c60d3f67",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingDerivationRowsShouldEnumerateExactlyTheConsumeAndPromoteAreas",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1331,10 +1331,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "2dd8c044-bc4b-4e27-a942-6308040296aa",
-        "executionId": "2dd8c044-bc4b-4e27-a942-6308040296aa",
+        "testId": "6ca596ba-3b0e-41d6-a418-09b43b630592",
+        "executionId": "6ca596ba-3b0e-41d6-a418-09b43b630592",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PromoteLaterCandidatesShouldBeKeptNowNotPromoted",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1356,10 +1356,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "1f0ff17e-c748-46da-839a-0f1e33462df0",
-        "executionId": "1f0ff17e-c748-46da-839a-0f1e33462df0",
+        "testId": "973c457f-884c-4c40-8735-a9f098fd454e",
+        "executionId": "973c457f-884c-4c40-8735-a9f098fd454e",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ReconciliationPerClassificationSubtotalsShouldBeConsistent",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1381,10 +1381,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "22d665e5-3a48-4416-92a1-58129900a702",
-        "executionId": "22d665e5-3a48-4416-92a1-58129900a702",
+        "testId": "a5c265fb-ed0d-4236-b01d-a400f67fdd73",
+        "executionId": "a5c265fb-ed0d-4236-b01d-a400f67fdd73",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.RecordedPlumbingPercentageShouldMatchTheComputedRatio",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1407,10 +1407,10 @@
       "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "034c9e49-ffb9-49db-a2a3-c8cb9b647035",
-        "executionId": "034c9e49-ffb9-49db-a2a3-c8cb9b647035",
+        "testId": "5ead1704-140d-45ae-a405-c6a41864bf5f",
+        "executionId": "5ead1704-140d-45ae-a405-c6a41864bf5f",
         "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.Story62DispositionShouldPreserveSignedV1AndReproduceTheConsumedPath",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1432,10 +1432,10 @@
       "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "ee707672-54f0-4186-879d-b1105b88de58",
-        "executionId": "ee707672-54f0-4186-879d-b1105b88de58",
+        "testId": "95f1ae6c-abbd-4eb9-961d-ec45b11a41a1",
+        "executionId": "95f1ae6c-abbd-4eb9-961d-ec45b11a41a1",
         "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.ContractShapeDiffShouldBeEmptyOrCarryApprovalReferences",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1457,10 +1457,10 @@
       "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e4a040ef-f76a-4d15-9d9b-1f530004d97b",
-        "executionId": "e4a040ef-f76a-4d15-9d9b-1f530004d97b",
+        "testId": "2535bd6d-32e3-40ca-be20-d95cdbdd243c",
+        "executionId": "2535bd6d-32e3-40ca-be20-d95cdbdd243c",
         "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1482,10 +1482,10 @@
       "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "fda7b992-264b-48c5-8fef-e8ffd058c5b5",
-        "executionId": "fda7b992-264b-48c5-8fef-e8ffd058c5b5",
+        "testId": "7142fba2-4075-41cc-ac76-a540e6bd8b3b",
+        "executionId": "7142fba2-4075-41cc-ac76-a540e6bd8b3b",
         "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonAndMarkdownArtifactsShouldExistAndBeInternallyConsistent",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1507,10 +1507,10 @@
       "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "31356eeb-5eba-466f-b97b-7923d7b439f3",
-        "executionId": "31356eeb-5eba-466f-b97b-7923d7b439f3",
+        "testId": "4958c5f5-c48c-4d20-97f8-ef9e178de659",
+        "executionId": "4958c5f5-c48c-4d20-97f8-ef9e178de659",
         "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonShouldReferenceStoryOneOneBaselinesAndExactFinalConformanceCounts",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1532,10 +1532,10 @@
       "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "c63fa60c-b8d3-42d3-b7c5-4bd6c0b7cf1b",
-        "executionId": "c63fa60c-b8d3-42d3-b7c5-4bd6c0b7cf1b",
+        "testId": "77537c1e-a2eb-4a57-a686-27ad1915a2a5",
+        "executionId": "77537c1e-a2eb-4a57-a686-27ad1915a2a5",
         "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.DecisionArtifactsShouldExistAndRecordApprovedResolution",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1557,10 +1557,10 @@
       "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "45f4fcd6-31e0-4fe5-87a2-11d4459c0b3c",
-        "executionId": "45f4fcd6-31e0-4fe5-87a2-11d4459c0b3c",
+        "testId": "4cd1f9bc-50ff-460c-9f81-2b95ad3933d8",
+        "executionId": "4cd1f9bc-50ff-460c-9f81-2b95ad3933d8",
         "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.HistoricalEvidenceBindingsShouldMatchAndRemainPointInTimeEvidence",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1582,10 +1582,10 @@
       "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "ae9400eb-894f-40b5-9c46-222921fadcd5",
-        "executionId": "ae9400eb-894f-40b5-9c46-222921fadcd5",
+        "testId": "53903d86-bf0c-4965-b814-48ebcfba017e",
+        "executionId": "53903d86-bf0c-4965-b814-48ebcfba017e",
         "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmOneTargetShouldRecomputeAndBeMetInclusively",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1607,10 +1607,10 @@
       "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "3a311537-9cdd-4da9-975c-5d6558c2febf",
-        "executionId": "3a311537-9cdd-4da9-975c-5d6558c2febf",
+        "testId": "7440f36a-a132-4220-b2bf-4a240028485e",
+        "executionId": "7440f36a-a132-4220-b2bf-4a240028485e",
         "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmTwoTargetShouldRecomputeAndRemainEstimateQualified",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1632,10 +1632,10 @@
       "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e4dfd93a-15ee-4653-9216-4ef91fd52374",
-        "executionId": "e4dfd93a-15ee-4653-9216-4ef91fd52374",
+        "testId": "babc50a1-9f2f-49c3-b48e-d41c9f5f09fd",
+        "executionId": "babc50a1-9f2f-49c3-b48e-d41c9f5f09fd",
         "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.ArtifactShouldPassContentSafetyScan",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1657,10 +1657,10 @@
       "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "86e728e0-f870-40f1-8222-1a281bbe5891",
-        "executionId": "86e728e0-f870-40f1-8222-1a281bbe5891",
+        "testId": "93b67650-f60d-4c28-890a-ef884ead524a",
+        "executionId": "93b67650-f60d-4c28-890a-ef884ead524a",
         "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeDeterministic",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1682,10 +1682,10 @@
       "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "22b1598b-62c9-4b54-bc0b-590a1ebec20a",
-        "executionId": "22b1598b-62c9-4b54-bc0b-590a1ebec20a",
+        "testId": "8826b2ca-be19-4ef0-9636-e4c1231e7a79",
+        "executionId": "8826b2ca-be19-4ef0-9636-e4c1231e7a79",
         "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeStructurallyComplete",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1707,10 +1707,10 @@
       "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "15810502-fd60-4df8-9a47-fb4b80536d39",
-        "executionId": "15810502-fd60-4df8-9a47-fb4b80536d39",
+        "testId": "0cb6499d-7bf1-42a2-8da3-77a8fd4241a5",
+        "executionId": "0cb6499d-7bf1-42a2-8da3-77a8fd4241a5",
         "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.CommittedHeaderShouldDescribeTheArtifact",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1732,10 +1732,10 @@
       "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "515dd8bb-9393-494a-8240-5619fe14ca49",
-        "executionId": "515dd8bb-9393-494a-8240-5619fe14ca49",
+        "testId": "db0f47cb-a917-487b-8ef0-740138a31936",
+        "executionId": "db0f47cb-a917-487b-8ef0-740138a31936",
         "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.GenerateAndSaveArtifactFile",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1752,15 +1752,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:379-384",
       "acceptedSpanSha256": "ac78a1263cef7aa0e632832b980f78ed249f73f5fd32b13999488aead541cd1d",
-      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:95-100",
-      "currentSpanSha256": "ab5fbaffab718a85d3bd4f2b30e1c234783fe89699ca9ec36b67c5e7784793ac",
-      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:102-111",
+      "currentSpanSha256": "1c138f711a3f77e457aacba3986f2994fdc58f0dace75d79ec9523b98bb7a5ce",
+      "currentFileSha256": "6f0683c5f17790075b08019ec00056db914689fc697de4bef3c10575a6fade73",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "29877e33-d93e-42a7-8715-67d74c681e73",
-        "executionId": "29877e33-d93e-42a7-8715-67d74c681e73",
+        "testId": "4efcd833-0d7a-4097-b302-76025ae5ee9b",
+        "executionId": "4efcd833-0d7a-4097-b302-76025ae5ee9b",
         "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.MarkdownProjectionShouldBeByteExact",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1777,15 +1777,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:146-166",
       "acceptedSpanSha256": "9c71b96ba6d73c055458feb9b96660d7ffddf1da9bd4b0b299ed9fb97155fd0d",
-      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:71-91",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:78-98",
       "currentSpanSha256": "08b5781c6057fa2d42dccf6fe3e61bb1dc1b214dd57d729cb61562e0960eb26c",
-      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "currentFileSha256": "6f0683c5f17790075b08019ec00056db914689fc697de4bef3c10575a6fade73",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "656a9ae8-7b3c-4e0b-8bc8-7d35afdb2be3",
-        "executionId": "656a9ae8-7b3c-4e0b-8bc8-7d35afdb2be3",
+        "testId": "a3cce44c-e798-4b31-8068-e8fcd23a0d4d",
+        "executionId": "a3cce44c-e798-4b31-8068-e8fcd23a0d4d",
         "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.RequirementAndUxDenominatorsShouldMatchIndependentExtraction",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1802,15 +1802,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:117-143",
       "acceptedSpanSha256": "0d000d029288548731e8994d3bf31ce75c942d55185754d09aeec5240284c3b7",
-      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:41-67",
-      "currentSpanSha256": "ee061038c8a963a822ad6cdd3948902ff760eb4bdc34f4a0469bbc1ab9681f2e",
-      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:44-74",
+      "currentSpanSha256": "fe4ed228a2c33762e2f264dce0bf0c131c7e7ffb20ed2c619bd2c051cb44648c",
+      "currentFileSha256": "6f0683c5f17790075b08019ec00056db914689fc697de4bef3c10575a6fade73",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "a67ed002-ccbc-444e-88b8-d6ed648a42ae",
-        "executionId": "a67ed002-ccbc-444e-88b8-d6ed648a42ae",
+        "testId": "d521e8a3-4445-4b65-a726-de5383e5d2be",
+        "executionId": "d521e8a3-4445-4b65-a726-de5383e5d2be",
         "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.V2SchemaShouldBeSeparateClosedAndGoverned",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1827,15 +1827,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:325-348",
       "acceptedSpanSha256": "cf2163dc34a43ff59b37a86e8de3f96519d2eb7b513d2748566a9a93fa2212bf",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:305-323",
-      "currentSpanSha256": "ffd65b868389e041af4b07fc75969a26ba8f3911d3e2d318b669b1f34a7928d4",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:312-325",
+      "currentSpanSha256": "6a2fcb63cf478d87e6b2f25c079b558e6b3e6e606512aff242c49fc9985e8cba",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "23f838a8-cd31-45e2-902e-e394960a1fd8",
-        "executionId": "23f838a8-cd31-45e2-902e-e394960a1fd8",
+        "testId": "ceab184f-21ee-4180-8fa0-74b498d4aadc",
+        "executionId": "ceab184f-21ee-4180-8fa0-74b498d4aadc",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.AFailingProofResultMustBlockStoryCompletion",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1852,15 +1852,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:405-426",
       "acceptedSpanSha256": "552fd2edccff118d8ca6bb417a54f24941caefaf2d11f2fd51a6a5732a5bff91",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:373-394",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:375-396",
       "currentSpanSha256": "1f51f0a19fb6ed8bddde51c6a3af8a69d65403b4428444dbae0fa82773a7e7dc",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "1783bcff-2594-43a9-b991-10d39b82f534",
-        "executionId": "1783bcff-2594-43a9-b991-10d39b82f534",
+        "testId": "951ef38f-b496-42c8-9c5c-73cc288013ae",
+        "executionId": "951ef38f-b496-42c8-9c5c-73cc288013ae",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.Ac5AndAc6ClaimsShouldBeBoundToPassingMachineReadableRuns",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1877,57 +1877,57 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:354-402",
       "acceptedSpanSha256": "1da7a145501ec1f82e4a0627185d7f59c909c8f561fa8085b408313235b8de4b",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:329-369",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:331-371",
       "currentSpanSha256": "85ba19a5ef88a274b3efbd6a47a71ff78902cdacd3a2875101127d1c1fc389d8",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "15dd810b-c8e8-4858-9f34-73c2acdd1f07",
-        "executionId": "15dd810b-c8e8-4858-9f34-73c2acdd1f07",
+        "testId": "3af9ea19-6a55-4c62-9534-a9c821578fba",
+        "executionId": "3af9ea19-6a55-4c62-9534-a9c821578fba",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.GatewayBoundaryEvidenceShouldCrossTheCoordinatorAndTheDaprStateStore",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "support": {
         "Server.Tests": [
           {
-            "testId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
-            "executionId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "testId": "4cb0dd69-a117-4909-8fad-0de9396fd122",
+            "executionId": "4cb0dd69-a117-4909-8fad-0de9396fd122",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.AcceptedAppendShouldCompleteOnlyAfterBothExactKeysAreDurable",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
-            "executionId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "testId": "1a750309-5f8f-4452-930b-c33f0dcfe43c",
+            "executionId": "1a750309-5f8f-4452-930b-c33f0dcfe43c",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.StableDuplicateShouldConvergeWithoutDuplicatingTheTenantIndex",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           }
         ],
         "IntegrationTests": [
           {
-            "testId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
-            "executionId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "testId": "9055cd85-e925-47b5-80dd-b56729431a2f",
+            "executionId": "9055cd85-e925-47b5-80dd-b56729431a2f",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
-            "executionId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "testId": "e0317d06-9526-4f1f-b147-217123ed9faa",
+            "executionId": "e0317d06-9526-4f1f-b147-217123ed9faa",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.DuplicateGatewayDeliveryShouldConvergeWithoutChangingPersistedState",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
-            "executionId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "testId": "0ecf7498-522d-480d-8091-05f4b26237fe",
+            "executionId": "0ecf7498-522d-480d-8091-05f4b26237fe",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.ProductionDispatchShouldPopulateExactKeysAndCurrentDetailListQueries",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           }
         ],
         "Conformance.Tests": [
           {
-            "testId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
-            "executionId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "testId": "27e7fe4f-0664-4cd7-b68f-82973c65c337",
+            "executionId": "27e7fe4f-0664-4cd7-b68f-82973c65c337",
             "testName": "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract",
-            "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f"
+            "runId": "136006ef-3b8c-49c0-b7f2-5bd73c2c5e7a"
           }
         ]
       },
@@ -1946,15 +1946,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:696-727",
       "acceptedSpanSha256": "3a1e757f70d55569109ab86f600bb530210324b38924d4c8072fdaa6f19b972b",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:815-846",
-      "currentSpanSha256": "4056d9f687c9f354d8fd4a1e8d6a89d09b0cee44f1b96e7751cb1615747eb74c",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:1250-1286",
+      "currentSpanSha256": "860309390ce855ec2c3a0c26f481694713e9e69055dd9849071336b27b6c062c",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "c00bdd55-d109-4379-911a-afe7c5680837",
-        "executionId": "c00bdd55-d109-4379-911a-afe7c5680837",
+        "testId": "77cc80cd-9c86-4647-b323-a6dee27d38aa",
+        "executionId": "77cc80cd-9c86-4647-b323-a6dee27d38aa",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.MarkdownShouldPresentTheAuthoritativeJsonBoundary",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -1972,93 +1972,93 @@
       "additionalRequirement": "Preserve zero cross-tenant writes and Current detail and list after full replay. Resolve the observed single barrier and Rebuilding list with the requirement owner before crediting equivalence.",
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:65-283",
       "acceptedSpanSha256": "219eed29c7cddd3f77ca88696d59f1d61f5f1b321199e1e152a946975d7be916",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:70-262",
-      "currentSpanSha256": "32eecf12fe5d19a27ff0b7c666913030babd15dcba547c2642c1e4cccda0fb2e",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:80-272",
+      "currentSpanSha256": "ae32e92c9649209720d543a1be5dca8a538ee21bbd464ff6025ed9a56d757906",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "6e9c0ca5-2227-4244-b5b4-001ff90c5765",
-        "executionId": "6e9c0ca5-2227-4244-b5b4-001ff90c5765",
+        "testId": "a09f8194-6a30-4d5f-a674-5f9c45239d52",
+        "executionId": "a09f8194-6a30-4d5f-a674-5f9c45239d52",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofShouldBindExactProductionRouteKeysAndBoundedOutcomes",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "support": {
         "Server.Tests": [
           {
-            "testId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
-            "executionId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "testId": "4cb0dd69-a117-4909-8fad-0de9396fd122",
+            "executionId": "4cb0dd69-a117-4909-8fad-0de9396fd122",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.AcceptedAppendShouldCompleteOnlyAfterBothExactKeysAreDurable",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
-            "executionId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "testId": "1a750309-5f8f-4452-930b-c33f0dcfe43c",
+            "executionId": "1a750309-5f8f-4452-930b-c33f0dcfe43c",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.StableDuplicateShouldConvergeWithoutDuplicatingTheTenantIndex",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "e573fbdc-5756-4f09-8e92-36b2cd25538d",
-            "executionId": "e573fbdc-5756-4f09-8e92-36b2cd25538d",
+            "testId": "7abd6fce-06a2-4565-9f50-66b09d79778f",
+            "executionId": "7abd6fce-06a2-4565-9f50-66b09d79778f",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.CrossTenantEventShouldFailWithOnlyAnAcceptedRoutePositionBarrier",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "eb2d363a-773b-4f87-b2e4-291dc815035e",
-            "executionId": "eb2d363a-773b-4f87-b2e4-291dc815035e",
+            "testId": "159ea7a5-0407-40a4-9f81-893fced5615d",
+            "executionId": "159ea7a5-0407-40a4-9f81-893fced5615d",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.SecondWriteFailureShouldBeRetryableAndRetryShouldConverge",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "02c83320-c946-453a-af88-71d4bd5dc361",
-            "executionId": "02c83320-c946-453a-af88-71d4bd5dc361",
+            "testId": "54218a4a-a150-4606-8bea-53810ab50119",
+            "executionId": "54218a4a-a150-4606-8bea-53810ab50119",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.UnavailableStoreShouldReturnIndeterminateWithoutRawStorageDetail",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           },
           {
-            "testId": "53c61826-eac2-4acf-9b0e-c0c6c249cd69",
-            "executionId": "53c61826-eac2-4acf-9b0e-c0c6c249cd69",
+            "testId": "43c367fe-0627-48da-b59b-6a53d12d2a89",
+            "executionId": "43c367fe-0627-48da-b59b-6a53d12d2a89",
             "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.RejectionProofShouldRejectForeignWritesOrContents",
-            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+            "runId": "3bebd4d9-95e9-4a7b-8093-8a258e9aa667"
           }
         ],
         "IntegrationTests": [
           {
-            "testId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
-            "executionId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "testId": "9055cd85-e925-47b5-80dd-b56729431a2f",
+            "executionId": "9055cd85-e925-47b5-80dd-b56729431a2f",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
-            "executionId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "testId": "e0317d06-9526-4f1f-b147-217123ed9faa",
+            "executionId": "e0317d06-9526-4f1f-b147-217123ed9faa",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.DuplicateGatewayDeliveryShouldConvergeWithoutChangingPersistedState",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
-            "executionId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "testId": "0ecf7498-522d-480d-8091-05f4b26237fe",
+            "executionId": "0ecf7498-522d-480d-8091-05f4b26237fe",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.ProductionDispatchShouldPopulateExactKeysAndCurrentDetailListQueries",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "95c171e6-9628-4966-be6b-433d831e4216",
-            "executionId": "95c171e6-9628-4966-be6b-433d831e4216",
+            "testId": "237a1069-1e45-4932-9566-7bea237d8ca4",
+            "executionId": "237a1069-1e45-4932-9566-7bea237d8ca4",
             "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.DerivedStateDeletionAndFullReplayShouldRestoreEquivalentKeysAndQueries",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           },
           {
-            "testId": "d7742fb3-2f05-43a8-98bb-9aed85961af8",
-            "executionId": "d7742fb3-2f05-43a8-98bb-9aed85961af8",
+            "testId": "d3a8914d-c9a4-4dc5-a9eb-9b8c012337ee",
+            "executionId": "d3a8914d-c9a4-4dc5-a9eb-9b8c012337ee",
             "testName": "Hexalith.Conversations.IntegrationTests.Epic16.Story16_2TenantIndexLiveTests.IndexLossAndTenantCreationRedeliveryShouldNotReportCurrentEmpty",
-            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+            "runId": "d9f76d99-0a82-4ef7-bfab-756d92b1f997"
           }
         ],
         "Conformance.Tests": [
           {
-            "testId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
-            "executionId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "testId": "27e7fe4f-0664-4cd7-b68f-82973c65c337",
+            "executionId": "27e7fe4f-0664-4cd7-b68f-82973c65c337",
             "testName": "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract",
-            "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f"
+            "runId": "136006ef-3b8c-49c0-b7f2-5bd73c2c5e7a"
           }
         ]
       },
@@ -2077,15 +2077,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:495-557",
       "acceptedSpanSha256": "d78b7c27aed01cf684faa19bf25f985364e4f93f55e077c014e91e60d7f74a05",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:612-674",
-      "currentSpanSha256": "d3b604383cea981be23c15af20e38dd2e8cb5a2dff244ea9d7cbfa81b3c880f9",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:1034-1105",
+      "currentSpanSha256": "9b3dcfe595e88faedb36afef698fc43026e53667ae8dd7a7961c99c1773dbf74",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "4b8a8a00-6bb9-42e1-a7f1-7113aa3a1c01",
-        "executionId": "4b8a8a00-6bb9-42e1-a7f1-7113aa3a1c01",
+        "testId": "b3bdc8ee-8abe-4475-b770-e9aadfd0e848",
+        "executionId": "b3bdc8ee-8abe-4475-b770-e9aadfd0e848",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofSourceAndSignedV1BindingsShouldRemainByteIdentical",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2102,15 +2102,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:294-316",
       "acceptedSpanSha256": "3a3106b1afffaccefd2de1fcf549ccd68010dca8ee0640328378f0c166df8823",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:274-296",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:282-304",
       "currentSpanSha256": "3f15aca188ffa4f52ab9f5f8e4596000c01411473ccd3282e5ef7f05b42e589a",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "8e46df39-690a-461b-ba15-f6d344af1f1f",
-        "executionId": "8e46df39-690a-461b-ba15-f6d344af1f1f",
+        "testId": "16e184eb-61b6-41b1-bcea-08cf47f8c7f1",
+        "executionId": "16e184eb-61b6-41b1-bcea-08cf47f8c7f1",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2127,15 +2127,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:560-693",
       "acceptedSpanSha256": "eb0244b11fb7df4d77e5bcf39bd328117378220d7b961ce14e9a865dc99c74d8",
-      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:678-811",
-      "currentSpanSha256": "9d1a8c5b0881af9e8e7dd653d45598f9c119f8141b3ee9b5561afa1d5391965a",
-      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:1109-1246",
+      "currentSpanSha256": "58b297142d2629d1578d9cf1d2f6b018f9a3e645564847ca3c6f55feb7862bca",
+      "currentFileSha256": "f0e0a32080f618b8f10f192dc540cdcc0b15ce8fc741aef8d07e3c5c83b00adb",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "45c07975-ce02-4cb0-a2fe-605c0033ec5a",
-        "executionId": "45c07975-ce02-4cb0-a2fe-605c0033ec5a",
+        "testId": "ef8fa213-0d81-446c-bc55-67656ffda800",
+        "executionId": "ef8fa213-0d81-446c-bc55-67656ffda800",
         "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.SmC2PostShouldUseIdenticalEnvelopeAndRecordEveryMechanicalP95Result",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2157,10 +2157,10 @@
       "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "501150e8-489c-4f9a-9396-2846463c5019",
-        "executionId": "501150e8-489c-4f9a-9396-2846463c5019",
+        "testId": "b0dbf973-a1a4-4542-a202-ab59ce9c56bb",
+        "executionId": "b0dbf973-a1a4-4542-a202-ab59ce9c56bb",
         "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineCommitShouldBeAFullFortyCharacterHexShaOnMain",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2182,10 +2182,10 @@
       "currentFileSha256": "065400ae469035142e94d92910f1289f6c057f5dfaf7106831deb970bb13640c",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "172c88e9-297a-4aeb-a567-d61b1374ba77",
-        "executionId": "172c88e9-297a-4aeb-a567-d61b1374ba77",
+        "testId": "40122f59-65a2-4911-8eca-2bdfed9beff3",
+        "executionId": "40122f59-65a2-4911-8eca-2bdfed9beff3",
         "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2207,10 +2207,10 @@
       "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "895e29b3-711c-4820-83ef-7429adf9d098",
-        "executionId": "895e29b3-711c-4820-83ef-7429adf9d098",
+        "testId": "49fd8edc-6cf2-4018-af61-80088d1e39e5",
+        "executionId": "49fd8edc-6cf2-4018-af61-80088d1e39e5",
         "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineSurvivabilityClassificationShouldAccountForAllFourteenSuites",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2232,10 +2232,10 @@
       "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "b59489c1-2fec-401a-b261-84805519d5b8",
-        "executionId": "b59489c1-2fec-401a-b261-84805519d5b8",
+        "testId": "88f8108d-99e3-4ea3-83da-be7da661859d",
+        "executionId": "88f8108d-99e3-4ea3-83da-be7da661859d",
         "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.CommittedBaselineRecordShouldExistAndDescribeAGreenAllPassOracle",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2257,10 +2257,10 @@
       "currentFileSha256": "88eddb0479826e9f5dc61476d9265cd896a5f1368696b76cd266a07af5fbf995",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "6cf619d2-fefc-496a-a717-eb0915a6a4e1",
-        "executionId": "6cf619d2-fefc-496a-a717-eb0915a6a4e1",
+        "testId": "ee725a36-569a-451b-a1bd-f4db41142168",
+        "executionId": "ee725a36-569a-451b-a1bd-f4db41142168",
         "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseConformanceArtifactGenerationTest.GenerateAndSaveFixtureArtifactFile",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2277,15 +2277,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:113-153",
       "acceptedSpanSha256": "c2e5d9d9ea43322e738c824c2f9cebb7ea2038dc34588d464bb2ee803e3bd0a5",
-      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:111-151",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:113-153",
       "currentSpanSha256": "5106c2c0347017513e2564c8f682a7f887f7e334d853aca739863b433d0f7b12",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "213e5dab-e67d-48ed-b310-489620cdeb98",
-        "executionId": "213e5dab-e67d-48ed-b310-489620cdeb98",
+        "testId": "174d74ba-4e20-4536-b97d-0824b2d220df",
+        "executionId": "174d74ba-4e20-4536-b97d-0824b2d220df",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryAtRiskRegisterEntryShouldBeAccountedFor",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2302,15 +2302,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:156-177",
       "acceptedSpanSha256": "0c996518b671ccb6eb5e1318af677e89ebd5b6e922581203256ee000c2113015",
-      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:155-176",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:157-178",
       "currentSpanSha256": "1446e9f528a0e1d782bc9534d535e8deb0ce8bdc00d5ebfa599cd320f5bf8e97",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "6d61ae00-1b54-4545-9df9-f114cdbb2e1f",
-        "executionId": "6d61ae00-1b54-4545-9df9-f114cdbb2e1f",
+        "testId": "b80da5f5-0ce7-4a5c-942a-73624c858838",
+        "executionId": "b80da5f5-0ce7-4a5c-942a-73624c858838",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryStructuralDispositionSectionShouldBeAccountedFor",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2327,15 +2327,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:339-362",
       "acceptedSpanSha256": "e4aafd0c1e54de9e4bbadfa6bf4e0a790fca55e9318700a4d1ba847e3302f008",
-      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:206-229",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:208-231",
       "currentSpanSha256": "f277295529f477add941008fdb480e450bfd6b991516826dcf42335fc3e4e610",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "15979fdb-0edb-4b67-958b-30ea629d4f27",
-        "executionId": "15979fdb-0edb-4b67-958b-30ea629d4f27",
+        "testId": "b0f7219c-2e24-443c-80d6-1cb1cc9e7421",
+        "executionId": "b0f7219c-2e24-443c-80d6-1cb1cc9e7421",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2352,15 +2352,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:314-336",
       "acceptedSpanSha256": "4a78867ed2b8001227c92ebb2a6516d015fb4c8d367231bc0350907993026605",
-      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:180-202",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:182-204",
       "currentSpanSha256": "108de86455c4d7a8ae62dfe4ac06137fc7f5408693f9128215b5c24fa8452334",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "ac7d043d-6f1d-4a89-a5f7-17246d7d90cf",
-        "executionId": "ac7d043d-6f1d-4a89-a5f7-17246d7d90cf",
+        "testId": "dde177a3-8e45-4a62-b7f3-03ae8e5321e7",
+        "executionId": "dde177a3-8e45-4a62-b7f3-03ae8e5321e7",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.InventoryChangeLogAndContractShapeImpactShouldBePreserved",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2379,13 +2379,13 @@
       "acceptedSpanSha256": "e4c51d08519fe0a9599891ec6d7443b82a8c05b240b7e614cfcd5155795a54be",
       "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:57-78",
       "currentSpanSha256": "86738a5b7eaf1da1caf7666c0b28023f17607beba9883c0bdcd3cb1651d8dfe2",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "0ed067fd-1f10-4515-a40f-9ca212407dcc",
-        "executionId": "0ed067fd-1f10-4515-a40f-9ca212407dcc",
+        "testId": "bf77d0dc-458a-4523-9b41-62aa286e4ddb",
+        "executionId": "bf77d0dc-458a-4523-9b41-62aa286e4ddb",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeStoryFiveThreeFields",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2402,15 +2402,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:85-110",
       "acceptedSpanSha256": "7bf6ceb9baba14af8e12318eba77b0e530daa324dd9cabc80f53ca86e591ee91",
-      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:82-107",
-      "currentSpanSha256": "bafefb8f44b2de2f869bb288d1669fbf8f60d29edb4c9bd3f45ff223556fb0d4",
-      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
-      "normalizedSpanEqual": true,
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:82-109",
+      "currentSpanSha256": "f2c7260ba953d0b6ebee06dc6367db855d705f9003a0f4bd46a1814ba474d2aa",
+      "currentFileSha256": "6eb24edef318841f5e40937d40c1e7e06fe19d012c4d0f556d9de74f0a4e4108",
+      "normalizedSpanEqual": false,
       "portable": {
-        "testId": "b7644f69-eb40-4ce8-919e-2cab4785930a",
-        "executionId": "b7644f69-eb40-4ce8-919e-2cab4785930a",
+        "testId": "bdb42586-35f1-4e20-8607-a876fd02ce0f",
+        "executionId": "bdb42586-35f1-4e20-8607-a876fd02ce0f",
         "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.SourceArtifactsShouldReferenceDurableRepositoryFiles",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2432,10 +2432,10 @@
       "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "8b54a7f4-7897-41bc-adb6-ae3d8f64035a",
-        "executionId": "8b54a7f4-7897-41bc-adb6-ae3d8f64035a",
+        "testId": "a06cbff2-11e2-47c5-867c-a811f639bb8d",
+        "executionId": "a06cbff2-11e2-47c5-867c-a811f639bb8d",
         "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.EvaluatedProjectGraphShouldMatchTheRecordedWorkloadManifest",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2457,10 +2457,10 @@
       "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "13e141b8-fcdc-4a67-bfcc-568ed1260455",
-        "executionId": "13e141b8-fcdc-4a67-bfcc-568ed1260455",
+        "testId": "c8635624-aafe-4a6a-9d51-807ef43a556f",
+        "executionId": "c8635624-aafe-4a6a-9d51-807ef43a556f",
         "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.GitShouldConfirmTheFixtureIsAbsentAndTheBaselineSubmoduleIsPinned",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2482,10 +2482,10 @@
       "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "bc703ba7-1406-446a-bde6-9a6ea5b66421",
-        "executionId": "bc703ba7-1406-446a-bde6-9a6ea5b66421",
+        "testId": "c9b71566-d169-4a9a-9dcb-28043617edbf",
+        "executionId": "c9b71566-d169-4a9a-9dcb-28043617edbf",
         "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.MarkdownShouldPresentTheReconstructionProvenance",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2502,15 +2502,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:291-302",
       "acceptedSpanSha256": "e5d5d882cf532a87c04a962f414ddadbb71eb0cea9ab0fd804f5797c2c45a596",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:330-341",
-      "currentSpanSha256": "6d1481ab2bcd87aaa4a71fe810580b8f95c6e2e644f901b3d3c1e8084c910f42",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
-      "normalizedSpanEqual": true,
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:319-332",
+      "currentSpanSha256": "f4cef61ae4598991c988f5e13dcd5011856282a04ab059fec85f3bb402b0b6f5",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
+      "normalizedSpanEqual": false,
       "portable": {
-        "testId": "be0edcf5-0409-4430-93e6-5a4574720f47",
-        "executionId": "be0edcf5-0409-4430-93e6-5a4574720f47",
+        "testId": "c6f30db1-a9f2-46ff-bb48-fad806a79ae8",
+        "executionId": "c6f30db1-a9f2-46ff-bb48-fad806a79ae8",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ArchivedLegacyPrdRelocationShouldStayNarrowAndContentIdentical",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2527,15 +2527,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:438-468",
       "acceptedSpanSha256": "20de55c6b418b3d222dd0ff6215cfb852a881a25c59fc5eae27561a654914d02",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:483-513",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:472-502",
       "currentSpanSha256": "eeff91ee0c9a318d4d39f5d58b6c824295ed1c5497a5363f55646c195ded0e0f",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "99dd7b72-2940-4fd8-bb54-9b47a13b80c6",
-        "executionId": "99dd7b72-2940-4fd8-bb54-9b47a13b80c6",
+        "testId": "4f5ce1a7-133c-430d-b91b-55437ece17a9",
+        "executionId": "4f5ce1a7-133c-430d-b91b-55437ece17a9",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.BehaviorPreservationAndRemovedTestFactsShouldMatchSourceArtifacts",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2552,15 +2552,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:567-595",
       "acceptedSpanSha256": "97f756e943a9a6c4eac200613095d04fb6befb23a4a4b297af26b0d1a434d2d2",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:615-643",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:592-620",
       "currentSpanSha256": "de81a945205e73864513687ee06488cedfe9f5e121bb0d86abb11150ae12b1af",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "60da5a47-9430-404f-a958-69130b0fc95d",
-        "executionId": "60da5a47-9430-404f-a958-69130b0fc95d",
+        "testId": "4f021590-8637-48a2-b2ef-0d45e4f1427a",
+        "executionId": "4f021590-8637-48a2-b2ef-0d45e4f1427a",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2577,15 +2577,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:520-564",
       "acceptedSpanSha256": "9e98f911d9ccc92a82063b3733f47131dd8a90a586c2132fc192fc222a7de5ff",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:567-611",
-      "currentSpanSha256": "3300cd2b56f9f983764cd3457efac65c17ba46e707d1fe15b81d7327e60c3781",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
-      "normalizedSpanEqual": true,
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:556-588",
+      "currentSpanSha256": "906e8849f413578d8a8c465287b4bdf657e1278c671c5ba26bb5355e17d43dc1",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
+      "normalizedSpanEqual": false,
       "portable": {
-        "testId": "5857fecc-5676-451a-9de0-c412368a0d08",
-        "executionId": "5857fecc-5676-451a-9de0-c412368a0d08",
+        "testId": "1b592ead-9b4e-4809-88ef-7cbea6f17655",
+        "executionId": "1b592ead-9b4e-4809-88ef-7cbea6f17655",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.FinalDiffShouldMatchIntendedEvidenceBoundaryAndExcludeSubmoduleGitlinks",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2602,15 +2602,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:112-133",
       "acceptedSpanSha256": "45feaebcc7190900fa4bae505e555484b19e4a327dbfebaaeb7c0a8b4db42a6e",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:130-151",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:129-150",
       "currentSpanSha256": "f698d527bd0dee33e5fa3483fc59078490b91755bc6b3965cdfab9c7c9d8c938",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "f16ff78b-a07b-48ae-9139-dc8e78bd17c9",
-        "executionId": "f16ff78b-a07b-48ae-9139-dc8e78bd17c9",
+        "testId": "91a1175c-e2e9-465f-a160-846efbb21781",
+        "executionId": "91a1175c-e2e9-465f-a160-846efbb21781",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeRequiredFields",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2627,15 +2627,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:471-517",
       "acceptedSpanSha256": "cdc6b0b3ae53f9e96e695a5e3c0df1aab92d2b575c0424d2c4f7c705a294dc1b",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:517-563",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:506-552",
       "currentSpanSha256": "5032c85f31f7749d21a44833e6435900b2d9d014ec4b2e420c4ec8605640eb25",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "f7e28a18-d80f-4e4f-92a8-3ecb1b47103b",
-        "executionId": "f7e28a18-d80f-4e4f-92a8-3ecb1b47103b",
+        "testId": "aa22ef0b-db0e-47b9-b996-5b654a08697c",
+        "executionId": "aa22ef0b-db0e-47b9-b996-5b654a08697c",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ResidualRisksAndAttestationShouldBeSignableButUnsigned",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2652,15 +2652,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:398-416",
       "acceptedSpanSha256": "7af8dabee0bf5e9234b46005460a8eddf61611b5c4125ff40cd4a84c2f2c1848",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:440-459",
-      "currentSpanSha256": "52439fb65b35ebcb33afd7f21ca49023d958c623fa0f5a2277df3d92e0eceb41",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:431-448",
+      "currentSpanSha256": "75176505a1058687cf7375d57d9c0c5f8d008521eb6a2fd8129c37997bf17940",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "85fb6a53-b5e9-4e65-b1b5-26143f025774",
-        "executionId": "85fb6a53-b5e9-4e65-b1b5-26143f025774",
+        "testId": "a70cea9c-0cb9-4c29-a3d8-173257bd1211",
+        "executionId": "a70cea9c-0cb9-4c29-a3d8-173257bd1211",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignablePayloadHashShouldMatchSourceArtifactManifest",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2677,15 +2677,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:172-204",
       "acceptedSpanSha256": "3e2fc84b2aaaa9082bc7972be96b87753613907dd1e6e29faf763611a24d8f3f",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:190-222",
-      "currentSpanSha256": "f0caa12a0683447816e2e3df5deb2c5b0509a7da50fd474031b68fa04748ca9c",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:192-224",
+      "currentSpanSha256": "c3c7046121afb67aeda400925ed5663155df300f5575156cff87fabfbcd02a24",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "8ed75151-0a43-4bf3-8fc0-22776e90933b",
-        "executionId": "8ed75151-0a43-4bf3-8fc0-22776e90933b",
+        "testId": "9e2ba02e-a87f-4a31-a976-1e468d64601b",
+        "executionId": "9e2ba02e-a87f-4a31-a976-1e468d64601b",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignedReleaseOwnerDecisionShouldStillBindTheImmutableV1ReportAndSourceIdentity",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2702,15 +2702,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:305-367",
       "acceptedSpanSha256": "a6f89261b924bfd9f246aac8ffea1e06ffa33e93805fca0cf38ec107500684e7",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:345-407",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:336-398",
       "currentSpanSha256": "a87267220d439e767e24a4344ced60ba8e2c3b38cc194451d8cabd0a24b8d44d",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "8afdf17f-fbc1-4059-bfd6-53552dcda4ab",
-        "executionId": "8afdf17f-fbc1-4059-bfd6-53552dcda4ab",
+        "testId": "4ae80328-94dd-4430-8059-99557e0dbf7b",
+        "executionId": "4ae80328-94dd-4430-8059-99557e0dbf7b",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneFactsShouldMatchAcceptedInventoryAndRowDispositionMath",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2727,15 +2727,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:370-395",
       "acceptedSpanSha256": "f5df9d0437f9b49acd28c211496304ccf8dca81930fe07d9d7b8173cd90401ed",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:411-436",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:402-427",
       "currentSpanSha256": "4fd9f60159f0464f68fa7cbb116af856ee4a75b9bb071ba88ce0f2b5d3c62d23",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "e556981a-2be7-4494-ba81-d3d65d77aa09",
-        "executionId": "e556981a-2be7-4494-ba81-d3d65d77aa09",
+        "testId": "dbea4467-d638-4100-871e-fcfba3bd6fe5",
+        "executionId": "dbea4467-d638-4100-871e-fcfba3bd6fe5",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneRowEvidenceShouldBePartOfSignedSourceManifest",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2752,15 +2752,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:419-435",
       "acceptedSpanSha256": "7ae4a9ceff145d24890cb182b47cbbb4261bf348607a548a6fad4291d4d83b7c",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:463-479",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:452-468",
       "currentSpanSha256": "ed497ec378dcf93477d6ced91410f5485791e9a9ea21b59e24cb1e84f5bd342c",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "fe642073-e264-4fc7-aa14-15957e5a7dd1",
-        "executionId": "fe642073-e264-4fc7-aa14-15957e5a7dd1",
+        "testId": "8f54df94-e9bc-4836-8bb6-e7e8c8042186",
+        "executionId": "8f54df94-e9bc-4836-8bb6-e7e8c8042186",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmTwoFactsShouldMatchStoryFourTwoEvidenceWithoutClosingOqTwo",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2777,15 +2777,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:139-169",
       "acceptedSpanSha256": "80c9f15c95ddfa3e413002a5954cc68c11f458c1f91839c2634082e9382f85d1",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:157-186",
-      "currentSpanSha256": "eb598ea46263210069ccfffa21a14f51d33bf5f4a3ccd78fca110859b45befa4",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:156-188",
+      "currentSpanSha256": "5eb0b4986da65c9783a0d2fc60c0e1eb96e9ec172f82ee42de08e08294da3654",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "5a7777d5-7e80-40fb-8c40-17eb68635693",
-        "executionId": "5a7777d5-7e80-40fb-8c40-17eb68635693",
+        "testId": "49969f91-3866-41b4-b9d2-ed1694b8c20d",
+        "executionId": "49969f91-3866-41b4-b9d2-ed1694b8c20d",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBeRepositoryRelativeExistingFilesWithHashes",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2802,15 +2802,15 @@
       ],
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:207-272",
       "acceptedSpanSha256": "d44f743e3d11f041c01356f365df269c0f544e7316ceb7abcda507edce1ed613",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:226-305",
-      "currentSpanSha256": "1a4145364a6ff221a97a0a0f9c164450265fe12f4c7beb0e20a53f10058c9de3",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:228-307",
+      "currentSpanSha256": "2147b97ee1357553b088be55ae7aa545b23e548c1d75ebbb9184ab1b16fff1f7",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "f905c920-fc02-4b96-8d35-b537d5b2b21c",
-        "executionId": "f905c920-fc02-4b96-8d35-b537d5b2b21c",
+        "testId": "78a68b11-1d90-49bd-873c-a0142863b1e4",
+        "executionId": "78a68b11-1d90-49bd-873c-a0142863b1e4",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBindToSignedV1ContentAtItsDeclaredSourceIdentity",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2828,15 +2828,15 @@
       "additionalRequirement": "Enforce the accepted four-entry limit and original allowlist constraints. Review later relocations separately.",
       "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:275-288",
       "acceptedSpanSha256": "139562f8ed462a5ab71bd4ff351db906a32a1215ec1cff64811d390b66e10757",
-      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:309-326",
-      "currentSpanSha256": "d3181ba9dbec74d743b36df74e1383743026eff894649278610da9d64e6e3c07",
-      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:311-315",
+      "currentSpanSha256": "16c49feaf503c8203c057ffe48317b106e0a39607b99a829e22c9065283e5312",
+      "currentFileSha256": "f108f9ec6bc0507f4fc4c6b0ef9919d52bbdc906a872bdebac982933086ecec3",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "d4fd6cd3-1d6e-48b5-9fc8-8b4043b9a21a",
-        "executionId": "d4fd6cd3-1d6e-48b5-9fc8-8b4043b9a21a",
+        "testId": "1bb4a850-2348-4ec0-bafd-3eccddf977ea",
+        "executionId": "1bb4a850-2348-4ec0-bafd-3eccddf977ea",
         "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SupersessionAllowlistShouldStayNarrowAndExcludeSignedEvidence",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2856,10 +2856,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "fea38561-1c39-4619-b498-ba98ffbf05bc",
-        "executionId": "fea38561-1c39-4619-b498-ba98ffbf05bc",
+        "testId": "fa755a86-7a17-43b8-a200-41de63284d32",
+        "executionId": "fa755a86-7a17-43b8-a200-41de63284d32",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.AcceptanceCriteriaShouldProjectTheFrozenInventory",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2879,10 +2879,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "24e81855-ff44-426b-a0f6-1bded592eee4",
-        "executionId": "24e81855-ff44-426b-a0f6-1bded592eee4",
+        "testId": "6764971e-b39d-4431-b458-c0e0e66a818a",
+        "executionId": "6764971e-b39d-4431-b458-c0e0e66a818a",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.CandidateShouldContainNoProductionUiChange",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2902,10 +2902,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "72814335-f7b8-4b1f-abdf-ff31e17e6542",
-        "executionId": "72814335-f7b8-4b1f-abdf-ff31e17e6542",
+        "testId": "ff75391b-a128-489c-b0f0-9ce8d271a89f",
+        "executionId": "ff75391b-a128-489c-b0f0-9ce8d271a89f",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DecisionsShouldProjectTheFrozenInventory",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2925,10 +2925,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "0f7b3e5b-3bae-4e9d-95cf-f55ed5da6801",
-        "executionId": "0f7b3e5b-3bae-4e9d-95cf-f55ed5da6801",
+        "testId": "52f5dcd3-5aaa-4de1-b59e-a538b4d6cf7f",
+        "executionId": "52f5dcd3-5aaa-4de1-b59e-a538b4d6cf7f",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DispositionsShouldRemainPreservedAndHistorical",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2948,10 +2948,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": false,
       "portable": {
-        "testId": "56f9d01a-d082-4d84-80b3-b56a15caa0df",
-        "executionId": "56f9d01a-d082-4d84-80b3-b56a15caa0df",
+        "testId": "b86392b0-7ef0-4273-8831-031ff9f572a4",
+        "executionId": "b86392b0-7ef0-4273-8831-031ff9f572a4",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.PreservedBundleShouldPassZeroGapVerification",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,
@@ -2971,10 +2971,10 @@
       "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
       "normalizedSpanEqual": true,
       "portable": {
-        "testId": "f53a3da0-146c-4e88-aed7-fe1a4f839846",
-        "executionId": "f53a3da0-146c-4e88-aed7-fe1a4f839846",
+        "testId": "cd6bed75-a269-4c0b-8efb-7f4b39fe350f",
+        "executionId": "cd6bed75-a269-4c0b-8efb-7f4b39fe350f",
         "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.SourcesShouldBindCanonicalPathsVersionsAndHashes",
-        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+        "runId": "211db105-346f-4ecf-a891-8144ebe6272a"
       },
       "outcome": "PASS",
       "credit": false,

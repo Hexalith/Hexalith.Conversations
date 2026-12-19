@@ -29,15 +29,27 @@ def gitlinks(revision):
     return links
 
 
+FROZEN_ONLY_PATHS = (
+    "_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py",
+    "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md",
+    "_bmad-output/planning-artifacts/ux-requirement-map.md",
+    "_bmad-output/planning-artifacts/ux-design-specification.md",
+    "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md",
+)
+
+
 def check_archived_paths(root):
     data = regular_bytes(EVIDENCE / "success-metric-report-and-attestation-v1.json")
     assert digest(data) == "062ca0c7bc94279007077bda59eae867d21c12da2ffc0b59a0f389b99067e0fe"
-    for item in json.loads(data)["sourceArtifacts"]:
-        name = item["path"]
-        if name in {"_bmad-output/planning-artifacts/prd.md", "_bmad-output/planning-artifacts/architecture.md"} or (
-                name.startswith("_bmad-output/implementation-artifacts/")):
-            path = root / name
-            assert not path.exists() and not path.is_symlink() and path.resolve() == path, name
+    archived = [
+        item["path"]
+        for item in json.loads(data)["sourceArtifacts"]
+        if item["path"] in {"_bmad-output/planning-artifacts/prd.md", "_bmad-output/planning-artifacts/architecture.md"}
+        or item["path"].startswith("_bmad-output/implementation-artifacts/")
+    ]
+    for name in (*archived, *FROZEN_ONLY_PATHS):
+        path = root / name
+        assert not path.exists() and not path.is_symlink() and path.resolve() == path, name
 
 
 def verify_mapping(path, expected, configuration, root, links):
