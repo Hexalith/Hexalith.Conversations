@@ -28,6 +28,9 @@ internal static class PortableSurfaceVerification
             RedirectStandardError = true,
             UseShellExecute = false,
         };
+        start.Environment["ConformanceEvidenceReview"] =
+            typeof(PortableSurfaceVerification).Assembly.GetType("Hexalith.Conversations.Conformance.Tests.ReviewEvidence") is null
+                ? "false" : "true";
         start.ArgumentList.Add(script);
         start.ArgumentList.Add("--repository");
         start.ArgumentList.Add(".");

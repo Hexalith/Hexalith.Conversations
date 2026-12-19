@@ -1256,19 +1256,14 @@ public sealed class ProjectionReadStorePopulationProofValidationTest
             ValidateCurrentCrossTenantSuccessor();
             return;
         }
-        string methodName = testCase[(testCase.LastIndexOf('.') + 1)..];
-        methodName.ShouldNotBeNullOrWhiteSpace(testCase);
-
-        string testsRoot = Path.Combine(FindRepositoryRoot(), "tests");
-        bool declared = Directory
-            .EnumerateFiles(testsRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Any(file => RepositoryLocator.ReadAllText(file).Contains(methodName, StringComparison.Ordinal));
-
-        declared.ShouldBeTrue(
-            $"the bound run artifact names {testCase}, but no test source declares {methodName}; a renamed or "
-            + "deleted bound test must not leave the committed artifact silently authoritative");
+        string[] parts = testCase.Split('.');
+        string project = string.Join(".", parts[..^3]);
+        string file = Path.Combine(FindRepositoryRoot(), "tests", project, parts[^3], parts[^2] + ".cs");
+        string source = RepositoryLocator.ReadAllText(file);
+        source.ShouldContain($"namespace {project}.{parts[^3]};");
+        source.ShouldContain($"public sealed class {parts[^2]}");
+        string declaration = @$"(?m)^    \[Fact\]\s+public async Task {Regex.Escape(parts[^1])}\(\)\s*\{{";
+        Regex.IsMatch(source, declaration).ShouldBeTrue($"Missing active fact {testCase} in {file}");
     }
 
     private static void ValidateCurrentCrossTenantSuccessor()

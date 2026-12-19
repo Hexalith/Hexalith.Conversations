@@ -196,8 +196,12 @@ tests/Hexalith.Conversations.Server.Tests/Agents/ConversationDeletionBackfillTes
 _bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv text eol=lf
 docs/release-evidence/conformance-case-dispositions-v1-row96.trx.xml -text
 docs/release-evidence/conformance-case-dispositions-v2-row96.trx.xml -text
-tests/Hexalith.Conversations.TestSupport.Tests/EvidenceManifestTests.cs -text diff
-tests/Hexalith.Conversations.TestSupport/EvidenceManifest.cs -text diff
+tests/Hexalith.Conversations.TestSupport.Tests/EvidenceManifestTests.cs -text diff whitespace=cr-at-eol
+tests/Hexalith.Conversations.TestSupport/EvidenceManifest.cs -text diff whitespace=cr-at-eol
 
-# Preserve Story 9.7's hashed projection test and its existing CRLF line endings.
-tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs -text diff whitespace=cr-at-eol
+# Preserve Story 9.7 review inputs exactly across checkouts.
+tests/review/portable/*.cs -text diff whitespace=cr-at-eol
+tests/review/*.py text eol=lf
+docs/domain-module-authoring-template.md text eol=lf
+tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationProjectionGatewayDispatchLiveTests.cs -text diff whitespace=cr-at-eol
+tests/Hexalith.Conversations.Server.Tests/Projections/ConversationAsyncProjectionHandlerTest.cs -text diff whitespace=cr-at-eol

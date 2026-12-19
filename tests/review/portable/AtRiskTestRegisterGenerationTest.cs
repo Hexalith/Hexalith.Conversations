@@ -37,6 +37,7 @@ public sealed class AtRiskTestRegisterGenerationTest
     private static readonly JsonSerializerOptions RegisterOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
+        NewLine = "\n",
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };

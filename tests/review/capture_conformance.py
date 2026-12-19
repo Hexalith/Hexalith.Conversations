@@ -5,28 +5,24 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from test_conformance_dispositions import ROOT, EVIDENCE, canonical_digest, digest, read_json
+from test_conformance_dispositions import ROOT, EVIDENCE, canonical_digest, digest, git, regular_bytes, unique_keys
 
-REPORT = EVIDENCE / "conformance-case-coverage-v1.json"
+# Preserve the report accepted before the rebase. Only the successor is generated here.
+REPORT = EVIDENCE / "conformance-case-coverage-v2.json"
 RUNS = ROOT / ".artifacts" / "conformance-review"
 PORTABLE = "Conformance.Portable.Tests"
 LANES = ("Server.Tests", "IntegrationTests", "Conformance.Tests", PORTABLE)
 
 
-def git(*args):
-    return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT)
-
-
 def gitlinks(revision):
     links = {}
-    for line in git("ls-tree", revision + ":references").decode().splitlines():
-        entry, path = line.split("\t")
+    for row in git("ls-tree", "-z", revision + ":references").decode().rstrip("\0").split("\0"):
+        entry, path = row.split("\t", 1)
         if entry.startswith("160000 commit "):
             links["references/" + path] = entry.split()[-1]
     assert links
@@ -34,35 +30,72 @@ def gitlinks(revision):
 
 
 def check_archived_paths(root):
-    manifest = EVIDENCE / "success-metric-report-and-attestation-v1.json"
-    assert digest(manifest.read_bytes()) == "062ca0c7bc94279007077bda59eae867d21c12da2ffc0b59a0f389b99067e0fe"
-    for item in read_json(manifest)["sourceArtifacts"]:
+    data = regular_bytes(EVIDENCE / "success-metric-report-and-attestation-v1.json")
+    assert digest(data) == "062ca0c7bc94279007077bda59eae867d21c12da2ffc0b59a0f389b99067e0fe"
+    for item in json.loads(data)["sourceArtifacts"]:
         name = item["path"]
-        if name == "_bmad-output/planning-artifacts/prd.md" or name.startswith("_bmad-output/implementation-artifacts/"):
+        if name in {"_bmad-output/planning-artifacts/prd.md", "_bmad-output/planning-artifacts/architecture.md"} or (
+                name.startswith("_bmad-output/implementation-artifacts/")):
             path = root / name
             assert not path.exists() and not path.is_symlink() and path.resolve() == path, name
 
 
-def verify_mapping(path, expected, configuration, root):
-    assert path.is_file() and not path.is_symlink()
-    mapping = read_json(path)
-    assert list(mapping) == ["Mode", "Root", "ActiveModule", "Entries", "HasGit", "PlatformIdentity",
-                             "IdentityFindings", "ContentHash"]
+def verify_mapping(path, expected, configuration, root, links):
+    data = regular_bytes(path)
+    mapping = json.loads(data, object_pairs_hook=unique_keys)
+    keys = ["Mode", "Root", "ActiveModule", "Entries", "HasGit", "PlatformIdentity"]
+    authority = mapping.get("ManagedAuthority")
+    if authority is not None:
+        keys.append("ManagedAuthority")
+        assert authority["BuildsRoot"] == str(root / "references/Hexalith.Builds")
+        assert authority["BuildsCommit"] == links["references/Hexalith.Builds"]
+    assert list(mapping) == keys + ["IdentityFindings", "ContentHash"]
     assert configuration in {"Debug", "Release"}
     assert mapping["Mode"] == ("source" if configuration == "Debug" else "package")
-    assert mapping["Root"] == str(root) and mapping["ActiveModule"] == "Hexalith.Conversations"
+    active = "Hexalith.Conversations"
+    assert mapping["Root"] == str(root) and mapping["ActiveModule"] == active and mapping["HasGit"] is True
+    entries = {active: ("source", str(root))}
+    for name in links:
+        entries[name.split("/")[-1]] = ("source", str(root / name)) if configuration == "Debug" else ("package", None)
+    for entry in mapping["Entries"]:
+        assert entry["Identity"] in entries
+        assert entries.pop(entry["Identity"]) == (entry["Origin"], entry["Path"])
+    assert not entries
+    platform = mapping["PlatformIdentity"]
+    if platform:
+        assert platform["PlatformPath"] == str(root / "references/Hexalith.Platform")
+        assert platform["CheckoutCommit"] == links["references/Hexalith.Platform"]
     assert mapping["ContentHash"] == expected
-    # Builds 6.21 SourceMapping.HashPayload uses compact System.Text.Json bytes.
-    # Retain the producer's escaped strings (including \u003C in HXW011) verbatim.
-    compact = re.sub(rb'"(?:\\.|[^"\\])*"|\s+', lambda m: m[0] if m[0].startswith(b'"') else b'', path.read_bytes())
+    # Preserve the producer's System.Text.Json escaping. Managed HashPayload moves
+    # ManagedAuthority after IdentityFindings and adds the effective catalog commit.
+    compact = re.sub(rb'"(?:\\.|[^"\\])*"|\s+', lambda m: m[0] if m[0].startswith(b'"') else b'', data)
     payload, suffix = compact.rsplit(b',"ContentHash":', 1)
     assert suffix == b'"' + expected.encode("ascii") + b'"}'
+    if authority is not None:
+        prefix, rest = payload.split(b',"ManagedAuthority":')
+        managed, findings = rest.split(b',"IdentityFindings":')
+        payload = (prefix + b',"IdentityFindings":' + findings + b',"ManagedAuthority":' + managed
+                   + b',"EffectiveCatalogCommit":"' + authority["BuildsCommit"].encode("ascii") + b'"')
     assert digest(payload + b"}") == expected
+    return data
+
+
+def mapping_path():
+    hooks = {
+        "CustomBeforeDirectoryBuildProps": "SourceMapping.targets",
+        "CustomAfterMicrosoftCommonProps": "SourceMapping.props",
+        "CustomBeforeDirectoryBuildTargets": "SourceMapping.before-targets.props",
+        "CustomAfterDirectoryBuildTargets": "SourceMapping.late.props",
+        "AfterMicrosoftNETSdkTargets": "SourceMapping.final.targets",
+    }
+    directory = Path(os.environ["CustomBeforeDirectoryBuildProps"]).parent
+    for key, name in hooks.items():
+        path = directory / name
+        assert str(path) == os.environ[key] and path.resolve() == path and path.is_file(), key
+    return directory / "mapping.json"
 
 
 def candidate():
-    # Bind the actual checkout bytes, including new files before commit. Capture
-    # inputs and outputs separately so that publishing a report cannot sign itself.
     check_archived_paths(ROOT)
     paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
                 "src", "tests", "scripts", "docs/release-evidence", "docs/domain-module-authoring-template.md",
@@ -70,13 +103,13 @@ def candidate():
                 "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
                 "_bmad-output/test-artifacts/trace/*epic-conversations--e9*", "module/hexalith.module-manifest.v2.json",
                 "Directory.*", "global.json", "Hexalith.Conversations.slnx", ".config/dotnet-tools.json",
-                ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock")
-    files = {}
-    outputs = {"", REPORT.relative_to(ROOT).as_posix()}
-    for name in sorted(set(paths.decode().split("\0")) - outputs):
-        path = ROOT / name
-        assert path.is_file() and not path.is_symlink() and path.resolve() == path, name
-        files[name] = digest(path.read_bytes())
+                ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock",
+                ".gitignore", ".gitattributes", ".gitmodules")
+    names = set(paths.decode().split("\0")) - {"", REPORT.relative_to(ROOT).as_posix()}
+    # Git ignore rules do not constrain the additive MSBuild Compile wildcard.
+    for path in (ROOT / "tests/review/portable").glob("*.cs"):
+        assert path.relative_to(ROOT).as_posix() in names, path
+    files = {name: digest(regular_bytes(ROOT / name)) for name in sorted(names)}
     assert "tests/review/portable/ReviewEvidence.cs" in files
     return {"sourcesSha256": canonical_digest(files), "fileCount": len(files), "gitlinks": gitlinks("HEAD")}
 
@@ -87,39 +120,42 @@ def now():
 
 def check_dependencies(source):
     for module, revision in source["gitlinks"].items():
+        path = ROOT / module
+        assert path.is_dir() and path.resolve() == path, module
+        assert Path(git("-C", module, "rev-parse", "--show-toplevel").decode().strip()) == path, module
         assert git("-C", module, "rev-parse", "HEAD").decode().strip() == revision, module
-        assert not git("-C", module, "status", "--porcelain", "--ignore-submodules=all"), module
+        assert not git("-C", module, "status", "--porcelain", "-z", "-uall", "--ignore-submodules=all"), module
 
 
 def capture():
-    if sys.flags.optimize:
-        raise RuntimeError("Review assertions must be active")
     configuration = os.environ["Configuration"]
-    assert configuration in {"Debug", "Release"}
     mapping = os.environ["HEXALITH_SOURCE_MAPPING_HASH"]
-    assert mapping
     base = git("rev-parse", "HEAD").decode().strip()
     source = candidate()
     check_dependencies(source)
     identity = canonical_digest(source)
     directory = RUNS / str(uuid4())
+    assert directory.resolve() == directory
     directory.mkdir(parents=True)
-    mapping_path = Path(os.environ["CustomBeforeDirectoryBuildProps"]).with_name("mapping.json")
-    verify_mapping(mapping_path, mapping, configuration, ROOT)
-    shutil.copyfile(mapping_path, directory / "mapping.json")
+    data = verify_mapping(mapping_path(), mapping, configuration, ROOT, source["gitlinks"])
+    (directory / "mapping.json").write_bytes(data)
     print("Review evidence", directory, flush=True)
     runs = {}
+    record = {"baselineRevision": base, "source": source, "configuration": configuration, "mappingSha256": mapping, "runs": runs}
     for lane in LANES:
         project = "Hexalith.Conversations." + lane
         build = ["dotnet", "build", "tests/" + project, "--no-restore", "-m:1", "--no-incremental"]
         if lane == PORTABLE:
             build.append("-p:ConformanceEvidenceReview=true")
-            (directory / "support.json").write_text(json.dumps(runs))
+            (directory / "support.json").write_text(json.dumps(runs), encoding="utf-8")
         dll = ROOT / "tests" / project / "bin" / configuration / "net11.0" / (project + ".dll")
+        assert dll.parent.resolve() == dll.parent
+        if dll.parent.exists():
+            shutil.rmtree(dll.parent)
         with (directory / (lane + ".build.log")).open("wb") as stream:
-            subprocess.run(build, cwd=ROOT, check=True, stdout=stream, stderr=subprocess.STDOUT)
-        assembly = digest(dll.read_bytes())
-        shutil.copyfile(dll, directory / dll.name)
+            subprocess.run(build, cwd=ROOT, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=1200)
+        binary = regular_bytes(dll)
+        (directory / dll.name).write_bytes(binary)
         receipt = directory / (lane + ".trx")
         started = now()
         print("Executing", lane, started, flush=True)
@@ -127,17 +163,18 @@ def capture():
             run = subprocess.run(["dotnet", str(dll), "-failSkips", "-trx", str(receipt)], cwd=ROOT,
                                  env=dict(os.environ, CONFORMANCE_REVIEW_DIRECTORY=str(directory),
                                           CONFORMANCE_CANDIDATE_SHA256=identity),
-                                 stdout=stream, stderr=subprocess.STDOUT)
+                                 stdout=stream, stderr=subprocess.STDOUT, timeout=1800)
         finished = now()
-        assert digest(dll.read_bytes()) == assembly and candidate() == source
-        verify_mapping(mapping_path, mapping, configuration, ROOT)
+        assert regular_bytes(dll) == binary and candidate() == source
+        assert verify_mapping(mapping_path(), mapping, configuration, ROOT, source["gitlinks"]) == data
         check_dependencies(source)
+        raw = regular_bytes(receipt) if receipt.exists() else None
         runs[lane] = {
-            "candidateSha256": identity, "assemblySha256": assembly, "codeBase": str(dll),
-            "receiptSha256": digest(receipt.read_bytes()), "runId": ET.parse(receipt).getroot().attrib["id"],
+            "candidateSha256": identity, "assemblySha256": digest(binary), "codeBase": str(dll),
+            "receiptSha256": digest(raw) if raw else None, "runId": ET.fromstring(raw).attrib["id"] if raw else None,
             "started": started, "finished": finished, "exitCode": run.returncode,
         }
+        (directory / "capture.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         print("Finished", lane, run.returncode, flush=True)
-    record = {"baselineRevision": base, "source": source, "configuration": configuration, "mappingSha256": mapping, "runs": runs}
-    (directory / "capture.json").write_text(json.dumps(record, indent=2) + "\n")
+        assert raw, f"{lane} exited {run.returncode} without a TRX"
     return directory

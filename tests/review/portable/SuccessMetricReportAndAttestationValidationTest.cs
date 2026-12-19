@@ -246,6 +246,10 @@ public sealed class SuccessMetricReportAndAttestationValidationTest
             string path = entry.GetProperty("path").GetString() ?? string.Empty;
             string sha256 = (entry.GetProperty("sha256").GetString() ?? string.Empty).ToLowerInvariant();
             string resolvedPath = ResolveArchivedSourceArtifactPath(path);
+            if (resolvedPath != path)
+            {
+                Path.Exists(RepositoryLocator.ContainedFile(Path.Combine(root, path), root)).ShouldBeFalse(path);
+            }
             string fullPath = Path.GetFullPath(Path.Combine(root, resolvedPath));
 
             path.ShouldNotBeNullOrWhiteSpace();

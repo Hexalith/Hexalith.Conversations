@@ -5,6 +5,8 @@
 
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Security.Cryptography;
 using System.Net.Http.Json;
 
 using Hexalith.Conversations.Commands;
@@ -156,7 +158,7 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
         IReadModelStore store = fixture.Services.GetRequiredService<IReadModelStore>();
         IProjectionUpdateOrchestrator orchestrator = fixture.Services.GetRequiredService<IProjectionUpdateOrchestrator>();
 
-        _ = await AppendConversationAsync(identity, "Gateway duplicate-delivery proof");
+        EventEnvelope persisted = await AppendConversationAsync(identity, "Gateway duplicate-delivery proof");
         await orchestrator.UpdateProjectionAsync(identity, TestContext.Current.CancellationToken);
 
         ReadModelEntry<ConversationProjectedReadModels> first = await store
@@ -168,8 +170,23 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
         var firstIndex = await store.GetAsync<ConversationProjectionIndexReadModel>(
             ConversationGatewayLiveFixture.StateStoreName, TenantIndexKey(tenantId), TestContext.Current.CancellationToken);
         firstIndex.Value.ShouldNotBeNull().Summaries.ShouldHaveSingleItem().ConversationId.Value.ShouldBe(conversationId);
-        byte[] persistedDetail = JsonSerializer.SerializeToUtf8Bytes(first.Value);
-        byte[] persistedIndex = JsonSerializer.SerializeToUtf8Bytes(firstIndex.Value);
+        string ledgerKey = "projection:conversations-dispatch:" +
+            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(persisted.MessageId)));
+        var before = await SnapshotAsync();
+
+        async Task<Dictionary<string, (string ETag, string Json)>> SnapshotAsync()
+        {
+            Dictionary<string, (string, string)> snapshot = [];
+            foreach (string key in new[] { ConversationKey(tenantId, conversationId), TenantIndexKey(tenantId), ledgerKey })
+            {
+                var entry = await store.GetAsync<JsonObject>(
+                    ConversationGatewayLiveFixture.StateStoreName, key, TestContext.Current.CancellationToken);
+                entry.ETag.ShouldNotBeNullOrWhiteSpace(key);
+                snapshot.Add(key, (entry.ETag!, entry.Value.ShouldNotBeNull(key).ToJsonString()));
+            }
+
+            return snapshot;
+        }
 
         await orchestrator.UpdateProjectionAsync(identity, TestContext.Current.CancellationToken);
 
@@ -185,8 +202,13 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
                 TestContext.Current.CancellationToken);
 
         second.Value.ShouldNotBeNull();
-        JsonSerializer.SerializeToUtf8Bytes(second.Value).ShouldBe(persistedDetail);
-        JsonSerializer.SerializeToUtf8Bytes(index.Value).ShouldBe(persistedIndex);
+        second.ETag.ShouldBe(first.ETag);
+        index.ETag.ShouldBe(firstIndex.ETag);
+        var after = await SnapshotAsync();
+        foreach (string key in before.Keys)
+        {
+            after[key].ShouldBe(before[key], key);
+        }
         second.Value!.Detail.Freshness.LastAppliedEventPosition
             .ShouldBe(first.Value!.Detail.Freshness.LastAppliedEventPosition);
         index.Value.ShouldNotBeNull();
@@ -195,7 +217,8 @@ public sealed class ConversationProjectionGatewayDispatchLiveTests(ConversationG
         (ConversationDetailResult detailResult, ConversationListResult listResult) =
             await QueryAsync(tenantId, conversationId);
         detailResult.FreshnessState.ShouldBe(ProjectionTrustState.Current);
-        listResult.Conversations.ShouldHaveSingleItem();
+        listResult.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        listResult.Conversations.ShouldHaveSingleItem().ConversationId.Value.ShouldBe(conversationId);
 
         fixture.RecordBoundaryAssertion();
     }

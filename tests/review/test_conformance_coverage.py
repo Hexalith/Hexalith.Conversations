@@ -6,12 +6,14 @@ reopens each original TRX and test DLL. Only Quality / CI can grant credit.
 """
 
 import argparse
+from copy import deepcopy
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime
-from pathlib import Path
+from datetime import datetime, timedelta
+from pathlib import Path, PureWindowsPath, PurePosixPath
+from tempfile import TemporaryDirectory
 from uuid import UUID
 
 import pytest
@@ -22,7 +24,7 @@ from capture_conformance import (
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
     RENEWED_DECISION_SHA256, canonical_digest, check_corroboration, check_decisions, digest, read_json,
-    passing_counters, relative, submitted_binding,
+    passing_counters, relative, submitted_binding, regular_blob, regular_bytes, check_trx_structure, fields,
 )
 
 GATEWAY = "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests."
@@ -84,25 +86,31 @@ def assignments():
 
 
 def source_binding(row, revision, blobs):
-    """Expose both exact definitions to reviewers, including line spans and helper-file digests."""
+    """Expose both exact definitions to reviewers, including line spans and the current source file digest."""
     short, name, span = row["acceptedSource"].split(":")
-    assert revision.startswith(short)
+    assert short == revision[:7] and re.fullmatch("[0-9a-f]{40}", revision)
     if name not in blobs:
-        assert git("ls-tree", revision, "--", name).startswith(b"100644 blob ")
-        blobs[name] = git("show", f"{revision}:{name}").splitlines(keepends=True)
+        blobs[name] = regular_blob(revision, name).splitlines(keepends=True)
     first, last = map(int, span.split("-"))
+    assert 1 <= first <= last <= len(blobs[name])
     accepted = b"".join(blobs[name][first - 1:last])
     method = row["caseId"].rsplit(".", 1)[-1]
     assert f"public void {method}()".encode() in accepted and row["approvedTier"] == "portable"
     current = Path(name) if row["number"] in (74, 77) else Path("tests/review/portable") / Path(name).name
-    data = (ROOT / current).read_bytes()
+    data = regular_bytes(ROOT / current)
     lines = data.splitlines(keepends=True)
     start, = [i for i, line in enumerate(lines) if line.strip() == f"public void {method}()".encode()]
-    end = next(i for i in range(start, len(lines)) if lines[i].rstrip() == b"    }")
+    # These are parameterless facts in file-scoped classes. Fail closed if a
+    # closing brace is missing rather than consuming the following member.
+    assert lines[start + 1].strip() == b"{"
+    end = next(i for i in range(start + 2, len(lines)) if lines[i].strip() and not lines[i].startswith(b"        "))
+    assert lines[end].rstrip() == b"    }"
+    span_bytes = b"".join(lines[start:end+1])
     return {
         "acceptedSource": row["acceptedSource"], "acceptedSpanSha256": digest(accepted),
         "currentSource": f"{current.as_posix()}:{start+1}-{end+1}",
-        "currentSpanSha256": digest(b"".join(lines[start:end+1])), "currentFileSha256": digest(data),
+        "currentSpanSha256": digest(span_bytes), "currentFileSha256": digest(data),
+        "normalizedSpanEqual": accepted.replace(b"\r\n", b"\n") == span_bytes.replace(b"\r\n", b"\n"),
     }
 
 
@@ -113,8 +121,7 @@ def when(value):
 
 
 def index_receipt(root, run):
-    assert root.tag == "{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}TestRun"
-    assert all(node.tag.startswith("{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}") for node in root.iter())
+    check_trx_structure(root)
     assert root.attrib["id"] == run["runId"]
     times, = root.findall("{*}Times")
     begin, end = (when(times.attrib[key]) for key in ("start", "finish"))
@@ -140,7 +147,7 @@ def index_receipt(root, run):
     }
     by_method = {}
     for result in results:
-        for field in ("testId", "executionId"):
+        for field in ("testId", "executionId", "testListId"):
             assert str(UUID(result.attrib[field])) == result.attrib[field]
         assert begin <= when(result.attrib["startTime"]) <= when(result.attrib["endTime"]) <= end
         definition = by_id[result.attrib["testId"]]
@@ -150,7 +157,8 @@ def index_receipt(root, run):
         by_method.setdefault((method.attrib["className"], method.attrib["name"]), []).append(definition)
         assert execution.attrib["id"] == result.attrib["executionId"]
         assert definition.attrib["storage"] == method.attrib["codeBase"] == run["codeBase"]
-        assert method.attrib["adapterTypeName"].startswith(f"executor://{run['runId']}/xunit.v3/")
+        adapter = f"executor://{run['runId']}/xunit.v3/"
+        assert method.attrib["adapterTypeName"].startswith(adapter) and method.attrib["adapterTypeName"][len(adapter):].strip()
     assert all(r.attrib["outcome"] == "Passed" for r in results)
     assert type(run["exitCode"]) is int and run["exitCode"] == 0, "An unfiltered lane failed"
     assert summary.attrib["outcome"] == "Completed"
@@ -169,26 +177,56 @@ def exact_pass(index, run, name):
             "testName": name, "runId": run["runId"]}
 
 
+def run_root(lane, run, configuration):
+    fields(run, "candidateSha256 assemblySha256 codeBase receiptSha256 runId started finished exitCode")
+    dll = "Hexalith.Conversations." + lane + ".dll"
+    path = run["codeBase"]
+    location = PureWindowsPath(path) if PureWindowsPath(path).drive else PurePosixPath(path)
+    assert location.is_absolute() and ".." not in location.parts and len(location.parts) >= 7
+    assert location.parts[-6:] == ("tests", dll[:-4], "bin", configuration, "net11.0", dll)
+    return location.parents[5]
+
+
 def verify_lane(directory, lane, run, source_hash, configuration):
     assert run["candidateSha256"] == source_hash
+    run_root(lane, run, configuration)
     dll = "Hexalith.Conversations." + lane + ".dll"
-    location = Path(run["codeBase"])
-    assert location.is_absolute() and ".." not in location.parts
-    assert location.parts[-6:] == ("tests", dll[:-4], "bin", configuration, "net11.0", dll)
     archive = directory / dll
     receipt = directory / (lane + ".trx")
-    assert archive.is_file() and not archive.is_symlink() and digest(archive.read_bytes()) == run["assemblySha256"]
-    assert receipt.is_file() and not receipt.is_symlink()
-    raw = receipt.read_bytes()
+    assert digest(regular_bytes(archive)) == run["assemblySha256"]
+    raw = regular_bytes(receipt)
     assert digest(raw) == run["receiptSha256"]
     return index_receipt(ET.fromstring(raw), run)
+
+
+def signed_sources(revision):
+    report = read_json(ROOT / "docs/release-evidence/success-metric-report-and-attestation-v1.json")
+    moves = {
+        "_bmad-output/planning-artifacts/prd.md": "_bmad-output/archive/conversations-product-contract-2026-05-31.md",
+        "_bmad-output/planning-artifacts/architecture.md": "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
+    }
+    sources = []
+    assert len(report["sourceArtifacts"]) == len({item["path"] for item in report["sourceArtifacts"]}) == 32
+    for item in report["sourceArtifacts"]:
+        path = item["path"]
+        assert digest(regular_blob(SIGNED_SOURCE, path)) == item["sha256"]
+        if path.startswith("_bmad-output/implementation-artifacts/"):
+            location = revision + ":" + path
+            assert digest(regular_blob(revision, path)) == item["sha256"]
+        elif path in moves or path == "docs/domain-module-authoring-template.md":
+            location = moves.get(path, path)
+        else:
+            continue
+        observed = item["sha256"] if location.startswith(revision + ":") else digest(regular_bytes(ROOT / location))
+        sources.append({**item, "location": location, "observedSha256": observed,
+                        "change": "byte-identical archive" if observed == item["sha256"] else "supersession",
+                        "review": "pending Quality / CI"})
+    return sources
 
 
 def reconcile(directory):
     revision, cases = assignments()
     assert directory.resolve() == directory and directory.parent == RUNS
-    for name in ("capture.json", "support.json"):
-        assert not (directory / name).is_symlink()
     record = read_json(directory / "capture.json")
     assert set(record) == {"baselineRevision", "source", "configuration", "mappingSha256", "runs"}
     assert record["source"] == candidate()
@@ -199,14 +237,15 @@ def reconcile(directory):
     assert gitlinks(base) == record["source"]["gitlinks"]
     source_hash = canonical_digest(record["source"])
     runs = record["runs"]
+    assert list(runs) == list(LANES)
+    root, = {run_root(lane, run, record["configuration"]) for lane, run in runs.items()}
     assert all(str(UUID(run["runId"])) == run["runId"] for run in runs.values())
-    assert len({Path(run["codeBase"]).parents[5] for run in runs.values()}) == 1
-    assert list(runs) == list(LANES) and len({r["runId"] for r in runs.values()}) == len(LANES)
+    assert len({r["runId"] for r in runs.values()}) == len(LANES)
     assert read_json(directory / "support.json") == {lane: runs[lane] for lane in SUPPORT}
     assert record["configuration"] in ("Release", "Debug")
     assert re.fullmatch("[a-f0-9]{64}", record["mappingSha256"])
     verify_mapping(directory / "mapping.json", record["mappingSha256"], record["configuration"],
-                   Path(runs[PORTABLE]["codeBase"]).parents[5])
+                   root, record["source"]["gitlinks"])
     indices = {}
     previous = None
     for lane, run in runs.items():
@@ -227,30 +266,9 @@ def reconcile(directory):
                 row["support"][lane] = [exact_pass(indices[lane], runs[lane], name) for name in names]
         row.update(outcome="PASS", credit=False, review="pending Quality / CI")
         rows.append(row)
-    report = read_json(ROOT / "docs/release-evidence/success-metric-report-and-attestation-v1.json")
-    moves = {
-        "_bmad-output/planning-artifacts/prd.md": "_bmad-output/archive/conversations-product-contract-2026-05-31.md",
-        "_bmad-output/planning-artifacts/architecture.md": "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
-    }
-    sources = []
-    assert len(report["sourceArtifacts"]) == len({item["path"] for item in report["sourceArtifacts"]}) == 32
-    for item in report["sourceArtifacts"]:
-        path = item["path"]
-        assert git("ls-tree", SIGNED_SOURCE, "--", path).startswith((b"100644 blob ", b"100755 blob "))
-        assert digest(git("show", SIGNED_SOURCE + ":" + path)) == item["sha256"]
-        if path.startswith("_bmad-output/implementation-artifacts/"):
-            location = revision + ":" + path
-            assert digest(git("show", location)) == item["sha256"]
-        elif path in moves or path == "docs/domain-module-authoring-template.md":
-            location = moves.get(path, path)
-        else:
-            continue
-        observed = item["sha256"] if location.startswith(revision + ":") else digest((ROOT / location).read_bytes())
-        sources.append({**item, "location": location, "observedSha256": observed,
-                        "change": "byte-identical archive" if observed == item["sha256"] else "supersession",
-                        "review": "pending Quality / CI"})
+    sources = signed_sources(revision)
     return {
-        "schemaVersion": "conformance-case-coverage-v1", "story": "9.7", "acceptedRevision": revision,
+        "schemaVersion": "conformance-case-coverage-v2", "story": "9.7", "acceptedRevision": revision,
         "baseLedger": relative(LEDGER), "baseInventorySha256": INVENTORY_SHA256, "baseDecisionSha256": DECISION_SHA256,
         "ledger": relative(SUCCESSOR), "inventorySha256": REFRESHED_SHA256, "decisionSha256": RENEWED_DECISION_SHA256,
         "candidateSha256": source_hash,
@@ -260,7 +278,7 @@ def reconcile(directory):
         "reconcilerSha256": digest(Path(__file__).read_bytes()), **record,
         "evidence": "Keep .artifacts/conformance-review/<captureId> with this report. "
                     "Reproduce in a fresh exact-gitlink checkout after mapped restore with "
-                    "mapped <mapping.json> python3 tests/review/test_conformance_coverage.py --collect. "
+                    "mapped \"$preparation_result\" uv run --frozen python tests/review/test_conformance_coverage.py --collect. "
                     "Verify with run-with-temp uv run --frozen pytest -q tests/review.",
         "status": "pending Quality / CI review", "credit": 0, "A-1": "open",
         "limits": "Review each mapping and change against FR-20 and SM-C1. Story 9.8 owns joint enforcement. No release authorization.",
@@ -282,7 +300,7 @@ def observed():
 
 def test_reconcile_all_assigned_passes(observed):
     report, directory = observed
-    assert reconcile(directory) == report
+    assert report_bytes(reconcile(directory)) == REPORT.read_bytes()
     assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {39, 46, 68, 103}
     assert all(r["exitCode"] == 0 for r in report["runs"].values()), "An unfiltered lane failed"
 
@@ -296,22 +314,67 @@ def test_original_disposition_cannot_approve_refreshed_inventory(monkeypatch):
         assignments()
 
 
+def synthetic_lane(directory, lane, names):
+    """Reuse the committed single-case xUnit shape without relying on ignored run archives."""
+    evidence = read_json(SUCCESSOR)["row96"]
+    root = ET.parse(ROOT / evidence["receipt"]["path"]).getroot()
+    assembly = "Hexalith.Conversations." + lane
+    dll = directory / (assembly + ".dll")
+    dll.write_bytes(b"synthetic assembly")
+    code = str(directory / "tests" / assembly / "bin/Debug/net11.0" / dll.name)
+    groups = [root.find("{*}" + tag) for tag in ("Results", "TestDefinitions", "TestEntries")]
+    templates = [group[0] for group in groups]
+    for group in groups:
+        group.clear()
+    for i, name in enumerate(names, 1):
+        result, definition, entry = map(deepcopy, templates)
+        identity = str(UUID(int=i))
+        for node in (result, entry):
+            node.attrib.update(testId=identity, executionId=identity)
+        result.set("testName", name)
+        definition.attrib.update(id=identity, name=name, storage=code)
+        definition.find("{*}Execution").set("id", identity)
+        cls, method = name.rsplit(".", 1)
+        definition.find("{*}TestMethod").attrib.update(className=cls, name=method, codeBase=code)
+        for group, node in zip(groups, (result, definition, entry), strict=True):
+            group.append(node)
+    root.find("{*}ResultSummary/{*}Counters").attrib.update(passing_counters(len(names)))
+    raw = ET.tostring(root)
+    (directory / (lane + ".trx")).write_bytes(raw)
+    times = root.find("{*}Times")
+    run = dict(candidateSha256="a" * 64, assemblySha256=digest(dll.read_bytes()), codeBase=code,
+               receiptSha256=digest(raw), runId=root.get("id"), started=times.get("start"),
+               finished=times.get("finish"), exitCode=0)
+    index = verify_lane(directory, lane, run, "a" * 64, "Debug")
+    for name in names:
+        exact_pass(index, run, name)
+    return root, run
+
+
 @pytest.mark.parametrize("fault", [
     "duplicate", "absent", "failed", "skipped", "stale", "wrong-definition", "wrong-method",
     "wrong-run", "wrong-execution", "substitution", "wrong-candidate", "wrong-assembly", "wrong-receipt",
     "duplicate-definition", "outside-run", "failed-process", "wrong-adapter", "missing-entry", "wrong-entry",
-    "missing-counter", "alias",
+    "missing-counter", "alias", "paired", "storage", "empty-adapter", "empty-list", "run-info",
+    "extra-child", "extra-key", "short-path", "linked-receipt", "linked-assembly",
 ])
-def test_bad_receipts_cannot_supply_a_pass(observed, fault):
-    report, directory = observed
-    run = dict(report["runs"][PORTABLE])
-    if fault.startswith("wrong-") and fault.split("-")[1] in ("assembly", "candidate", "receipt"):
-        run[fault.split("-")[1] + "Sha256"] = "0" * 64
+def test_bad_receipts_cannot_supply_a_pass(tmp_path, fault):
+    name = read_json(LEDGER)["inventory"]["cases"][95]["caseId"]
+    root, run = synthetic_lane(tmp_path, PORTABLE, [name, "Other.Test"])
+    if fault in {"wrong-assembly", "wrong-candidate", "wrong-receipt", "extra-key", "short-path",
+                 "linked-assembly", "linked-receipt"}:
+        if fault.startswith("linked-"):
+            path = next(tmp_path.glob("*.dll" if fault == "linked-assembly" else "*.trx"))
+            path.symlink_to(path.rename(tmp_path / "target"))
+        elif fault == "short-path":
+            run["codeBase"] = "/test.dll"
+        elif fault == "extra-key":
+            run["credit"] = True
+        else:
+            run[fault.split("-")[1] + "Sha256"] = "0" * 64
         with pytest.raises(AssertionError):
-            verify_lane(directory, PORTABLE, run, report["candidateSha256"], report["configuration"])
+            verify_lane(tmp_path, PORTABLE, run, "a" * 64, "Debug")
         return
-    root = ET.parse(directory / (PORTABLE + ".trx")).getroot()
-    name = next(row["caseId"] for row in report["cases"] if row["number"] == 96)
     results = root.find("{*}Results")
     result, = [r for r in results if r.get("testName") == name]
     definition, = [d for d in root.find("{*}TestDefinitions") if d.get("id") == result.get("testId")]
@@ -331,7 +394,7 @@ def test_bad_receipts_cannot_supply_a_pass(observed, fault):
     elif fault == "stale":
         result.set("startTime", "2020-01-01T00:00:00Z")
     elif fault == "outside-run":
-        result.set("startTime", run["started"])
+        result.set("startTime", (when(root.find("{*}Times").get("start")) - timedelta(microseconds=1)).isoformat())
     elif fault == "wrong-definition":
         definition.set("name", "Other")
     elif fault == "duplicate-definition":
@@ -352,20 +415,29 @@ def test_bad_receipts_cannot_supply_a_pass(observed, fault):
             entries.remove(entry)
         else:
             entry.set("executionId", "Other")
-    elif fault == "substitution":
-        definition.find("{*}TestMethod").set("codeBase", "Hexalith.Conversations.TestSupport.Tests.dll")
+    elif fault == "empty-adapter":
+        definition.find("{*}TestMethod").set("adapterTypeName", f"executor://{run['runId']}/xunit.v3/")
+    elif fault == "extra-child":
+        definition.append(deepcopy(definition[0]))
+    elif fault == "run-info":
+        ET.SubElement(root.find("{*}ResultSummary"), root.tag.replace("TestRun", "RunInfos"))
+    elif fault == "empty-list":
+        result.set("testListId", "")
+        root.find("{*}TestEntries")[0].set("testListId", "")
+    elif fault in ("substitution", "paired", "storage"):
+        if fault != "storage":
+            definition.find("{*}TestMethod").set("codeBase", "other.dll")
+        if fault != "substitution":
+            definition.set("storage", "other.dll")
     with pytest.raises((AssertionError, ValueError)):
         exact_pass(index_receipt(root, run), run, name)
 
 
 @pytest.mark.parametrize("lane", LANES)
 @pytest.mark.parametrize("fault", ["absent", "shifted-dot"])
-def test_missing_scenario_cannot_be_replaced_by_another_pass(observed, lane, fault):
-    report, directory = observed
-    run = report["runs"][lane]
-    root = ET.parse(directory / (lane + ".trx")).getroot()
-    # Keep a complete, green TRX and change only the scenario identity.
-    name = report["cases"][0]["caseId"] if lane == PORTABLE else RECOVERY.get(lane, SUPPORT[lane])[-1]
+def test_missing_scenario_cannot_be_replaced_by_another_pass(tmp_path, lane, fault):
+    name = "Examples.Portable.Test" if lane == PORTABLE else RECOVERY.get(lane, SUPPORT[lane])[-1]
+    root, run = synthetic_lane(tmp_path, lane, [name])
     result, = [r for r in root.find("{*}Results") if r.get("testName") == name]
     definition, = [d for d in root.find("{*}TestDefinitions") if d.get("id") == result.get("testId")]
     method = definition.find("{*}TestMethod")
@@ -384,6 +456,7 @@ def test_missing_scenario_cannot_be_replaced_by_another_pass(observed, lane, fau
 
 @pytest.mark.parametrize("name", [
     "_bmad-output/planning-artifacts/prd.md",
+    "_bmad-output/planning-artifacts/architecture.md",
     "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
 ])
 def test_archived_original_must_remain_absent(tmp_path, name):
@@ -398,19 +471,58 @@ def test_archived_original_must_remain_absent(tmp_path, name):
 @pytest.mark.parametrize("mode, configuration", [("source", "Debug"), ("package", "Release")])
 def test_mapping_binds_configuration_and_producer_payload(tmp_path, mode, configuration):
     path = tmp_path / "mapping.json"
+    links = {"references/Hexalith.Builds": "a" * 40}
+    entries = [dict(Identity="Hexalith.Conversations", Origin="source", Path=str(tmp_path)),
+               dict(Identity="Hexalith.Builds", Origin=mode,
+                    Path=str(tmp_path / "references/Hexalith.Builds") if mode == "source" else None)]
     payload = dict(Mode=mode, Root=str(tmp_path), ActiveModule="Hexalith.Conversations",
-                   Entries=[], HasGit=True, PlatformIdentity=None, IdentityFindings=[{"Message": "a b"}])
-    expected = digest(json.dumps(payload, separators=(",", ":")).encode())
-    payload["ContentHash"] = expected
-    path.write_text(json.dumps(payload, indent=2))
-    verify_mapping(path, expected, configuration, tmp_path)
+                   Entries=entries, HasGit=True, PlatformIdentity=None, IdentityFindings=[{"Message": "<a b>"}])
+
+    def write(value):
+        def encode(obj):
+            return json.dumps(obj, separators=(",", ":")).replace("<", "\\u003C").replace(">", "\\u003E").encode()
+        hashed = value.copy()
+        if "ManagedAuthority" in value:
+            hashed["ManagedAuthority"] = hashed.pop("ManagedAuthority")
+            hashed["EffectiveCatalogCommit"] = hashed["ManagedAuthority"]["BuildsCommit"]
+        expected = digest(encode(hashed))
+        path.write_bytes(encode(dict(value, ContentHash=expected)))
+        return expected
+
+    expected = write(payload)
+    verify_mapping(path, expected, configuration, tmp_path, links)
     with pytest.raises(AssertionError):
-        verify_mapping(path, expected, "Debug" if configuration == "Release" else "Release", tmp_path)
+        verify_mapping(path, expected, "Debug" if configuration == "Release" else "Release", tmp_path, links)
     with pytest.raises(AssertionError):
-        verify_mapping(path, "0" * 64, configuration, tmp_path)
-    path.write_text(json.dumps(payload | {"IdentityFindings": []}))
+        verify_mapping(path, "0" * 64, configuration, tmp_path, links)
+    alias = tmp_path / "alias"
+    alias.symlink_to(tmp_path, target_is_directory=True)
     with pytest.raises(AssertionError):
-        verify_mapping(path, expected, configuration, tmp_path)
+        verify_mapping(alias / path.name, expected, configuration, tmp_path, links)
+    for change in (dict(Root="/other"), dict(ActiveModule="Other"), dict(Entries=[]),
+                   dict(Entries=[entries[0], dict(entries[1], Path="/external")])):
+        with pytest.raises(AssertionError):
+            verify_mapping(path, write(payload | change), configuration, tmp_path, links)
+    managed = payload.copy()
+    findings = managed.pop("IdentityFindings")
+    managed["ManagedAuthority"] = dict(BuildsCommit="a" * 40, BuildsRoot=str(tmp_path / "references/Hexalith.Builds"))
+    managed["IdentityFindings"] = findings
+    verify_mapping(path, write(managed), configuration, tmp_path, links)
+    path.write_bytes(path.read_bytes().replace(b"a b", b"changed"))
+    with pytest.raises(AssertionError):
+        verify_mapping(path, json.loads(path.read_bytes())["ContentHash"], configuration, tmp_path, links)
+
+
+def test_source_binding_retains_raw_and_normalized_spans():
+    revision, cases = assignments()
+    blobs = {}
+    bindings = [source_binding(row, revision, blobs) for row in cases]
+    assert any(item["normalizedSpanEqual"] for item in bindings)
+    assert any(not item["normalizedSpanEqual"] for item in bindings)
+    for bad in ("0-1", "5-4", "1-99999"):
+        row = dict(cases[0], acceptedSource=cases[0]["acceptedSource"].rsplit(":", 1)[0] + ":" + bad)
+        with pytest.raises(AssertionError):
+            source_binding(row, revision, blobs)
 
 
 def test_reconcile_requires_exact_submitted_bytes_without_writing(tmp_path, monkeypatch):
@@ -430,6 +542,60 @@ def test_reconcile_requires_exact_submitted_bytes_without_writing(tmp_path, monk
     assert report.read_bytes() == changed
 
 
+@pytest.mark.parametrize("fault", ["extra", "source", "revision", "gitlink", "duplicate-run", "support", "configuration"])
+def test_capture_metadata_faults(tmp_path, monkeypatch, fault):
+    # Exercise checks that must reject the capture before any receipt can be credited.
+    report = read_json(REPORT.with_name("conformance-case-coverage-v1.json"))
+    record = {key: report[key] for key in ("baselineRevision", "source", "configuration", "mappingSha256", "runs")}
+    directory = tmp_path / "capture"
+    directory.mkdir()
+    monkeypatch.setitem(globals(), "RUNS", tmp_path)
+    monkeypatch.setitem(globals(), "assignments", lambda: (report["acceptedRevision"], []))
+    record["baselineRevision"] = git("rev-parse", "HEAD").decode().strip()
+    record["source"]["gitlinks"] = gitlinks("HEAD")
+    source = deepcopy(record["source"])
+    monkeypatch.setitem(globals(), "candidate", lambda: source)
+    support = deepcopy({lane: record["runs"][lane] for lane in SUPPORT})
+    if fault == "extra":
+        record["credit"] = 104
+    elif fault == "source":
+        record["source"]["fileCount"] += 1
+    elif fault == "revision":
+        record["baselineRevision"] = "HEAD"
+    elif fault == "gitlink":
+        source["gitlinks"]["references/Hexalith.Builds"] = "0" * 40
+        record["source"] = source
+    elif fault == "duplicate-run":
+        record["runs"][PORTABLE]["runId"] = support["Server.Tests"]["runId"]
+    elif fault == "support":
+        support.pop("Server.Tests")
+    else:
+        record["configuration"] = "Other"
+    (directory / "capture.json").write_bytes(report_bytes(record))
+    (directory / "support.json").write_bytes(report_bytes(support))
+    with pytest.raises(AssertionError):
+        reconcile(directory)
+
+
+def test_signed_source_substitution_fails(monkeypatch):
+    revision = read_json(LEDGER)["inventory"]["acceptedRevision"]
+    assert len(signed_sources(revision)) == 19
+    monkeypatch.setitem(globals(), "regular_blob", lambda *_: b"another source")
+    with pytest.raises(AssertionError):
+        signed_sources(revision)
+
+
+def test_windows_receipt_root():
+    run = read_json(REPORT.with_name("conformance-case-coverage-v1.json"))["runs"][PORTABLE]
+    run["codeBase"] = "D:/checkout/tests/" + run["codeBase"].split("/tests/")[1]
+    run["codeBase"] = run["codeBase"].replace("/", "\\")
+    assert run_root(PORTABLE, run, "Debug") == PureWindowsPath("D:/checkout")
+
+
+def report_bytes(measured):
+    return (json.dumps(measured, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
 def main(argv=None):
     if sys.flags.optimize:
         raise SystemExit("Review assertions must be active")
@@ -438,11 +604,14 @@ def main(argv=None):
     action.add_argument("--collect", action="store_true", help="Build and execute the four unfiltered review lanes")
     action.add_argument("--reconcile", type=UUID, help="Re-open an existing local capture on this exact candidate")
     args = parser.parse_args(argv)
-    measured = reconcile(capture() if args.collect else RUNS / str(args.reconcile))
     assert REPORT.resolve() == REPORT and not REPORT.is_symlink()
-    payload = (json.dumps(measured, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    measured = reconcile(capture() if args.collect else RUNS / str(args.reconcile))
+    payload = report_bytes(measured)
     if args.collect:
-        REPORT.write_bytes(payload)
+        with TemporaryDirectory(dir=REPORT.parent) as temp:
+            path = Path(temp) / REPORT.name
+            path.write_bytes(payload)
+            path.replace(REPORT)
     else:
         assert REPORT.read_bytes() == payload, "Submitted evidence differs from the capture"
 

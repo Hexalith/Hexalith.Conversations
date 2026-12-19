@@ -282,8 +282,16 @@ public sealed class ConversationAsyncProjectionHandlerTest
         InMemoryReadModelStore store = new();
         string key = ConversationProjectionReadModelKeys.ResolutionProofKey(Tenant, Conversation);
         string name = ConversationProjectionReadModelKeys.StateStoreName;
+        await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
+        store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(2, "dispatch-foreign")));
+        await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
+
+        store = new();
         store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "tenant-foreign")));
         await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
+
+        store = new();
+        store.SeedRaw(name, key, new { Foreign = true });
         store.SeedRaw(name, key, new ConversationResolutionMetadataProof(null, Barrier: new(1, "dispatch-foreign")));
         await Assert.ThrowsAsync<ShouldAssertException>(() => AssertOnlyAcceptedBarrierAsync(store));
 
@@ -312,7 +320,9 @@ public sealed class ConversationAsyncProjectionHandlerTest
         const string sentinel = "after-rejection";
         string name = ConversationProjectionReadModelKeys.StateStoreName;
         store.SeedRaw(name, sentinel, new { Marker = true });
-        (await store.TryReadEtagAsync(name, sentinel, TestContext.Current.CancellationToken)).Etag.ShouldBe("2");
+        string tag = (await store.TryReadEtagAsync(name, sentinel, TestContext.Current.CancellationToken)).Etag;
+        (await store.TryEraseAsync(name, sentinel, tag, TestContext.Current.CancellationToken)).ShouldBeTrue();
+        tag.ShouldBe("2");
     }
 
     [Fact]

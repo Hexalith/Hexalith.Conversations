@@ -131,6 +131,8 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         string laterDispatchId = $"dispatch-later-{Guid.NewGuid():N}";
         Track(tenant, conversation, dispatchId);
         Track(tenant, later, laterDispatchId);
+        fixture.Track(Key("ConversationKey", new TenantId(peer), conversation));
+        fixture.Track(Key("ConversationKey", new TenantId(peer), later));
         EventStoreDomainEventEnvelope created;
         ProjectionRequest originalRequest;
         ProjectionRequest laterRequest;
@@ -158,15 +160,15 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
 
         using (LiveReplica restarted = new(fixture))
         {
-            AssertUnavailable((await QueryWithoutWritesAsync(restarted)).List);
+            var (lost, unverifiedBeforeRedelivery) = await QueryWithoutWritesAsync(restarted);
+            AssertUnavailable(lost);
+            AssertUnverifiedDetail(unverifiedBeforeRedelivery);
             await restarted.ProcessAsync(created);
             var (missing, unverified) = await QueryWithoutWritesAsync(restarted);
             AssertUnavailable(missing);
             (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
             (await restarted.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(originalDetail.ETag);
             AssertUnverifiedDetail(unverified);
-            (await restarted.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
-            (await restarted.DetailAsync(peer, conversation)).Details.ShouldBeNull();
 
             (await restarted.ProjectAsync(laterRequest, laterDispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
             var (rebuilding, pending) = await QueryWithoutWritesAsync(restarted);
@@ -191,29 +193,41 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         AssertStoredRebuilding(await retried.ReadIndexAsync(tenant), conversation, later);
         restored.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         restored.Details.ShouldNotBeNull().ConversationId.ShouldBe(conversation);
-        (await retried.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
-        var peerAfterReplay = await retried.ReadIndexAsync(peer);
-        peerAfterReplay.ETag.ShouldBe(untouchedPeer.ETag);
-        JsonNode.DeepEquals(peerAfterReplay.Value, untouchedPeer.Value).ShouldBeTrue();
-
         async Task<(ConversationListResult List, ConversationDetailResult Detail)> QueryWithoutWritesAsync(LiveReplica replica)
         {
             var index = await replica.ReadIndexAsync(tenant);
             var detail = await replica.ReadDetailStateAsync(tenant, conversation);
+            var laterDetail = await replica.ReadDetailStateAsync(tenant, later);
+            await AssertUnchangedAsync();
             var list = await replica.ListAsync(tenant);
             await AssertUnchangedAsync();
             var result = await replica.DetailAsync(tenant, conversation);
+            await AssertUnchangedAsync();
+            (await replica.ListAsync(peer)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+            await AssertUnchangedAsync();
+            (await replica.DetailAsync(peer, conversation)).Details.ShouldBeNull();
             await AssertUnchangedAsync();
             return (list, result);
 
             async Task AssertUnchangedAsync()
             {
-                var currentIndex = await replica.ReadIndexAsync(tenant);
-                var currentDetail = await replica.ReadDetailStateAsync(tenant, conversation);
-                currentIndex.ETag.ShouldBe(index.ETag);
-                currentDetail.ETag.ShouldBe(detail.ETag);
-                JsonNode.DeepEquals(currentIndex.Value, index.Value).ShouldBeTrue();
-                JsonNode.DeepEquals(currentDetail.Value, detail.Value).ShouldBeTrue();
+                AssertSame(index, await replica.ReadIndexAsync(tenant));
+                AssertSame(detail, await replica.ReadDetailStateAsync(tenant, conversation));
+                AssertSame(laterDetail, await replica.ReadDetailStateAsync(tenant, later));
+                AssertSame(untouchedPeer, await replica.ReadIndexAsync(peer));
+                (await replica.ReadDetailStateAsync(peer, conversation)).Value.ShouldBeNull();
+                (await replica.ReadDetailStateAsync(peer, later)).Value.ShouldBeNull();
+            }
+
+            static void AssertSame(ReadModelEntry<JsonObject> before, ReadModelEntry<JsonObject> after)
+            {
+                if (before.Value is not null)
+                {
+                    before.ETag.ShouldNotBeNullOrWhiteSpace();
+                }
+
+                after.ETag.ShouldBe(before.ETag);
+                JsonNode.DeepEquals(after.Value, before.Value).ShouldBeTrue();
             }
         }
     }

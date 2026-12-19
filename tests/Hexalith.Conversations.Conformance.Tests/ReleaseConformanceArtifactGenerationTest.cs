@@ -183,20 +183,26 @@ public sealed class ReleaseConformanceArtifactGenerationTest
         firstJson.ShouldBe(secondJson);
     }
 
-    /// <summary>Building, writing and rereading the fixture at its evidence path yielded a non-null artifact with zero validation errors.</summary>
+    /// <summary>Validates private disk output against the immutable committed delivery.</summary>
     [Fact]
     public void GenerateAndSaveFixtureArtifactFile()
     {
         const string file = "release-conformance-artifact-v1-fixture.json";
-        DirectoryInfo scratch = Directory.CreateTempSubdirectory();
+        const string digest = "782e747fb586407a4772bb1682a25663901b133267f1b92369d553767413ca15";
+        string root = RepositoryLocator.FindRepositoryRoot();
+        ValidateDelivery(Path.Combine(root, "docs", "release-evidence", file), root, digest);
+        DirectoryInfo scratch = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
         try
         {
             string output = Path.Combine(scratch.FullName, file);
-            byte[] generated = JsonSerializer.SerializeToUtf8Bytes(BuildFromCoreFixture(), new JsonSerializerOptions(WebOptions) { WriteIndented = true });
+            byte[] generated = JsonSerializer.SerializeToUtf8Bytes(BuildFromCoreFixture(), new JsonSerializerOptions(WebOptions) { WriteIndented = true, NewLine = "\n" });
             File.WriteAllBytes(output, generated);
-            string digest = EvidenceManifest.HashBytes(generated);
             ValidateDelivery(output, scratch.FullName, digest);
-            File.WriteAllText(output, "{}");
+            var invalid = System.Text.Json.Nodes.JsonNode.Parse(generated)!;
+            invalid["buildHash"] = "";
+            byte[] corrupt = JsonSerializer.SerializeToUtf8Bytes(invalid);
+            File.WriteAllBytes(output, corrupt);
+            Should.Throw<ArgumentException>(() => ValidateDelivery(output, scratch.FullName, EvidenceManifest.HashBytes(corrupt)));
             Should.Throw<ShouldAssertException>(() => ValidateDelivery(output, scratch.FullName, digest));
             File.Delete(output);
             Should.Throw<FileNotFoundException>(() => ValidateDelivery(output, scratch.FullName, digest));
@@ -205,10 +211,6 @@ public sealed class ReleaseConformanceArtifactGenerationTest
         {
             scratch.Delete(true);
         }
-
-        string root = RepositoryLocator.FindRepositoryRoot();
-        ValidateDelivery(Path.Combine(root, "docs", "release-evidence", file), root,
-            "782e747fb586407a4772bb1682a25663901b133267f1b92369d553767413ca15");
     }
 
     private static void ValidateDelivery(string path, string root, string digest)
@@ -224,7 +226,7 @@ public sealed class ReleaseConformanceArtifactGenerationTest
     public void FixtureArtifactRoundTripsInMemory()
     {
         ReleaseConformanceArtifactV1 artifact = BuildFromCoreFixture();
-        string json = JsonSerializer.Serialize(artifact, new JsonSerializerOptions(WebOptions) { WriteIndented = true });
+        string json = JsonSerializer.Serialize(artifact, new JsonSerializerOptions(WebOptions) { WriteIndented = true, NewLine = "\n" });
         ReleaseConformanceArtifactV1? parsed = JsonSerializer.Deserialize<ReleaseConformanceArtifactV1>(json, WebOptions);
         parsed.ShouldNotBeNull();
         IReadOnlyList<string> errors = ReleaseConformanceArtifactV1.ValidateArtifact(parsed!);

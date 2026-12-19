@@ -94,13 +94,14 @@ public sealed partial class ReleaseBaselineValidationTest
     [Fact]
     public void BaselinePointerShouldRejectDrift()
     {
-        DirectoryInfo temp = Directory.CreateTempSubdirectory();
+        DirectoryInfo temp = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
         try
         {
             string snapshot = Path.Combine(temp.FullName, SnapshotArtifactFileName);
             string baseline = Path.Combine(temp.FullName, "release-baseline-v1.json");
             var document = System.Text.Json.Nodes.JsonNode.Parse(RepositoryLocator.ReadAllBytes(
                 Path.Combine(ReleaseEvidenceDirectory(), "release-baseline-v1.json")))!;
+            Should.Throw<FileNotFoundException>(() => ValidatePointer(temp.FullName));
             File.WriteAllText(baseline, document.ToJsonString());
             Should.Throw<FileNotFoundException>(() => ValidatePointer(temp.FullName));
             File.Copy(Path.Combine(ReleaseEvidenceDirectory(), SnapshotArtifactFileName), snapshot);
@@ -113,6 +114,21 @@ public sealed partial class ReleaseBaselineValidationTest
                 File.WriteAllText(baseline, document.ToJsonString());
                 Should.Throw<ShouldAssertException>(() => ValidatePointer(temp.FullName));
                 pointer[field] = original;
+            }
+
+            File.WriteAllText(baseline, document.ToJsonString());
+            var payload = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(snapshot))!;
+            foreach (string field in new[] { "assembly", "typeCount", "types" })
+            {
+                var altered = payload.DeepClone();
+                altered[field] = field switch
+                {
+                    "assembly" => "Other",
+                    "typeCount" => 197,
+                    _ => new System.Text.Json.Nodes.JsonArray(),
+                };
+                File.WriteAllText(snapshot, altered.ToJsonString());
+                Should.Throw<ShouldAssertException>(() => ValidatePointer(temp.FullName));
             }
         }
         finally

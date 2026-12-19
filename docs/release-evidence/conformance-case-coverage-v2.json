@@ -1,0 +1,2984 @@
+{
+  "schemaVersion": "conformance-case-coverage-v2",
+  "story": "9.7",
+  "acceptedRevision": "af51d8f3c34dfe5680aef18e1735764980372f0e",
+  "baseLedger": "docs/release-evidence/conformance-case-dispositions-v1.json",
+  "baseInventorySha256": "dbf299b13f2ed6d893f866e6752c4add72ffdbbae5ca73d19125e84a12963e20",
+  "baseDecisionSha256": "2ecdcf62730f462878a93b93d40d8d1b205733f628fe443754be21c0825c1875",
+  "ledger": "docs/release-evidence/conformance-case-dispositions-v2.json",
+  "inventorySha256": "aa5c16e4c7e6de5cb0f4547971660303a498e60a67c897beef484a811aaed192",
+  "decisionSha256": "155483bdd684da223fc4b8f593e6e5d54d24ae6531c5415d29f4e415a62cd22c",
+  "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+  "signedSourceRevision": "c6670fac7347ecd7240f7bab7e5e23147c8dfc65",
+  "captureId": "14546560-98ac-4297-81ee-8afc35296955",
+  "captureSha256": "c02471d842826b207a8b56b700157d4f32873981d0853605ccc251969ecd27a1",
+  "supportSha256": "8b738f4c6cc92000da492c181bd1161d18801d89d2db180d84b6c4fcda6f4814",
+  "reconcilerSha256": "328ae1a032fdeb3a26e82c91888da231ae00034d70b370b032e98135bd46cbd9",
+  "baselineRevision": "5e2677a9ab116f26883c6fe5605b05a97d10c5b3",
+  "source": {
+    "sourcesSha256": "107eb0587986d497330cdb362659b85fd51457085b002c92266b6d4d81582d68",
+    "fileCount": 1192,
+    "gitlinks": {
+      "references/Hexalith.AI.Tools": "7a3614d04561da0da044d9b26eff6011333880e7",
+      "references/Hexalith.Builds": "b3f1e2a9c67a0c974a022697707aab8cfb7a3247",
+      "references/Hexalith.Commons": "43c6a4dbf274f9ac2e7e1a292eeb3e01a3775716",
+      "references/Hexalith.EventStore": "a4790079368b969986f846cf5bb7742aa775b676",
+      "references/Hexalith.Folders": "931da9dc81dcc30dfc5eb0e83ce29d01208d3b46",
+      "references/Hexalith.FrontComposer": "bd07c121e3f8e97a8a600ddbd600132ed340a5a2",
+      "references/Hexalith.McpCli": "881daa6fd9e1a5262f64569c3cf18f0b8aa475bd",
+      "references/Hexalith.Memories": "ec5e505b574b55356d3a66bf34e29c38ab5a8ee9",
+      "references/Hexalith.Parties": "4bc70be73b57ff629cdcb706697cf618de2bfba5",
+      "references/Hexalith.Platform": "30c21c8211580bb3ee81666b1e04e90a6364203c",
+      "references/Hexalith.Projects": "fa955a4591973150a86a8727ed65249548a4a2cb",
+      "references/Hexalith.Tenants": "2869dcfea89010304ff77849d8c0820fed9d552e"
+    }
+  },
+  "configuration": "Debug",
+  "mappingSha256": "62a777304552a03eadf956ffd03571950e1be119a57e900211cc4977aa8d3ff1",
+  "runs": {
+    "Server.Tests": {
+      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+      "assemblySha256": "48ebe4eabaae57319f5dbd2ba178cdb89653a11c513a02e09647a7be15428de2",
+      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Server.Tests/bin/Debug/net11.0/Hexalith.Conversations.Server.Tests.dll",
+      "receiptSha256": "0e4ed5a4370a4f7e1dcf4fc853ee290959dfce2a2f4ec33ff9708d69c6d0665a",
+      "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1",
+      "started": "2026-12-18T23:06:10.697488+00:00",
+      "finished": "2026-12-18T23:07:29.524461+00:00",
+      "exitCode": 0
+    },
+    "IntegrationTests": {
+      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+      "assemblySha256": "52e87d332e50948283f2c66e75cc9256238b758b2b82b31dab9b9411afa36cb2",
+      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.IntegrationTests/bin/Debug/net11.0/Hexalith.Conversations.IntegrationTests.dll",
+      "receiptSha256": "81d4b78859cf5cbbf9bdc95fe2e31b8a9aec3095c791fe786dd67fd042f6326c",
+      "runId": "5879c947-a574-41bf-a793-a01018a16bf3",
+      "started": "2026-12-18T23:08:05.985555+00:00",
+      "finished": "2026-12-18T23:15:18.841528+00:00",
+      "exitCode": 0
+    },
+    "Conformance.Tests": {
+      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+      "assemblySha256": "8669f2b747d933b49248f6eee99a86098c4a07352def564fb8ea57ad5df2c6c2",
+      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Conformance.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Tests.dll",
+      "receiptSha256": "82825da603a93c677be8d698fc2c6863b9da3e860e7f754adfc247ca8c202179",
+      "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f",
+      "started": "2026-12-18T23:15:28.396854+00:00",
+      "finished": "2026-12-18T23:15:28.962447+00:00",
+      "exitCode": 0
+    },
+    "Conformance.Portable.Tests": {
+      "candidateSha256": "f86940ae154df79d25005988302c429f1c0111d1d06c6570ab9986da1237896a",
+      "assemblySha256": "bcf7b3eb36618a9bda83a791b02873a64c8b28964a21844d20a5996a28e65b1d",
+      "codeBase": "/tmp/hexalith-job.qclujOk9/source/tests/Hexalith.Conversations.Conformance.Portable.Tests/bin/Debug/net11.0/Hexalith.Conversations.Conformance.Portable.Tests.dll",
+      "receiptSha256": "c4396baadf7c1549eeb07175f9d018f7b04f83e0411d19ac74ecead63cfc898d",
+      "runId": "440d0169-f341-45a5-9059-dbf7719e612b",
+      "started": "2026-12-18T23:15:35.817392+00:00",
+      "finished": "2026-12-18T23:16:13.373507+00:00",
+      "exitCode": 0
+    }
+  },
+  "evidence": "Keep .artifacts/conformance-review/<captureId> with this report. Reproduce in a fresh exact-gitlink checkout after mapped restore with mapped \"$preparation_result\" uv run --frozen python tests/review/test_conformance_coverage.py --collect. Verify with run-with-temp uv run --frozen pytest -q tests/review.",
+  "status": "pending Quality / CI review",
+  "credit": 0,
+  "A-1": "open",
+  "limits": "Review each mapping and change against FR-20 and SM-C1. Story 9.8 owns joint enforcement. No release authorization.",
+  "row68": "One content-free accepted-route position barrier only. Partial replay restores Current detail and Rebuilding list. Story 16.4 still owes verified tenant-wide recovery with Current detail and list.",
+  "relocationsAndSupersessions": [
+    {
+      "path": "docs/domain-module-authoring-template.md",
+      "sha256": "3e64ceb6eb8fd960675d9b305c68aed2a1885362d2b99c9661bdddd1d66c6696",
+      "role": "Story 4.1 module authoring template reference",
+      "location": "docs/domain-module-authoring-template.md",
+      "observedSha256": "6302bc195901d91a318195787c5a576d14206af19bf74cd47729366084b8b9bb",
+      "change": "supersession",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md",
+      "sha256": "f0b53ed9188db23797c41af0e4d6c756a00001de4c6c8a6323808b4eb38d9804",
+      "role": "Story 5.1 implementation record",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/5-1-final-full-module-conformance-run-consolidated-public-contract-shape-diff.md",
+      "observedSha256": "f0b53ed9188db23797c41af0e4d6c756a00001de4c6c8a6323808b4eb38d9804",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/5-2-reconcile-the-removed-test-justification-ledger.md",
+      "sha256": "ab6d4970d1e7cc78738435b09e0777d0a2eefe473ba91ca2310c26aa4d220b21",
+      "role": "Story 5.2 implementation record",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/5-2-reconcile-the-removed-test-justification-ledger.md",
+      "observedSha256": "ab6d4970d1e7cc78738435b09e0777d0a2eefe473ba91ca2310c26aa4d220b21",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
+      "sha256": "dddf3191ae9d69a6bba956f65239a2e2d4316a89b9ffeaa1c7e42efbc376facf",
+      "role": "Epic 3 carry-forward risks",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
+      "observedSha256": "dddf3191ae9d69a6bba956f65239a2e2d4316a89b9ffeaa1c7e42efbc376facf",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md",
+      "sha256": "79c2911365f40b894bf34d5654994ff822906ba88749f0ba6c352de6310c972b",
+      "role": "Epic 4 carry-forward risks and SM-2 caveats",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/epic-4-retro-2026-06-26.md",
+      "observedSha256": "79c2911365f40b894bf34d5654994ff822906ba88749f0ba6c352de6310c972b",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/prd.md",
+      "sha256": "a5d0ebef4f6565a87ae29cf378a811ff0d1b30423dcb71ecde180775bb373abb",
+      "role": "module-level compliance and open-question scope",
+      "location": "_bmad-output/archive/conversations-product-contract-2026-05-31.md",
+      "observedSha256": "a5d0ebef4f6565a87ae29cf378a811ff0d1b30423dcb71ecde180775bb373abb",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture.md",
+      "sha256": "d4e32e7ea89729ba435d4cd01e2fc50564c2e39d3f6c4c2cd7fd0f34d3eb8d5c",
+      "role": "testing and release-evidence architecture constraints",
+      "location": "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
+      "observedSha256": "056981b3623b2448bc70b743c938cd4909c2452ae214c523180889a05bd56964",
+      "change": "supersession",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-1-wire-conversations-onto-the-shared-two-line-domain-service-host.md",
+      "sha256": "7d6f011177d5f1995f30d8e799709089365e0a3705f450dd1dc8b0a776eeac66",
+      "role": "SM-1 row evidence for shared-host-api",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-1-wire-conversations-onto-the-shared-two-line-domain-service-host.md",
+      "observedSha256": "7d6f011177d5f1995f30d8e799709089365e0a3705f450dd1dc8b0a776eeac66",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-2-adopt-eventstoreaggregate-tstate-base-class-conventions.md",
+      "sha256": "e6c37ec1cff4e03d3ec4f82e37ae244bce8461dbe5282a2019aadd54322e1f12",
+      "role": "SM-1 row evidence for aggregate/idempotency residual rows",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-2-adopt-eventstoreaggregate-tstate-base-class-conventions.md",
+      "observedSha256": "e6c37ec1cff4e03d3ec4f82e37ae244bce8461dbe5282a2019aadd54322e1f12",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-3-adopt-the-sdk-query-handler-cursor-codec-remove-hand-rolled-hmac-cursor.md",
+      "sha256": "e00d934ad63222ddc466bc3f3646e59a277fcaa5d473c30397ecc941ea512aff",
+      "role": "SM-1 row evidence for query cursor orchestration",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-3-adopt-the-sdk-query-handler-cursor-codec-remove-hand-rolled-hmac-cursor.md",
+      "observedSha256": "e00d934ad63222ddc466bc3f3646e59a277fcaa5d473c30397ecc941ea512aff",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-5-implement-projections-against-the-sdk-projection-seam.md",
+      "sha256": "4f915d89aa1181239135af2ad2dcc9c2f96f7d55da641690cc59f2bb69f6c233",
+      "role": "SM-1 row evidence for projection orchestration",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-5-implement-projections-against-the-sdk-projection-seam.md",
+      "observedSha256": "4f915d89aa1181239135af2ad2dcc9c2f96f7d55da641690cc59f2bb69f6c233",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md",
+      "sha256": "44d8eb08c564a028344fb1802ea002016b16e34b1ab149ba9ff9165c104ac1ef",
+      "role": "SM-1 row evidence for generic serialization converters",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-6-adopt-shared-serialization-helpers-for-generic-converters.md",
+      "observedSha256": "44d8eb08c564a028344fb1802ea002016b16e34b1ab149ba9ff9165c104ac1ef",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/2-7-consume-shared-eventstore-testing-assertions-and-fakes.md",
+      "sha256": "6f250a5c09cf77491cbb760fb3fc40b71d2ed7c8bf556510cae0f6477c88128c",
+      "role": "SM-1 row evidence for duplicate test fakes",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/2-7-consume-shared-eventstore-testing-assertions-and-fakes.md",
+      "observedSha256": "6f250a5c09cf77491cbb760fb3fc40b71d2ed7c8bf556510cae0f6477c88128c",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md",
+      "sha256": "4aa956fb6085a78a45e1ed7610f91d2c20cbddc6e055dc3fd2cc18e32c8e61d9",
+      "role": "SM-1 row evidence for typed client registration",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-1-promote-adopt-the-generic-typed-httpclient-registration.md",
+      "observedSha256": "4aa956fb6085a78a45e1ed7610f91d2c20cbddc6e055dc3fd2cc18e32c8e61d9",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md",
+      "sha256": "5982e2262a4ddf8eaac4f8c6e5853c4dbf543f017a2d6418719768ca9273517a",
+      "role": "SM-1 row evidence for tenant access projection",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-2-promote-adopt-the-generic-tenant-access-projection-handler-registration.md",
+      "observedSha256": "5982e2262a4ddf8eaac4f8c6e5853c4dbf543f017a2d6418719768ca9273517a",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md",
+      "sha256": "9e20291a87409c7a642a9da96a5fa6269d5555be71e579e68b151aaa120328a4",
+      "role": "SM-1 row evidence for diagnostics telemetry scaffolding",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-3-promote-adopt-the-diagnostics-telemetry-scaffolding-helper.md",
+      "observedSha256": "9e20291a87409c7a642a9da96a5fa6269d5555be71e579e68b151aaa120328a4",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md",
+      "sha256": "84ae4993e70627ae4870d320d9074e1d4239137afc818d589ca7e4deeeaf10c5",
+      "role": "SM-1 row evidence for service defaults adoption",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-4-promote-adopt-the-shared-servicedefaults-base.md",
+      "observedSha256": "84ae4993e70627ae4870d320d9074e1d4239137afc818d589ca7e4deeeaf10c5",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md",
+      "sha256": "5fc4ea773b843d7877e74bdfd6c9b189a6c2215d88580fa98762720d6a03bee3",
+      "role": "SM-1 row evidence for Aspire/Dapr hosting and publication transport",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-5-promote-adopt-the-shared-aspire-dapr-domain-module-hosting-base.md",
+      "observedSha256": "5fc4ea773b843d7877e74bdfd6c9b189a6c2215d88580fa98762720d6a03bee3",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md",
+      "sha256": "e516b7d650c84578e5112a04b415d20144c4cd9a574391d2fce7f60a0dcff589",
+      "role": "SM-1 row evidence for shared JSON context adoption",
+      "location": "af51d8f3c34dfe5680aef18e1735764980372f0e:_bmad-output/implementation-artifacts/3-6-promote-adopt-the-shared-json-context-base-polymorphic-registration.md",
+      "observedSha256": "e516b7d650c84578e5112a04b415d20144c4cd9a574391d2fce7f60a0dcff589",
+      "change": "byte-identical archive",
+      "review": "pending Quality / CI"
+    }
+  ],
+  "unfilteredTotals": {
+    "Server.Tests": 2048,
+    "IntegrationTests": 60,
+    "Conformance.Tests": 91,
+    "Conformance.Portable.Tests": 416
+  },
+  "assigned": 104,
+  "cases": [
+    {
+      "number": 1,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryReExpressionShouldBeGreenAndAnchored",
+      "acceptedLedger": "AC-9.2-06#0136",
+      "group": "H01",
+      "obligation": "Green re-expressions named a file and public surface, retargets had owners, and carry-forwards had dispositions.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryReExpressionShouldBeGreenAndAnchored"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:86-105",
+      "acceptedSpanSha256": "e228f96fb2c87ddc23c54706ed2bd904d84aa0b3587f5a61ad93cd9ee0cc00ba",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:85-104",
+      "currentSpanSha256": "6def4640b66adb2f316420e62cecae6b0ba663588f3876cbec9cb37278d005da",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "1ae797c3-74da-4253-8d7e-011ee3b03439",
+        "executionId": "1ae797c3-74da-4253-8d7e-011ee3b03439",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryReExpressionShouldBeGreenAndAnchored",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 2,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryRetireOrRetargetEntryShouldNameItsOwningStory",
+      "acceptedLedger": "AC-9.2-06#0144",
+      "group": "H01",
+      "obligation": "Retire/retarget rows named owners, re-expressions named replacements and all entries claimed baseline green.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryRetireOrRetargetEntryShouldNameItsOwningStory"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:63-83",
+      "acceptedSpanSha256": "babd1f3ab17a31a68c79ab1f207c8d00a101150572c81cfe5c533233fe598588",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:61-81",
+      "currentSpanSha256": "170025349f654dee57840138d198157ff70d5e0be52936f40e25257d35315328",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "3203f14e-93f6-434d-9ad6-27eb7370c907",
+        "executionId": "3203f14e-93f6-434d-9ad6-27eb7370c907",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryRetireOrRetargetEntryShouldNameItsOwningStory",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 3,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory21StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0138",
+      "group": "H01",
+      "obligation": "Story 2.1 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory21StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:108-122",
+      "acceptedSpanSha256": "6c58bceed4bedc4f862176c2be8e3d4ca41c0cf825e6d332e8920473a18e33a4",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:108-122",
+      "currentSpanSha256": "aba2c950bc47ab9d180a17391c374faac02e844a6d4acbff24829b6732016a90",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "89cc94ce-dd0f-4c36-a7ac-1641d9e73745",
+        "executionId": "89cc94ce-dd0f-4c36-a7ac-1641d9e73745",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory21StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 4,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory22StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0141",
+      "group": "H01",
+      "obligation": "Story 2.2 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory22StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:125-139",
+      "acceptedSpanSha256": "5d7019d3cc428bfc797a7ddcf4596d8442a00654c84e8197da02a64429e7a6db",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:126-140",
+      "currentSpanSha256": "7db82a6f55311c75d07f0150d3c11047c3030add353c63d5ba95b8673ee023c6",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "33dfc33b-2e2c-4af2-a03c-657e4bfab91d",
+        "executionId": "33dfc33b-2e2c-4af2-a03c-657e4bfab91d",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory22StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 5,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory23StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0133",
+      "group": "H01",
+      "obligation": "Story 2.3 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory23StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:142-156",
+      "acceptedSpanSha256": "2d5ef80560ff69121d2309f1f5ce86e918236a585372be85c02d96a6c2ef4eff",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:144-158",
+      "currentSpanSha256": "324f36b953ab8f4e17c7197b0028ea5b70cc1427239f9231f839a74cfcd99ebf",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "3ee5ac63-76b6-4381-bf61-c7cfb3a11b0a",
+        "executionId": "3ee5ac63-76b6-4381-bf61-c7cfb3a11b0a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory23StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 6,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory24StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0139",
+      "group": "H01",
+      "obligation": "Story 2.4 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory24StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:159-173",
+      "acceptedSpanSha256": "6c8aa26ee22873a0e3cbf08c196b5cac67c6c7311a5a9f72599d9a82cbc16a2c",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:162-176",
+      "currentSpanSha256": "ef185dba243c412156ff987acaf2f31f619e660e255f719e7414c8fd0204162c",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "044e7b81-8a40-4de1-8877-e183079701ff",
+        "executionId": "044e7b81-8a40-4de1-8877-e183079701ff",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory24StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 7,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory25StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0142",
+      "group": "H01",
+      "obligation": "Story 2.5 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory25StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:176-190",
+      "acceptedSpanSha256": "126331b83f40ba1159ab49c2a6b006c53290866a1dbaa3677d8b1efb8653ced4",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:180-194",
+      "currentSpanSha256": "fedc0432c1570e76dc59c3eed7c56ea1da865a527e8a52b8fe039a1015cb39cf",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "bfb987b7-e2d5-4762-9fd5-44c87bace9b2",
+        "executionId": "bfb987b7-e2d5-4762-9fd5-44c87bace9b2",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory25StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 8,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory26StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0143",
+      "group": "H01",
+      "obligation": "Story 2.6 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory26StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:193-207",
+      "acceptedSpanSha256": "26c56e7424b51a33eb596d491e89c8823680a8f1b9044486f8ce652f8c5c5a96",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:198-212",
+      "currentSpanSha256": "ff53e118bbb1193f33efd08de4bed7fd36d3587f90bebcf00287c31c76685623",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "3ecc5e45-62a5-48d0-8de5-65fd738db819",
+        "executionId": "3ecc5e45-62a5-48d0-8de5-65fd738db819",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory26StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 9,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory27StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0137",
+      "group": "H01",
+      "obligation": "Story 2.7 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory27StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:210-224",
+      "acceptedSpanSha256": "3a40cabfbc35ca3bb716d48199d21c09844f5e655b4b4435d0448a0811bad3cf",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:216-230",
+      "currentSpanSha256": "b6e0bd0fea68473140661d4246948f85de18360f1229d20aa77f34fc8995fc4f",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e9874dfb-0847-4184-8b70-5ab87042a9bb",
+        "executionId": "e9874dfb-0847-4184-8b70-5ab87042a9bb",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory27StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 10,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory33StructuralDispositionShouldBeAnchoredAndGreen",
+      "acceptedLedger": "AC-9.2-06#0135",
+      "group": "H01",
+      "obligation": "Story 3.3 had nonempty green dispositions with subject, change, acceptance criterion and owner.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.EveryStory33StructuralDispositionShouldBeAnchoredAndGreen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:227-241",
+      "acceptedSpanSha256": "c1046c3275e3a435403131244d2ecba46aaf62bad73e353d91007536da2be173",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:234-248",
+      "currentSpanSha256": "bfed8d7e98632a2a6690f92bde93f49f1a460171581d1cb6150810af2a371e86",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "d8502f65-c1cf-4412-81c9-9f6efb16cf47",
+        "executionId": "d8502f65-c1cf-4412-81c9-9f6efb16cf47",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.EveryStory33StructuralDispositionShouldBeAnchoredAndGreen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 11,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.GenerateAndSaveAtRiskTestRegisterFile",
+      "acceptedLedger": "AC-9.2-06#0132",
+      "group": "H01",
+      "obligation": "Writing and reading the register preserved count, baseline and exact reserialized JSON.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.GenerateAndSaveAtRiskTestRegisterFile"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:270-290",
+      "acceptedSpanSha256": "288a1c6f5fcb4b7f844570bf3499a126de2fe1f86e99d1a051a2dbb656be0991",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:279-292",
+      "currentSpanSha256": "952530c2facbb4d894a0eacd03d009b04ba33cfe38ecd6eb02e3b74d65763e19",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "9af04edd-33ea-4688-bd2b-fab4b0d544bb",
+        "executionId": "9af04edd-33ea-4688-bd2b-fab4b0d544bb",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.GenerateAndSaveAtRiskTestRegisterFile",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 12,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldBeContentSafe",
+      "acceptedLedger": "AC-9.2-06#0134",
+      "group": "H01",
+      "obligation": "Generated register excluded the listed infrastructure, poison and machine-path fragments.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.RegisterShouldBeContentSafe"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:244-267",
+      "acceptedSpanSha256": "168eab79a9bb4e6b84ec5b5ef1ebb660164f90f8252759dc5c092166f4f3a192",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:252-275",
+      "currentSpanSha256": "43ec82c9ea45cd8d24331023fc529d06c223e827d34da8fabf76a2f52c59c476",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e5dd403d-f4f6-48ed-a031-74400b495984",
+        "executionId": "e5dd403d-f4f6-48ed-a031-74400b495984",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldBeContentSafe",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 13,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldEnumerateEveryAtRiskTestDeterministically",
+      "acceptedLedger": "AC-9.2-06#0140",
+      "group": "H01",
+      "obligation": "Two serialized builds agreed and tests, re-expressions and carry-forwards were nonempty.",
+      "requiredClosureIds": [
+        "ASSERT-AtRiskTestRegisterGenerationTest.RegisterShouldEnumerateEveryAtRiskTestDeterministically"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/AtRiskTestRegisterGenerationTest.cs:50-60",
+      "acceptedSpanSha256": "6d442709a84083e5f83a6befa37bcb02fe084750292ef7f57004458503521240",
+      "currentSource": "tests/review/portable/AtRiskTestRegisterGenerationTest.cs:47-57",
+      "currentSpanSha256": "2ccb074c0dce4c210bc86c98b5cbe78873bd81f626203242d8b08f7c9ffdfc24",
+      "currentFileSha256": "ebbac77fc9deceb010239fd61ecd76fef2ed9f900f29470c88ee70370fd99503",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "57378eae-1cfb-421a-aa9a-ed4b5f1d365f",
+        "executionId": "57378eae-1cfb-421a-aa9a-ed4b5f1d365f",
+        "testName": "Hexalith.Conversations.Conformance.Tests.AtRiskTestRegisterGenerationTest.RegisterShouldEnumerateEveryAtRiskTestDeterministically",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 14,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.BothProcedureArtifactsAndTheGovernedInventoryShouldBeCommitted",
+      "acceptedLedger": "AC-9.2-06#0055",
+      "group": "H02",
+      "obligation": "Procedure JSON, nonempty Markdown and the governed inventory existed on disk.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.BothProcedureArtifactsAndTheGovernedInventoryShouldBeCommitted"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:80-90",
+      "acceptedSpanSha256": "c806790594042c4b39eab03c85245263922ab861b4c784b1fc5ee56ddeccf235",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:80-90",
+      "currentSpanSha256": "079a835c66a8bcf291b831047e475a4592c060e7303ae4fbaa6e50f0d8ddaba1",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "4e2de617-534a-4942-8387-03f62e122874",
+        "executionId": "4e2de617-534a-4942-8387-03f62e122874",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.BothProcedureArtifactsAndTheGovernedInventoryShouldBeCommitted",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 15,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ChangeLogEntrySchemaShouldDefineBothEntryTypes",
+      "acceptedLedger": "AC-9.2-06#0065",
+      "group": "H02",
+      "obligation": "Challenge and reclassification schemas required their respective fields and vocabulary.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.ChangeLogEntrySchemaShouldDefineBothEntryTypes"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:97-119",
+      "acceptedSpanSha256": "e636fe2ed10daf5c7d50d2de32bea3ad56f803edd6b4fd471a36ed908d33a93e",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:98-120",
+      "currentSpanSha256": "1fddb1d87ef413465b42114679c8386e12240eed31ce5ebc429c458fa2be8b87",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e818f0b7-4ab7-4278-9a20-86e14391447c",
+        "executionId": "e818f0b7-4ab7-4278-9a20-86e14391447c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ChangeLogEntrySchemaShouldDefineBothEntryTypes",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 16,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldBeAcceptedAndDeclareGovernance",
+      "acceptedLedger": "AC-9.2-06#0056",
+      "group": "H02",
+      "obligation": "The v1 procedure was accepted, dated and declared the expected governance and target.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.CommittedProcedureShouldBeAcceptedAndDeclareGovernance"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:66-77",
+      "acceptedSpanSha256": "b250bb8f21a878a6655a42ce471e3557f3213ffa019dba4ce9f5c3a044e6080f",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:65-76",
+      "currentSpanSha256": "b61e4a1148c1da5b42b8627333369d564cef19215e257912094e763798461f7a",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "36208f9f-1ca5-46f5-9eb2-e5e04707857d",
+        "executionId": "36208f9f-1ca5-46f5-9eb2-e5e04707857d",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldBeAcceptedAndDeclareGovernance",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 17,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldPassScopedContentSafetyScan",
+      "acceptedLedger": "AC-9.2-06#0060",
+      "group": "H02",
+      "obligation": "Procedure JSON and Markdown omitted the scoped forbidden fragments.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.CommittedProcedureShouldPassScopedContentSafetyScan"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:266-279",
+      "acceptedSpanSha256": "cc7203bd824d0aef0aea7538dec2647f311f81509b45330a24da10746d763ae1",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:273-286",
+      "currentSpanSha256": "0bb0821b4de87877cadd84c2147ff59c38e013c03a50bd230f958923f60ab836",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "1d962f77-8ca7-4cfc-ad68-99921baf243c",
+        "executionId": "1d962f77-8ca7-4cfc-ad68-99921baf243c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.CommittedProcedureShouldPassScopedContentSafetyScan",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 18,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EntryTemplateShouldProvideCopyPasteableShapesForBothTypes",
+      "acceptedLedger": "AC-9.2-06#0058",
+      "group": "H02",
+      "obligation": "Both entry templates included the required schema fields.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.EntryTemplateShouldProvideCopyPasteableShapesForBothTypes"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:408-423",
+      "acceptedSpanSha256": "d8e08ce75a723f3dd84128fdd56d835e558bfcd6543ffcfb8de7227596c81ad1",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:422-437",
+      "currentSpanSha256": "e94d767074b459b972fa561aa7f88c2ba7ea8bd1ab41d57e01c39cf39cefe960",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "b973cd58-88fa-43ba-a090-be489807897c",
+        "executionId": "b973cd58-88fa-43ba-a090-be489807897c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EntryTemplateShouldProvideCopyPasteableShapesForBothTypes",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 19,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryEntryShouldTargetARealInventoryAreaId",
+      "acceptedLedger": "AC-9.2-06#0057",
+      "group": "H02",
+      "obligation": "Example and real log area IDs resolved to inventory areas.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.EveryEntryShouldTargetARealInventoryAreaId"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:158-173",
+      "acceptedSpanSha256": "42b9782fe14d4ae5c0ec51ed0fa63fa01093dc0c208fcc19b570e03b29efdaba",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:162-177",
+      "currentSpanSha256": "ce46ae006629f51a08bd64edd8b0d4d3e4ed85c082586f118def6a1e34c05196",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "a48ee796-a2fe-4f89-9699-fa181df95619",
+        "executionId": "a48ee796-a2fe-4f89-9699-fa181df95619",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryEntryShouldTargetARealInventoryAreaId",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 20,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryRealReclassificationEntryShouldBeAppliedToTheLiveClassification",
+      "acceptedLedger": "AC-9.2-06#0059",
+      "group": "H02",
+      "obligation": "Each real reclassification agreed with the live area classification.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.EveryRealReclassificationEntryShouldBeAppliedToTheLiveClassification"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:374-392",
+      "acceptedSpanSha256": "9b8f81f69cd9b5b99706cb236730c2106611f106c0de51e8961cdabb55d8011a",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:386-404",
+      "currentSpanSha256": "40aa42978f636ccf23fd501935fb8c958d079b9d2002a07e1435b00ace8f8eda",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "c92c25c0-2f0c-466c-807e-73296a2fec98",
+        "executionId": "c92c25c0-2f0c-466c-807e-73296a2fec98",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryRealReclassificationEntryShouldBeAppliedToTheLiveClassification",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 21,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryReclassifiedChallengeShouldHaveAMatchingReclassificationEntry",
+      "acceptedLedger": "AC-9.2-06#0063",
+      "group": "H02",
+      "obligation": "Each challenge resolved by reclassification had a corresponding same-area change.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.EveryReclassifiedChallengeShouldHaveAMatchingReclassificationEntry"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:351-368",
+      "acceptedSpanSha256": "6553e734100687a193a01affff780c0d95ec6ac6a3c378a3c3f3f466dd962fd3",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:362-379",
+      "currentSpanSha256": "e414dab2f62cd7573d9b84a4e23a7db5d9197946cd41021cd9e9f3106318a386",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "b261881d-1ea0-4664-8be5-561d02638dc8",
+        "executionId": "b261881d-1ea0-4664-8be5-561d02638dc8",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryReclassifiedChallengeShouldHaveAMatchingReclassificationEntry",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 22,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryWorkedExampleShouldConformToItsTypeSchema",
+      "acceptedLedger": "AC-9.2-06#0061",
+      "group": "H02",
+      "obligation": "Example flags and fields matched the applicable entry schema.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.EveryWorkedExampleShouldConformToItsTypeSchema"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:138-151",
+      "acceptedSpanSha256": "3eabcce0bacd68b544a828b98b8714efc77b946d0f060f3a9d1157124bfad100",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:141-154",
+      "currentSpanSha256": "cf855e028eaf9a35e1073b67d132187c17906677c778e33d4866cdeb3822ccd6",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "89880ed2-dc1a-4ac4-8bed-dd4cb2972a52",
+        "executionId": "89880ed2-dc1a-4ac4-8bed-dd4cb2972a52",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.EveryWorkedExampleShouldConformToItsTypeSchema",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 23,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.FoldingEachReclassificationExampleShouldPreserveFr2InvariantAndRecomputePlumbing",
+      "acceptedLedger": "AC-9.2-06#0068",
+      "group": "H02",
+      "obligation": "Folding examples preserved FR-2 classification and LOC math, including deliberate OQ-3 boundary changes.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.FoldingEachReclassificationExampleShouldPreserveFr2InvariantAndRecomputePlumbing"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:180-239",
+      "acceptedSpanSha256": "7eea0293b053b8886a0e40ce0661a48ec0fa1438cd1f54e44fae7bbc2bd64ff7",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:185-244",
+      "currentSpanSha256": "5d3b279986e52f6d1906192455a4a7aaafd3547d5ade34b4f77937d9d3c82ae9",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "9d9755f7-6cd6-4a55-97ee-03c433f2675b",
+        "executionId": "9d9755f7-6cd6-4a55-97ee-03c433f2675b",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.FoldingEachReclassificationExampleShouldPreserveFr2InvariantAndRecomputePlumbing",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 24,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.GovernedInventoryShouldBackReferenceStoryOneFiveForBidirectionalDiscoverability",
+      "acceptedLedger": "AC-9.2-06#0062",
+      "group": "H02",
+      "obligation": "The inventory versioning text pointed back to Story 1.5.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.GovernedInventoryShouldBackReferenceStoryOneFiveForBidirectionalDiscoverability"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:398-403",
+      "acceptedSpanSha256": "446388028213491993a236257aee2f52d3be88ac0af85af88f4a69e05a3e3e4d",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:411-416",
+      "currentSpanSha256": "3dc0f50c5af6374e10c2e732a44521ad29b5f6db8a62302bd8cb373b2b4ab33e",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "43f4ef4e-cbc0-4dcc-8fac-f191108f0208",
+        "executionId": "43f4ef4e-cbc0-4dcc-8fac-f191108f0208",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.GovernedInventoryShouldBackReferenceStoryOneFiveForBidirectionalDiscoverability",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 25,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.InventoryChangeLogShouldBeAnArrayAndEveryRealEntryShouldConform",
+      "acceptedLedger": "AC-9.2-06#0054",
+      "group": "H02",
+      "obligation": "The real change log was an array of schema-conforming entries.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.InventoryChangeLogShouldBeAnArrayAndEveryRealEntryShouldConform"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:246-259",
+      "acceptedSpanSha256": "05edd78853a22783d58d6eb72553dc78d670e45e627f35400ef9bafddef83b72",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:252-265",
+      "currentSpanSha256": "529d76d53cb9b04b84bf0e187eb2ebf9b3a0ba3d15b58f79c8f317fc172d9263",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "a53c3a8b-b4be-40bc-b734-6d7bae3fd40d",
+        "executionId": "a53c3a8b-b4be-40bc-b734-6d7bae3fd40d",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.InventoryChangeLogShouldBeAnArrayAndEveryRealEntryShouldConform",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 26,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureMarkdownShouldDocumentTheFiveStepProcedureAndCanonicalLog",
+      "acceptedLedger": "AC-9.2-06#0069",
+      "group": "H02",
+      "obligation": "The guide described five steps, the canonical log and required procedure terms.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.ProcedureMarkdownShouldDocumentTheFiveStepProcedureAndCanonicalLog"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:428-445",
+      "acceptedSpanSha256": "72706e2abdb66c4f3796dac58a1a9f7bb378cba8dfa67a67d7b8a9d671fd1298",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:443-460",
+      "currentSpanSha256": "d8404f028a410ea3c187214b55bdaf70ebbcb072b770197656e5d1d42a9ab0be",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "86fc9aa7-4f2a-4d10-a170-a635a35b22a4",
+        "executionId": "86fc9aa7-4f2a-4d10-a170-a635a35b22a4",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureMarkdownShouldDocumentTheFiveStepProcedureAndCanonicalLog",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 27,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureRecordedBaselineShouldMatchTheGovernedInventory",
+      "acceptedLedger": "AC-9.2-06#0053",
+      "group": "H02",
+      "obligation": "The procedure matched inventory baseline commit, plumbing LOC and source LOC.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.ProcedureRecordedBaselineShouldMatchTheGovernedInventory"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:313-327",
+      "acceptedSpanSha256": "ee896c839cb45223050ecb66433bd817e3ec645276c660d3f9239e764ac9d8bf",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:322-336",
+      "currentSpanSha256": "a8ac60cfed8e5550f9204071a65eccf86c2a58a7d7615b57cf7f8ef2d9d0879a",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "17f6d314-ae6d-4dd4-98a7-30459f1cadcd",
+        "executionId": "17f6d314-ae6d-4dd4-98a7-30459f1cadcd",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ProcedureRecordedBaselineShouldMatchTheGovernedInventory",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 28,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ReclassificationEntriesShouldNotOverrideApproxLocOrPaths",
+      "acceptedLedger": "AC-9.2-06#0067",
+      "group": "H02",
+      "obligation": "Reclassification rows could change neither paths nor approximate LOC.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.ReclassificationEntriesShouldNotOverrideApproxLocOrPaths"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:333-345",
+      "acceptedSpanSha256": "9222465e918f5cc3c738e1dd61c847c168005f04209332c9d36423a01e00cacf",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:343-355",
+      "currentSpanSha256": "0a9aa6bdf539343d6d8c2a21b93357c4a3dec90e622b49d868ab0fad5c3772e4",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "bafb20aa-050a-4aec-92b7-a22395ef76fb",
+        "executionId": "bafb20aa-050a-4aec-92b7-a22395ef76fb",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.ReclassificationEntriesShouldNotOverrideApproxLocOrPaths",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 29,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExampleEntriesShouldNotLeakIntoTheRealInventoryChangeLog",
+      "acceptedLedger": "AC-9.2-06#0064",
+      "group": "H02",
+      "obligation": "Example IDs were absent from the log and the procedure declared the examples unapplied.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.WorkedExampleEntriesShouldNotLeakIntoTheRealInventoryChangeLog"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:292-307",
+      "acceptedSpanSha256": "7617c2688b62f0ca5949e6b2d101fe167d9795320f7c8bbcfb0227b8267df163",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:300-315",
+      "currentSpanSha256": "a28a22f77f642b5519bdbf1c41aa6fc6f835b2361b8ed77edb48bd399f3a6eb0",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "8d3e2f32-2359-4b26-91d6-e81a16fd709d",
+        "executionId": "8d3e2f32-2359-4b26-91d6-e81a16fd709d",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExampleEntriesShouldNotLeakIntoTheRealInventoryChangeLog",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 30,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExamplesShouldIncludeAnUpheldChallengeAndAReclassification",
+      "acceptedLedger": "AC-9.2-06#0066",
+      "group": "H02",
+      "obligation": "Examples covered both an upheld challenge and a reclassification.",
+      "requiredClosureIds": [
+        "ASSERT-ClassificationChangeProcedureValidationTest.WorkedExamplesShouldIncludeAnUpheldChallengeAndAReclassification"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ClassificationChangeProcedureValidationTest.cs:126-135",
+      "acceptedSpanSha256": "f95141b827ba81615651bc8dcb306f9d0a8a570da0bf51cc1e9fa970d4cdc9b0",
+      "currentSource": "tests/review/portable/ClassificationChangeProcedureValidationTest.cs:128-137",
+      "currentSpanSha256": "523c7696b25e3f3cad0b31fccb90ce81db0c161a3f9c9734bae2c44f6ed8097f",
+      "currentFileSha256": "11223105da2e0c0c46b269e2de91f628cedeac4c8e5a26e91b337a1f561a2308",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "f9ea9d09-d379-4c63-9d7e-c0a239b09e25",
+        "executionId": "f9ea9d09-d379-4c63-9d7e-c0a239b09e25",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest.WorkedExamplesShouldIncludeAnUpheldChallengeAndAReclassification",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 31,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.AddendumFirstPassShouldBeExplicitlyConfirmedOrCorrected",
+      "acceptedLedger": "AC-9.2-06#0122",
+      "group": "H03",
+      "obligation": "The addendum verdict was confirmed or corrected with a reason for correction.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.AddendumFirstPassShouldBeExplicitlyConfirmedOrCorrected"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:330-345",
+      "acceptedSpanSha256": "73becffcce9fdee86256eeddccce6733170713e762c3cf6e732ba73bd573e9d5",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:342-357",
+      "currentSpanSha256": "c3ca0d1f695681006d270eb1b1300f5b84ba16c23576da314c9771a8064a1a53",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "d59020cd-de38-43e4-acfd-42e2c261509f",
+        "executionId": "d59020cd-de38-43e4-acfd-42e2c261509f",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.AddendumFirstPassShouldBeExplicitlyConfirmedOrCorrected",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 32,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.BothJsonAndMarkdownSiblingArtifactsShouldBeCommitted",
+      "acceptedLedger": "AC-9.2-06#0113",
+      "group": "H03",
+      "obligation": "Inventory JSON and its Markdown companion existed and the latter was nonempty.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.BothJsonAndMarkdownSiblingArtifactsShouldBeCommitted"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:198-208",
+      "acceptedSpanSha256": "e850b34b17e5312de8e9b61571d4dcb3c408043905610fe9eab56b986a7e673c",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:202-212",
+      "currentSpanSha256": "6f8023a693d8686661702db2e4582d6f83a1ad39ccea41afe1b6d3fbe739c532",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "083f8d04-94bb-4578-af64-0fb9c4666e98",
+        "executionId": "083f8d04-94bb-4578-af64-0fb9c4666e98",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.BothJsonAndMarkdownSiblingArtifactsShouldBeCommitted",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 33,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldBeAcceptedAndDeclareFr2Governance",
+      "acceptedLedger": "AC-9.2-06#0124",
+      "group": "H03",
+      "obligation": "The accepted, versioned inventory declared its baseline and FR-2 governance.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldBeAcceptedAndDeclareFr2Governance"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:58-73",
+      "acceptedSpanSha256": "84699b286566ce4ae9795a974e5fcd1ffe1942db501296fcd4c8e874fd290ee4",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:55-70",
+      "currentSpanSha256": "e947871d18aa49336c30540cdd57ee1d2853aded612cb70c05551e5367edb912",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "9050916f-65bc-486f-bbf6-5f2da487e484",
+        "executionId": "9050916f-65bc-486f-bbf6-5f2da487e484",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldBeAcceptedAndDeclareFr2Governance",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 34,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldPassScopedContentSafetyScan",
+      "acceptedLedger": "AC-9.2-06#0110",
+      "group": "H03",
+      "obligation": "The inventory JSON excluded the scoped forbidden fragments.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldPassScopedContentSafetyScan"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:179-189",
+      "acceptedSpanSha256": "dc684f4b3bf585fb0b515b795bf2c6b6242d7a217b3688be4596e193d65fd704",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:182-192",
+      "currentSpanSha256": "0a489fe173f498387dcd11d42da1294150471e02aca9fc9d8ec22481b4909a55",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "272c60c4-3d05-4fd8-af60-445b58b510fb",
+        "executionId": "272c60c4-3d05-4fd8-af60-445b58b510fb",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.CommittedInventoryShouldPassScopedContentSafetyScan",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 35,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ConsumePromoteCrossReferencesShouldUseWellFormedFrAndStoryIdentifiers",
+      "acceptedLedger": "AC-9.2-06#0112",
+      "group": "H03",
+      "obligation": "Consume/Promote references used valid FR and story identifier formats.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.ConsumePromoteCrossReferencesShouldUseWellFormedFrAndStoryIdentifiers"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:369-388",
+      "acceptedSpanSha256": "23121ebe8ca3ff1199f0a02687b7d9948d76001541bec5cb4a1b23dc81df7f85",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:383-402",
+      "currentSpanSha256": "7dda42c5e854ab6e000ab015588ff940bf2af30e3801ced72a5295de1339a978",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "432a8f63-27e8-4902-a434-0afae2c4aff4",
+        "executionId": "432a8f63-27e8-4902-a434-0afae2c4aff4",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ConsumePromoteCrossReferencesShouldUseWellFormedFrAndStoryIdentifiers",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 36,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryAreaShouldAppearExactlyOnceWithASingleValidClassification",
+      "acceptedLedger": "AC-9.2-06#0120",
+      "group": "H03",
+      "obligation": "Each area ID was unique, nonempty and assigned one allowed classification.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.EveryAreaShouldAppearExactlyOnceWithASingleValidClassification"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:76-93",
+      "acceptedSpanSha256": "2ff3042c79aa7f14475c28be60cba951bc9fb4f3f7fdc85242ad16d3f72951b9",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:74-91",
+      "currentSpanSha256": "4f1ebcb805d4e4bd62babc021f8de4863755e765d2c4c5a03f93b1198769036f",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "88f5ed53-c63d-40a5-9718-9543c5e2e0ff",
+        "executionId": "88f5ed53-c63d-40a5-9718-9543c5e2e0ff",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryAreaShouldAppearExactlyOnceWithASingleValidClassification",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 37,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryConsumeOrPromoteEntryShouldNameItsCapabilityFrAndOwningStory",
+      "acceptedLedger": "AC-9.2-06#0114",
+      "group": "H03",
+      "obligation": "Consume/Promote rows identified target capability, FR and owning story.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.EveryConsumeOrPromoteEntryShouldNameItsCapabilityFrAndOwningStory"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:96-122",
+      "acceptedSpanSha256": "1d0563c5c633f87885724c9c6212f6fcae0b6a174a062b776019c38d6e81ae74",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:95-121",
+      "currentSpanSha256": "cde7829be645e98859663c3096aa9caa52446b877d6451c4b1e082fe798f35e2",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "c45a3c3e-d684-45e4-9f1f-ecffd6532900",
+        "executionId": "c45a3c3e-d684-45e4-9f1f-ecffd6532900",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.EveryConsumeOrPromoteEntryShouldNameItsCapabilityFrAndOwningStory",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 38,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.InventoryShouldRecordVersioningConventionAndLeaveOpenQuestionsOpen",
+      "acceptedLedger": "AC-9.2-06#0123",
+      "group": "H03",
+      "obligation": "Versioning was recorded and the designated open questions stayed open.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.InventoryShouldRecordVersioningConventionAndLeaveOpenQuestionsOpen"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:348-366",
+      "acceptedSpanSha256": "e48902eb1136c404eacf803a46665c2cf42bafd98a8342507c9ecc1b8997e334",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:361-379",
+      "currentSpanSha256": "79c0ea8da3203616457a440961d8f381ababd5c038de133b1545ca686906f803",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "d02c9f68-0a24-47c2-86a9-61f6656c0d2e",
+        "executionId": "d02c9f68-0a24-47c2-86a9-61f6656c0d2e",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.InventoryShouldRecordVersioningConventionAndLeaveOpenQuestionsOpen",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 39,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.NoSourceFileShouldBeDoubleCountedAcrossAreas",
+      "acceptedLedger": "AC-9.2-06#0118",
+      "group": "H03",
+      "obligation": "Expanding area paths avoided duplicate file attribution and required evidence for consumed paths.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.NoSourceFileShouldBeDoubleCountedAcrossAreas"
+      ],
+      "additionalRequirement": "Expand each inventory spec to .cs files and require unique ownership across areas. Reject empty Keep and unaccounted paths. A consumed Consume or Promote spec requires evidence for that exact path.",
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:224-271",
+      "acceptedSpanSha256": "bcc4bfe808952b7668f3067c86b308949156387be407fd6e845ee275d6c2210f",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:230-279",
+      "currentSpanSha256": "acb63dc773de38e8c0334dd9e5b84f08bce9d5137478cfee2136667f19bc11ff",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "e85e9342-28c6-43da-aa15-26d7d6d45e6c",
+        "executionId": "e85e9342-28c6-43da-aa15-26d7d6d45e6c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.NoSourceFileShouldBeDoubleCountedAcrossAreas",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 40,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PerAreaLocShouldReconcileToTheRecordedSourceTotal",
+      "acceptedLedger": "AC-9.2-06#0111",
+      "group": "H03",
+      "obligation": "Area LOC added to the recorded source total.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.PerAreaLocShouldReconcileToTheRecordedSourceTotal"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:141-156",
+      "acceptedSpanSha256": "a33b6f1afdff86fa1cd34fac2cd57ca424c2eeb3fbc163957746650540682020",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:142-157",
+      "currentSpanSha256": "7069a14f86b87963e16440953a25bfab0e5501d3ceccd143b629d928b6cbb26b",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "27a5c410-4409-4b96-8260-bf6f113c349e",
+        "executionId": "27a5c410-4409-4b96-8260-bf6f113c349e",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PerAreaLocShouldReconcileToTheRecordedSourceTotal",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 41,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingBaselineShouldEqualConsumePlusPromoteLoc",
+      "acceptedLedger": "AC-9.2-06#0116",
+      "group": "H03",
+      "obligation": "Consume plus Promote LOC equaled baseline plumbing LOC.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.PlumbingBaselineShouldEqualConsumePlusPromoteLoc"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:159-176",
+      "acceptedSpanSha256": "9e8653bf944953ed490741b6cde1fec4a2d39346c27860920ac850d72509f94c",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:161-178",
+      "currentSpanSha256": "812f5aad0ed9ec9b17eae8d1bc2011caf8db3a379a8ca963ca63503ade08d6a3",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "0a1265ce-76d4-4482-9e91-d9e7c310cf1e",
+        "executionId": "0a1265ce-76d4-4482-9e91-d9e7c310cf1e",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingBaselineShouldEqualConsumePlusPromoteLoc",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 42,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingDerivationRowsShouldEnumerateExactlyTheConsumeAndPromoteAreas",
+      "acceptedLedger": "AC-9.2-06#0115",
+      "group": "H03",
+      "obligation": "Derivation rows matched precisely the Consume and Promote areas and their values.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.PlumbingDerivationRowsShouldEnumerateExactlyTheConsumeAndPromoteAreas"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:316-327",
+      "acceptedSpanSha256": "8699f8751496c8deeead5d57ff97b71facbec6185bae5cf19cd5f4daa289fadb",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:327-338",
+      "currentSpanSha256": "61ebda5ca2c597f36a664a72df62704375493348c2b0d51cc342a3cfa7027c2e",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "d1ac043b-ffff-45b4-b144-9a60bd7d7f60",
+        "executionId": "d1ac043b-ffff-45b4-b144-9a60bd7d7f60",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PlumbingDerivationRowsShouldEnumerateExactlyTheConsumeAndPromoteAreas",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 43,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PromoteLaterCandidatesShouldBeKeptNowNotPromoted",
+      "acceptedLedger": "AC-9.2-06#0125",
+      "group": "H03",
+      "obligation": "Deferred promotion candidates remained Keep.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.PromoteLaterCandidatesShouldBeKeptNowNotPromoted"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:125-138",
+      "acceptedSpanSha256": "0a669597e57a3976fdcfcba7950c1a4b818d6122a251138e745c56e0d08b85e3",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:125-138",
+      "currentSpanSha256": "44436368c6244c60fa27824da8daf46397775de98fab8706927cb1b57925326b",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "2dd8c044-bc4b-4e27-a942-6308040296aa",
+        "executionId": "2dd8c044-bc4b-4e27-a942-6308040296aa",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.PromoteLaterCandidatesShouldBeKeptNowNotPromoted",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 44,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ReconciliationPerClassificationSubtotalsShouldBeConsistent",
+      "acceptedLedger": "AC-9.2-06#0121",
+      "group": "H03",
+      "obligation": "Per-class totals reconciled with area sums and the source total.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.ReconciliationPerClassificationSubtotalsShouldBeConsistent"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:274-297",
+      "acceptedSpanSha256": "87b0900f9cecbf194065a8f5d815fe9f27755185751a96a8c2cf2b10c58d39e6",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:283-306",
+      "currentSpanSha256": "1fe9bf6a6194cbd497c8e9efb4e1d70ea63a9243a3bb013c13cb120ab7633142",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "1f0ff17e-c748-46da-839a-0f1e33462df0",
+        "executionId": "1f0ff17e-c748-46da-839a-0f1e33462df0",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.ReconciliationPerClassificationSubtotalsShouldBeConsistent",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 45,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.RecordedPlumbingPercentageShouldMatchTheComputedRatio",
+      "acceptedLedger": "AC-9.2-06#0119",
+      "group": "H03",
+      "obligation": "Plumbing percentage matched 100 × plumbing LOC / source LOC within 0.05.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.RecordedPlumbingPercentageShouldMatchTheComputedRatio"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:300-313",
+      "acceptedSpanSha256": "08356a908b59f754f0b3a159b1d02d79c305580709b6079c383c4ed363f8ca17",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:310-323",
+      "currentSpanSha256": "da32d33cc1c1b16cc371d60b78dc9cbefc387e97df16c83783915d33f45824ec",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "22d665e5-3a48-4416-92a1-58129900a702",
+        "executionId": "22d665e5-3a48-4416-92a1-58129900a702",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.RecordedPlumbingPercentageShouldMatchTheComputedRatio",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 46,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.Story62DispositionShouldPreserveSignedV1AndReproduceTheConsumedPath",
+      "acceptedLedger": "AC-9.2-06#0117",
+      "group": "H03",
+      "obligation": "One upheld ServiceDefaults consumption entry identified the greenfield area and original path.",
+      "requiredClosureIds": [
+        "ASSERT-ConsumePromoteKeepInventoryValidationTest.Story62DispositionShouldPreserveSignedV1AndReproduceTheConsumedPath"
+      ],
+      "additionalRequirement": "Bind the signed inventory digest and reproduce the three ServiceDefaults path deletions from the Story 6.2 baseline and candidate. Require exactly one upheld CL-service-defaults-greenfield-consumption-1 for service-defaults-greenfield and src/Hexalith.Conversations.ServiceDefaults/.",
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs:211-221",
+      "acceptedSpanSha256": "6d57d4b8ad97d22e6f019f3301ae554398d30a763f1e3f529ed09dd0ac381a5a",
+      "currentSource": "tests/review/portable/ConsumePromoteKeepInventoryValidationTest.cs:216-226",
+      "currentSpanSha256": "1b4c36484fc20b70a1517c19e238451b0bd57b59bd277426704d24ffe22de72c",
+      "currentFileSha256": "34942eec34e3928010717346b1ea33ade2cf0d3787e4d82fa85adde96ca07e94",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "034c9e49-ffb9-49db-a2a3-c8cb9b647035",
+        "executionId": "034c9e49-ffb9-49db-a2a3-c8cb9b647035",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ConsumePromoteKeepInventoryValidationTest.Story62DispositionShouldPreserveSignedV1AndReproduceTheConsumedPath",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 47,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.ContractShapeDiffShouldBeEmptyOrCarryApprovalReferences",
+      "acceptedLedger": "AC-9.2-06#0092",
+      "group": "H04",
+      "obligation": "Story 5.1 recorded the 196-type byte comparison with empty change/approval sets or changes with approvals.",
+      "requiredClosureIds": [
+        "ASSERT-FinalConformanceContractDiffEvidenceValidationTest.ContractShapeDiffShouldBeEmptyOrCarryApprovalReferences"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs:91-112",
+      "acceptedSpanSha256": "f973467b5a6345d2d5edd3311285db0244a1e9df70ed65a45a9de8de8fa6760b",
+      "currentSource": "tests/review/portable/FinalConformanceContractDiffEvidenceValidationTest.cs:92-113",
+      "currentSpanSha256": "13e43519361f52cb59ec1cd280185de4a1489812f630da5b258c2ce604688bfa",
+      "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "ee707672-54f0-4186-879d-b1105b88de58",
+        "executionId": "ee707672-54f0-4186-879d-b1105b88de58",
+        "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.ContractShapeDiffShouldBeEmptyOrCarryApprovalReferences",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 48,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+      "acceptedLedger": "AC-9.2-06#0093",
+      "group": "H04",
+      "obligation": "The final diff cited no forbidden machine-local or generated/build source paths.",
+      "requiredClosureIds": [
+        "ASSERT-FinalConformanceContractDiffEvidenceValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs:115-140",
+      "acceptedSpanSha256": "e2cf8c859ea5d8a9aeddbf765c351220a6da97b6ca660af06f2d0bb47d913af4",
+      "currentSource": "tests/review/portable/FinalConformanceContractDiffEvidenceValidationTest.cs:117-142",
+      "currentSpanSha256": "d15d0e5841c3a02e6d8b31fa3b2ec43398ded3df1e606ceba9fd2b46c4cb3de9",
+      "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e4a040ef-f76a-4d15-9d9b-1f530004d97b",
+        "executionId": "e4a040ef-f76a-4d15-9d9b-1f530004d97b",
+        "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 49,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonAndMarkdownArtifactsShouldExistAndBeInternallyConsistent",
+      "acceptedLedger": "AC-9.2-06#0091",
+      "group": "H04",
+      "obligation": "Story 5.1 JSON and Markdown agreed on passing status, story references and reported facts.",
+      "requiredClosureIds": [
+        "ASSERT-FinalConformanceContractDiffEvidenceValidationTest.JsonAndMarkdownArtifactsShouldExistAndBeInternallyConsistent"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs:32-49",
+      "acceptedSpanSha256": "fb032e31fcdbdeff6d0be30ccce0bc6a9806c95d09547437eed1412ed163eb88",
+      "currentSource": "tests/review/portable/FinalConformanceContractDiffEvidenceValidationTest.cs:31-48",
+      "currentSpanSha256": "cbc98634b0e788efcf21870ab8b5174577a1bc111b134b5a5129e852498aedaa",
+      "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "fda7b992-264b-48c5-8fef-e8ffd058c5b5",
+        "executionId": "fda7b992-264b-48c5-8fef-e8ffd058c5b5",
+        "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonAndMarkdownArtifactsShouldExistAndBeInternallyConsistent",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 50,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonShouldReferenceStoryOneOneBaselinesAndExactFinalConformanceCounts",
+      "acceptedLedger": "AC-9.2-06#0094",
+      "group": "H04",
+      "obligation": "The artifact bound Story 1.1 files and counts to the historical runner, 14 suites and 365 passes with zero failures or skips.",
+      "requiredClosureIds": [
+        "ASSERT-FinalConformanceContractDiffEvidenceValidationTest.JsonShouldReferenceStoryOneOneBaselinesAndExactFinalConformanceCounts"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/FinalConformanceContractDiffEvidenceValidationTest.cs:52-88",
+      "acceptedSpanSha256": "c06430229c51c966255d1a601b2bc4166ff8841146da141794c87cfe0b60613d",
+      "currentSource": "tests/review/portable/FinalConformanceContractDiffEvidenceValidationTest.cs:52-88",
+      "currentSpanSha256": "e8bc91c025b2e56c22a4a497409c83828bd71d96b7687e6827feb1e91de7e503",
+      "currentFileSha256": "5915f2cff48b2be168f9117003a10b36b25ee55ec62e7fd37644b767ac3ed807",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "31356eeb-5eba-466f-b97b-7923d7b439f3",
+        "executionId": "31356eeb-5eba-466f-b97b-7923d7b439f3",
+        "testName": "Hexalith.Conversations.Conformance.Tests.FinalConformanceContractDiffEvidenceValidationTest.JsonShouldReferenceStoryOneOneBaselinesAndExactFinalConformanceCounts",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 51,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.DecisionArtifactsShouldExistAndRecordApprovedResolution",
+      "acceptedLedger": "AC-9.2-06#0255",
+      "group": "H05",
+      "obligation": "OQ-2 JSON and Markdown recorded the approved resolution, approver, reference and JSON authority.",
+      "requiredClosureIds": [
+        "ASSERT-OqTwoTargetInterpretationDecisionValidationTest.DecisionArtifactsShouldExistAndRecordApprovedResolution"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OqTwoTargetInterpretationDecisionValidationTest.cs:27-51",
+      "acceptedSpanSha256": "bdcc3b508033f160413603cfe83d31bc6f399a19c3791e766b3b2ab38a22489a",
+      "currentSource": "tests/review/portable/OqTwoTargetInterpretationDecisionValidationTest.cs:25-49",
+      "currentSpanSha256": "39ad01c897df8b5058856221eb6324e408bcdd3fa3f032e3227c7939d9500652",
+      "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "c63fa60c-b8d3-42d3-b7c5-4bd6c0b7cf1b",
+        "executionId": "c63fa60c-b8d3-42d3-b7c5-4bd6c0b7cf1b",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.DecisionArtifactsShouldExistAndRecordApprovedResolution",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 52,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.HistoricalEvidenceBindingsShouldMatchAndRemainPointInTimeEvidence",
+      "acceptedLedger": "AC-9.2-06#0256",
+      "group": "H05",
+      "obligation": "Six historical hashes and prior metric/decision states survived the later OQ-2 resolution.",
+      "requiredClosureIds": [
+        "ASSERT-OqTwoTargetInterpretationDecisionValidationTest.HistoricalEvidenceBindingsShouldMatchAndRemainPointInTimeEvidence"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OqTwoTargetInterpretationDecisionValidationTest.cs:117-165",
+      "acceptedSpanSha256": "42f94d9e98cce5928e284cec1c5538c0941894f7d06c10d9672e0783dd442865",
+      "currentSource": "tests/review/portable/OqTwoTargetInterpretationDecisionValidationTest.cs:118-166",
+      "currentSpanSha256": "a7c5b2eea5ddf8b4556a59437c610a3f7ef57014196c040face1222ca84b4f86",
+      "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "45f4fcd6-31e0-4fe5-87a2-11d4459c0b3c",
+        "executionId": "45f4fcd6-31e0-4fe5-87a2-11d4459c0b3c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.HistoricalEvidenceBindingsShouldMatchAndRemainPointInTimeEvidence",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 53,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmOneTargetShouldRecomputeAndBeMetInclusively",
+      "acceptedLedger": "AC-9.2-06#0254",
+      "group": "H05",
+      "obligation": "SM-1 reduction recomputed from the report and met the inclusive 40% target.",
+      "requiredClosureIds": [
+        "ASSERT-OqTwoTargetInterpretationDecisionValidationTest.SmOneTargetShouldRecomputeAndBeMetInclusively"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OqTwoTargetInterpretationDecisionValidationTest.cs:54-74",
+      "acceptedSpanSha256": "b46c0ccc725d5afb3e595ebe80a10384eab8d18f5e5f401de26617b914c3a5cf",
+      "currentSource": "tests/review/portable/OqTwoTargetInterpretationDecisionValidationTest.cs:53-73",
+      "currentSpanSha256": "e3c64d1d5e758b6e70eb64a2ef8b12655385d427969bcc1382a89b9537d887a9",
+      "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "ae9400eb-894f-40b5-9c46-222921fadcd5",
+        "executionId": "ae9400eb-894f-40b5-9c46-222921fadcd5",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmOneTargetShouldRecomputeAndBeMetInclusively",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 54,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmTwoTargetShouldRecomputeAndRemainEstimateQualified",
+      "acceptedLedger": "AC-9.2-06#0257",
+      "group": "H05",
+      "obligation": "SM-2 recomputed both reductions, with file count decisive at 50% and explicitly low confidence.",
+      "requiredClosureIds": [
+        "ASSERT-OqTwoTargetInterpretationDecisionValidationTest.SmTwoTargetShouldRecomputeAndRemainEstimateQualified"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OqTwoTargetInterpretationDecisionValidationTest.cs:77-114",
+      "acceptedSpanSha256": "63aa1e96276a058b1d8497d4a97de658597e3bf149f9e5113b3b74c126e170b9",
+      "currentSource": "tests/review/portable/OqTwoTargetInterpretationDecisionValidationTest.cs:77-114",
+      "currentSpanSha256": "d5497759ab69f40901ef1863d8534ee3f251c9e5a0235ea2755fa570badaf7f0",
+      "currentFileSha256": "0083c479b7a362be8bddaca39c6c1fdf52067b71e7237e1d8979fa3b4de64252",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "3a311537-9cdd-4da9-975c-5d6558c2febf",
+        "executionId": "3a311537-9cdd-4da9-975c-5d6558c2febf",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OqTwoTargetInterpretationDecisionValidationTest.SmTwoTargetShouldRecomputeAndRemainEstimateQualified",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 55,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.ArtifactShouldPassContentSafetyScan",
+      "acceptedLedger": "AC-9.2-06#0170",
+      "group": "H06",
+      "obligation": "Generated blind-spot JSON excluded the specified sensitive fragments.",
+      "requiredClosureIds": [
+        "ASSERT-OracleBlindSpotAnalysisArtifactGenerationTest.ArtifactShouldPassContentSafetyScan"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs:97-104",
+      "acceptedSpanSha256": "bb1a2f0949f36eb6cac9c8ad38e98832945b8085883d7fa9c88a8a7b17dbf5a5",
+      "currentSource": "tests/review/portable/OracleBlindSpotAnalysisArtifactGenerationTest.cs:99-106",
+      "currentSpanSha256": "b2cf0fa302541e3e8b233ee732bf962d07b52a0ed93ca48e1daec58492306168",
+      "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e4dfd93a-15ee-4653-9216-4ef91fd52374",
+        "executionId": "e4dfd93a-15ee-4653-9216-4ef91fd52374",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.ArtifactShouldPassContentSafetyScan",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 56,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeDeterministic",
+      "acceptedLedger": "AC-9.2-06#0167",
+      "group": "H06",
+      "obligation": "Two builds serialized identically.",
+      "requiredClosureIds": [
+        "ASSERT-OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeDeterministic"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs:89-94",
+      "acceptedSpanSha256": "b2699a64ebcfa0c6507834bf42858b9c416fa9f02c04f60804386d6e714738c5",
+      "currentSource": "tests/review/portable/OracleBlindSpotAnalysisArtifactGenerationTest.cs:90-95",
+      "currentSpanSha256": "02cd25bfda33a05361ecd393eecc9d771d81787386d3876456516b5abcd2053a",
+      "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "86e728e0-f870-40f1-8222-1a281bbe5891",
+        "executionId": "86e728e0-f870-40f1-8222-1a281bbe5891",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeDeterministic",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 57,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeStructurallyComplete",
+      "acceptedLedger": "AC-9.2-06#0171",
+      "group": "H06",
+      "obligation": "Five behaviors had paths, gap, fault and disposition, totals reconciled, tenant backfill caught the fault and accepted gaps had reasons and closing stories.",
+      "requiredClosureIds": [
+        "ASSERT-OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeStructurallyComplete"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs:53-86",
+      "acceptedSpanSha256": "491e5845945d3dd3ca568392062a9485f45c3345aad56546e24e72b2505e9ddc",
+      "currentSource": "tests/review/portable/OracleBlindSpotAnalysisArtifactGenerationTest.cs:53-86",
+      "currentSpanSha256": "09577e60de550b6d8cd7b24b9b5324156b57636b91bf769b4f99493206d5215a",
+      "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "22b1598b-62c9-4b54-bc0b-590a1ebec20a",
+        "executionId": "22b1598b-62c9-4b54-bc0b-590a1ebec20a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.BuiltArtifactShouldBeStructurallyComplete",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 58,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.CommittedHeaderShouldDescribeTheArtifact",
+      "acceptedLedger": "AC-9.2-06#0169",
+      "group": "H06",
+      "obligation": "The header named Story 1.2, the coverage collection command and baseline commit.",
+      "requiredClosureIds": [
+        "ASSERT-OracleBlindSpotAnalysisArtifactGenerationTest.CommittedHeaderShouldDescribeTheArtifact"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs:128-138",
+      "acceptedSpanSha256": "f035537b5798cc772da826950ffa25efdf05fc74ee98d5fa63f26297a94177ec",
+      "currentSource": "tests/review/portable/OracleBlindSpotAnalysisArtifactGenerationTest.cs:127-137",
+      "currentSpanSha256": "f070e956152f355910e8664441ad6c2034f0cbd848c8fab854068a3917d5a53a",
+      "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "15810502-fd60-4df8-9a47-fb4b80536d39",
+        "executionId": "15810502-fd60-4df8-9a47-fb4b80536d39",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.CommittedHeaderShouldDescribeTheArtifact",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 59,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.GenerateAndSaveArtifactFile",
+      "acceptedLedger": "AC-9.2-06#0168",
+      "group": "H06",
+      "obligation": "The generated file read back with five behaviors and passed a forbidden-fragment scan.",
+      "requiredClosureIds": [
+        "ASSERT-OracleBlindSpotAnalysisArtifactGenerationTest.GenerateAndSaveArtifactFile"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/OracleBlindSpotAnalysisArtifactGenerationTest.cs:107-125",
+      "acceptedSpanSha256": "8b936a2e6da97eafaca12dc313cea75e1faaca21f73b14029575ecf036ed89a8",
+      "currentSource": "tests/review/portable/OracleBlindSpotAnalysisArtifactGenerationTest.cs:110-123",
+      "currentSpanSha256": "ca96507ea85ecebcf100dbec07c27af458a09cb07449f05c00b95721385a8a9a",
+      "currentFileSha256": "42e2ba2a4d9af0e545e1542f98731168b3b47f61acbb81cadd68bba50b9d7deb",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "515dd8bb-9393-494a-8240-5619fe14ca49",
+        "executionId": "515dd8bb-9393-494a-8240-5619fe14ca49",
+        "testName": "Hexalith.Conversations.Conformance.Tests.OracleBlindSpotAnalysisArtifactGenerationTest.GenerateAndSaveArtifactFile",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 61,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.MarkdownProjectionShouldBeByteExact",
+      "acceptedLedger": "AC-9.2-06#0071",
+      "group": "H07",
+      "obligation": "Rendered Markdown matched the JSON-derived projection and digest after newline normalization.",
+      "requiredClosureIds": [
+        "ASSERT-PreservationTraceabilityManifestValidationTest.MarkdownProjectionShouldBeByteExact"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:379-384",
+      "acceptedSpanSha256": "ac78a1263cef7aa0e632832b980f78ed249f73f5fd32b13999488aead541cd1d",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:95-100",
+      "currentSpanSha256": "ab5fbaffab718a85d3bd4f2b30e1c234783fe89699ca9ec36b67c5e7784793ac",
+      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "29877e33-d93e-42a7-8715-67d74c681e73",
+        "executionId": "29877e33-d93e-42a7-8715-67d74c681e73",
+        "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.MarkdownProjectionShouldBeByteExact",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 62,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.RequirementAndUxDenominatorsShouldMatchIndependentExtraction",
+      "acceptedLedger": "AC-9.2-06#0073",
+      "group": "H07",
+      "obligation": "Independent IDs and source text hashes matched 20 initiative FRs, 104 feature FRs, 77 NFRs, 52 UX decisions and 52 UX acceptance rows.",
+      "requiredClosureIds": [
+        "ASSERT-PreservationTraceabilityManifestValidationTest.RequirementAndUxDenominatorsShouldMatchIndependentExtraction"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:146-166",
+      "acceptedSpanSha256": "9c71b96ba6d73c055458feb9b96660d7ffddf1da9bd4b0b299ed9fb97155fd0d",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:71-91",
+      "currentSpanSha256": "08b5781c6057fa2d42dccf6fe3e61bb1dc1b214dd57d729cb61562e0960eb26c",
+      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "656a9ae8-7b3c-4e0b-8bc8-7d35afdb2be3",
+        "executionId": "656a9ae8-7b3c-4e0b-8bc8-7d35afdb2be3",
+        "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.RequirementAndUxDenominatorsShouldMatchIndependentExtraction",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 63,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.V2SchemaShouldBeSeparateClosedAndGoverned",
+      "acceptedLedger": "AC-9.2-06#0072",
+      "group": "H07",
+      "obligation": "The separate closed rc.2 schema, overlay, command summary and generator required governed execution receipts.",
+      "requiredClosureIds": [
+        "ASSERT-PreservationTraceabilityManifestValidationTest.V2SchemaShouldBeSeparateClosedAndGoverned"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/PreservationTraceabilityManifestValidationTest.cs:117-143",
+      "acceptedSpanSha256": "0d000d029288548731e8994d3bf31ce75c942d55185754d09aeec5240284c3b7",
+      "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:41-67",
+      "currentSpanSha256": "ee061038c8a963a822ad6cdd3948902ff760eb4bdc34f4a0469bbc1ab9681f2e",
+      "currentFileSha256": "d62ff18828405c4c7a1b7c54c24da99b0eb10e3edbc3e48af82a917aaa4a8c81",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "a67ed002-ccbc-444e-88b8-d6ed648a42ae",
+        "executionId": "a67ed002-ccbc-444e-88b8-d6ed648a42ae",
+        "testName": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.V2SchemaShouldBeSeparateClosedAndGoverned",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 64,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.AFailingProofResultMustBlockStoryCompletion",
+      "acceptedLedger": "AC-9.2-06#0108",
+      "group": "H08",
+      "obligation": "Story 6.2 completion status required a passing population proof.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.AFailingProofResultMustBlockStoryCompletion"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:325-348",
+      "acceptedSpanSha256": "cf2163dc34a43ff59b37a86e8de3f96519d2eb7b513d2748566a9a93fa2212bf",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:305-323",
+      "currentSpanSha256": "ffd65b868389e041af4b07fc75969a26ba8f3911d3e2d318b669b1f34a7928d4",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "23f838a8-cd31-45e2-902e-e394960a1fd8",
+        "executionId": "23f838a8-cd31-45e2-902e-e394960a1fd8",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.AFailingProofResultMustBlockStoryCompletion",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 65,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.Ac5AndAc6ClaimsShouldBeBoundToPassingMachineReadableRuns",
+      "acceptedLedger": "AC-9.2-06#0102",
+      "group": "H08",
+      "obligation": "AC5/6 dispatch and gateway claims resolved to actual passing machine-readable runs.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.Ac5AndAc6ClaimsShouldBeBoundToPassingMachineReadableRuns"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:405-426",
+      "acceptedSpanSha256": "552fd2edccff118d8ca6bb417a54f24941caefaf2d11f2fd51a6a5732a5bff91",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:373-394",
+      "currentSpanSha256": "1f51f0a19fb6ed8bddde51c6a3af8a69d65403b4428444dbae0fa82773a7e7dc",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "1783bcff-2594-43a9-b991-10d39b82f534",
+        "executionId": "1783bcff-2594-43a9-b991-10d39b82f534",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.Ac5AndAc6ClaimsShouldBeBoundToPassingMachineReadableRuns",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 66,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.GatewayBoundaryEvidenceShouldCrossTheCoordinatorAndTheDaprStateStore",
+      "acceptedLedger": "AC-9.2-06#0109",
+      "group": "G3",
+      "obligation": "Gateway proof named immediate orchestrator/coordinator dispatch through Dapr Redis, persisted detail/index, duplicate convergence and two passing scenarios.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.GatewayBoundaryEvidenceShouldCrossTheCoordinatorAndTheDaprStateStore"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:354-402",
+      "acceptedSpanSha256": "1da7a145501ec1f82e4a0627185d7f59c909c8f561fa8085b408313235b8de4b",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:329-369",
+      "currentSpanSha256": "85ba19a5ef88a274b3efbd6a47a71ff78902cdacd3a2875101127d1c1fc389d8",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "15dd810b-c8e8-4858-9f34-73c2acdd1f07",
+        "executionId": "15dd810b-c8e8-4858-9f34-73c2acdd1f07",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.GatewayBoundaryEvidenceShouldCrossTheCoordinatorAndTheDaprStateStore",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "support": {
+        "Server.Tests": [
+          {
+            "testId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "executionId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.AcceptedAppendShouldCompleteOnlyAfterBothExactKeysAreDurable",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "executionId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.StableDuplicateShouldConvergeWithoutDuplicatingTheTenantIndex",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          }
+        ],
+        "IntegrationTests": [
+          {
+            "testId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "executionId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "executionId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.DuplicateGatewayDeliveryShouldConvergeWithoutChangingPersistedState",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "executionId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.ProductionDispatchShouldPopulateExactKeysAndCurrentDetailListQueries",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          }
+        ],
+        "Conformance.Tests": [
+          {
+            "testId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "executionId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "testName": "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract",
+            "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f"
+          }
+        ]
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 67,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.MarkdownShouldPresentTheAuthoritativeJsonBoundary",
+      "acceptedLedger": "AC-9.2-06#0103",
+      "group": "H08",
+      "obligation": "The Markdown proof reflected the authoritative result, scope and limitations.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.MarkdownShouldPresentTheAuthoritativeJsonBoundary"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:696-727",
+      "acceptedSpanSha256": "3a1e757f70d55569109ab86f600bb530210324b38924d4c8072fdaa6f19b972b",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:815-846",
+      "currentSpanSha256": "4056d9f687c9f354d8fd4a1e8d6a89d09b0cee44f1b96e7751cb1615747eb74c",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "c00bdd55-d109-4379-911a-afe7c5680837",
+        "executionId": "c00bdd55-d109-4379-911a-afe7c5680837",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.MarkdownShouldPresentTheAuthoritativeJsonBoundary",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 68,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofShouldBindExactProductionRouteKeysAndBoundedOutcomes",
+      "acceptedLedger": "AC-9.2-06#0104",
+      "group": "G3",
+      "obligation": "The proof bound route and key templates, append, duplicate, partial retry, outage, cross-tenant isolation, deletion, replay and candidate boundaries.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.ProofShouldBindExactProductionRouteKeysAndBoundedOutcomes"
+      ],
+      "additionalRequirement": "Preserve zero cross-tenant writes and Current detail and list after full replay. Resolve the observed single barrier and Rebuilding list with the requirement owner before crediting equivalence.",
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:65-283",
+      "acceptedSpanSha256": "219eed29c7cddd3f77ca88696d59f1d61f5f1b321199e1e152a946975d7be916",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:70-262",
+      "currentSpanSha256": "32eecf12fe5d19a27ff0b7c666913030babd15dcba547c2642c1e4cccda0fb2e",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "6e9c0ca5-2227-4244-b5b4-001ff90c5765",
+        "executionId": "6e9c0ca5-2227-4244-b5b4-001ff90c5765",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofShouldBindExactProductionRouteKeysAndBoundedOutcomes",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "support": {
+        "Server.Tests": [
+          {
+            "testId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "executionId": "5b21a4aa-f92a-4c92-84c4-be644f6e18be",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.AcceptedAppendShouldCompleteOnlyAfterBothExactKeysAreDurable",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "executionId": "460e7bfe-6dc9-4d24-9be4-1df177541174",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.StableDuplicateShouldConvergeWithoutDuplicatingTheTenantIndex",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "e573fbdc-5756-4f09-8e92-36b2cd25538d",
+            "executionId": "e573fbdc-5756-4f09-8e92-36b2cd25538d",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.CrossTenantEventShouldFailWithOnlyAnAcceptedRoutePositionBarrier",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "eb2d363a-773b-4f87-b2e4-291dc815035e",
+            "executionId": "eb2d363a-773b-4f87-b2e4-291dc815035e",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.SecondWriteFailureShouldBeRetryableAndRetryShouldConverge",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "02c83320-c946-453a-af88-71d4bd5dc361",
+            "executionId": "02c83320-c946-453a-af88-71d4bd5dc361",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.UnavailableStoreShouldReturnIndeterminateWithoutRawStorageDetail",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          },
+          {
+            "testId": "53c61826-eac2-4acf-9b0e-c0c6c249cd69",
+            "executionId": "53c61826-eac2-4acf-9b0e-c0c6c249cd69",
+            "testName": "Hexalith.Conversations.Server.Tests.Projections.ConversationAsyncProjectionHandlerTest.RejectionProofShouldRejectForeignWritesOrContents",
+            "runId": "cabba4bb-692e-483b-ac0d-0b51172936a1"
+          }
+        ],
+        "IntegrationTests": [
+          {
+            "testId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "executionId": "ae7d4dd1-6a0c-4d69-b7f6-d319f96ad3af",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.GatewayDeliveryShouldPopulateConfiguredStateStoreAndProductionQueries",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "executionId": "0af62e79-4e55-43a0-9ce9-c217e73ab9e6",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionGatewayDispatchLiveTests.DuplicateGatewayDeliveryShouldConvergeWithoutChangingPersistedState",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "executionId": "e5f87ddb-4c3a-4621-aa5e-e58fe28e1efc",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.ProductionDispatchShouldPopulateExactKeysAndCurrentDetailListQueries",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "95c171e6-9628-4966-be6b-433d831e4216",
+            "executionId": "95c171e6-9628-4966-be6b-433d831e4216",
+            "testName": "Hexalith.Conversations.IntegrationTests.Projections.ConversationProjectionReadStorePopulationLiveTests.DerivedStateDeletionAndFullReplayShouldRestoreEquivalentKeysAndQueries",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          },
+          {
+            "testId": "d7742fb3-2f05-43a8-98bb-9aed85961af8",
+            "executionId": "d7742fb3-2f05-43a8-98bb-9aed85961af8",
+            "testName": "Hexalith.Conversations.IntegrationTests.Epic16.Story16_2TenantIndexLiveTests.IndexLossAndTenantCreationRedeliveryShouldNotReportCurrentEmpty",
+            "runId": "5879c947-a574-41bf-a793-a01018a16bf3"
+          }
+        ],
+        "Conformance.Tests": [
+          {
+            "testId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "executionId": "13c2201d-77e1-4073-9488-d7c8bbe68e9b",
+            "testName": "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest.RuntimeProjectionKeysPreserveTheirContract",
+            "runId": "0a9c1bed-22b6-4a68-89af-9755c4c5fe5f"
+          }
+        ]
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 69,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofSourceAndSignedV1BindingsShouldRemainByteIdentical",
+      "acceptedLedger": "AC-9.2-06#0105",
+      "group": "H08",
+      "obligation": "Proof/source identity, binding resolution and signed v1 hashes agreed and altered bindings were rejected.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.ProofSourceAndSignedV1BindingsShouldRemainByteIdentical"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:495-557",
+      "acceptedSpanSha256": "d78b7c27aed01cf684faa19bf25f985364e4f93f55e077c014e91e60d7f74a05",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:612-674",
+      "currentSpanSha256": "d3b604383cea981be23c15af20e38dd2e8cb5a2dff244ea9d7cbfa81b3c880f9",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "4b8a8a00-6bb9-42e1-a7f1-7113aa3a1c01",
+        "executionId": "4b8a8a00-6bb9-42e1-a7f1-7113aa3a1c01",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.ProofSourceAndSignedV1BindingsShouldRemainByteIdentical",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 70,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks",
+      "acceptedLedger": "AC-9.2-06#0107",
+      "group": "H08",
+      "obligation": "The promotion candidate was an ancestor with the recorded gitlinks and required EventStore pin.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:294-316",
+      "acceptedSpanSha256": "3a3106b1afffaccefd2de1fcf549ccd68010dca8ee0640328378f0c166df8823",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:274-296",
+      "currentSpanSha256": "3f15aca188ffa4f52ab9f5f8e4596000c01411473ccd3282e5ef7f05b42e589a",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "8e46df39-690a-461b-ba15-f6d344af1f1f",
+        "executionId": "8e46df39-690a-461b-ba15-f6d344af1f1f",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.RecordedPromotionCandidateShouldStillDescribeTheCurrentGitlinks",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 71,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.SmC2PostShouldUseIdenticalEnvelopeAndRecordEveryMechanicalP95Result",
+      "acceptedLedger": "AC-9.2-06#0106",
+      "group": "H09",
+      "obligation": "SM-C2 baseline/post workload envelopes agreed and mechanical p95 decisions, gated rows and caveats reconciled.",
+      "requiredClosureIds": [
+        "ASSERT-ProjectionReadStorePopulationProofValidationTest.SmC2PostShouldUseIdenticalEnvelopeAndRecordEveryMechanicalP95Result"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs:560-693",
+      "acceptedSpanSha256": "eb0244b11fb7df4d77e5bcf39bd328117378220d7b961ce14e9a865dc99c74d8",
+      "currentSource": "tests/review/portable/ProjectionReadStorePopulationProofValidationTest.cs:678-811",
+      "currentSpanSha256": "9d1a8c5b0881af9e8e7dd653d45598f9c119f8141b3ee9b5561afa1d5391965a",
+      "currentFileSha256": "4e21b4e331f56e73198a5e8de8675d3528fd8c9106156aaf231f0d24b18dfbab",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "45c07975-ce02-4cb0-a2fe-605c0033ec5a",
+        "executionId": "45c07975-ce02-4cb0-a2fe-605c0033ec5a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest.SmC2PostShouldUseIdenticalEnvelopeAndRecordEveryMechanicalP95Result",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 72,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineCommitShouldBeAFullFortyCharacterHexShaOnMain",
+      "acceptedLedger": "AC-9.2-06#0161",
+      "group": "H10",
+      "obligation": "The baseline declared main and a lowercase 40-hex commit.",
+      "requiredClosureIds": [
+        "ASSERT-ReleaseBaselineValidationTest.BaselineCommitShouldBeAFullFortyCharacterHexShaOnMain"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs:104-115",
+      "acceptedSpanSha256": "3e181be9875140604ab4e06aff1a87c5094f1ffa361ba0a6f4306d434fdebb08",
+      "currentSource": "tests/review/portable/ReleaseBaselineValidationTest.cs:51-62",
+      "currentSpanSha256": "c261ea97ab915ba0751c98f7d808c83d48e4924f593f0f757bfd41fd3eb15174",
+      "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "501150e8-489c-4f9a-9396-2846463c5019",
+        "executionId": "501150e8-489c-4f9a-9396-2846463c5019",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineCommitShouldBeAFullFortyCharacterHexShaOnMain",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 74,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface",
+      "acceptedLedger": "AC-9.2-06#0162",
+      "group": "G4",
+      "obligation": "The baseline pointed at the existing v1 Contracts snapshot with matching assembly/count, and successor count matched payload and live exports.",
+      "requiredClosureIds": [
+        "ASSERT-ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs:207-231",
+      "acceptedSpanSha256": "53eb0f5e51aef3195fef301eae0ef3d0c3fafe98bbf3ed8574431714ebc8a142",
+      "currentSource": "tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs:87-91",
+      "currentSpanSha256": "f0f7eac1381a1410b312afc3cedb88bf8f9ef3c6c26dd96c787ffecd704a0db3",
+      "currentFileSha256": "065400ae469035142e94d92910f1289f6c057f5dfaf7106831deb970bb13640c",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "172c88e9-297a-4aeb-a567-d61b1374ba77",
+        "executionId": "172c88e9-297a-4aeb-a567-d61b1374ba77",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 75,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineSurvivabilityClassificationShouldAccountForAllFourteenSuites",
+      "acceptedLedger": "AC-9.2-06#0166",
+      "group": "H10",
+      "obligation": "The union of public-only and internally coupled classifications covered the 14 baseline suites.",
+      "requiredClosureIds": [
+        "ASSERT-ReleaseBaselineValidationTest.BaselineSurvivabilityClassificationShouldAccountForAllFourteenSuites"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs:144-156",
+      "acceptedSpanSha256": "22f441ba509add49e235198b5b61b74c7cec338550572f5bd538d330c8f89570",
+      "currentSource": "tests/review/portable/ReleaseBaselineValidationTest.cs:66-78",
+      "currentSpanSha256": "7e848f9fc61f550290e368b94051c28fd1c803379c908fad6581ec682c06322f",
+      "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "895e29b3-711c-4820-83ef-7429adf9d098",
+        "executionId": "895e29b3-711c-4820-83ef-7429adf9d098",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineSurvivabilityClassificationShouldAccountForAllFourteenSuites",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 76,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.CommittedBaselineRecordShouldExistAndDescribeAGreenAllPassOracle",
+      "acceptedLedger": "AC-9.2-06#0164",
+      "group": "H10",
+      "obligation": "The v1 record described 14 all-passing suites and a green project with zero failures and skips.",
+      "requiredClosureIds": [
+        "ASSERT-ReleaseBaselineValidationTest.CommittedBaselineRecordShouldExistAndDescribeAGreenAllPassOracle"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs:85-101",
+      "acceptedSpanSha256": "9093fb81c50a43a463540189d32dc830516a847c4805c1c82d6cd58d5350fdd5",
+      "currentSource": "tests/review/portable/ReleaseBaselineValidationTest.cs:31-47",
+      "currentSpanSha256": "56d66f5a859942e69b37cc93e9935fce80f3c6ab9ee9f63874df2d1870a35773",
+      "currentFileSha256": "6a0c08b07c1d96d558f9af88e8e234146b1804fb6bab4c876200cfb2e2943259",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "b59489c1-2fec-401a-b261-84805519d5b8",
+        "executionId": "b59489c1-2fec-401a-b261-84805519d5b8",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.CommittedBaselineRecordShouldExistAndDescribeAGreenAllPassOracle",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 77,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseConformanceArtifactGenerationTest.GenerateAndSaveFixtureArtifactFile",
+      "acceptedLedger": "AC-9.2-06#0178",
+      "group": "G5",
+      "obligation": "Building, writing and rereading the fixture at its evidence path yielded a non-null artifact with zero validation errors.",
+      "requiredClosureIds": [
+        "ASSERT-ReleaseConformanceArtifactGenerationTest.GenerateAndSaveFixtureArtifactFile"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/ReleaseConformanceArtifactGenerationTest.cs:184-204",
+      "acceptedSpanSha256": "9a14bab968f536f062e3c9ef3519f3d479a2738c3bbc107626d8a3ad931c2df6",
+      "currentSource": "tests/Hexalith.Conversations.Conformance.Tests/ReleaseConformanceArtifactGenerationTest.cs:188-214",
+      "currentSpanSha256": "fa14d372067a5e224f5ff3c1849aa0822d15593b29d3685010194259316c5fcd",
+      "currentFileSha256": "88eddb0479826e9f5dc61476d9265cd896a5f1368696b76cd266a07af5fbf995",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "6cf619d2-fefc-496a-a717-eb0915a6a4e1",
+        "executionId": "6cf619d2-fefc-496a-a717-eb0915a6a4e1",
+        "testName": "Hexalith.Conversations.Conformance.Tests.ReleaseConformanceArtifactGenerationTest.GenerateAndSaveFixtureArtifactFile",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 80,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryAtRiskRegisterEntryShouldBeAccountedFor",
+      "acceptedLedger": "AC-9.2-06#0082",
+      "group": "H11",
+      "obligation": "Each registered at-risk file reconciled to a classified, justified, green disposition with replacement evidence.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.EveryAtRiskRegisterEntryShouldBeAccountedFor"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:113-153",
+      "acceptedSpanSha256": "c2e5d9d9ea43322e738c824c2f9cebb7ea2038dc34588d464bb2ee803e3bd0a5",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:111-151",
+      "currentSpanSha256": "5106c2c0347017513e2564c8f682a7f887f7e334d853aca739863b433d0f7b12",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "213e5dab-e67d-48ed-b310-489620cdeb98",
+        "executionId": "213e5dab-e67d-48ed-b310-489620cdeb98",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryAtRiskRegisterEntryShouldBeAccountedFor",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 81,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryStructuralDispositionSectionShouldBeAccountedFor",
+      "acceptedLedger": "AC-9.2-06#0087",
+      "group": "H11",
+      "obligation": "Every structural section and its recorded dispositions reconciled to the register.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.EveryStructuralDispositionSectionShouldBeAccountedFor"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:156-177",
+      "acceptedSpanSha256": "0c996518b671ccb6eb5e1318af677e89ebd5b6e922581203256ee000c2113015",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:155-176",
+      "currentSpanSha256": "1446e9f528a0e1d782bc9534d535e8deb0ce8bdc00d5ebfa599cd320f5bf8e97",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "6d61ae00-1b54-4545-9df9-f114cdbb2e1f",
+        "executionId": "6d61ae00-1b54-4545-9df9-f114cdbb2e1f",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EveryStructuralDispositionSectionShouldBeAccountedFor",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 82,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+      "acceptedLedger": "AC-9.2-06#0089",
+      "group": "H11",
+      "obligation": "Ledger strings excluded local and generated/build evidence paths.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:339-362",
+      "acceptedSpanSha256": "e4aafd0c1e54de9e4bbadfa6bf4e0a790fca55e9318700a4d1ba847e3302f008",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:206-229",
+      "currentSpanSha256": "f277295529f477add941008fdb480e450bfd6b991516826dcf42335fc3e4e610",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "15979fdb-0edb-4b67-958b-30ea629d4f27",
+        "executionId": "15979fdb-0edb-4b67-958b-30ea629d4f27",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 83,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.InventoryChangeLogAndContractShapeImpactShouldBePreserved",
+      "acceptedLedger": "AC-9.2-06#0084",
+      "group": "H11",
+      "obligation": "Change-log IDs matched the inventory, no new change was required and contract impact was empty.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.InventoryChangeLogAndContractShapeImpactShouldBePreserved"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:314-336",
+      "acceptedSpanSha256": "4a78867ed2b8001227c92ebb2a6516d015fb4c8d367231bc0350907993026605",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:180-202",
+      "currentSpanSha256": "108de86455c4d7a8ae62dfe4ac06137fc7f5408693f9128215b5c24fa8452334",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "ac7d043d-6f1d-4a89-a5f7-17246d7d90cf",
+        "executionId": "ac7d043d-6f1d-4a89-a5f7-17246d7d90cf",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.InventoryChangeLogAndContractShapeImpactShouldBePreserved",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 84,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeStoryFiveThreeFields",
+      "acceptedLedger": "AC-9.2-06#0090",
+      "group": "H11",
+      "obligation": "The JSON and Markdown ledger exposed the required Story 5.3 fields and status.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeStoryFiveThreeFields"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:61-82",
+      "acceptedSpanSha256": "e4c51d08519fe0a9599891ec6d7443b82a8c05b240b7e614cfcd5155795a54be",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:57-78",
+      "currentSpanSha256": "86738a5b7eaf1da1caf7666c0b28023f17607beba9883c0bdcd3cb1651d8dfe2",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "0ed067fd-1f10-4515-a40f-9ca212407dcc",
+        "executionId": "0ed067fd-1f10-4515-a40f-9ca212407dcc",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeStoryFiveThreeFields",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 86,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.SourceArtifactsShouldReferenceDurableRepositoryFiles",
+      "acceptedLedger": "AC-9.2-06#0085",
+      "group": "H11",
+      "obligation": "Required source pointers named durable files present in the repository.",
+      "requiredClosureIds": [
+        "ASSERT-RemovedTestJustificationLedgerReconciliationValidationTest.SourceArtifactsShouldReferenceDurableRepositoryFiles"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/RemovedTestJustificationLedgerReconciliationValidationTest.cs:85-110",
+      "acceptedSpanSha256": "7bf6ceb9baba14af8e12318eba77b0e530daa324dd9cabc80f53ca86e591ee91",
+      "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:82-107",
+      "currentSpanSha256": "bafefb8f44b2de2f869bb288d1669fbf8f60d29edb4c9bd3f45ff223556fb0d4",
+      "currentFileSha256": "901079cdcff8f3925d6948f5a03064770de28b55b1cee996c47ee089f1671f85",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "b7644f69-eb40-4ce8-919e-2cab4785930a",
+        "executionId": "b7644f69-eb40-4ce8-919e-2cab4785930a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.SourceArtifactsShouldReferenceDurableRepositoryFiles",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 87,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.EvaluatedProjectGraphShouldMatchTheRecordedWorkloadManifest",
+      "acceptedLedger": "AC-9.2-06#0075",
+      "group": "H09",
+      "obligation": "The evaluated reconstruction project references and recorded create/append paths matched the workload manifest.",
+      "requiredClosureIds": [
+        "ASSERT-SmC2BaselineReconstructionValidationTest.EvaluatedProjectGraphShouldMatchTheRecordedWorkloadManifest"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SmC2BaselineReconstructionValidationTest.cs:84-138",
+      "acceptedSpanSha256": "47d7ed2eeceabc976995fb81fbf57ca7fb2c11685468efb765e72632418078bc",
+      "currentSource": "tests/review/portable/SmC2BaselineReconstructionValidationTest.cs:28-83",
+      "currentSpanSha256": "9f7f54bf42adb2880597457c1dfcf600dfc9b62df933892c8cb8f88ce3c74faa",
+      "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "8b54a7f4-7897-41bc-adb6-ae3d8f64035a",
+        "executionId": "8b54a7f4-7897-41bc-adb6-ae3d8f64035a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.EvaluatedProjectGraphShouldMatchTheRecordedWorkloadManifest",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 88,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.GitShouldConfirmTheFixtureIsAbsentAndTheBaselineSubmoduleIsPinned",
+      "acceptedLedger": "AC-9.2-06#0074",
+      "group": "H09",
+      "obligation": "Git proved the source commit, absent fixture, present project and pinned EventStore revision.",
+      "requiredClosureIds": [
+        "ASSERT-SmC2BaselineReconstructionValidationTest.GitShouldConfirmTheFixtureIsAbsentAndTheBaselineSubmoduleIsPinned"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SmC2BaselineReconstructionValidationTest.cs:141-170",
+      "acceptedSpanSha256": "c985a7738d6dd447022fb1f7dcc83c24b65dcc4198e4d4782edfd8a0cb83d134",
+      "currentSource": "tests/review/portable/SmC2BaselineReconstructionValidationTest.cs:87-116",
+      "currentSpanSha256": "38222e42b637a0c1eea98506ade574373d39f5bc7dd9387a5b2cce73902836e6",
+      "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "13e141b8-fcdc-4a67-bfcc-568ed1260455",
+        "executionId": "13e141b8-fcdc-4a67-bfcc-568ed1260455",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.GitShouldConfirmTheFixtureIsAbsentAndTheBaselineSubmoduleIsPinned",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 89,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.MarkdownShouldPresentTheReconstructionProvenance",
+      "acceptedLedger": "AC-9.2-06#0076",
+      "group": "H09",
+      "obligation": "The baseline note documented the missing fixture, reconstruction provenance and byte identity.",
+      "requiredClosureIds": [
+        "ASSERT-SmC2BaselineReconstructionValidationTest.MarkdownShouldPresentTheReconstructionProvenance"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SmC2BaselineReconstructionValidationTest.cs:173-183",
+      "acceptedSpanSha256": "e31caf3dcd2251c780b6fc9476940c78e0eab72e41f48c8e003e2c09d76105f6",
+      "currentSource": "tests/review/portable/SmC2BaselineReconstructionValidationTest.cs:120-130",
+      "currentSpanSha256": "beaf355a922e2844e4ccac929a28372153ade808c0961d1bc6502f07507a3a55",
+      "currentFileSha256": "baae82ada4949a0a17593cee5ba3ea1036724471b85c8f7645652d17073dbc1b",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "bc703ba7-1406-446a-bde6-9a6ea5b66421",
+        "executionId": "bc703ba7-1406-446a-bde6-9a6ea5b66421",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SmC2BaselineReconstructionValidationTest.MarkdownShouldPresentTheReconstructionProvenance",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 90,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ArchivedLegacyPrdRelocationShouldStayNarrowAndContentIdentical",
+      "acceptedLedger": "AC-9.2-06#0151",
+      "group": "H12",
+      "obligation": "Only the approved archive held the unchanged legacy PRD.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.ArchivedLegacyPrdRelocationShouldStayNarrowAndContentIdentical"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:291-302",
+      "acceptedSpanSha256": "e5d5d882cf532a87c04a962f414ddadbb71eb0cea9ab0fd804f5797c2c45a596",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:330-341",
+      "currentSpanSha256": "6d1481ab2bcd87aaa4a71fe810580b8f95c6e2e644f901b3d3c1e8084c910f42",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "be0edcf5-0409-4430-93e6-5a4574720f47",
+        "executionId": "be0edcf5-0409-4430-93e6-5a4574720f47",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ArchivedLegacyPrdRelocationShouldStayNarrowAndContentIdentical",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 91,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.BehaviorPreservationAndRemovedTestFactsShouldMatchSourceArtifacts",
+      "acceptedLedger": "AC-9.2-06#0154",
+      "group": "H12",
+      "obligation": "The report reconciled final behavior, shape, removal, suite continuity and coupling facts to Stories 5.1 and 5.2.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.BehaviorPreservationAndRemovedTestFactsShouldMatchSourceArtifacts"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:438-468",
+      "acceptedSpanSha256": "20de55c6b418b3d222dd0ff6215cfb852a881a25c59fc5eae27561a654914d02",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:483-513",
+      "currentSpanSha256": "eeff91ee0c9a318d4d39f5d58b6c824295ed1c5497a5363f55646c195ded0e0f",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "99dd7b72-2940-4fd8-bb54-9b47a13b80c6",
+        "executionId": "99dd7b72-2940-4fd8-bb54-9b47a13b80c6",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.BehaviorPreservationAndRemovedTestFactsShouldMatchSourceArtifacts",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 92,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+      "acceptedLedger": "AC-9.2-06#0158",
+      "group": "H12",
+      "obligation": "Report strings excluded forbidden generated, build and machine-local evidence references.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:567-595",
+      "acceptedSpanSha256": "97f756e943a9a6c4eac200613095d04fb6befb23a4a4b297af26b0d1a434d2d2",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:615-643",
+      "currentSpanSha256": "de81a945205e73864513687ee06488cedfe9f5e121bb0d86abb11150ae12b1af",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "60da5a47-9430-404f-a958-69130b0fc95d",
+        "executionId": "60da5a47-9430-404f-a958-69130b0fc95d",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.EvidenceShouldNotUseBuildArtifactsGeneratedOutputOrLocalPathsAsSourceOfTruth",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 93,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.FinalDiffShouldMatchIntendedEvidenceBoundaryAndExcludeSubmoduleGitlinks",
+      "acceptedLedger": "AC-9.2-06#0155",
+      "group": "H12",
+      "obligation": "The recorded Git diff matched the exact intended evidence files and excluded gitlinks.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.FinalDiffShouldMatchIntendedEvidenceBoundaryAndExcludeSubmoduleGitlinks"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:520-564",
+      "acceptedSpanSha256": "9e98f911d9ccc92a82063b3733f47131dd8a90a586c2132fc192fc222a7de5ff",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:567-611",
+      "currentSpanSha256": "3300cd2b56f9f983764cd3457efac65c17ba46e707d1fe15b81d7327e60c3781",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "5857fecc-5676-451a-9de0-c412368a0d08",
+        "executionId": "5857fecc-5676-451a-9de0-c412368a0d08",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.FinalDiffShouldMatchIntendedEvidenceBoundaryAndExcludeSubmoduleGitlinks",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 94,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeRequiredFields",
+      "acceptedLedger": "AC-9.2-06#0148",
+      "group": "H12",
+      "obligation": "JSON and Markdown exposed the required v1 report fields and matching status.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeRequiredFields"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:112-133",
+      "acceptedSpanSha256": "45feaebcc7190900fa4bae505e555484b19e4a327dbfebaaeb7c0a8b4db42a6e",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:130-151",
+      "currentSpanSha256": "f698d527bd0dee33e5fa3483fc59078490b91755bc6b3965cdfab9c7c9d8c938",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "f16ff78b-a07b-48ae-9139-dc8e78bd17c9",
+        "executionId": "f16ff78b-a07b-48ae-9139-dc8e78bd17c9",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.JsonAndMarkdownArtifactsShouldExistAndExposeRequiredFields",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 95,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ResidualRisksAndAttestationShouldBeSignableButUnsigned",
+      "acceptedLedger": "AC-9.2-06#0157",
+      "group": "H12",
+      "obligation": "Required risks and signable fields remained pending and unsigned without unsupported assurance claims.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.ResidualRisksAndAttestationShouldBeSignableButUnsigned"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:471-517",
+      "acceptedSpanSha256": "cdc6b0b3ae53f9e96e695a5e3c0df1aab92d2b575c0424d2c4f7c705a294dc1b",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:517-563",
+      "currentSpanSha256": "5032c85f31f7749d21a44833e6435900b2d9d014ec4b2e420c4ec8605640eb25",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "f7e28a18-d80f-4e4f-92a8-3ecb1b47103b",
+        "executionId": "f7e28a18-d80f-4e4f-92a8-3ecb1b47103b",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.ResidualRisksAndAttestationShouldBeSignableButUnsigned",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 96,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignablePayloadHashShouldMatchSourceArtifactManifest",
+      "acceptedLedger": "AC-9.2-06#0153",
+      "group": "E1",
+      "obligation": "SHA-256 of declared-order path, digest and role rows separated by tabs and LF equaled the attestation payload hash.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SignablePayloadHashShouldMatchSourceArtifactManifest"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:398-416",
+      "acceptedSpanSha256": "7af8dabee0bf5e9234b46005460a8eddf61611b5c4125ff40cd4a84c2f2c1848",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:440-459",
+      "currentSpanSha256": "52439fb65b35ebcb33afd7f21ca49023d958c623fa0f5a2277df3d92e0eceb41",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "85fb6a53-b5e9-4e65-b1b5-26143f025774",
+        "executionId": "85fb6a53-b5e9-4e65-b1b5-26143f025774",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignablePayloadHashShouldMatchSourceArtifactManifest",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 97,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignedReleaseOwnerDecisionShouldStillBindTheImmutableV1ReportAndSourceIdentity",
+      "acceptedLedger": "AC-9.2-06#0149",
+      "group": "G6",
+      "obligation": "Pinned decision and OQ-2 bytes, signed status, report/summary hashes, payload and source identity agreed.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SignedReleaseOwnerDecisionShouldStillBindTheImmutableV1ReportAndSourceIdentity"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:172-204",
+      "acceptedSpanSha256": "3e2fc84b2aaaa9082bc7972be96b87753613907dd1e6e29faf763611a24d8f3f",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:190-222",
+      "currentSpanSha256": "f0caa12a0683447816e2e3df5deb2c5b0509a7da50fd474031b68fa04748ca9c",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "8ed75151-0a43-4bf3-8fc0-22776e90933b",
+        "executionId": "8ed75151-0a43-4bf3-8fc0-22776e90933b",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SignedReleaseOwnerDecisionShouldStillBindTheImmutableV1ReportAndSourceIdentity",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 98,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneFactsShouldMatchAcceptedInventoryAndRowDispositionMath",
+      "acceptedLedger": "AC-9.2-06#0152",
+      "group": "H12",
+      "obligation": "SM-1 totals, row dispositions and reduction arithmetic reconciled to the inventory.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SmOneFactsShouldMatchAcceptedInventoryAndRowDispositionMath"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:305-367",
+      "acceptedSpanSha256": "a6f89261b924bfd9f246aac8ffea1e06ffa33e93805fca0cf38ec107500684e7",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:345-407",
+      "currentSpanSha256": "a87267220d439e767e24a4344ced60ba8e2c3b38cc194451d8cabd0a24b8d44d",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "8afdf17f-fbc1-4059-bfd6-53552dcda4ab",
+        "executionId": "8afdf17f-fbc1-4059-bfd6-53552dcda4ab",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneFactsShouldMatchAcceptedInventoryAndRowDispositionMath",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 99,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneRowEvidenceShouldBePartOfSignedSourceManifest",
+      "acceptedLedger": "AC-9.2-06#0156",
+      "group": "H12",
+      "obligation": "All SM-1 row evidence was in the signed source manifest and the bundle matched it.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SmOneRowEvidenceShouldBePartOfSignedSourceManifest"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:370-395",
+      "acceptedSpanSha256": "f5df9d0437f9b49acd28c211496304ccf8dca81930fe07d9d7b8173cd90401ed",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:411-436",
+      "currentSpanSha256": "4fd9f60159f0464f68fa7cbb116af856ee4a75b9bb071ba88ce0f2b5d3c62d23",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "e556981a-2be7-4494-ba81-d3d65d77aa09",
+        "executionId": "e556981a-2be7-4494-ba81-d3d65d77aa09",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmOneRowEvidenceShouldBePartOfSignedSourceManifest",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 100,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmTwoFactsShouldMatchStoryFourTwoEvidenceWithoutClosingOqTwo",
+      "acceptedLedger": "AC-9.2-06#0147",
+      "group": "H12",
+      "obligation": "SM-2 facts agreed with Story 4.2 and preserved the original unresolved estimate.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SmTwoFactsShouldMatchStoryFourTwoEvidenceWithoutClosingOqTwo"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:419-435",
+      "acceptedSpanSha256": "7ae4a9ceff145d24890cb182b47cbbb4261bf348607a548a6fad4291d4d83b7c",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:463-479",
+      "currentSpanSha256": "ed497ec378dcf93477d6ced91410f5485791e9a9ea21b59e24cb1e84f5bd342c",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "fe642073-e264-4fc7-aa14-15957e5a7dd1",
+        "executionId": "fe642073-e264-4fc7-aa14-15957e5a7dd1",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SmTwoFactsShouldMatchStoryFourTwoEvidenceWithoutClosingOqTwo",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 101,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBeRepositoryRelativeExistingFilesWithHashes",
+      "acceptedLedger": "AC-9.2-06#0150",
+      "group": "G6",
+      "obligation": "At least 18 contained non-output sources matched signed-commit blob hashes, with negative blob-mode checks.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBeRepositoryRelativeExistingFilesWithHashes"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:139-169",
+      "acceptedSpanSha256": "80c9f15c95ddfa3e413002a5954cc68c11f458c1f91839c2634082e9382f85d1",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:157-186",
+      "currentSpanSha256": "eb598ea46263210069ccfffa21a14f51d33bf5f4a3ccd78fca110859b45befa4",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "5a7777d5-7e80-40fb-8c40-17eb68635693",
+        "executionId": "5a7777d5-7e80-40fb-8c40-17eb68635693",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBeRepositoryRelativeExistingFilesWithHashes",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 102,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBindToSignedV1ContentAtItsDeclaredSourceIdentity",
+      "acceptedLedger": "AC-9.2-06#0146",
+      "group": "G6",
+      "obligation": "Signed v1 source identity was pinned and changed superseded inputs had to match their historical Git blobs.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBindToSignedV1ContentAtItsDeclaredSourceIdentity"
+      ],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:207-272",
+      "acceptedSpanSha256": "d44f743e3d11f041c01356f365df269c0f544e7316ceb7abcda507edce1ed613",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:226-305",
+      "currentSpanSha256": "1a4145364a6ff221a97a0a0f9c164450265fe12f4c7beb0e20a53f10058c9de3",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "f905c920-fc02-4b96-8d35-b537d5b2b21c",
+        "executionId": "f905c920-fc02-4b96-8d35-b537d5b2b21c",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SourceArtifactsShouldBindToSignedV1ContentAtItsDeclaredSourceIdentity",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 103,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SupersessionAllowlistShouldStayNarrowAndExcludeSignedEvidence",
+      "acceptedLedger": "AC-9.2-06#0145",
+      "group": "G6",
+      "obligation": "At most four normalized, existing supersessions were allowed and none could target signed evidence.",
+      "requiredClosureIds": [
+        "ASSERT-SuccessMetricReportAndAttestationValidationTest.SupersessionAllowlistShouldStayNarrowAndExcludeSignedEvidence"
+      ],
+      "additionalRequirement": "Enforce the accepted four-entry limit and original allowlist constraints. Review later relocations separately.",
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs:275-288",
+      "acceptedSpanSha256": "139562f8ed462a5ab71bd4ff351db906a32a1215ec1cff64811d390b66e10757",
+      "currentSource": "tests/review/portable/SuccessMetricReportAndAttestationValidationTest.cs:309-326",
+      "currentSpanSha256": "d3181ba9dbec74d743b36df74e1383743026eff894649278610da9d64e6e3c07",
+      "currentFileSha256": "bd87040c131ec480826ed4e6656ab5b70b19a2341faca1a0c6aceff51f1473f7",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "d4fd6cd3-1d6e-48b5-9fc8-8b4043b9a21a",
+        "executionId": "d4fd6cd3-1d6e-48b5-9fc8-8b4043b9a21a",
+        "testName": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest.SupersessionAllowlistShouldStayNarrowAndExcludeSignedEvidence",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 104,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.AcceptanceCriteriaShouldProjectTheFrozenInventory",
+      "acceptedLedger": "AC-9.2-06#0003",
+      "group": "H13",
+      "obligation": "The 28 ordered UX acceptance IDs, rationales, evidence anchors and mappings matched the frozen spec and map.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:150-180",
+      "acceptedSpanSha256": "5f3dc5f8783f5eca933688e9df0870876d4b882d9898b70d556656646307b11a",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:153-183",
+      "currentSpanSha256": "36cc4280096a014c1764f6a441346fe4ddf98b8215397ae0f6db3242c2c93947",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "fea38561-1c39-4619-b498-ba98ffbf05bc",
+        "executionId": "fea38561-1c39-4619-b498-ba98ffbf05bc",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.AcceptanceCriteriaShouldProjectTheFrozenInventory",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 105,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.CandidateShouldContainNoProductionUiChange",
+      "acceptedLedger": "AC-9.2-06#0004",
+      "group": "H13",
+      "obligation": "The recorded candidate and output hashes bound a diff limited to allowed paths with no production UI change.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:213-254",
+      "acceptedSpanSha256": "2835c15c169d2fa1392e1e0a9dc6cfbb121a96b6e9760852176ad9ee2619022d",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:216-257",
+      "currentSpanSha256": "fd91d974b99ff8e9d0016ecf18edd74237b93bb2ef196c80a6c2167234fdf045",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "24e81855-ff44-426b-a0f6-1bded592eee4",
+        "executionId": "24e81855-ff44-426b-a0f6-1bded592eee4",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.CandidateShouldContainNoProductionUiChange",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 106,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DecisionsShouldProjectTheFrozenInventory",
+      "acceptedLedger": "AC-9.2-06#0006",
+      "group": "H13",
+      "obligation": "UX-DR1 through UX-DR52 matched the frozen map in order, content and mapping.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:128-144",
+      "acceptedSpanSha256": "44f08c6f9bf47309f43cf1bea84fc6dc9af9c84ae8f32a931c86f6cc33fd47f8",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:131-147",
+      "currentSpanSha256": "5f97eaba08a56693c82043d7fdc2182ab3727892787bc26c9077fc9eea3d29c1",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "72814335-f7b8-4b1f-abdf-ff31e17e6542",
+        "executionId": "72814335-f7b8-4b1f-abdf-ff31e17e6542",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DecisionsShouldProjectTheFrozenInventory",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 107,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DispositionsShouldRemainPreservedAndHistorical",
+      "acceptedLedger": "AC-9.2-06#0005",
+      "group": "H13",
+      "obligation": "Preservation banners, ownership and mappings explicitly kept decisions historical and inactive.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:186-207",
+      "acceptedSpanSha256": "8c17fed0405182bab0cc3fa544a3891935e8e3413242a60a713872ffd5da75bb",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:189-210",
+      "currentSpanSha256": "984846723337836f6207b9c0d2e370df0e9cdc492d0e9bc19881884a739d02f4",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "0f7b3e5b-3bae-4e9d-95cf-f55ed5da6801",
+        "executionId": "0f7b3e5b-3bae-4e9d-95cf-f55ed5da6801",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.DispositionsShouldRemainPreservedAndHistorical",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 108,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.PreservedBundleShouldPassZeroGapVerification",
+      "acceptedLedger": "AC-9.2-06#0002",
+      "group": "H13",
+      "obligation": "The verifier reported 52 decisions and 28 criteria with zero gaps and left all three files unchanged.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:27-60",
+      "acceptedSpanSha256": "b3f7eaf0678839036b0f001b3db0375b170be459c46837d11991d10dea00217f",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:22-63",
+      "currentSpanSha256": "4f700a8c0908b61987b5fad2b470786fede0e9a9c02cb5b8ade510472c69bd70",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": false,
+      "portable": {
+        "testId": "56f9d01a-d082-4d84-80b3-b56a15caa0df",
+        "executionId": "56f9d01a-d082-4d84-80b3-b56a15caa0df",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.PreservedBundleShouldPassZeroGapVerification",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    },
+    {
+      "number": 109,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.SourcesShouldBindCanonicalPathsVersionsAndHashes",
+      "acceptedLedger": "AC-9.2-06#0001",
+      "group": "H13",
+      "obligation": "Schema version and both source paths, versions and hashes matched the canonical sources.",
+      "requiredClosureIds": [],
+      "acceptedSource": "af51d8f:tests/Hexalith.Conversations.Conformance.Tests/UxPreservationDispositionValidationTest.cs:95-122",
+      "acceptedSpanSha256": "32f4d637a772b583c208f2d9fe0bf91e56f518165335a91d2e3cad7394346cf6",
+      "currentSource": "tests/review/portable/UxPreservationDispositionValidationTest.cs:98-125",
+      "currentSpanSha256": "daabf8d1047594d427ce99f96c6e2bf558c1e2f51659a72211fc0e20aadced8a",
+      "currentFileSha256": "9101ed8ab67bde521507148a1b5971a950a130cd5faae8612d1a9d1dd615fcc4",
+      "normalizedSpanEqual": true,
+      "portable": {
+        "testId": "f53a3da0-146c-4e88-aed7-fe1a4f839846",
+        "executionId": "f53a3da0-146c-4e88-aed7-fe1a4f839846",
+        "testName": "Hexalith.Conversations.Conformance.Tests.UxPreservationDispositionValidationTest.SourcesShouldBindCanonicalPathsVersionsAndHashes",
+        "runId": "440d0169-f341-45a5-9059-dbf7719e612b"
+      },
+      "outcome": "PASS",
+      "credit": false,
+      "review": "pending Quality / CI"
+    }
+  ]
+}

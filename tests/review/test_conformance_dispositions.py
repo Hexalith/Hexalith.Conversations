@@ -3,7 +3,9 @@
 import csv
 import hashlib
 import json
+import os
 import re
+import sys
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
@@ -11,6 +13,9 @@ from datetime import date
 from pathlib import Path, PureWindowsPath
 
 import pytest
+
+if sys.flags.optimize:
+    raise RuntimeError("Review assertions must be active")
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/release-evidence"
@@ -62,8 +67,13 @@ def unique_keys(items):
     return result
 
 
+def regular_bytes(path):
+    assert path.is_file() and path.resolve() == path, path
+    return path.read_bytes()
+
+
 def read_json(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=unique_keys)
+    return json.loads(regular_bytes(path), object_pairs_hook=unique_keys)
 
 
 def fields(obj, names):
@@ -82,7 +92,7 @@ def bound_file(binding, expected_path=None):
     fields(binding, "path sha256")
     name = binding["path"]
     nonempty(name)
-    assert ":" not in name and not PureWindowsPath(name).drive and "\\" not in name
+    assert "\0" not in name and ":" not in name and not PureWindowsPath(name).drive and "\\" not in name
     assert not {"", ".", ".."}.intersection(name.split("/"))
     if expected_path:
         assert name == relative(expected_path)
@@ -97,9 +107,20 @@ def bound_file(binding, expected_path=None):
 
 def audited_cases():
     trace = SOURCE_FILES["audit"].read_text(encoding="utf-8")
-    headings = re.split(r"^## (.+)$", trace, flags=re.MULTILINE)
+    # The audit embeds examples. A heading or digest inside a fence cannot bind the CSV.
+    lines = []
+    fence = None
+    for line in trace.splitlines():
+        if fence:
+            if re.fullmatch(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}\s*", line):
+                fence = None
+        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
+            fence = match[1]
+        else:
+            lines.append(line)
+    headings = re.split(r"^(#{1,2} .+)$", "\n".join(lines), flags=re.MULTILINE)
     sections = [text for title, text in zip(headings[1::2], headings[2::2], strict=True)
-                if title.strip() == "Review decision"]
+                if title.strip() == "## Review decision"]
     assert len(sections) == 1, "expected exactly one Review decision section"
     path = SOURCE_FILES["caseIndex"]
     assert f"({path.name}) has SHA-256 `{digest(path.read_bytes())}`" in sections[0]
@@ -133,9 +154,11 @@ def accepted_cases():
     assert decision["role"] == "Quality owner"
     assert decision["approvedMembershipSha256"] == tier["proposal"]["membershipSha256"]
     approved = unique_keys([(row["id"], row) for row in tier["proposal"]["assertions"]])
+    assert isinstance(disposition["assertions"], list)
     assert len(approved) == len(disposition["assertions"]) == 452
     frozen = {}
     for assertion in disposition["assertions"]:
+        nonempty(assertion["id"])
         row = approved.pop(assertion["id"])
         assert row["tier"] == assertion["tier"] and row["strengthSha256"] == assertion["strengthSha256"]
         assert assertion["approval"] == {
@@ -143,6 +166,7 @@ def accepted_cases():
             "rowSha256": row["rowSha256"],
         }
         identity = assertion["preSplitResultIdentity"]
+        assert type(identity["executed"]) is int and isinstance(identity["results"], list)
         if identity["lane"] in {"excluded-historical-class", "excluded-historical-method"}:
             assert identity["results"] == [] and identity["executed"] == 0
             continue
@@ -150,6 +174,7 @@ def accepted_cases():
         assert len(identity["results"]) == identity["executed"] > 0
         for result in identity["results"]:
             name = result["testName"]
+            nonempty(name)
             # Even pre-split failures belong to the floor. PASS comes from Story 9.2.
             assert name not in frozen
             frozen[name] = assertion
@@ -190,7 +215,7 @@ def distinct(values):
 
 
 def preservation():
-    approval = read_json(EVIDENCE / "preservation-traceability-manifest-v3-owner-approval.json")
+    approval = read_json(SOURCE_FILES["ownerApproval"])
     assert approval["decision"] == "approved" and approval["status"] == "effective"
     manifest = read_json(bound_file({key: approval["manifestBinding"][key] for key in ("path", "sha256")}, SOURCE_FILES["rc1"]))
     assert manifest["manifestVersion"] == "3.0.0-rc.1"
@@ -273,9 +298,7 @@ def check_cases(inventory, expected):
     audit, (revision, subjects, frozen, changes), (original, approved, pending, closures) = expected
     assert inventory["acceptedRevision"] == revision
     cases = inventory["cases"]
-    assert len(cases) == len(audit)
-    assert len({c["caseId"] for c in cases}) == len(audit)
-    assert Counter(c["coverageStory"] for c in cases) == {"9.7": 104, "9.8": 5}
+    assert isinstance(cases, list) and len(cases) == len(audit)
     counts = Counter()
     for number, (case, row) in enumerate(zip(cases, audit, strict=True), 1):
         name = row["case_id"]
@@ -283,14 +306,18 @@ def check_cases(inventory, expected):
         keys = CASE_KEYS
         if number in EXTRA_REQUIREMENTS:
             keys += " additionalRequirement"
-            assert EXTRA_REQUIREMENTS[number] in case["additionalRequirement"]
         if group == "E1":
             keys += " mappingApproval corroborationRef"
         if name in changes:
             keys += " migrationRowSha256"
+        fields(case, keys)
+        assert type(case["number"]) is int and isinstance(case["requiredClosureIds"], list)
+        nonempty(case["caseId"], case["coverageStory"])
+        if number in EXTRA_REQUIREMENTS:
+            assert EXTRA_REQUIREMENTS[number] in case["additionalRequirement"]
+        if name in changes:
             assert case["migrationRowSha256"] == changes[name]
             assert re.fullmatch("[0-9a-f]{64}", changes[name] or "")
-        fields(case, keys)
         scope = "inactive UX archive" if group == "H13" else "rc.1 strict-add-only"
         assert case["scope"] == "Story 9.2 portable release gate and " + scope
         assert revision == row["accepted_revision"]
@@ -336,6 +363,8 @@ def check_cases(inventory, expected):
             assert inventory["row96"]["acceptedSourceSha256"] == frozen[name]["sourceSha256"]
             assert case["proposal"] == "retain and treat TestSupport as corroboration only"
             assert case["mappingApproval"] == "pending" and case["corroborationRef"] == "row96"
+    assert len({c["caseId"] for c in cases}) == len(audit)
+    assert Counter(c["coverageStory"] for c in cases) == {"9.7": 104, "9.8": 5}
     assert counts == {
         ("H", "laterApprovedAdditions"): 71, ("H", "pendingAdditionIds"): 18, ("H", "outside-rc.1"): 6,
         ("G", "laterApprovedAdditions"): 7, ("G", "pendingAdditionIds"): 6, ("E", "laterApprovedAdditions"): 1,
@@ -353,6 +382,11 @@ def check_review(ledger, expected):
     first = ledger["decisions"][0]
     assert canonical_digest(first) == DECISION_SHA256
     assert first["evidence"]["sha256"] == APPROVAL_SHA256
+
+
+def calendar_day(value):
+    assert re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)
+    return date.fromisoformat(value)
 
 
 def check_decisions(decisions, inventory, request=None):
@@ -376,7 +410,10 @@ def check_decisions(decisions, inventory, request=None):
                    "targetRevision digestRule reviewedArtifacts coverageStory mappingApproval A-1")
             assert approval["schemaVersion"] == "conformance-case-dispositions-v2-quality-approval"
             assert approval["status"] == "approved"
+            assert request["inventorySha256"] == inventory_hash
+            assert request == read_json(REQUEST) and digest(regular_bytes(REQUEST)) == REQUEST_SHA256
             assert approval["authorityReference"] == AUTHORITY_REFERENCE
+            assert calendar_day(approval["approvedOn"]) >= calendar_day(request["requestedOn"])
             for key in ("requestId", "datePrecision", "targetRevision", "digestRule", "reviewedArtifacts",
                         "scope", "coverageStory", "mappingApproval", "limits", "A-1"):
                 assert approval[key] == request[key], key
@@ -385,7 +422,7 @@ def check_decisions(decisions, inventory, request=None):
         assert decision["approvalId"] == approval["approvalId"] and decision["approvalId"] not in seen
         seen.add(decision["approvalId"])
         assert decision["approvedOn"] == approval["approvedOn"]
-        assert date.fromisoformat(decision["approvedOn"]) >= date.fromisoformat(inventory["preparedOn"])
+        assert calendar_day(decision["approvedOn"]) >= calendar_day(inventory["preparedOn"])
         assert decision["owner"] == approval["approver"]
         assert decision["role"] == approval["role"] == "Quality / CI owner"
         assert approval["statement"] == "I approve as Quality / CI owner"
@@ -399,8 +436,13 @@ def check_decisions(decisions, inventory, request=None):
 
 def check_payload(attestation):
     artifacts = attestation["sourceArtifacts"]
-    assert len(artifacts) == 32
+    assert isinstance(artifacts, list) and len(artifacts) == 32
+    paths = set()
     for row in artifacts:
+        fields(row, "path sha256 role")
+        assert re.fullmatch("[0-9a-f]{64}", row["sha256"])
+        assert row["path"] not in paths
+        paths.add(row["path"])
         for key in ("path", "sha256", "role"):
             nonempty(row[key])
             assert not set("\t\r\n").intersection(row[key])
@@ -477,7 +519,7 @@ def test_refreshed_inventory_and_request(expected):
     assert renewed["evidence"]["sha256"] == RENEWAL_SHA256
     # The request binds the v1 file as submitted, even after later decision appends.
     assert artifacts["baseLedger"] == {
-        "path": relative(LEDGER), "sha256": digest(git("show", f"{REVISION}:{relative(LEDGER)}")),
+        "path": relative(LEDGER), "sha256": digest(regular_blob(REVISION, relative(LEDGER))),
     }
     assert artifacts["priorApproval"] == base["decisions"][0]["evidence"]
     assert artifacts["caseIndex"] == inventory["sources"]["caseIndex"]
@@ -485,7 +527,19 @@ def test_refreshed_inventory_and_request(expected):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, timeout=30)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return subprocess.check_output(["git", "--no-replace-objects", *args],
+                                   cwd=ROOT, env=env, timeout=30)
+
+
+def regular_blob(revision, name):
+    assert re.fullmatch("[a-f0-9]{40}", revision)
+    assert not {"", ".", ".."}.intersection(name.split("/"))
+    row, = git("--literal-pathspecs", "ls-tree", "-z", revision, "--", name).rstrip(b"\0").split(b"\0")
+    meta, path = row.split(b"\t", 1)
+    mode, kind, oid = meta.split()
+    assert mode in (b"100644", b"100755") and kind == b"blob" and path.decode() == name
+    return git("cat-file", "blob", oid.decode())
 
 
 def check_corroboration(evidence):
@@ -493,8 +547,12 @@ def check_corroboration(evidence):
            "helper comparison acceptedSourceSha256 receipt producerPackageSha256 assemblySha256")
     assert evidence["revision"] == REVISION
     git("merge-base", "--is-ancestor", REVISION, "HEAD")
-    pin = git("ls-tree", REVISION, "references/Hexalith.Builds").decode().split()
-    assert pin[:2] == ["160000", "commit"]
+    pin = git("ls-tree", "-z", REVISION, "--", "references/Hexalith.Builds").decode().rstrip("\0").split()
+    assert len(pin) == 4 and pin[:2] == ["160000", "commit"] and pin[3] == "references/Hexalith.Builds"
+    assert re.fullmatch("[0-9a-f]{40}", pin[2])
+    assert evidence["acceptedSourceSha256"] == digest(regular_blob(
+        "af51d8f3c34dfe5680aef18e1735764980372f0e",
+        "tests/Hexalith.Conversations.Conformance.Tests/SuccessMetricReportAndAttestationValidationTest.cs"))
     assert evidence["sourceMapping"] == f"Debug net11.0 using Builds 6.21.0 at {pin[2]}"
     assert evidence["producerPackageSha256"] == "0ad5cf79fc1de9f01ce11427e9b878f7b1b18772848a6faafd26c1439b1e477b"
     assert re.fullmatch("[0-9a-f]{64}", evidence["assemblySha256"])
@@ -509,7 +567,7 @@ def check_corroboration(evidence):
     }.items():
         fields(evidence[key], "path sha256")
         assert evidence[key]["path"] == path
-        assert digest(git("show", f"{REVISION}:{path}")) == evidence[key]["sha256"]
+        assert digest(regular_blob(REVISION, path)) == evidence[key]["sha256"]
     receipt = bound_file(evidence["receipt"], EVIDENCE / "conformance-case-dispositions-v2-row96.trx.xml")
     check_result(ET.parse(receipt).getroot(), evidence)
 
@@ -526,9 +584,22 @@ def passing_counters(total):
     }
 
 
-def check_result(root, evidence):
+def check_trx_structure(root):
     assert root.tag == f"{{{TRX}}}TestRun"
     assert all(node.tag.startswith(f"{{{TRX}}}") for node in root.iter())
+    assert Counter(child.tag for child in root) == Counter(
+        f"{{{TRX}}}{name}" for name in ("Times", "TestSettings", "Results", "TestDefinitions",
+                                     "TestEntries", "TestLists", "ResultSummary"))
+    assert not root.findall(".//{*}RunInfos")
+    for group, child in (("Results", "UnitTestResult"), ("TestDefinitions", "UnitTest"), ("TestEntries", "TestEntry")):
+        assert all(e.tag == f"{{{TRX}}}{child}" for e in root.find("{*}" + group))
+    for definition in root.find("{*}TestDefinitions"):
+        assert len(definition) == 2
+
+
+def check_result(root, evidence):
+    check_trx_structure(root)
+    nonempty(evidence["executedAtUtc"])
     summary, = root.findall("ResultSummary", {"": TRX})
     assert summary.get("outcome") == "Completed"
     counters, = summary.findall("Counters", {"": TRX})
@@ -679,7 +750,7 @@ def test_trx_structure(fault):
 @pytest.mark.parametrize("fault", [
     "duplicate", "missing", "foreign", "wrong-ledger", "altered-tier", "retirement",
     "pending-closure", "pending-membership", "substitution", "wrong-story", "unapproved-decision",
-    "false-approval", "false-mapping", "scope", "extra", "null-migration", "additional",
+    "false-approval", "false-mapping", "scope", "extra", "null-migration", "null-migrated", "additional",
 ])
 def test_review_faults(expected, fault):
     ledger = read_json(LEDGER)
@@ -711,6 +782,8 @@ def test_review_faults(expected, fault):
         cases[0]["scope"] = "archive"
     elif fault == "extra":
         cases[0]["waiver"] = True
+    elif fault == "null-migrated":
+        next(c for c in cases if "migrationRowSha256" in c)["migrationRowSha256"] = None
     elif fault == "null-migration":
         cases[0]["migrationRowSha256"] = None
     elif fault == "additional":
