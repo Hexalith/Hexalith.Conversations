@@ -1,17 +1,17 @@
+// <copyright file="Story33StructuralDisposition.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>
-/// Append-only record of a Story 3.3 (FR-15) structural disposition: the diagnostics/telemetry scaffolding helper
-/// promoted into Commons and adopted by Conversations thin wrappers; the Story 1.3 telemetry/status suites
-/// retargeted without weakening; and the conformance project-reference disposition retained honestly because live
-/// Server-owned conformance behavior still remains.
-/// </summary>
-/// <param name="Subject">The recorded subject.</param>
-/// <param name="Change">The recorded change.</param>
-/// <param name="Ac">The recorded ac.</param>
-/// <param name="Rationale">The recorded rationale.</param>
-/// <param name="OwningStory">The recorded owning story.</param>
-/// <param name="GreenAfterChange">The recorded green after change.</param>
+/// <summary>Tracks the effect of Story 3.3 on telemetry and status checks.</summary>
+/// <param name="Subject">Test, guard or component under review.</param>
+/// <param name="Change">Effect of the structural change on coverage.</param>
+/// <param name="Ac">Acceptance criterion governing the change.</param>
+/// <param name="Rationale">Reason for the chosen disposition.</param>
+/// <param name="OwningStory">Story responsible for the change, where applicable.</param>
+/// <param name="GreenAfterChange">Whether the checks passed after the change.</param>
 internal sealed record Story33StructuralDisposition(
     string Subject,
     string Change,

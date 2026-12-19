@@ -11,14 +11,9 @@ using Hexalith.Conversations.TestSupport;
 namespace Hexalith.Conversations.Conformance.Tests;
 
 /// <summary>
-/// Story 1.2 (AC1/AC4/AC5) — generates and validates the committed oracle blind-spot analysis evidence
-/// <c>docs/release-evidence/oracle-blind-spot-analysis-v1.json</c>.
-///
-/// Mirrors the Story 1.1 evidence pattern (<see cref="ReleaseConformanceArtifactGenerationTest"/> /
-/// <c>PublicContractShapeSnapshotGenerationTest</c>): repo-root discovery → deterministic indented-JSON write
-/// into <c>docs/release-evidence/</c> → re-read + re-validate + content-safety scan. The artifact records, for
-/// each of the five release-gate behaviors, the production path(s), the tests covering them, the measured gap,
-/// the fault-injection experiment and its result, and the disposition.
+/// Rebuilds the Story 1.2 analysis in private storage and compares the disk readback with
+/// <c>docs/release-evidence/oracle-blind-spot-analysis-v1.json</c> (AC1, AC4, AC5).
+/// Checks the five release-gate behaviors, their test coverage, fault outcomes and dispositions.
 /// </summary>
 [Collection(ReleaseEvidenceArtifactCollection.Name)]
 public sealed class OracleBlindSpotAnalysisArtifactGenerationTest

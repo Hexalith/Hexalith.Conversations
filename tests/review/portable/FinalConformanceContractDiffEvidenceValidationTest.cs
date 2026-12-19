@@ -19,11 +19,11 @@ public sealed class FinalConformanceContractDiffEvidenceValidationTest
     private const string JsonArtifactFileName = "final-conformance-contract-diff-v1.json";
     private const string MarkdownArtifactFileName = "final-conformance-contract-diff-v1.md";
 
-    private static readonly string[] RequiredBaselineReferences =
+    private static readonly (string Property, string Path)[] RequiredBaselineReferences =
     [
-        "docs/release-evidence/release-baseline-v1.json",
-        "docs/release-evidence/release-baseline-v1.md",
-        "docs/release-evidence/public-contract-shape-baseline-v1.json",
+        ("releaseBaselineJson", "docs/release-evidence/release-baseline-v1.json"),
+        ("releaseBaselineMarkdown", "docs/release-evidence/release-baseline-v1.md"),
+        ("publicContractShapeBaseline", "docs/release-evidence/public-contract-shape-baseline-v1.json"),
     ];
 
     /// <summary>Story 5.1 JSON and Markdown agreed on passing status, story references and reported facts.</summary>
@@ -60,6 +60,8 @@ public sealed class FinalConformanceContractDiffEvidenceValidationTest
         conformance.GetProperty("errors").GetInt32().ShouldBe(0);
         conformance.GetProperty("failed").GetInt32().ShouldBe(0);
         conformance.GetProperty("skipped").GetInt32().ShouldBe(0);
+        conformance.GetProperty("notRun").GetInt32().ShouldBe(0);
+        conformance.GetProperty("releaseGateResult").GetString().ShouldBe("pass");
         conformance.GetProperty("suiteClassCount").GetInt32().ShouldBe(14);
 
         string[] suiteClassNames = conformance.GetProperty("suiteClassNames")
@@ -74,10 +76,13 @@ public sealed class FinalConformanceContractDiffEvidenceValidationTest
             .ShouldBe("tests/Hexalith.Conversations.Conformance.Tests/bin/Release/net10.0/Hexalith.Conversations.Conformance.Tests");
 
         JsonElement baselineReferences = root.GetProperty("baselineReferences");
-        foreach (string expectedPath in RequiredBaselineReferences)
+        string repositoryRoot = FindRepositoryRoot();
+        foreach ((string property, string expectedPath) in RequiredBaselineReferences)
         {
-            baselineReferences.GetRawText().ShouldContain(expectedPath);
-            File.Exists(Path.Combine(FindRepositoryRoot(), expectedPath)).ShouldBeTrue($"Expected baseline reference '{expectedPath}' to exist.");
+            baselineReferences.GetProperty(property).GetString().ShouldBe(expectedPath);
+            var contained = RepositoryLocator.ResolveContainedPath(repositoryRoot, expectedPath);
+            contained.IsSuccess.ShouldBeTrue(contained.Message);
+            File.Exists(contained.Value!).ShouldBeTrue($"Expected baseline reference '{expectedPath}' to exist.");
         }
 
         JsonElement facts = baselineReferences.GetProperty("baselineFacts");

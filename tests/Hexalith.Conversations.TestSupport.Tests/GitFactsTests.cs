@@ -10,6 +10,40 @@ public sealed class GitFactsTests
 {
     private static string Python => OperatingSystem.IsWindows() ? "python" : "python3";
 
+    /// <summary>Orchestration filters only selected child variables and preserves the parent environment.</summary>
+    [Fact]
+    public async Task OrchestrationShouldExcludeSelectedVariablesRegardlessOfCase()
+    {
+        const string excluded = "Hexalith_Test_Excluded";
+        const string retained = "Hexalith_Test_Retained";
+        string? previousExcluded = Environment.GetEnvironmentVariable(excluded);
+        string? previousRetained = Environment.GetEnvironmentVariable(retained);
+        try
+        {
+            Environment.SetEnvironmentVariable(excluded, "parent");
+            Environment.SetEnvironmentVariable(retained, "sentinel");
+            const string script = "import json,os,sys\nprint(json.dumps([os.getenv(k) for k in sys.argv[1:]]))";
+            GitFacts runner = new(Python, ["-c", script], includeGitPreamble: false)
+            {
+                ExcludedEnvironmentVariables = [excluded.ToUpperInvariant()],
+            };
+
+            var result = await runner.RunOrchestrationAsync(Path.GetTempPath(), [excluded, retained], TestContext.Current.CancellationToken);
+            result.IsSuccess.ShouldBeTrue(result.Message);
+            result.Value!.ExitCode.ShouldBe(0, Encoding.UTF8.GetString(result.Value.Stderr));
+            using JsonDocument child = JsonDocument.Parse(result.Value.Stdout);
+            child.RootElement[0].ValueKind.ShouldBe(JsonValueKind.Null);
+            child.RootElement[1].GetString().ShouldBe("sentinel");
+            Environment.GetEnvironmentVariable(excluded).ShouldBe("parent");
+            Environment.GetEnvironmentVariable(retained).ShouldBe("sentinel");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(excluded, previousExcluded);
+            Environment.SetEnvironmentVariable(retained, previousRetained);
+        }
+    }
+
     [Fact]
     public async Task RunnerShouldDrainStdoutAndStderrConcurrently()
     {

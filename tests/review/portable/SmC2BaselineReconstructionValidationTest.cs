@@ -3,7 +3,7 @@
 // Licensed under the MIT License.
 // </copyright>
 
-using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 
 using Hexalith.Conversations.TestSupport;
@@ -23,7 +23,7 @@ public sealed class SmC2BaselineReconstructionValidationTest
     private const string BaselineJsonFileName = "sm-c2-hot-path-baseline-v1.json";
     private const string BaselineMarkdownFileName = "sm-c2-hot-path-baseline-v1.md";
 
-    /// <summary>The evaluated reconstruction project references and recorded create/append paths matched the workload manifest.</summary>
+    /// <summary>The evaluated reconstruction project references and all four recorded hot paths matched the workload manifest.</summary>
     [Fact]
     public void EvaluatedProjectGraphShouldMatchTheRecordedWorkloadManifest()
     {
@@ -33,18 +33,24 @@ public sealed class SmC2BaselineReconstructionValidationTest
         string projectPath = reconstruction.GetProperty("projectOverlay").GetProperty("path").GetString()!;
         byte[] recordedProject = ReadEvidenceBoundGitBlob(BaselineJsonFileName, projectPath);
         ComputeSha256(recordedProject).ShouldBe(reconstruction.GetProperty("projectOverlay").GetProperty("sha256").GetString());
-        string materializedRoot = Path.Combine(
-            Path.GetTempPath(),
-            $"hexalith-conversations-sm-c2-{Guid.NewGuid():N}");
-        string materializedProject = Path.Combine(materializedRoot, projectPath);
+        DirectoryInfo scratch = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
+        string materializedRoot = scratch.FullName;
         try
         {
+            var target = RepositoryLocator.ResolveContainedPath(materializedRoot, projectPath);
+            target.IsSuccess.ShouldBeTrue(target.Message);
+            string materializedProject = target.Value!;
             Directory.CreateDirectory(Path.GetDirectoryName(materializedProject)!);
             File.WriteAllBytes(materializedProject, recordedProject);
-            string output = RunProcess(
-                "dotnet",
-                "msbuild",
+            // Keep the repository SDK policy, without importing build files from the temp directory's ancestors.
+            File.WriteAllBytes(Path.Combine(materializedRoot, "global.json"),
+                RepositoryLocator.ReadAllBytes(Path.Combine(FindRepositoryRoot(), "global.json")));
+            string output = EvaluateProject(materializedRoot,
+                "msbuild", "-nr:false", "-noAutoResponse",
                 materializedProject,
+                "-p:ImportDirectoryBuildProps=false",
+                "-p:ImportDirectoryBuildTargets=false",
+                "-p:ImportDirectoryPackagesProps=false",
                 "-p:Configuration=Release",
                 "-p:UseHexalithProjectReferences=true",
                 $"-p:HexalithEventStoreRoot={Path.Combine(materializedRoot, "references", "Hexalith.EventStore")}",
@@ -70,15 +76,17 @@ public sealed class SmC2BaselineReconstructionValidationTest
         }
         finally
         {
-            if (Directory.Exists(materializedRoot))
-            {
-                Directory.Delete(materializedRoot, recursive: true);
-            }
+            scratch.Delete(recursive: true);
         }
 
-        workloadManifest.GetProperty("commandPaths").GetProperty("HP-CREATE").GetString()
+        JsonElement commands = workloadManifest.GetProperty("commandPaths");
+        commands.GetProperty("HP-LIST").GetString()
+            .ShouldBe("ConversationQueryHandler.ListAsync -> ConversationProjectionReadStore.ListAsync");
+        commands.GetProperty("HP-OPEN").GetString()
+            .ShouldBe("ConversationQueryHandler.GetAsync -> ConversationProjectionReadStore.GetAsync -> hydration");
+        commands.GetProperty("HP-CREATE").GetString()
             .ShouldBe("ConversationTenantAccessGuard -> CreateConversationBoundary.Dispatch -> ConversationAggregate.Handle");
-        workloadManifest.GetProperty("commandPaths").GetProperty("HP-APPEND").GetString()
+        commands.GetProperty("HP-APPEND").GetString()
             .ShouldBe("ConversationTenantAccessGuard -> IdempotentConversationCommandExecutor (success/replay/conflict)");
     }
 
@@ -93,26 +101,32 @@ public sealed class SmC2BaselineReconstructionValidationTest
         string projectRelativePath = reconstruction.GetProperty("projectOverlay").GetProperty("path").GetString()!;
         string baselineEventStoreCommit = reconstruction.GetProperty("baselineEventStoreCommit").GetString()!;
 
-        RunGit("rev-parse", "--verify", $"{sourceCommit}^{{commit}}").ShouldBe(sourceCommit);
+        AssertSourceTree(sourceCommit, fixtureRelativePath, projectRelativePath, baselineEventStoreCommit);
+    }
 
-        int executedChecks = 0;
+    private static void AssertSourceTree(string sourceCommit, string fixtureRelativePath, string projectRelativePath, string baselineEventStoreCommit)
+    {
+        string repository = FindRepositoryRoot();
+        GitFacts git = new();
+        var revision = git.ResolveRevisionAsync(repository, sourceCommit, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+        revision.IsSuccess.ShouldBeTrue(revision.Message);
+        revision.Value.ShouldBe(sourceCommit);
+        fixtureRelativePath.ShouldBe("tests/Hexalith.Conversations.IntegrationTests/Performance/SmC2HotPathBenchmark.cs");
+        projectRelativePath.ShouldBe("tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj");
 
-        // The fixture must be absent at the source commit: that absence is the whole reason a reconstruction
-        // was permitted. If it were present, the artifact should have recorded a direct run instead.
-        RunGit("ls-tree", "--full-tree", sourceCommit, "--", fixtureRelativePath).ShouldBeEmpty(
-            "The original fixture must be absent in a successfully resolved source tree.");
-        executedChecks++;
-
-        TryRunGit(out _, "cat-file", "-e", $"{sourceCommit}:{projectRelativePath}").ShouldBeTrue(
-            "the project overlay claims to replace a file that was not present at the source commit");
-        executedChecks++;
-
-        TryRunGit(out string eventStoreCommit, "rev-parse", $"{sourceCommit}:references/Hexalith.EventStore")
-            .ShouldBeTrue("the baseline EventStore gitlink could not be resolved");
-        eventStoreCommit.Trim().ShouldBe(baselineEventStoreCommit);
-        executedChecks++;
-
-        executedChecks.ShouldBe(3, "every git-backed reconstruction check must have executed");
+        // Match literal tree paths so a malformed pathspec cannot establish fixture absence.
+        var tree = git.ReadTreeAsync(repository, sourceCommit, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+        tree.IsSuccess.ShouldBeTrue(tree.Message);
+        IReadOnlyList<GitTreeEntry> entries = tree.Value!;
+        entries.Any(entry => entry.Path == fixtureRelativePath || entry.Path.StartsWith(fixtureRelativePath + "/", StringComparison.Ordinal))
+            .ShouldBeFalse("The original fixture must be absent in the resolved source tree.");
+        GitTreeEntry project = entries.Single(entry => entry.Path == projectRelativePath);
+        project.Type.ShouldBe("blob");
+        project.Mode.ShouldBeOneOf("100644", "100755");
+        GitTreeEntry eventStore = entries.Single(entry => entry.Path == "references/Hexalith.EventStore");
+        eventStore.Mode.ShouldBe("160000");
+        eventStore.Type.ShouldBe("commit");
+        eventStore.ObjectId.ShouldBe(baselineEventStoreCommit);
     }
 
     /// <summary>The baseline note documented the missing fixture, reconstruction provenance and byte identity.</summary>
@@ -129,118 +143,74 @@ public sealed class SmC2BaselineReconstructionValidationTest
         markdown.ShouldContain("Residual limitation", Case.Insensitive);
     }
 
-    private static bool TryRunGit(out string standardOutput, params string[] arguments)
-    {
-        GitFact<GitCommandResult> fact = new GitFacts().RunAsync(FindRepositoryRoot(), arguments).GetAwaiter().GetResult();
-        standardOutput = fact.IsSuccess ? System.Text.Encoding.UTF8.GetString(fact.Value!.Stdout) : string.Empty;
-        return fact.IsSuccess && fact.Value!.ExitCode == 0;
-    }
-
-    private static string RunGit(params string[] arguments)
-    {
-        if (!TryRunGit(out string output, arguments))
-        {
-            throw new InvalidOperationException($"git {string.Join(' ', arguments)} failed; reconstruction evidence cannot be skipped.");
-        }
-
-        return output.Trim();
-    }
-
     private static byte[] ReadEvidenceBoundGitBlob(string evidenceFileName, string repositoryPath)
     {
         string evidencePath = $"docs/release-evidence/{evidenceFileName}";
-        string evidenceRevision = RunGit("log", "-1", "--format=%H", "HEAD", "--", evidencePath);
+        var history = GitFacts.CaptureText(FindRepositoryRoot(), ["log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + evidencePath]);
+        history.ExitCode.ShouldBe(0, history.Error);
+        string evidenceRevision = history.Output.Trim();
         evidenceRevision.ShouldNotBeNullOrWhiteSpace(
             $"{evidencePath} has no committed provenance, so its historical overlay cannot be resolved");
 
-        byte[] committedEvidence = RunGitBytes("show", $"{evidenceRevision}:{evidencePath}");
+        byte[] committedEvidence = ReviewEvidence.Blob(evidencePath, evidenceRevision);
         ComputeSha256(committedEvidence).ShouldBe(
             ComputeSha256(Path.Combine(FindRepositoryRoot(), evidencePath)),
             $"{evidencePath} differs from its evidence-bearing revision {evidenceRevision}");
         return ReviewEvidence.Blob(repositoryPath, evidenceRevision);
     }
 
-    private static byte[] RunGitBytes(params string[] arguments)
+    private static string EvaluateProject(string directory, params string[] arguments)
     {
-        GitCommandResult process = GitFacts.Capture(FindRepositoryRoot(), arguments);
-        if (process.ExitCode != 0)
-            throw new InvalidOperationException($"git {string.Join(' ', arguments)} failed; reconstruction evidence cannot be skipped.");
-        return process.Stdout;
-    }
-
-    private static string RunProcess(string executable, params string[] arguments)
-    {
-        ProcessStartInfo startInfo = new(executable)
+        // The historical overlay must be evaluated without the current checkout's mapping imports.
+        GitFacts runner = new("dotnet", includeGitPreamble: false)
         {
-            RedirectStandardError = true,
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            WorkingDirectory = FindRepositoryRoot(),
+            ExcludedEnvironmentVariables =
+            [
+                "CustomBeforeDirectoryBuildProps", "CustomAfterDirectoryBuildProps",
+                "CustomBeforeMicrosoftCommonProps", "CustomAfterMicrosoftCommonProps",
+                "CustomBeforeMicrosoftCommonTargets", "CustomAfterMicrosoftCommonTargets", "BeforeMicrosoftNETSdkTargets",
+                "CustomBeforeDirectoryBuildTargets", "CustomAfterDirectoryBuildTargets", "AfterMicrosoftNETSdkTargets",
+                "DirectoryBuildPropsPath", "DirectoryBuildTargetsPath", "DirectoryPackagesPropsPath",
+                "HEXALITH_SOURCE_MAPPING_HASH", "Configuration",
+            ],
         };
-        foreach (string argument in arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        using Process process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException($"{executable} could not be started.");
-        Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-        Task<string> errorTask = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(milliseconds: 120_000))
-        {
-            process.Kill(entireProcessTree: true);
-            throw new InvalidOperationException($"{executable} did not complete within 120 seconds.");
-        }
-
-        // The WaitForExit budget bounds the PARENT only. Persistent MSBuild worker nodes inherit these pipes
-        // and keep them open after the parent exits, so an unbounded drain left the helper's total runtime
-        // unbounded despite the 120-second wait (pass-10 review). Bound the drain too.
-        if (!Task.WhenAll(outputTask, errorTask).Wait(millisecondsTimeout: 30_000))
-        {
-            throw new InvalidOperationException(
-                $"{executable} exited but its output pipes did not close within 30 seconds; a persistent worker "
-                + "node is still holding them open.");
-        }
-
-        string output = outputTask.GetAwaiter().GetResult();
-        string error = errorTask.GetAwaiter().GetResult();
-
-        if (process.ExitCode != 0)
-        {
-            throw new InvalidOperationException(
-                $"{executable} {string.Join(' ', arguments)} failed with exit code {process.ExitCode}.{Environment.NewLine}{error}");
-        }
-
-        return output;
+        var result = runner.RunOrchestrationAsync(directory, arguments, TestContext.Current.CancellationToken,
+            TimeSpan.FromSeconds(120)).GetAwaiter().GetResult();
+        result.IsSuccess.ShouldBeTrue($"{result.Code}: {result.Message}");
+        result.Value!.ExitCode.ShouldBe(0, Encoding.UTF8.GetString(result.Value.Stderr));
+        return Encoding.UTF8.GetString(result.Value.Stdout);
     }
 
-    /// <summary>
-    /// Extracts the MSBuild JSON envelope from output that may carry noise on either side. Taking the first
-    /// <c>{</c> and parsing to end-of-stream failed whenever a preceding SDK or NuGet notice contained a
-    /// brace, and whenever any line followed the envelope, replacing the intended project-graph diagnosis
-    /// with an opaque parse error (pass-10 review).
-    /// </summary>
-    /// <param name="output">The raw process standard output.</param>
-    /// <returns>The parsed JSON envelope.</returns>
     private static JsonDocument ParseMsBuildJsonEnvelope(string output)
     {
-        int lastBrace = output.LastIndexOf('}');
-
-        for (int start = output.IndexOf('{'); start >= 0 && start < lastBrace; start = output.IndexOf('{', start + 1))
+        ReadOnlySpan<byte> remaining = Encoding.UTF8.GetBytes(output);
+        int start;
+        while ((start = remaining.IndexOf((byte)'{')) >= 0)
         {
+            remaining = remaining[start..];
+            Utf8JsonReader reader = new(remaining);
             try
             {
-                return JsonDocument.Parse(output[start..(lastBrace + 1)]);
+                JsonDocument candidate = JsonDocument.ParseValue(ref reader);
+                if (candidate.RootElement.TryGetProperty("Items", out JsonElement items)
+                    && items.ValueKind == JsonValueKind.Object
+                    && items.TryGetProperty("ProjectReference", out JsonElement references)
+                    && references.ValueKind == JsonValueKind.Array)
+                {
+                    return candidate;
+                }
+
+                candidate.Dispose();
+                remaining = remaining[(int)reader.BytesConsumed..];
             }
             catch (JsonException)
             {
-                // A brace inside a preceding notice is not the envelope; try the next candidate.
+                // A notice may contain an unmatched brace before the graph.
+                remaining = remaining[1..];
             }
         }
 
-        throw new InvalidOperationException(
-            $"MSBuild -getItem printed no parseable JSON envelope; the evaluated project graph cannot be "
-            + $"verified.{Environment.NewLine}{output}");
+        throw new InvalidOperationException("MSBuild returned no Items.ProjectReference array.");
     }
 
     private static string ComputeSha256(string path)

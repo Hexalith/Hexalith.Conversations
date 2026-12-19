@@ -39,7 +39,16 @@ internal static class ReviewEvidence
     internal static byte[] Blob(string path, string revision = Accepted)
     {
         var ledger = new AssertionLedger();
-        var fact = new GitFacts().ReadRegularBlobAsync(RepositoryLocator.FindRepositoryRoot(), revision, path).GetAwaiter().GetResult();
+        string root = RepositoryLocator.FindRepositoryRoot();
+        GitFacts git = new();
+        if (revision == "HEAD")
+        {
+            var head = git.ResolveRevisionAsync(root, revision).GetAwaiter().GetResult();
+            head.IsSuccess.ShouldBeTrue(head.Message);
+            revision = head.Value!;
+        }
+
+        var fact = git.ReadRegularBlobAsync(root, revision, path).GetAwaiter().GetResult();
         BoundaryAssertions.HistoryAvailable(ledger, path, fact).ShouldBeTrue(fact.Message);
         BoundaryAssertions.Equal(ledger, "revision", revision, fact.Value!.Revision).ShouldBeTrue();
         ledger.Evaluate().Passed.ShouldBeTrue();

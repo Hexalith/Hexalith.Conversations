@@ -1,11 +1,16 @@
+// <copyright file="ToolchainV1.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured Toolchain V1 in the release evidence.</summary>
-/// <param name="DotnetSdk">The recorded dotnet sdk.</param>
-/// <param name="TargetFramework">The recorded target framework.</param>
-/// <param name="TestStack">The recorded test stack.</param>
-/// <param name="CoverageCollector">The recorded coverage collector.</param>
-/// <param name="MutationApproach">The recorded mutation approach.</param>
+/// <summary>Identifies the tools used to measure coverage and inject faults.</summary>
+/// <param name="DotnetSdk">Version of the .NET SDK used for the run.</param>
+/// <param name="TargetFramework">Framework targeted by the tests.</param>
+/// <param name="TestStack">Test runner and assertion libraries.</param>
+/// <param name="CoverageCollector">Collector used for the coverage report.</param>
+/// <param name="MutationApproach">Method used to introduce and remove test faults.</param>
 internal sealed record ToolchainV1(
     string DotnetSdk,
     string TargetFramework,

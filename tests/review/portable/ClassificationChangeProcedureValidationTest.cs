@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -79,14 +80,10 @@ public sealed class ClassificationChangeProcedureValidationTest
     [Fact]
     public void BothProcedureArtifactsAndTheGovernedInventoryShouldBeCommitted()
     {
-        string dir = ReleaseEvidenceDirectory();
-
-        File.Exists(Path.Combine(dir, ProcedureFileName)).ShouldBeTrue("The machine-readable procedure .json must be committed (AC5).");
-        string mdPath = Path.Combine(dir, ProcedureMarkdownFileName);
-        File.Exists(mdPath).ShouldBeTrue("The human-readable procedure .md must be committed alongside the .json (AC5).");
-        RepositoryLocator.ReadAllText(mdPath).Trim().ShouldNotBeNullOrWhiteSpace("The human-readable procedure .md must not be empty.");
-
-        File.Exists(Path.Combine(dir, InventoryFileName)).ShouldBeTrue("The governed inventory .json must exist (the procedure is meaningless without it).");
+        foreach (string fileName in new[] { ProcedureFileName, ProcedureMarkdownFileName, InventoryFileName })
+        {
+            ReadPinnedText(fileName).ShouldNotBeNullOrWhiteSpace(fileName);
+        }
     }
 
     // -------------------------------------------------------------------------------------------------------------
@@ -244,7 +241,7 @@ public sealed class ClassificationChangeProcedureValidationTest
     }
 
     // -------------------------------------------------------------------------------------------------------------
-    // (f) The inventory's OWN changeLog is an array; every REAL entry (currently zero) conforms to the schema.
+    // (f) The inventory's OWN changeLog is an array; every real entry conforms to the schema.
     // -------------------------------------------------------------------------------------------------------------
 
     /// <summary>The real change log was an array of schema-conforming entries.</summary>
@@ -276,7 +273,7 @@ public sealed class ClassificationChangeProcedureValidationTest
         // in principle carry a forbidden fragment, so neither is exempt from the AC5g scope.
         foreach (string fileName in new[] { ProcedureFileName, ProcedureMarkdownFileName })
         {
-            string raw = RepositoryLocator.ReadAllText(Path.Combine(ReleaseEvidenceDirectory(), fileName));
+            string raw = ReadPinnedText(fileName);
 
             foreach (string fragment in ForbiddenFragments)
             {
@@ -356,13 +353,34 @@ public sealed class ClassificationChangeProcedureValidationTest
 
     // AC1 ("a reclassified challenge IS a reclassification and obeys the same logging rules"): every challenge whose
     // resolution is 'reclassified' must be accompanied by a 'reclassification' entry targeting the same areaId.
-    // Vacuous in this pilot (the only challenge is upheld) — guards the cross-entry consistency future appends need.
+    // Illustrative examples cannot justify a change to the signed inventory.
     /// <summary>Each challenge resolved by reclassification had a corresponding same-area change.</summary>
     [Fact]
     public void EveryReclassifiedChallengeShouldHaveAMatchingReclassificationEntry()
     {
-        JsonElement[] allEntries = LoadWorkedExamples().Concat(LoadInventoryChangeLog()).ToArray();
+        AssertSeparateLogs(LoadWorkedExamples(), LoadInventoryChangeLog());
+    }
 
+    /// <summary>A worked example cannot supply the reclassification required by a real challenge.</summary>
+    [Fact]
+    public void ExampleReclassificationShouldNotSatisfyARealChallenge()
+    {
+        JsonElement example = JsonSerializer.SerializeToElement(new { type = "reclassification", areaId = "area", example = true });
+        JsonElement challenge = JsonSerializer.SerializeToElement(new { type = "challenge", areaId = "area", resolution = "reclassified" });
+        JsonElement change = JsonSerializer.SerializeToElement(new { type = "reclassification", areaId = "area" });
+
+        Should.Throw<ShouldAssertException>(() => AssertSeparateLogs([example], [challenge]));
+        AssertSeparateLogs([example], [challenge, change]);
+    }
+
+    private static void AssertSeparateLogs(JsonElement[] examples, JsonElement[] changes)
+    {
+        AssertMatchingReclassifications(examples);
+        AssertMatchingReclassifications(changes);
+    }
+
+    private static void AssertMatchingReclassifications(JsonElement[] allEntries)
+    {
         var reclassAreaIds = allEntries
             .Where(e => e.GetProperty("type").GetString() == "reclassification")
             .Select(e => e.GetProperty("areaId").GetString()!)
@@ -378,9 +396,7 @@ public sealed class ClassificationChangeProcedureValidationTest
         }
     }
 
-    // AC2 no-silent-change, for REAL entries: every real reclassification entry must already be applied — the live
-    // inventory area's classification equals the entry's 'to'. Vacuous now (changeLog is []); the rule bites the
-    // moment Epic 2/3 appends a reclassification, catching an entry logged but never applied (or vice-versa).
+    // Signed v1 contains upheld challenges. Only reclassification entries change the live label.
     /// <summary>Each real reclassification agreed with the live area classification.</summary>
     [Fact]
     public void EveryRealReclassificationEntryShouldBeAppliedToTheLiveClassification()
@@ -442,7 +458,7 @@ public sealed class ClassificationChangeProcedureValidationTest
     [Fact]
     public void ProcedureMarkdownShouldDocumentTheFiveStepProcedureAndCanonicalLog()
     {
-        string md = RepositoryLocator.ReadAllText(Path.Combine(ReleaseEvidenceDirectory(), ProcedureMarkdownFileName));
+        string md = ReadPinnedText(ProcedureMarkdownFileName);
 
         foreach (string step in new[] { "Step 1", "Step 2", "Step 3", "Step 4", "Step 5" })
         {
@@ -471,8 +487,12 @@ public sealed class ClassificationChangeProcedureValidationTest
         foreach (string field in RequiredFields(schema, type))
         {
             entry.TryGetProperty(field, out JsonElement value).ShouldBeTrue($"{label}: missing required '{type}' field '{field}'.");
-            (value.ValueKind != JsonValueKind.Null).ShouldBeTrue($"{label}: required field '{field}' must not be null.");
+            value.ValueKind.ShouldBe(JsonValueKind.String, $"{label}: '{field}' must be a string.");
+            value.GetString().ShouldNotBeNullOrWhiteSpace($"{label}: '{field}' must have a value.");
         }
+
+        DateOnly.TryParseExact(entry.GetProperty("date").GetString(), "yyyy-MM-dd",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out _).ShouldBeTrue($"{label}: invalid calendar date.");
 
         if (type == "challenge")
         {
@@ -507,7 +527,7 @@ public sealed class ClassificationChangeProcedureValidationTest
     private static JsonElement[] LoadWorkedExamples()
     {
         using JsonDocument doc = LoadProcedureJson();
-        return doc.RootElement.GetProperty("workedExamples").EnumerateArray().Select(e => e.Clone()).ToArray();
+        return ReadEntries(doc.RootElement, "workedExamples", isExample: true);
     }
 
     private static JsonElement[] LoadInventoryAreas()
@@ -519,7 +539,23 @@ public sealed class ClassificationChangeProcedureValidationTest
     private static JsonElement[] LoadInventoryChangeLog()
     {
         using JsonDocument doc = LoadInventoryJson();
-        return doc.RootElement.GetProperty("changeLog").EnumerateArray().Select(e => e.Clone()).ToArray();
+        return ReadEntries(doc.RootElement, "changeLog", isExample: false);
+    }
+
+    private static JsonElement[] ReadEntries(JsonElement root, string property, bool isExample)
+    {
+        JsonElement[] entries = root.GetProperty(property).EnumerateArray().Select(e => e.Clone()).ToArray();
+        HashSet<string> ids = new(StringComparer.Ordinal);
+        foreach (JsonElement entry in entries)
+        {
+            string id = entry.GetProperty("entryId").GetString()!;
+            id.ShouldNotBeNullOrWhiteSpace();
+            ids.Add(id).ShouldBeTrue($"Duplicate entryId '{id}' in {property}.");
+            bool flagged = entry.TryGetProperty("example", out JsonElement marker) && marker.GetBoolean();
+            flagged.ShouldBe(isExample, $"Unexpected example marker for '{id}' in {property}.");
+        }
+
+        return entries;
     }
 
     private static HashSet<string> InventoryAreaIds()
@@ -529,11 +565,20 @@ public sealed class ClassificationChangeProcedureValidationTest
 
     private static JsonDocument LoadInventoryJson() => LoadCommittedJson(InventoryFileName);
 
-    private static JsonDocument LoadCommittedJson(string fileName)
+    private static JsonDocument LoadCommittedJson(string fileName) => JsonDocument.Parse(ReadPinnedText(fileName));
+
+    private static string ReadPinnedText(string fileName)
     {
-        string path = Path.Combine(ReleaseEvidenceDirectory(), fileName);
-        File.Exists(path).ShouldBeTrue($"Expected committed file at '{path}'.");
-        return JsonDocument.Parse(RepositoryLocator.ReadAllText(path));
+        string expected = fileName switch
+        {
+            ProcedureFileName => "2d2c33113f03b28c61b5f7b826814fad650d2fba5e2457f090adc5f906c26b18",
+            ProcedureMarkdownFileName => "0551e9751c4881eca8a33e55b1280cc63b60c2a0eeb5aa6e85faa3aed836979f",
+            InventoryFileName => "20bbedb5d0aa1dcd35729aac6a8500f7cf75d8f0c0719b8e1364da5e19fa22b7",
+            _ => throw new ArgumentOutOfRangeException(nameof(fileName)),
+        };
+        byte[] content = RepositoryLocator.ReadAllBytes(Path.Combine(ReleaseEvidenceDirectory(), fileName));
+        EvidenceManifest.HashBytes(content).ShouldBe(expected, fileName);
+        return System.Text.Encoding.UTF8.GetString(content);
     }
 
     private static string ReleaseEvidenceDirectory()

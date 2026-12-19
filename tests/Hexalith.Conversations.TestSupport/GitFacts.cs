@@ -16,6 +16,9 @@ public sealed class GitFacts
     private readonly IReadOnlyList<string> _executablePrefixArguments;
     private readonly bool _includeGitPreamble;
 
+    /// <summary>Names of inherited variables to omit from a child process without altering the test host.</summary>
+    internal IReadOnlyCollection<string> ExcludedEnvironmentVariables { get; init; } = [];
+
     /// <summary>Constructs a Git facts reader.</summary>
     /// <param name="gitExecutable">The Git executable; a fixture executable may be supplied by tests.</param>
     /// <param name="executablePrefixArguments">Arguments placed before the requested command for process fixtures.</param>
@@ -116,7 +119,8 @@ public sealed class GitFacts
             UseShellExecute = false,
             CreateNoWindow = true,
         };
-        foreach (string key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray())
+        foreach (string key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)
+            || ExcludedEnvironmentVariables.Contains(key, StringComparer.OrdinalIgnoreCase)).ToArray())
         {
             start.Environment.Remove(key);
         }

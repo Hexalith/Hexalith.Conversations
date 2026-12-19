@@ -1,10 +1,15 @@
+// <copyright file="ClassificationLegend.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured Classification Legend in the release evidence.</summary>
-/// <param name="ReExpressNeverDelete">The recorded re express never delete.</param>
-/// <param name="ReExpress">The recorded re express.</param>
-/// <param name="PlumbingOnlyRetire">The recorded plumbing only retire.</param>
-/// <param name="CoupledRetarget">The recorded coupled retarget.</param>
+/// <summary>Defines the permitted treatment of each kind of test coupling.</summary>
+/// <param name="ReExpressNeverDelete">Rule for mandatory behavior coverage that must survive a rewrite.</param>
+/// <param name="ReExpress">Rule for replacing an implementation check with a behavior check.</param>
+/// <param name="PlumbingOnlyRetire">Conditions for retiring a test of removed infrastructure.</param>
+/// <param name="CoupledRetarget">Rule for moving a deliberately coupled check with its implementation.</param>
 internal sealed record ClassificationLegend(
     string ReExpressNeverDelete,
     string ReExpress,

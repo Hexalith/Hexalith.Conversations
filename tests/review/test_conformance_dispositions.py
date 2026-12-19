@@ -591,8 +591,13 @@ def check_trx_structure(root):
         f"{{{TRX}}}{name}" for name in ("Times", "TestSettings", "Results", "TestDefinitions",
                                      "TestEntries", "TestLists", "ResultSummary"))
     assert not root.findall(".//{*}RunInfos")
-    for group, child in (("Results", "UnitTestResult"), ("TestDefinitions", "UnitTest"), ("TestEntries", "TestEntry")):
-        assert all(e.tag == f"{{{TRX}}}{child}" for e in root.find("{*}" + group))
+    assert not root.findall(".//{*}InnerResults")
+    for group, child in (("Results", "UnitTestResult"), ("TestDefinitions", "UnitTest"),
+                         ("TestEntries", "TestEntry"), ("ResultSummary", "Counters")):
+        direct = root.findall(f"{{*}}{group}/{{*}}{child}")
+        assert root.findall(f".//{{*}}{child}") == direct, child
+        if group != "ResultSummary":
+            assert list(root.find("{*}" + group)) == direct, group
     for definition in root.find("{*}TestDefinitions"):
         assert len(definition) == 2
 
@@ -680,13 +685,14 @@ def test_bound_file_rejects_aliases(tmp_path, monkeypatch, name):
         bound_file({"path": name, "sha256": digest(b"proof")})
 
 
-@pytest.mark.parametrize("key, delimiter", [("role", "\n"), ("path", "\t"), ("sha256", "\r")])
+@pytest.mark.parametrize("key", ["path", "role", "sha256"])
+@pytest.mark.parametrize("delimiter", ["\n", "\t", "\r"])
 def test_payload_rejects_ambiguous_rows(key, delimiter):
-    row = dict(path="file", sha256="a" * 64, role="source")
-    row[key] += delimiter
-    payload = "{path}\t{sha256}\t{role}\n".format(**row) * 32
+    rows = [dict(path=f"file-{i}", sha256="a" * 64, role="source") for i in range(32)]
+    rows[0][key] += delimiter + "extra"
+    payload = "".join("{path}\t{sha256}\t{role}\n".format(**row) for row in rows)
     with pytest.raises(AssertionError):
-        check_payload({"sourceArtifacts": [row] * 32, "attestation": {"signablePayloadHash": digest(payload.encode())}})
+        check_payload({"sourceArtifacts": rows, "attestation": {"signablePayloadHash": digest(payload.encode())}})
 
 
 @pytest.mark.parametrize("tag, key, value", [

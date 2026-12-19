@@ -19,7 +19,8 @@ from uuid import UUID
 import pytest
 
 from capture_conformance import (
-    LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_archived_paths, git, gitlinks, verify_mapping,
+    LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_archived_paths, check_ignored_sdk_inputs,
+    git, gitlinks, verify_mapping,
 )
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
@@ -99,7 +100,9 @@ def source_binding(row, revision, blobs):
     current = Path(name) if row["number"] in (74, 77) else Path("tests/review/portable") / Path(name).name
     data = regular_bytes(ROOT / current)
     lines = data.splitlines(keepends=True)
-    start, = [i for i, line in enumerate(lines) if line.strip() == f"public void {method}()".encode()]
+    # Current facts may await external tools. Still require one exact parameterless definition.
+    signatures = {f"public {kind} {method}()".encode() for kind in ("void", "async Task")}
+    start, = [i for i, line in enumerate(lines) if line.strip() in signatures]
     # These are parameterless facts in file-scoped classes. Fail closed if a
     # closing brace is missing rather than consuming the following member.
     assert lines[start + 1].strip() == b"{"
@@ -356,7 +359,8 @@ def synthetic_lane(directory, lane, names):
     "wrong-run", "wrong-execution", "substitution", "wrong-candidate", "wrong-assembly", "wrong-receipt",
     "duplicate-definition", "outside-run", "failed-process", "wrong-adapter", "missing-entry", "wrong-entry",
     "missing-counter", "alias", "paired", "storage", "empty-adapter", "empty-list", "run-info",
-    "extra-child", "extra-key", "short-path", "linked-receipt", "linked-assembly",
+    "inner-result", "empty-inner-results", "misplaced-result", "nested-definition", "nested-entry",
+    "nested-counters", "extra-child", "extra-key", "short-path", "linked-receipt", "linked-assembly",
 ])
 def test_bad_receipts_cannot_supply_a_pass(tmp_path, fault):
     name = read_json(LEDGER)["inventory"]["cases"][95]["caseId"]
@@ -417,6 +421,21 @@ def test_bad_receipts_cannot_supply_a_pass(tmp_path, fault):
             entry.set("executionId", "Other")
     elif fault == "empty-adapter":
         definition.find("{*}TestMethod").set("adapterTypeName", f"executor://{run['runId']}/xunit.v3/")
+    elif fault == "inner-result":
+        nested = ET.SubElement(result, root.tag.replace("TestRun", "InnerResults"))
+        ET.SubElement(nested, result.tag, {**result.attrib, "outcome": "Failed"})
+    elif fault == "empty-inner-results":
+        ET.SubElement(result, root.tag.replace("TestRun", "InnerResults"))
+    elif fault == "misplaced-result":
+        ET.SubElement(result, result.tag, {**result.attrib, "outcome": "Failed"})
+    elif fault == "nested-definition":
+        result.append(deepcopy(definition))
+    elif fault == "nested-entry":
+        result.append(deepcopy(root.find("{*}TestEntries/{*}TestEntry")))
+    elif fault == "nested-counters":
+        counters = deepcopy(root.find("{*}ResultSummary/{*}Counters"))
+        counters.set("failed", "1")
+        result.append(counters)
     elif fault == "extra-child":
         definition.append(deepcopy(definition[0]))
     elif fault == "run-info":
@@ -460,6 +479,11 @@ def test_missing_scenario_cannot_be_replaced_by_another_pass(tmp_path, lane, fau
     "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-24.md",
     "_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py",
     "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md",
+    "_bmad/scripts/generate_ux_preservation_disposition.py",
+    "_bmad/scripts/generate_story_record.py",
+    "_bmad-output/planning-artifacts/v9/story-contracts/8.1.json",
+    "_bmad-output/planning-artifacts/v9-authority-bundle-v1.json",
+    "_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md",
     "_bmad-output/planning-artifacts/ux-requirement-map.md",
     "_bmad-output/planning-artifacts/ux-design-specification.md",
     "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md",
@@ -469,6 +493,37 @@ def test_archived_original_must_remain_absent(tmp_path, name):
     original = tmp_path / name
     original.parent.mkdir(parents=True)
     original.write_bytes(b"restored after capture")
+    with pytest.raises(AssertionError):
+        check_archived_paths(tmp_path)
+
+
+@pytest.mark.parametrize("tree, project, name", [
+    ("tests", "Hexalith.Conversations.Server.Tests", "Projections/Extra.received.cs"),
+    ("src", "Hexalith.Conversations", "Nested/obj/Extra.cs"),
+    ("tests", "Hexalith.Conversations.IntegrationTests", "TestResults/Local.resx"),
+    ("src", "Hexalith.Conversations.Client", "Hexalith.Conversations.Client.csproj.user"),
+])
+def test_ignored_sdk_inputs_invalidate_candidate(tmp_path, tree, project, name):
+    git("init", "--quiet", str(tmp_path))
+    (tmp_path / ".gitignore").write_text("*.cs\n*.resx\n*.user\n", encoding="utf-8")
+    directory = tmp_path / tree / project
+    for output in ("bin/Debug/Generated.cs", "obj/Debug/Generated.resx"):
+        path = directory / output
+        path.parent.mkdir(parents=True)
+        path.touch()
+    check_ignored_sdk_inputs(tmp_path)
+
+    ignored = directory / name
+    ignored.parent.mkdir(parents=True, exist_ok=True)
+    ignored.touch()
+    with pytest.raises(AssertionError) as failure:
+        check_ignored_sdk_inputs(tmp_path)
+    assert ignored.relative_to(tmp_path).as_posix() in str(failure.value)
+
+
+def test_service_defaults_directory_must_remain_absent(tmp_path):
+    directory = tmp_path / "src/Hexalith.Conversations.ServiceDefaults"
+    directory.mkdir(parents=True)
     with pytest.raises(AssertionError):
         check_archived_paths(tmp_path)
 

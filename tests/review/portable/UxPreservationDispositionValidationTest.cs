@@ -19,13 +19,14 @@ public sealed class UxPreservationDispositionValidationTest
     /// Proves exact source derivation, rendering, inventory order, and non-activation read-only.
     /// </summary>
     [Fact]
-    public void PreservedBundleShouldPassZeroGapVerification()
+    public async Task PreservedBundleShouldPassZeroGapVerification()
     {
-        byte[][] before = new[] { SchemaPath, DispositionPath, MarkdownPath }.Select(ReadBytes).ToArray();
-        DirectoryInfo temp = Directory.CreateTempSubdirectory();
+        string[] paths = [SchemaPath, DispositionPath, MarkdownPath];
+        var before = paths.ToDictionary(path => path, ReadBytes, StringComparer.Ordinal);
+        DirectoryInfo temp = ReleaseEvidenceArtifactCollection.CreateScratchDirectory();
         try
         {
-            // The frozen verifier checks the 7.4 source bytes with git show. Share only Git objects.
+            // Stage the live predecessor pair and outputs alongside the archived verifier inputs.
             var clone = GitFacts.CaptureText(FindRoot(), ["clone", "--shared", "--no-checkout", "--no-recurse-submodules", ".", temp.FullName]);
             clone.ExitCode.ShouldBe(0, clone.Error);
             const string verifier = "_bmad/scripts/generate_ux_preservation_disposition.py";
@@ -35,29 +36,44 @@ public sealed class UxPreservationDispositionValidationTest
                 verifier, contract, SpecificationPath, MapPath, "_bmad/scripts/generate_story_record.py",
                 "_bmad-output/planning-artifacts/v9-authority-bundle-v1.json",
                 "docs/release-evidence/story-7.4-final-record-v2.json", "docs/release-evidence/story-7.4-final-record-v2.md",
-                SchemaPath, DispositionPath, MarkdownPath,
+                .. paths,
             ];
             foreach (string input in inputs)
             {
                 string file = Path.Combine(temp.FullName, input);
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-                File.WriteAllBytes(file, input is SchemaPath or DispositionPath or MarkdownPath ? ReadBytes(input) : ReviewEvidence.Blob(input));
+                File.WriteAllBytes(file, before.TryGetValue(input, out byte[]? bytes) ? bytes : ReadBytes(input));
             }
 
-            var run = GitFacts.CaptureText(temp.FullName, [verifier, "--repository", ".", "--contract", contract,
-                "--output-schema", SchemaPath, "--output-json", DispositionPath, "--output-markdown", MarkdownPath, "--verify"], "python3");
-            run.ExitCode.ShouldBe(0, run.Error);
-            run.Output.ShouldContain("PASS:");
-            run.Output.ShouldContain("52 decisions, 28 acceptance criteria");
-            string[] paths = [SchemaPath, DispositionPath, MarkdownPath];
-            for (int index = 0; index < paths.Length; index++)
+            GitFacts uv = new("uv", includeGitPreamble: false);
+            var run = await uv.RunOrchestrationAsync(temp.FullName, ["run", "--frozen", "--project", FindRoot(), "python",
+                verifier, "--repository", ".", "--contract", contract, "--output-schema", SchemaPath,
+                "--output-json", DispositionPath, "--output-markdown", MarkdownPath, "--verify"],
+                TestContext.Current.CancellationToken, TimeSpan.FromMinutes(2));
+            run.IsSuccess.ShouldBeTrue($"{run.Code}: {run.Message}");
+            run.Value!.ExitCode.ShouldBe(0, Encoding.UTF8.GetString(run.Value.Stderr));
+            string output = Encoding.UTF8.GetString(run.Value.Stdout);
+            output.ShouldContain("PASS:");
+            output.ShouldContain("52 decisions, 28 acceptance criteria");
+            foreach ((string path, byte[] bytes) in before)
             {
-                File.ReadAllBytes(Path.Combine(temp.FullName, paths[index])).ShouldBe(before[index]);
-                ReadBytes(paths[index]).ShouldBe(before[index]);
+                RepositoryLocator.ReadAllBytes(Path.Combine(temp.FullName, path), temp.FullName).ShouldBe(bytes);
+                ReadBytes(path).ShouldBe(bytes);
             }
         }
         finally
         {
+            if (OperatingSystem.IsWindows())
+            {
+                foreach (FileInfo file in temp.EnumerateFiles("*", SearchOption.AllDirectories))
+                {
+                    if (file.IsReadOnly)
+                    {
+                        file.IsReadOnly = false;
+                    }
+                }
+            }
+
             temp.Delete(true);
         }
     }
@@ -213,43 +229,46 @@ public sealed class UxPreservationDispositionValidationTest
     /// Proves the Story 8.1 candidate changes no production UI or runtime path.
     /// </summary>
     [Fact]
-    public void CandidateShouldContainNoProductionUiChange()
+    public async Task CandidateShouldContainNoProductionUiChange()
     {
         string spec = Read(SpecPath);
         string baseline = Regex.Match(spec, @"^baseline_commit:\s*'?([0-9a-f]{40})'?\s*$", RegexOptions.Multiline).Groups[1].Value;
         baseline.Length.ShouldBe(40);
-        string candidate = "HEAD";
-        bool jsonCommitted = Git("ls-tree", "--name-only", "HEAD", "--", RecordPath).Trim() == RecordPath;
-        bool markdownCommitted = Git("ls-tree", "--name-only", "HEAD", "--", RecordMarkdownPath).Trim() == RecordMarkdownPath;
-        jsonCommitted.ShouldBe(markdownCommitted, "A partial committed Story 8.1 record pair is invalid.");
-        if (jsonCommitted)
+        byte[] json = ReadBytes(RecordPath);
+        byte[] markdown = ReadBytes(RecordMarkdownPath);
+        var head = await new GitFacts().ResolveRevisionAsync(FindRoot(), "HEAD", TestContext.Current.CancellationToken);
+        head.IsSuccess.ShouldBeTrue(head.Message);
+        ReviewEvidence.Blob(RecordPath, head.Value!).ShouldBe(json);
+        ReviewEvidence.Blob(RecordMarkdownPath, head.Value!).ShouldBe(markdown);
+        using JsonDocument record = JsonDocument.Parse(json);
+        JsonElement root = record.RootElement;
+        root.GetProperty("storyId").GetString().ShouldBe("8.1");
+        JsonElement summary = root.GetProperty("summary");
+        summary.GetProperty("required").GetInt32().ShouldBe(7);
+        summary.GetProperty("passed").GetInt32().ShouldBe(7);
+        foreach (string name in new[] { "failed", "blocked", "skipped", "notRun" })
         {
-            using JsonDocument record = LoadJson(RecordPath);
-            JsonElement root = record.RootElement;
-            root.GetProperty("storyId").GetString().ShouldBe("8.1");
-            JsonElement summary = root.GetProperty("summary");
-            summary.GetProperty("required").GetInt32().ShouldBe(7);
-            summary.GetProperty("passed").GetInt32().ShouldBe(7);
-            foreach (string name in new[] { "failed", "blocked", "skipped", "notRun" })
-            {
-                summary.GetProperty(name).GetInt32().ShouldBe(0);
-            }
-
-            JsonElement[] scenarios = root.GetProperty("scenarios").EnumerateArray().ToArray();
-            scenarios.Length.ShouldBe(7);
-            scenarios.All(row => row.GetProperty("result").GetString() == "PASS" && row.GetProperty("exitCode").GetInt32() == 0)
-                .ShouldBeTrue("The recorded Story 8.1 scenarios must all pass.");
-            string markdownSha256 = Sha256(ReadBytes(RecordMarkdownPath));
-            root.GetProperty("renderedMarkdownSha256").GetString().ShouldBe(markdownSha256);
-            root.GetProperty("outputs").GetProperty("markdown").GetProperty("sha256").GetString().ShouldBe(markdownSha256);
-            Git("show", $"HEAD:{RecordPath}").ShouldBe(Read(RecordPath));
-            Git("show", $"HEAD:{RecordMarkdownPath}").ShouldBe(Read(RecordMarkdownPath));
-            candidate = root.GetProperty("candidate").GetProperty("commit").GetString()!;
-            Regex.IsMatch(candidate, "^[0-9a-f]{40}$").ShouldBeTrue();
-            Git("merge-base", "--is-ancestor", candidate, "HEAD");
+            summary.GetProperty(name).GetInt32().ShouldBe(0);
         }
 
-        string[] committed = Git("diff", "--no-renames", "--name-only", $"{baseline}..{candidate}").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        JsonElement[] scenarios = root.GetProperty("scenarios").EnumerateArray().ToArray();
+        string[] requiredIds = ["AC-8.1-01", "AC-8.1-02", "AC-8.1-03", "AC-8.1-04", "AC-8.1-05", "AC-8.1-06", "AC-8.1-07"];
+        scenarios.Select(row => row.GetProperty("scenarioId").GetString()!).Order(StringComparer.Ordinal)
+            .ShouldBe(requiredIds);
+        scenarios.All(row => row.GetProperty("result").GetString() == "PASS" && row.GetProperty("exitCode").GetInt32() == 0)
+            .ShouldBeTrue("The recorded Story 8.1 scenarios must all pass.");
+        string markdownSha256 = Sha256(markdown);
+        root.GetProperty("renderedMarkdownSha256").GetString().ShouldBe(markdownSha256);
+        root.GetProperty("outputs").GetProperty("markdown").GetProperty("sha256").GetString().ShouldBe(markdownSha256);
+        string candidate = root.GetProperty("candidate").GetProperty("commit").GetString()!;
+        Regex.IsMatch(candidate, @"\A[0-9a-f]{40}\z").ShouldBeTrue();
+        candidate.ShouldNotBe(baseline);
+        Git("merge-base", "--is-ancestor", candidate, head.Value!);
+        Git("merge-base", "--is-ancestor", baseline, candidate);
+
+        string[] committed = Git("diff", "--no-renames", "--name-only", "-z", baseline, candidate, "--")
+            .Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        committed.ShouldNotBeEmpty();
         foreach (string path in committed)
         {
             AllowedCandidatePaths.Contains(path).ShouldBeTrue($"UX_PRODUCTION_CHANGE_FORBIDDEN: {path}");
@@ -287,9 +306,20 @@ public sealed class UxPreservationDispositionValidationTest
     private static string Read(string relativePath) => Encoding.UTF8.GetString(ReadBytes(relativePath));
 
     private static byte[] ReadBytes(string relativePath)
-        => relativePath is SpecificationPath or MapPath or SpecPath
-            ? ReviewEvidence.Blob(relativePath)
-            : RepositoryLocator.ReadAllBytes(Path.Combine(FindRoot(), relativePath));
+    {
+        string root = FindRoot();
+        if (relativePath is SpecificationPath or MapPath or SpecPath
+            or "_bmad/scripts/generate_ux_preservation_disposition.py"
+            or "_bmad/scripts/generate_story_record.py"
+            or "_bmad-output/planning-artifacts/v9/story-contracts/8.1.json"
+            or "_bmad-output/planning-artifacts/v9-authority-bundle-v1.json")
+        {
+            ReviewEvidence.AssertPathAbsent(root, relativePath);
+            return ReviewEvidence.Blob(relativePath);
+        }
+
+        return RepositoryLocator.ReadAllBytes(Path.Combine(root, relativePath), root);
+    }
 
     private static string Sha256(byte[] content) => EvidenceManifest.HashBytes(content);
 

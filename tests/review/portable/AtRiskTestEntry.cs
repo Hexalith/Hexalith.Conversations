@@ -1,13 +1,18 @@
+// <copyright file="AtRiskTestEntry.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured At Risk Test Entry in the release evidence.</summary>
-/// <param name="File">The recorded file.</param>
-/// <param name="Coupling">The recorded coupling.</param>
-/// <param name="Classification">The recorded classification.</param>
-/// <param name="Rationale">The recorded rationale.</param>
-/// <param name="OwningStory">The recorded owning story.</param>
-/// <param name="ReExpressedAs">The recorded re expressed as.</param>
-/// <param name="BaselineGreen">The recorded baseline green.</param>
+/// <summary>Identifies a test or assertion group coupled to an implementation detail.</summary>
+/// <param name="File">Source file containing the assertions.</param>
+/// <param name="Coupling">Implementation detail the test depends on.</param>
+/// <param name="Classification">Disposition assigned under the register legend.</param>
+/// <param name="Rationale">Reason for the chosen disposition.</param>
+/// <param name="OwningStory">Story responsible for the change, where applicable.</param>
+/// <param name="ReExpressedAs">Replacement coverage, if required.</param>
+/// <param name="BaselineGreen">Whether the test passed at the baseline.</param>
 internal sealed record AtRiskTestEntry(
     string File,
     string Coupling,

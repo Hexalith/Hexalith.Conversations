@@ -1,13 +1,18 @@
+// <copyright file="ProjectReferenceDisposition.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured Project Reference Disposition in the release evidence.</summary>
-/// <param name="Reference">The recorded reference.</param>
-/// <param name="Classification">The recorded classification.</param>
-/// <param name="Rationale">The recorded rationale.</param>
-/// <param name="TargetEndState">The recorded target end state.</param>
-/// <param name="PathToGetThere">The recorded path to get there.</param>
-/// <param name="RemovedInThisStory">The recorded removed in this story.</param>
-/// <param name="OwningStory">The recorded owning story.</param>
+/// <summary>Explains the remaining project dependency and how to retire it.</summary>
+/// <param name="Reference">Project dependency under review.</param>
+/// <param name="Classification">Disposition assigned under the register legend.</param>
+/// <param name="Rationale">Reason for the chosen disposition.</param>
+/// <param name="TargetEndState">Intended dependency boundary.</param>
+/// <param name="PathToGetThere">Steps needed to reach the intended boundary.</param>
+/// <param name="RemovedInThisStory">Whether Story 1.3 removed this dependency.</param>
+/// <param name="OwningStory">Story responsible for the change, where applicable.</param>
 internal sealed record ProjectReferenceDisposition(
     string Reference,
     string Classification,

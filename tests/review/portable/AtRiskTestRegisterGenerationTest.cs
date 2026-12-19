@@ -12,8 +12,8 @@ using Hexalith.Conversations.TestSupport;
 namespace Hexalith.Conversations.Conformance.Tests;
 
 /// <summary>
-/// Story 1.3 (AC5) — generates and self-validates the committed at-risk test register at
-/// <c>docs/release-evidence/at-risk-test-register-v1.json</c>.
+/// Rebuilds the Story 1.3 register in private storage and compares its bytes with
+/// <c>docs/release-evidence/at-risk-test-register-v1.json</c> (AC5).
 /// </summary>
 /// <remarks>
 /// The register is the central Story 1.3 deliverable and the SEED of the FR-20 removed-test justification
@@ -23,8 +23,6 @@ namespace Hexalith.Conversations.Conformance.Tests;
 /// with the coupling, rationale, the owning Epic 2/3 story (for every retire/retarget entry), and the
 /// re-expression artifact (for every re-express entry). It also records the re-expressions this story added
 /// to the oracle and folds in the two Story 1.2 carry-forward gaps.
-///
-/// Replays the generator privately and compares the disk result with the read-only delivery.
 /// </remarks>
 [Collection(ReleaseEvidenceArtifactCollection.Name)]
 public sealed class AtRiskTestRegisterGenerationTest

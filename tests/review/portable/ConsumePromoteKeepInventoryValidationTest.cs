@@ -34,6 +34,7 @@ namespace Hexalith.Conversations.Conformance.Tests;
 public sealed class ConsumePromoteKeepInventoryValidationTest
 {
     private const string InventoryFileName = "consume-promote-keep-inventory-v1.json";
+    private const string ServiceDefaults = "src/Hexalith.Conversations.ServiceDefaults";
     private const string Story62DispositionFileName = "consume-promote-keep-story-6-2-disposition-v1.json";
 
     private static readonly string[] ValidClassifications = ["Consume", "Promote", "Keep"];
@@ -177,17 +178,17 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
         derivation.GetProperty("plumbingBaselineLoc").GetInt32().ShouldBe(consume + promote);
     }
 
-    /// <summary>The inventory JSON excluded the scoped forbidden fragments.</summary>
+    /// <summary>The inventory, its guide and the Story 6.2 supplement excluded forbidden fragments.</summary>
     [Fact]
     public void CommittedInventoryShouldPassScopedContentSafetyScan()
     {
-        // Whole-file scan: the artifact may NAME SDK/Commons capabilities (AC2), but must not embed secrets,
-        // drive paths, or provider IDs. Mirrors the sibling release-evidence content-safety scans, scoped per AC5.
-        string raw = RepositoryLocator.ReadAllText(Path.Combine(ReleaseEvidenceDirectory(), InventoryFileName));
-
-        foreach (string fragment in ForbiddenFragments)
+        foreach (string file in new[] { InventoryFileName, "consume-promote-keep-inventory-v1.md", Story62DispositionFileName })
         {
-            raw.ShouldNotContain(fragment, Case.Insensitive, $"Inventory must not contain forbidden fragment '{fragment}'.");
+            string raw = RepositoryLocator.ReadAllText(Path.Combine(ReleaseEvidenceDirectory(), file));
+            foreach (string fragment in ForbiddenFragments)
+            {
+                raw.ShouldNotContain(fragment, Case.Insensitive, $"{file} contains forbidden fragment '{fragment}'.");
+            }
         }
     }
 
@@ -430,33 +431,50 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
     /// </summary>
     private static IEnumerable<string> ResolveCsFiles(string repoRoot, string spec)
     {
-        static string Normalize(string p) => p.Replace('/', Path.DirectorySeparatorChar);
-
-        IEnumerable<string> matches;
-        if (spec.EndsWith("/**", StringComparison.Ordinal))
+        bool recursive = spec.EndsWith("/**", StringComparison.Ordinal);
+        bool direct = spec.EndsWith("/*.cs", StringComparison.Ordinal);
+        string relative = recursive ? spec[..^3] : direct ? spec[..^5] : spec;
+        relative.IndexOfAny(['*', '?', '[', ']', '{', '}', '\\']).ShouldBe(-1, $"Unsupported path spec '{spec}'.");
+        var contained = RepositoryLocator.ResolveContainedPath(repoRoot, relative);
+        contained.IsSuccess.ShouldBeTrue(contained.Message);
+        string path = contained.Value!;
+        if (!recursive && !direct)
         {
-            string dir = Path.Combine(repoRoot, Normalize(spec[..^3]));
-            matches = Directory.Exists(dir)
-                ? Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
-                : [];
-        }
-        else if (spec.EndsWith("/*.cs", StringComparison.Ordinal))
-        {
-            string dir = Path.Combine(repoRoot, Normalize(spec[..^5]));
-            matches = Directory.Exists(dir)
-                ? Directory.EnumerateFiles(dir, "*.cs", SearchOption.TopDirectoryOnly)
-                : [];
-        }
-        else
-        {
-            string file = Path.Combine(repoRoot, Normalize(spec));
-            matches = File.Exists(file) ? [file] : [];
+            Path.GetExtension(path).Equals(".cs", StringComparison.OrdinalIgnoreCase).ShouldBeTrue(spec);
+            return File.Exists(path) && !relative.Split('/').Any(IsBuildOutput) ? [path] : [];
         }
 
-        return matches
-            .Select(file => RepositoryLocator.ContainedFile(file, repoRoot))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
+        return Directory.Exists(path) && !relative.Split('/').Any(IsBuildOutput) ? EnumerateSources(path) : [];
+
+        static bool IsBuildOutput(string name)
+            => name.Equals("obj", StringComparison.OrdinalIgnoreCase) || name.Equals("bin", StringComparison.OrdinalIgnoreCase);
+
+        IEnumerable<string> EnumerateSources(string directory)
+        {
+            foreach (string file in Directory.EnumerateFiles(directory))
+            {
+                if (Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    yield return RepositoryLocator.ContainedFile(file, repoRoot);
+                }
+            }
+
+            if (recursive)
+            {
+                foreach (string child in Directory.EnumerateDirectories(directory))
+                {
+                    if (IsBuildOutput(Path.GetFileName(child)))
+                    {
+                        continue;
+                    }
+
+                    foreach (string file in EnumerateSources(RepositoryLocator.ContainedFile(child, repoRoot)))
+                    {
+                        yield return file;
+                    }
+                }
+            }
+        }
     }
 
     private static JsonElement[] LoadAreas()
@@ -466,20 +484,14 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
         return doc.RootElement.GetProperty("areas").EnumerateArray().Select(e => e.Clone()).ToArray();
     }
 
-    // True when the signed inventory changeLog or its mechanically bound Story 6.2 supplement carries an entry that
-    // targets this area AND references the specific now-empty path spec. Matching on the spec's literal prefix keeps
-    // the tolerance scoped to the exact consumed glob, so an unrelated stale sibling glob still fails.
     private static bool ChangeLogAccountsForConsumedSpec(string areaId, string spec)
     {
+        bool Matches(JsonElement entry) => entry.GetProperty("areaId").GetString() == areaId && EntryReferencesPath(entry, spec);
 
         using JsonDocument doc = LoadCommittedJson();
-        IEnumerable<JsonElement> entries = doc.RootElement.GetProperty("changeLog")
-            .EnumerateArray()
-            .Select(entry => entry.Clone())
-            .Concat(LoadStory62DispositionEntries());
-        return entries
-            .Where(e => e.TryGetProperty("areaId", out JsonElement a) && a.GetString() == areaId)
-            .Any(e => EntryReferencesPath(e, spec));
+        return doc.RootElement.GetProperty("changeLog").EnumerateArray().Any(Matches)
+            || (areaId == "service-defaults-greenfield" && spec == ServiceDefaults + "/**"
+                && LoadStory62DispositionEntries().Any(Matches));
     }
 
     private static JsonElement[] LoadStory62DispositionEntries()
@@ -488,8 +500,9 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
         string artifactPath = Path.Combine(ReleaseEvidenceDirectory(), Story62DispositionFileName);
         File.Exists(artifactPath).ShouldBeTrue($"Expected Story 6.2 disposition file at '{artifactPath}'.");
 
-        EvidenceManifest.HashFile(artifactPath).ShouldBe("d18d81286e171f4df1330677bc236ecdc388764ff58a0ed4be32111fdba31b76");
-        using JsonDocument document = JsonDocument.Parse(RepositoryLocator.ReadAllText(artifactPath));
+        byte[] bytes = RepositoryLocator.ReadAllBytes(artifactPath);
+        EvidenceManifest.HashBytes(bytes).ShouldBe("d18d81286e171f4df1330677bc236ecdc388764ff58a0ed4be32111fdba31b76");
+        using JsonDocument document = JsonDocument.Parse(bytes);
         JsonElement root = document.RootElement;
         root.GetProperty("artifactVersion").GetString().ShouldBe("consume-promote-keep-story-6-2-disposition-v1");
         root.GetProperty("story").GetString().ShouldBe("6.2");
@@ -511,36 +524,22 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
                 .Select(path => path.GetString()!)
                 .Order(StringComparer.Ordinal),
         ];
-        string[] actualDeletedPaths = RunGit(
-                repositoryRoot,
-                "diff",
-                "--diff-filter=D",
-                "--name-only",
-                baseline,
-                candidate,
-                "--",
-                "src/Hexalith.Conversations.ServiceDefaults")
-            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        GitFacts git = new();
+        var diff = git.ReadDiffAsync(repositoryRoot, baseline, candidate).GetAwaiter().GetResult();
+        diff.IsSuccess.ShouldBeTrue(diff.Message);
+        string[] actualDeletedPaths = diff.Value!
+            .Where(entry => entry.Status == "D" && entry.Path.StartsWith(ServiceDefaults + "/", StringComparison.Ordinal))
+            .Select(entry => entry.Path)
             .Order(StringComparer.Ordinal)
             .ToArray();
         actualDeletedPaths.Length.ShouldBe(3);
         actualDeletedPaths.ShouldBe(recordedDeletedPaths);
-        Directory.Exists(Path.Combine(repositoryRoot, "src/Hexalith.Conversations.ServiceDefaults")).ShouldBeFalse();
 
-        // Re-derived at HEAD, not only across the recorded range. The range check proves the deletion
-        // happened between baseline and the recorded candidate, but re-adding
-        // src/Hexalith.Conversations.ServiceDefaults today changed no assertion anywhere (pass-10 review).
-        // AC3 requires the removal to still hold on the tree actually being measured.
-        RunGit(
-                repositoryRoot,
-                "ls-tree",
-                "-r",
-                "--name-only",
-                "HEAD",
-                "--",
-                "src/Hexalith.Conversations.ServiceDefaults")
-            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .ShouldBeEmpty("AC3 requires src/Hexalith.Conversations.ServiceDefaults to remain absent at HEAD");
+        ReviewEvidence.AssertPathAbsent(repositoryRoot, ServiceDefaults);
+        var head = git.ReadTreeAsync(repositoryRoot, "HEAD").GetAwaiter().GetResult();
+        head.IsSuccess.ShouldBeTrue(head.Message);
+        head.Value!.Any(entry => entry.Path == ServiceDefaults || entry.Path.StartsWith(ServiceDefaults + "/", StringComparison.Ordinal))
+            .ShouldBeFalse("AC3 requires ServiceDefaults to remain absent at HEAD.");
 
         return root.GetProperty("changeLog").EnumerateArray().Select(entry => entry.Clone()).ToArray();
     }
@@ -548,20 +547,15 @@ public sealed class ConsumePromoteKeepInventoryValidationTest
     private static bool EntryReferencesPath(JsonElement entry, string spec)
         => entry.GetProperty("type").GetString() == "challenge"
             && entry.GetProperty("resolution").GetString() == "upheld"
-            && entry.GetProperty("rationale").GetString()!.Contains($"'{spec}'", StringComparison.Ordinal);
+            && entry.TryGetProperty("rationale", out JsonElement rationale)
+            && rationale.ValueKind == JsonValueKind.String
+            && rationale.GetString()!.Contains($"'{spec}'", StringComparison.Ordinal);
 
     private static JsonDocument LoadCommittedJson()
     {
         string path = Path.Combine(ReleaseEvidenceDirectory(), InventoryFileName);
         File.Exists(path).ShouldBeTrue($"Expected committed inventory file at '{path}'.");
         return JsonDocument.Parse(RepositoryLocator.ReadAllText(path));
-    }
-
-    private static string RunGit(string workingDirectory, params string[] arguments)
-    {
-        (int exitCode, string output, string error) = GitFacts.CaptureText(workingDirectory, arguments);
-        exitCode.ShouldBe(0, $"git {string.Join(' ', arguments)} failed: {error}");
-        return output;
     }
 
     private static string ReleaseEvidenceDirectory()

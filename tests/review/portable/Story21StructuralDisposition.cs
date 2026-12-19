@@ -1,15 +1,17 @@
+// <copyright file="Story21StructuralDisposition.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>
-/// Append-only record of a test/guard whose premise an owning story deliberately changed (per team
-/// agreement A2: no test is silently weakened — every modification is recorded and traceable).
-/// </summary>
-/// <param name="Subject">The recorded subject.</param>
-/// <param name="Change">The recorded change.</param>
-/// <param name="Ac">The recorded ac.</param>
-/// <param name="Rationale">The recorded rationale.</param>
-/// <param name="OwningStory">The recorded owning story.</param>
-/// <param name="GreenAfterChange">The recorded green after change.</param>
+/// <summary>Tracks the effect of Story 2.1 on test assumptions.</summary>
+/// <param name="Subject">Test, guard or component under review.</param>
+/// <param name="Change">Effect of the structural change on coverage.</param>
+/// <param name="Ac">Acceptance criterion governing the change.</param>
+/// <param name="Rationale">Reason for the chosen disposition.</param>
+/// <param name="OwningStory">Story responsible for the change, where applicable.</param>
+/// <param name="GreenAfterChange">Whether the checks passed after the change.</param>
 internal sealed record Story21StructuralDisposition(
     string Subject,
     string Change,

@@ -32,6 +32,11 @@ def gitlinks(revision):
 FROZEN_ONLY_PATHS = (
     "_bmad/scripts/generate_preservation_traceability_manifest_v3_rc2.py",
     "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/prd.md",
+    "_bmad/scripts/generate_ux_preservation_disposition.py",
+    "_bmad/scripts/generate_story_record.py",
+    "_bmad-output/planning-artifacts/v9/story-contracts/8.1.json",
+    "_bmad-output/planning-artifacts/v9-authority-bundle-v1.json",
+    "_bmad-output/implementation-artifacts/spec-8-1-generate-the-versioned-ux-disposition-contract.md",
     "_bmad-output/planning-artifacts/ux-requirement-map.md",
     "_bmad-output/planning-artifacts/ux-design-specification.md",
     "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md",
@@ -47,7 +52,7 @@ def check_archived_paths(root):
         if item["path"] in {"_bmad-output/planning-artifacts/prd.md", "_bmad-output/planning-artifacts/architecture.md"}
         or item["path"].startswith("_bmad-output/implementation-artifacts/")
     ]
-    for name in (*archived, *FROZEN_ONLY_PATHS):
+    for name in (*archived, *FROZEN_ONLY_PATHS, "src/Hexalith.Conversations.ServiceDefaults"):
         path = root / name
         assert not path.exists() and not path.is_symlink() and path.resolve() == path, name
 
@@ -107,6 +112,18 @@ def mapping_path():
     return directory / "mapping.json"
 
 
+def check_ignored_sdk_inputs(root):
+    # Git omits ignored files from the digest, but SDK globs and the per-project
+    # user import can still change the compilation or its embedded resources.
+    specs = [f":(icase){tree}/*{suffix}" for tree in ("src", "tests")
+             for suffix in (".cs", ".resx", ".csproj.user")]
+    ignored = git("-C", str(root), "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", *specs)
+    for path in ignored.decode().split("\0"):
+        parts = path.split("/")
+        if len(parts) >= 3 and parts[1].startswith("Hexalith.Conversations"):
+            assert parts[2] in {"bin", "obj"}, path
+
+
 def candidate():
     check_archived_paths(ROOT)
     paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
@@ -118,7 +135,8 @@ def candidate():
                 ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock",
                 ".gitignore", ".gitattributes", ".gitmodules")
     names = set(paths.decode().split("\0")) - {"", REPORT.relative_to(ROOT).as_posix()}
-    # Git ignore rules do not constrain the additive MSBuild Compile wildcard.
+    check_ignored_sdk_inputs(ROOT)
+    # The additive review wildcard includes every direct .cs child, even if ignored.
     for path in (ROOT / "tests/review/portable").glob("*.cs"):
         assert path.relative_to(ROOT).as_posix() in names, path
     files = {name: digest(regular_bytes(ROOT / name)) for name in sorted(names)}

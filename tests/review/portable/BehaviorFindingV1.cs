@@ -1,16 +1,21 @@
+// <copyright file="BehaviorFindingV1.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured Behavior Finding V1 in the release evidence.</summary>
-/// <param name="Id">The recorded id.</param>
-/// <param name="Name">The recorded name.</param>
-/// <param name="Risk">The recorded risk.</param>
-/// <param name="ProductionPaths">The recorded production paths.</param>
-/// <param name="CoveringTestsBefore">The recorded covering tests before.</param>
-/// <param name="MeasuredGap">The recorded measured gap.</param>
-/// <param name="FaultInjection">The recorded fault injection.</param>
-/// <param name="BackfillTests">The recorded backfill tests.</param>
-/// <param name="Disposition">The recorded disposition.</param>
-/// <param name="AddressesAcceptanceCriteria">The recorded addresses acceptance criteria.</param>
+/// <summary>Relates a release behavior to its production code, coverage and fault experiment.</summary>
+/// <param name="Id">Stable identifier for the finding.</param>
+/// <param name="Name">Release behavior under test.</param>
+/// <param name="Risk">Regression the oracle must detect.</param>
+/// <param name="ProductionPaths">Files implementing this behavior.</param>
+/// <param name="CoveringTestsBefore">Tests exercising the behavior before the experiment.</param>
+/// <param name="MeasuredGap">Coverage missing at the baseline.</param>
+/// <param name="FaultInjection">Experiment used to test sensitivity to regressions.</param>
+/// <param name="BackfillTests">Tests added to close the gap.</param>
+/// <param name="Disposition">Action taken or assigned for follow-up.</param>
+/// <param name="AddressesAcceptanceCriteria">Acceptance criteria covered by the finding.</param>
 internal sealed record BehaviorFindingV1(
     int Id,
     string Name,

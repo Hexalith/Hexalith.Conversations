@@ -1,12 +1,17 @@
+// <copyright file="ReExpressionEntry.cs" company="ITANEO">
+// Copyright (c) ITANEO. All rights reserved.
+// Licensed under the MIT License.
+// </copyright>
+
 namespace Hexalith.Conversations.Conformance.Tests;
 
-/// <summary>Captured Re Expression Entry in the release evidence.</summary>
-/// <param name="File">The recorded file.</param>
-/// <param name="PublicSurface">The recorded public surface.</param>
-/// <param name="Classification">The recorded classification.</param>
-/// <param name="OwningStory">The recorded owning story.</param>
-/// <param name="CoversCasesNotIn">The recorded covers cases not in.</param>
-/// <param name="BaselineGreen">The recorded baseline green.</param>
+/// <summary>Maps a replacement test to the public behavior it preserves.</summary>
+/// <param name="File">Source file containing the assertions.</param>
+/// <param name="PublicSurface">Public API exercised by the replacement test.</param>
+/// <param name="Classification">Disposition assigned under the register legend.</param>
+/// <param name="OwningStory">Story responsible for the change, where applicable.</param>
+/// <param name="CoversCasesNotIn">Existing suite whose coverage this test extends.</param>
+/// <param name="BaselineGreen">Whether the test passed at the baseline.</param>
 internal sealed record ReExpressionEntry(
     string File,
     string PublicSurface,

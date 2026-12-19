@@ -6,6 +6,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Hexalith.Conversations.Conformance.Portable.Tests" />
     <InternalsVisibleTo Include="Hexalith.Conversations.TestSupport.Runner" />
+    <InternalsVisibleTo Include="Hexalith.Conversations.TestSupport.Tests" />
     <Using Remove="Shouldly" />
     <Using Remove="Xunit" />
   </ItemGroup>

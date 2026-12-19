@@ -122,22 +122,28 @@ public sealed class OqTwoTargetInterpretationDecisionValidationTest
         JsonElement bindings = root.GetProperty("historicalEvidenceBindings");
         string repositoryRoot = FindRepositoryRoot();
 
+        HashSet<string> expected = new(StringComparer.Ordinal);
+        foreach (string file in new[] { MinimalModuleFileName, SuccessMetricReportFileName, ReleaseOwnerDecisionFileName })
+        {
+            expected.Add($"docs/release-evidence/{file}");
+            expected.Add($"docs/release-evidence/{Path.ChangeExtension(file, ".md")}");
+        }
+
         bindings.GetArrayLength().ShouldBe(6);
 
         foreach (JsonElement binding in bindings.EnumerateArray())
         {
             string relativePath = binding.GetProperty("path").GetString() ?? string.Empty;
             string expectedHash = binding.GetProperty("sha256").GetString() ?? string.Empty;
-            string fullPath = Path.GetFullPath(Path.Combine(repositoryRoot, relativePath));
-
-            Path.IsPathRooted(relativePath).ShouldBeFalse();
-            fullPath.StartsWith(repositoryRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                .ShouldBeTrue($"Historical evidence path '{relativePath}' must stay inside the repository.");
-            File.Exists(fullPath).ShouldBeTrue($"Historical evidence file '{relativePath}' must exist.");
-            ComputeFileSha256(fullPath).ShouldBe(expectedHash, $"Historical evidence file '{relativePath}' must remain byte-identical.");
+            expected.Remove(relativePath).ShouldBeTrue($"Duplicate or unexpected historical path '{relativePath}'.");
+            var contained = RepositoryLocator.ResolveContainedPath(repositoryRoot, relativePath);
+            contained.IsSuccess.ShouldBeTrue(contained.Message);
+            File.Exists(contained.Value!).ShouldBeTrue($"Historical evidence file '{relativePath}' must exist.");
+            ComputeFileSha256(contained.Value!).ShouldBe(expectedHash, $"Historical evidence file '{relativePath}' must remain byte-identical.");
             binding.GetProperty("role").GetString().ShouldNotBeNullOrWhiteSpace();
         }
 
+        expected.ShouldBeEmpty();
         using JsonDocument historicalReport = LoadEvidenceArtifact(SuccessMetricReportFileName);
         historicalReport.RootElement.GetProperty("successMetrics").GetProperty("sm1").GetProperty("targetStatus").GetString()
             .ShouldBe("unknown-accepted");
@@ -166,7 +172,11 @@ public sealed class OqTwoTargetInterpretationDecisionValidationTest
     }
 
     private static decimal CalculateReductionPercentage(int baseline, int removed)
-        => Math.Round((decimal)removed / baseline * 100m, 2, MidpointRounding.AwayFromZero);
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(baseline);
+        ArgumentOutOfRangeException.ThrowIfNegative(removed);
+        return Math.Round((decimal)removed / baseline * 100m, 2, MidpointRounding.AwayFromZero);
+    }
 
     private static string ComputeFileSha256(string path)
         => EvidenceManifest.HashFile(path);
