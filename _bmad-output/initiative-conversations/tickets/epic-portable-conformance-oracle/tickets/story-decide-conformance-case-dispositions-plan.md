@@ -3,7 +3,7 @@ title: "Decide conformance case dispositions"
 type: chore
 ticket: 6
 created: '2026-12-18'
-status: built
+status: done
 assignee: "Quality / CI owner"
 baseline_revision: '47607579840c580ee8bd5b09b1b5370748a45af7'
 route: full
