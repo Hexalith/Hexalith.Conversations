@@ -11,7 +11,7 @@ during SDK reference discovery. `RegisteredCommand.targets` converts the
 fixture's EventStore project references into centrally versioned package
 references during evaluation, before NuGet walks the graph. It removes the
 frozen inline package versions and keeps internal fixture project references.
-The overlay expects EventStore 7.1.0 and verifies the direct and effective
+The overlay expects EventStore 7.4.0 and verifies the direct and effective
 catalog selections before restore. The Release build
 compiles the AppHost, and the runner verifies the six original assertions and
 one registered-command assertion.

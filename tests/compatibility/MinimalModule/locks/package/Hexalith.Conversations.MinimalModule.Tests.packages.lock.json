@@ -434,15 +434,15 @@
       "hexalith.conversations.minimalmodule.contracts": {
         "type": "Project",
         "dependencies": {
-          "Hexalith.EventStore.Contracts": "[7.1.0, )"
+          "Hexalith.EventStore.Contracts": "[7.4.0, )"
         }
       },
       "hexalith.conversations.minimalmodule.server": {
         "type": "Project",
         "dependencies": {
           "Hexalith.Conversations.MinimalModule.Contracts": "[1.0.0, )",
-          "Hexalith.EventStore.Client": "[7.1.0, )",
-          "Hexalith.EventStore.DomainService": "[7.1.0, )",
+          "Hexalith.EventStore.Client": "[7.4.0, )",
+          "Hexalith.EventStore.DomainService": "[7.4.0, )",
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "[8.23.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.23.0, )"
         }
@@ -528,14 +528,14 @@
       },
       "Hexalith.EventStore.Client": {
         "type": "CentralTransitive",
-        "requested": "[7.1.0, )",
-        "resolved": "7.1.0",
-        "contentHash": "Q6MzPBvUUagBZKOk8ghpCp/oYI+uCTk3MqqcplA+2268p7WhnRglQHL+r8AENkXr+Uatrcuy0S0bA42iSUlPzA==",
+        "requested": "[7.4.0, )",
+        "resolved": "7.4.0",
+        "contentHash": "SivS0lH2wE9ndzypJkW8+YRfCAhglypOC73YP7nH9RI5SFO+aEp4olZyPvoOfV2t66erABO+2KrOR8tohymprA==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Dapr.Client": "1.19.1",
-          "Hexalith.Commons.UniqueIds": "3.0.8",
-          "Hexalith.EventStore.Contracts": "7.1.0",
+          "Hexalith.Commons.UniqueIds": "3.0.9",
+          "Hexalith.EventStore.Contracts": "7.4.0",
           "Microsoft.AspNetCore.DataProtection.Abstractions": "11.0.0",
           "Microsoft.Extensions.Configuration": "11.0.0",
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
@@ -546,28 +546,28 @@
       },
       "Hexalith.EventStore.Contracts": {
         "type": "CentralTransitive",
-        "requested": "[7.1.0, )",
-        "resolved": "7.1.0",
-        "contentHash": "WobnzRK7SidtMnuiLvl1WMIP4hzYoX9iGz6s0WC2K9qpu7MEcoJjl4GQsIPIVvsp5vByAaQAHlEodcsbCdPnaQ==",
+        "requested": "[7.4.0, )",
+        "resolved": "7.4.0",
+        "contentHash": "Ucu99zk8hMZB0CjzB5I1zi8lD/JvgGrIf1a5tHyFw109/ePG/TKSHC7ZhQJ7EV5JGH/8gvTE2kU+pOTfIxL0mg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
-          "Hexalith.Commons.UniqueIds": "3.0.8"
+          "Hexalith.Commons.UniqueIds": "3.0.9"
         }
       },
       "Hexalith.EventStore.DomainService": {
         "type": "CentralTransitive",
-        "requested": "[7.1.0, )",
-        "resolved": "7.1.0",
-        "contentHash": "KV5FBdihzhza6/M6F53MgD9UeLY0QHNV9DUscvivolYvydLKNCYjFBveD2Ll4ictAvn+fj6zwgv//IUqj+Orsg==",
+        "requested": "[7.4.0, )",
+        "resolved": "7.4.0",
+        "contentHash": "/Yiit8AQMAmRDp8x4XSTOZLZbf9IpulC7zlVssXXetEwCegHKO/PRlx9DaiLUVJsOadoS3lMbLWGwSUjBMKDyw==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Dapr.Actors": "1.19.1",
           "Dapr.Actors.AspNetCore": "1.19.1",
           "Dapr.AspNetCore": "1.19.1",
           "Dapr.Client": "1.19.1",
-          "Hexalith.Commons.UniqueIds": "3.0.8",
-          "Hexalith.EventStore.Client": "7.1.0",
-          "Hexalith.EventStore.ServiceDefaults": "7.1.0",
+          "Hexalith.Commons.UniqueIds": "3.0.9",
+          "Hexalith.EventStore.Client": "7.4.0",
+          "Hexalith.EventStore.ServiceDefaults": "7.4.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Http.Resilience": "11.0.1",
@@ -589,13 +589,13 @@
       },
       "Hexalith.EventStore.ServiceDefaults": {
         "type": "CentralTransitive",
-        "requested": "[7.1.0, )",
-        "resolved": "7.1.0",
-        "contentHash": "TW5Hlc616AXZg6nQs/PVusPzy4Y5ZMDQu3b2/cymryJj5tCDea3wqXnQFQyZkIVxIKExdbOjcTw9LDgK5DvoXw==",
+        "requested": "[7.4.0, )",
+        "resolved": "7.4.0",
+        "contentHash": "mg8hsfUGU/kX7s4cW04ePa0WQulC7n7ZJG/ziu3f6tRalexjnlT3nxfq7e6PXT8VBo3x2OULy1nVrvaoosM2sA==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
-          "Hexalith.Commons.UniqueIds": "3.0.8",
-          "Hexalith.EventStore.Contracts": "7.1.0",
+          "Hexalith.Commons.UniqueIds": "3.0.9",
+          "Hexalith.EventStore.Contracts": "7.4.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Http.Resilience": "11.0.1",

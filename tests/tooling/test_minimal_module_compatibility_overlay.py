@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "tests/compatibility/MinimalModule/RegisteredCommand.targets"
 FIXTURE = ROOT / "tests/fixtures/Hexalith.Conversations.MinimalModule"
 FRAMEWORK = "net11.0"
-EVENTSTORE_VERSION = "7.1.0"
+EVENTSTORE_VERSION = "7.4.0"
 BUILDS_ROOT = ROOT / "references/Hexalith.Builds"
 
 
