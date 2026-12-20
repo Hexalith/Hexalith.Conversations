@@ -13,10 +13,17 @@ from uuid import uuid4
 
 from test_conformance_dispositions import ROOT, EVIDENCE, canonical_digest, digest, git, regular_bytes, unique_keys
 
-# Preserve the report accepted before the rebase. Only the successor is generated here.
+# Preserve accepted v1 and v2 coverage reports. Only the v3 successor is generated here.
 ACCEPTED_REPORT = EVIDENCE / "conformance-case-coverage-v1.json"
 ACCEPTED_REPORT_SHA256 = "3ae293af4cbf892f00be9f7045a34fb436dbbd33444254eb65295f23035e17ec"
-REPORT = EVIDENCE / "conformance-case-coverage-v2.json"
+ACCEPTED_REPORT_V2 = EVIDENCE / "conformance-case-coverage-v2.json"
+ACCEPTED_REPORT_V2_SHA256 = "a275264b60751c52180b3820ed2bbf0ff0a63da5ffb161cf9b0e3538da98ee03"
+ACCEPTED_REPORTS = (
+    (ACCEPTED_REPORT, ACCEPTED_REPORT_SHA256, "v1"),
+    (ACCEPTED_REPORT_V2, ACCEPTED_REPORT_V2_SHA256, "v2"),
+)
+REPORT = EVIDENCE / "conformance-case-coverage-v3.json"
+CLOSURE_RECORD = EVIDENCE / "story-9.8-a1-closure-record-v1.json"
 RUNS = ROOT / ".artifacts" / "conformance-review"
 PORTABLE = "Conformance.Portable.Tests"
 LANES = ("Server.Tests", "IntegrationTests", "Conformance.Tests", PORTABLE)
@@ -27,7 +34,9 @@ SOURCE_PATHS = (
     "_bmad-output/test-artifacts/trace/*epic-conversations--e9*", "module/hexalith.module-manifest.v2.json",
     "Directory.*", "global.json", "Hexalith.Conversations.slnx", ".config/dotnet-tools.json",
     ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock",
-    ".gitignore", ".gitattributes", ".gitmodules", ":(exclude)" + REPORT.relative_to(ROOT).as_posix(),
+    ".gitignore", ".gitattributes", ".gitmodules",
+    ":(exclude)" + REPORT.relative_to(ROOT).as_posix(),
+    ":(exclude)" + CLOSURE_RECORD.relative_to(ROOT).as_posix(),
 )
 
 
@@ -136,13 +145,18 @@ def check_ignored_sdk_inputs(root):
             assert parts[2] in {"bin", "obj"}, path
 
 
-def check_accepted_report(path):
-    assert digest(regular_bytes(path)) == ACCEPTED_REPORT_SHA256, "Accepted v1 coverage report changed"
+def check_accepted_report(path, expected_sha256=ACCEPTED_REPORT_SHA256, label="v1"):
+    assert digest(regular_bytes(path)) == expected_sha256, f"Accepted {label} coverage report changed"
+
+
+def check_accepted_reports():
+    for path, expected_sha256, label in ACCEPTED_REPORTS:
+        check_accepted_report(path, expected_sha256, label)
 
 
 def source_patch(base, root=ROOT):
     """Include measured tracked and new files without modifying the checkout or Git index."""
-    diff = ("-C", str(root), "diff", "--binary", "--no-color", "--no-ext-diff", "--no-textconv",
+    diff = ("-C", str(root), "diff", "-U3", "--binary", "--no-color", "--no-ext-diff", "--no-textconv",
             "--no-renames", "--src-prefix=a/", "--dst-prefix=b/")
     patch = bytearray(git(*diff, base, "--", *SOURCE_PATHS))
     new = git("-C", str(root), "ls-files", "-z", "--others", "--exclude-standard", "--", *SOURCE_PATHS)
@@ -159,7 +173,8 @@ def source_patch(base, root=ROOT):
 
 def source_files(root):
     paths = git("-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *SOURCE_PATHS)
-    names = set(paths.decode().split("\0")) - {""}
+    deleted = git("-C", str(root), "ls-files", "-z", "--deleted", "--", *SOURCE_PATHS)
+    names = (set(paths.decode().split("\0")) - set(deleted.decode().split("\0"))) - {""}
     check_ignored_sdk_inputs(root)
     # The additive review wildcard includes every direct .cs child, even if ignored.
     for path in (root / "tests/review/portable").glob("*.cs"):
@@ -169,17 +184,18 @@ def source_files(root):
 
 def verify_source_patch(base, patch, expected_digest, root=ROOT):
     """Reject patches that Git cannot replay byte for byte, including normalized text."""
+    assert patch.is_file() and not patch.is_symlink() and patch.resolve() == patch, f"Invalid patch path: {patch}"
     with TemporaryDirectory() as temp:
         replay = Path(temp).resolve() / "replay"
         git("clone", "--quiet", "--shared", "--no-checkout", str(root), str(replay))
-        git("-C", str(replay), "read-tree", "-m", "-u", base)
+        git("-C", str(replay), "-c", "core.autocrlf=false", "read-tree", "-m", "-u", base)
         if patch.stat().st_size:
-            git("-C", str(replay), "apply", "--index", str(patch))
+            git("-C", str(replay), "-c", "core.autocrlf=false", "apply", "--index", "--whitespace=nowarn", str(patch))
         assert canonical_digest(source_files(replay)) == expected_digest, "Patch does not reproduce measured source bytes"
 
 
 def candidate():
-    check_accepted_report(ACCEPTED_REPORT)
+    check_accepted_reports()
     check_archived_paths(ROOT)
     files = source_files(ROOT)
     assert "tests/review/portable/ReviewEvidence.cs" in files

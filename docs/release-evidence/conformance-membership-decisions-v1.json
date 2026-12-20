@@ -1,0 +1,301 @@
+{
+  "schemaVersion": "conformance-membership-decisions-v1",
+  "status": "pending-quality-ci-review",
+  "A-1": "open",
+  "story": "9.8",
+  "preparedOn": "2026-12-20",
+  "owner": "Quality / CI",
+  "limits": "Append-only reviewed inventory ledger extending the immutable 415-case Story 9.2 floor and Story 9.6 v2 dispositions. Additions never offset missing floor cases. A-1 remains open until Quality / CI records explicit acceptance.",
+  "immutableInputs": {
+    "story92FinalRecord": {
+      "path": "docs/release-evidence/story-9.2-final-record-v2.json",
+      "sha256": "46d2e2df3ca74e1dad7eafa782ac1e294e1eafcd4e43b14177ddf8a411bf0453"
+    },
+    "tieringDisposition": {
+      "path": "docs/release-evidence/conformance-oracle-tiering-disposition-v2.json",
+      "sha256": "1203fa7b216d4f4314fcdd28bfd0d8021d1a303abe6d66afb1d49a373ad12273"
+    },
+    "dispositionsV1": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v1.json",
+      "sha256": "ecdcc82c4057327dee40d75769374696e16d59898ea33a1535270cf9d5eca526"
+    },
+    "dispositionsV2": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v2.json",
+      "sha256": "ff46a9093ff5d2294a8331613e9d60349c90c7bda551385c6309c8114c7e9212"
+    },
+    "dispositionsV2Approval": {
+      "path": "docs/release-evidence/conformance-case-dispositions-v2-quality-approval.json",
+      "sha256": "91ae7872a4fb45ed22535feb964300ee9d5e8dbe2b49d732e74f42f9aa87d346"
+    },
+    "removedTestLedger": {
+      "path": "docs/release-evidence/removed-test-justification-ledger-reconciliation-v1.json",
+      "sha256": "a462b6a3d3f740451def4c4d21e123ecd252ea4856eb340b08bcfece6f5a8782"
+    },
+    "caseIndex": {
+      "path": "_bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv",
+      "sha256": "ef210c08e56f35a4e8918fe3d46b4fac8024a117def5e6ebc7517f7269faefd5"
+    }
+  },
+  "ordinaryRestoredFromDispositionsV2": [
+    {
+      "number": 74,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineReportedTypeCountShouldAgreeWithTheCommittedSnapshotAndLiveSurface",
+      "tier": "portable",
+      "lane": "product",
+      "story": "9.7",
+      "source": "tests/Hexalith.Conversations.Conformance.Tests/ReleaseBaselineValidationTest.cs",
+      "rationale": "Restored directly in the ordinary product portable tier by Story 9.7 (G4 baseline pointer check); remaining 107 Story 9.6 v2 cases execute in the ConformanceEvidenceReview lane."
+    },
+    {
+      "number": 77,
+      "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseConformanceArtifactGenerationTest.GenerateAndSaveFixtureArtifactFile",
+      "tier": "portable",
+      "lane": "product",
+      "story": "9.7",
+      "source": "tests/Hexalith.Conversations.Conformance.Tests/ReleaseConformanceArtifactGenerationTest.cs",
+      "rationale": "Restored directly in the ordinary product portable tier by Story 9.7 (G5 private temp-file round-trip and committed fixture comparison)."
+    }
+  ],
+  "residualServerCouplingAdditions": [
+    {
+      "file": "tests/Hexalith.Conversations.Conformance.Tests/DerivedProjectionKeyConformanceTest.cs",
+      "tier": "module-internal",
+      "namespaces": [
+        "Hexalith.Conversations.Server.Projections"
+      ],
+      "rationale": "Exercises internal ConversationProjectionReadModelKeys grammar and tenant isolation without widening public Contracts; compiled exclusively in the module-internal tier.",
+      "reviewStatus": "pending-quality-ci-review"
+    }
+  ],
+  "reviewedAdditions": [
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Portable.Tests.ClientPublicApiConformanceTest",
+      "methodName": "BuiltClientExportsTheReviewedSurface",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies built Hexalith.Conversations.Client exports match the reviewed public API surface."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Portable.Tests.PortableCompileSurfaceValidationTest",
+      "methodName": "DependencyBoundaryControlsShouldRejectDrift",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies portable dependency boundary refusal controls reject non-packable reference drift."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Portable.Tests.PortableCompileSurfaceValidationTest",
+      "methodName": "ResolvedSurfaceShouldContainNoNonPackableModuleReference",
+      "expectedCaseCount": 1,
+      "rationale": "Story 9.2 structural portable compile-surface control retained in routine product execution."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "BoundedReadSuccessorShouldPreserveV3ExceptExactlyFiveDescriptors",
+      "expectedCaseCount": 1,
+      "rationale": "Guards the approved five-descriptor v4 bounded-read contract successor."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "BoundedReadSuccessorShouldRejectEveryOtherSurfaceChange",
+      "expectedCaseCount": 16,
+      "rationale": "Theory matrix rejecting unauthorized surface changes outside the approved v4 bounded-read descriptors."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "BoundedReadSuccessorShouldRejectOmittedOrChangedDescriptors",
+      "expectedCaseCount": 28,
+      "rationale": "Theory matrix rejecting omission or mutation of approved v4 bounded-read descriptors."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "BoundedReadSuccessorShouldRetainEveryFrozenArtifactByte",
+      "expectedCaseCount": 4,
+      "rationale": "Verifies frozen v1/v2/v3/v4 contract-shape artifact bytes remain unaltered."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "ByReferenceTypeNamesShouldPreserveTheirSemanticElementShape",
+      "expectedCaseCount": 8,
+      "rationale": "Theory matrix verifying by-reference type name normalization preserves element shape."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "CurrentSuccessorShouldPreserveEveryPriorTypeAndMemberOutsideTheApprovedAdditions",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies current public contract successor preserves all prior types and members."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "FrozenApiArtifactGuardShouldRejectChangedBytes",
+      "expectedCaseCount": 4,
+      "rationale": "Theory matrix verifying frozen API artifact guard rejects byte mutations."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "FrozenContractsIdentityShouldResolveByReferenceGenericParametersOnReleaseBuilds",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies Release-build resolution of by-reference generic parameters in frozen contract identities."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyByReferenceArraysShouldMatchLiveShapesWithoutLosingRank",
+      "expectedCaseCount": 5,
+      "rationale": "Theory matrix preserving array rank during legacy by-reference comparison."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyContractAssemblyIdentityShouldRemainExact",
+      "expectedCaseCount": 3,
+      "rationale": "Theory matrix requiring exact legacy contract assembly identity matching."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyCoreLibraryVersionsShouldCompareAsTheSameParameterShape",
+      "expectedCaseCount": 2,
+      "rationale": "Theory matrix normalizing core library version tokens across .NET target frameworks."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyNormalizationShouldTouchOnlyParameterTypeSlots",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies legacy normalization never alters non-parameter signature slots."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyParameterComparisonShouldStillDetectContractDrift",
+      "expectedCaseCount": 6,
+      "rationale": "Theory matrix verifying legacy parameter comparison still detects real contract drift."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LegacyParameterNormalizationShouldRefuseOtherAssemblyIdentities",
+      "expectedCaseCount": 3,
+      "rationale": "Three distinct xUnit v3 theory inputs (two sharing a truncated display label) verified individually by unique TRX testId."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "LiveByReferenceTypesShouldPreserveForeignArgumentAssemblyIdentity",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies foreign generic argument assembly identities are preserved on by-reference types."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "MalformedLegacyAssemblyMetadataShouldRemainUnequal",
+      "expectedCaseCount": 3,
+      "rationale": "Theory matrix rejecting malformed legacy assembly metadata tokens."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.PublicContractShapeSnapshotGenerationTest",
+      "methodName": "NestedGenericByReferenceTypesShouldRetainDeclaringAndNestedNames",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies nested generic by-reference type names preserve declaring and nested identifiers."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest",
+      "methodName": "BaselinePointerShouldRejectDrift",
+      "expectedCaseCount": 1,
+      "rationale": "Story 9.7 fault-injection guard ensuring v1 baseline pointer drift fails closed."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest",
+      "methodName": "CurrentSnapshotTypeCountMatchesItsPayloadAndLiveSurface",
+      "expectedCaseCount": 1,
+      "rationale": "Validates v4 snapshot type count against payload length and live exported Contracts surface."
+    },
+    {
+      "tier": "portable",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.ReleaseConformanceArtifactGenerationTest",
+      "methodName": "FixtureArtifactRoundTripsInMemory",
+      "expectedCaseCount": 1,
+      "rationale": "Validates in-memory serialization round-trip of the release conformance fixture artifact."
+    },
+    {
+      "tier": "portable",
+      "lane": "review",
+      "className": "Hexalith.Conversations.Conformance.Tests.ClassificationChangeProcedureValidationTest",
+      "methodName": "ExampleReclassificationShouldNotSatisfyARealChallenge",
+      "expectedCaseCount": 1,
+      "rationale": "Story 9.7 review-lane guard preventing worked-example reclassifications from satisfying real challenges."
+    },
+    {
+      "tier": "portable",
+      "lane": "review",
+      "className": "Hexalith.Conversations.Conformance.Tests.ProjectionReadStorePopulationProofValidationTest",
+      "methodName": "ProofShouldRejectKeyAndScenarioDrift",
+      "expectedCaseCount": 1,
+      "rationale": "Story 9.7 review-lane fault guard rejecting projection key and scenario drift."
+    },
+    {
+      "tier": "portable",
+      "lane": "review",
+      "className": "Hexalith.Conversations.Conformance.Tests.SuccessMetricReportAndAttestationValidationTest",
+      "methodName": "SignedManifestShouldRejectTampering",
+      "expectedCaseCount": 1,
+      "rationale": "Story 9.7 review-lane tampering guard for the signed v1 attestation manifest."
+    },
+    {
+      "tier": "module-internal",
+      "lane": "product",
+      "className": "Hexalith.Conversations.Conformance.Tests.DerivedProjectionKeyConformanceTest",
+      "methodName": "RuntimeProjectionKeysPreserveTheirContract",
+      "expectedCaseCount": 1,
+      "rationale": "Verifies internal projection key families, encodings, and tenant isolation in the module-internal tier."
+    }
+  ],
+  "historicalProvenanceNotes": [
+    {
+      "id": "F16",
+      "originStory": "9.6",
+      "kind": "rebase-commit-mapping",
+      "originalRevision": "d00e628fe47d0b02aa6531e7db7a70c897752cde",
+      "rebasedRevision": "8c0ac918fdecd81fd1f03e1851fe4ff9f0146032",
+      "csvCommit": "7be85985ce6f1b22f9f0bb2204a61f55f31338d2",
+      "affectedArtifact": "_bmad-output/test-artifacts/trace/missing-cases-epic-conversations--e9.csv",
+      "note": "The frozen December 17 audit CSV records reviewed_revision d00e628fe47d0b02aa6531e7db7a70c897752cde prior to a git pull --rebase that rewrote that commit to 8c0ac918fdecd81fd1f03e1851fe4ff9f0146032. The CSV and Story 9.6 ledgers remain unmodified."
+    }
+  ],
+  "decisions": []
+}

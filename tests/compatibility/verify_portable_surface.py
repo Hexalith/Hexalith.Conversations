@@ -32,11 +32,20 @@ def safe_relative_path(value: str) -> str | None:
     return value
 
 
-def msbuild(root: Path, project: str, configuration: str, *, resolved: bool = False) -> dict[str, Any]:
+def msbuild(
+    root: Path,
+    project: str,
+    configuration: str,
+    *,
+    resolved: bool = False,
+    extra_properties: dict[str, str] | None = None,
+) -> dict[str, Any]:
     require((root / project).is_file(), "PORTABLE_PROJECT_MISSING", f"Portable dependency project is missing: {project}")
     command = ["dotnet", "msbuild", project, f"-p:Configuration={configuration}", "-nr:false", "-noAutoResponse", "-warnaserror",
                "-getProperty:IsPackable,IsPublishable,AssemblyName,ProjectAssetsFile,TargetPath,TargetRefPath",
                "-getItem:Compile,ProjectReference,PackageReference,Reference,ReferencePath,FrameworkReference,ResolvedFrameworkReference"]
+    if extra_properties:
+        command.extend(f"-p:{key}={value}" for key, value in sorted(extra_properties.items()))
     if resolved:
         command += ["-target:ResolveReferences", "-p:BuildProjectReferences=false"]
     try:
@@ -49,7 +58,13 @@ def msbuild(root: Path, project: str, configuration: str, *, resolved: bool = Fa
         raise VerificationError("RESOLVED_COMPILE_SURFACE_INVALID", f"MSBuild evaluation unavailable: {project}") from error
 
 
-def portable_surface(root: Path, evaluated: dict[str, Any], configuration: str = "Release") -> dict[str, Any]:
+def portable_surface(
+    root: Path,
+    evaluated: dict[str, Any],
+    configuration: str = "Release",
+    *,
+    extra_properties: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Reject non-packable modules in evaluated project graph, assets, and ReferencePath."""
     portable = evaluated["portable"]
     initial = portable["Items"]["ProjectReference"]
@@ -57,7 +72,7 @@ def portable_surface(root: Path, evaluated: dict[str, Any], configuration: str =
     # DefiningProjectFullPath in the resolved pass identifies the generated import.
     # Read authored declarations from a separate SDK evaluation without targets;
     # keep the resolved pass independently authoritative for compiled dependencies.
-    declarations = msbuild(root, PROJECTS["portable"], configuration)["Items"]["ProjectReference"]
+    declarations = msbuild(root, PROJECTS["portable"], configuration, extra_properties=extra_properties)["Items"]["ProjectReference"]
     project_file = (root / PROJECTS["portable"]).resolve()
     declared = sorted(Path(item["FullPath"]).resolve() for item in declarations
                       if Path(item.get("DefiningProjectFullPath") or root).resolve() == project_file)
@@ -80,7 +95,7 @@ def portable_surface(root: Path, evaluated: dict[str, Any], configuration: str =
         relative = path.resolve().relative_to(root).as_posix()
         if relative in seen:
             continue
-        graph = msbuild(root, relative, configuration)
+        graph = msbuild(root, relative, configuration, extra_properties=extra_properties)
         properties = graph["Properties"]
         name = properties["AssemblyName"]
         packable = properties["IsPackable"].lower() == "true"

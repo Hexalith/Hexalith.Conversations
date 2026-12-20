@@ -61,6 +61,31 @@ public sealed partial class ReleaseBaselineValidationTest
         root.GetProperty("branch").GetString().ShouldBe("main");
     }
 
+    /// <summary>Fourteen expected suite names agreed with discovered suites and release-baseline-v1.json.</summary>
+    [Fact]
+    public void BaselineEnumeratedSuiteClassesShouldMatchTheActualSuiteClassesInTheAssembly()
+    {
+        HashSet<string> actualSuiteClasses = DiscoverSuiteTestClassNames();
+        actualSuiteClasses.Count.ShouldBe(14, "Exactly 14 *ConformanceSuiteTest classes must exist (FR-20: no suite silently added or dropped).");
+        actualSuiteClasses.ShouldBe(ExpectedSuiteClasses.ToHashSet(), ignoreOrder: true);
+
+        using JsonDocument doc = LoadCommittedJson("release-baseline-v1.json");
+        IReadOnlyList<string> enumerated = doc.RootElement
+            .GetProperty("conformanceOracle")
+            .GetProperty("suiteClasses")
+            .EnumerateArray()
+            .Select(e => e.GetProperty("class").GetString()!)
+            .ToList();
+
+        enumerated.Count.ShouldBe(14);
+        enumerated.ToHashSet().ShouldBe(actualSuiteClasses, ignoreOrder: true);
+
+        foreach (string enumeratedClass in enumerated)
+        {
+            actualSuiteClasses.ShouldContain(enumeratedClass, $"Baseline enumerates suite class '{enumeratedClass}' that no longer exists in the assembly.");
+        }
+    }
+
     /// <summary>The union of public-only and internally coupled classifications covered the 14 baseline suites.</summary>
     [Fact]
     public void BaselineSurvivabilityClassificationShouldAccountForAllFourteenSuites()
@@ -76,4 +101,7 @@ public sealed partial class ReleaseBaselineValidationTest
         HashSet<string> classified = publicSurfaceOnly.Concat(internallyCoupled).ToHashSet();
         classified.ShouldBe(ExpectedSuiteClasses.ToHashSet(), ignoreOrder: true);
     }
+
+    private static HashSet<string> DiscoverSuiteTestClassNames()
+        => ConformanceTierAssemblyInventory.SuiteClassNames().ToHashSet();
 }

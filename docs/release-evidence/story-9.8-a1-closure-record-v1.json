@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "story-9.8-a1-closure-record-v1",
+  "story": "9.8",
+  "status": "pending-quality-ci-review",
+  "A-1": "open",
+  "preparedOn": "2026-12-20",
+  "owner": "Quality / CI",
+  "baselineRevision": "db19d906b238107cffbe35fce7584163421bc194",
+  "candidateSha256": "e0825530837e8e7befe908b84a4ce0545bcae70eceb72cff1e48debdc7c9e44f",
+  "configuration": "Release",
+  "mappingSha256": "9b96bc9464b546257530a12958230f278d66622b5b5f172eb40d176c8b57425e",
+  "ciRunLink": null,
+  "ciRunStatus": "pending-push",
+  "limits": "Candidate closure evidence for Epic 9 action A-1. A-1 remains open until Quality / CI reviews conformance-membership-decisions-v1.json, conformance-case-coverage-v3.json, fault probes, and the post-push CI run link, then records explicit acceptance.",
+  "artifacts": {
+    "decisions": {
+      "path": "docs/release-evidence/conformance-membership-decisions-v1.json",
+      "sha256": "f518e892c7549f5a2dca42269f3f3ec3de66ad0bbbf1ce0e025cb5471ef7e73e"
+    },
+    "coverageV3": {
+      "path": "docs/release-evidence/conformance-case-coverage-v3.json",
+      "sha256": "69920b23a1ea8ae7d942bf3bdfa811eded66625f947763b65bb874c7ab378261",
+      "captureId": "6645dec6-1fd2-47d7-b67b-699fc9d08c99",
+      "captureSha256": "ff78a9953c79757698bc125cc0b8906b13e3bfd48b0d2a47448a7bfde3ea5717",
+      "sourcePatchSha256": "3cb1c40b2139a8adc1fbd40215e2d16160690e7cdda31a5443f40715fe27f518"
+    },
+    "immutableCoverageV1": {
+      "path": "docs/release-evidence/conformance-case-coverage-v1.json",
+      "sha256": "3ae293af4cbf892f00be9f7045a34fb436dbbd33444254eb65295f23035e17ec"
+    },
+    "immutableCoverageV2": {
+      "path": "docs/release-evidence/conformance-case-coverage-v2.json",
+      "sha256": "a275264b60751c52180b3820ed2bbf0ff0a63da5ffb161cf9b0e3538da98ee03"
+    },
+    "verifier": {
+      "path": "scripts/verify-conformance-membership.py",
+      "sha256": "249c7c6976b6ab45c8d46c3fb3dc74f8ad5453711154f9777b954465bf76c47c"
+    },
+    "verifierTests": {
+      "path": "tests/tooling/test_conformance_membership.py",
+      "sha256": "4b2ed706998f3ab96268a0497935750d9ed4fc59263288a1724e95cab545bfd6"
+    },
+    "afterUnitTestsHook": {
+      "path": ".github/actions/after-unit-tests/action.yml",
+      "sha256": "1083ed79af9b33a0c6f1638afd950192a16fd203c3f0c28ad23890a7805b7416"
+    }
+  },
+  "reconciliation": {
+    "immutableStory92Floor": 415,
+    "productMode": {
+      "status": "PASS",
+      "requiredFloor": 308,
+      "passedExactlyOnce": 308,
+      "reviewLaneOnlyAccounted": 107,
+      "additionsObserved": 95,
+      "additionsExpected": 95,
+      "suitesObserved": 14,
+      "portableSurfaceVerified": true,
+      "serverCouplingFiles": [
+        "tests/Hexalith.Conversations.Conformance.Tests/ConformanceStatusConformanceFixtures.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/ConformanceStatusConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/ConversationProjectionReadSurfaceConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/DerivedProjectionKeyConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/GovernanceAuditSinkFailClosedConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveIdempotencyConflictOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveIdempotencyOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveProjectionFreshnessOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveTenantFailClosedOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryCardinalityConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryCardinalityConformanceSuiteTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryDisclosureConformanceFixtures.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryRedactionConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryRedactionConformanceSuiteTest.cs"
+      ],
+      "tiers": {
+        "portable": {
+          "runId": "2d4554b3-7dfa-4646-bce2-da82e0547176",
+          "trxSha256": "ae5fe4db571c43fb3c366b7d28f7ff67640b55d9bbdd2289f46688d4f4c74bb5",
+          "assemblySha256": "d8a5ba242fc836cafe81834916a103dd171926a7288eddc1405000388a89cf03",
+          "totalRows": 312
+        },
+        "module-internal": {
+          "runId": "43f4e1af-78f0-4cfe-8fc3-4ef479172454",
+          "trxSha256": "4e11b4b6c303a28b660ba8a7b056df80bef721afba5477bc825972b6f7361abd",
+          "assemblySha256": "8023634e8e2286be896f64dd67295c80c6f24627012f0d520bbecd0d28ff999f",
+          "totalRows": 91
+        }
+      }
+    },
+    "fullMode": {
+      "status": "PASS",
+      "requiredFloor": 415,
+      "passedExactlyOnce": 415,
+      "additionsObserved": 98,
+      "additionsExpected": 98,
+      "suitesObserved": 14,
+      "portableSurfaceVerified": true,
+      "serverCouplingFiles": [
+        "tests/Hexalith.Conversations.Conformance.Tests/ConformanceStatusConformanceFixtures.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/ConformanceStatusConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/ConversationProjectionReadSurfaceConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/DerivedProjectionKeyConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/GovernanceAuditSinkFailClosedConformanceTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveIdempotencyConflictOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveIdempotencyOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveProjectionFreshnessOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/LiveTenantFailClosedOracleCharacterizationTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryCardinalityConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryCardinalityConformanceSuiteTest.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryDisclosureConformanceFixtures.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryRedactionConformanceSuite.cs",
+        "tests/Hexalith.Conversations.Conformance.Tests/TelemetryRedactionConformanceSuiteTest.cs"
+      ],
+      "tiers": {
+        "portable": {
+          "runId": "2c321475-eb7a-40e7-ac17-63db5e501195",
+          "trxSha256": "8d9ab90b143b0681bc91ef488c1ebd23f7c9ae68cf252ac8f73d4b3413b916c9",
+          "assemblySha256": "c93241472ddd8a51e3a9e8d0d15a91317305af1096f3c42f43fddcf603d6a4ed",
+          "totalRows": 422
+        },
+        "module-internal": {
+          "runId": "f7d45e60-1102-403f-9481-8fd1b084715a",
+          "trxSha256": "858e7b21d21b0e8accf16fdf4f3802363939fff41861a1012e9747cd3bf3f346",
+          "assemblySha256": "8023634e8e2286be896f64dd67295c80c6f24627012f0d520bbecd0d28ff999f",
+          "totalRows": 91
+        }
+      }
+    },
+    "restoredG1G2Cases": [
+      {
+        "number": 60,
+        "group": "G1",
+        "caseId": "Hexalith.Conversations.Conformance.Tests.PreservationTraceabilityManifestValidationTest.FaultInjectedCandidatesShouldFailWithStableDiagnostics",
+        "currentSource": "tests/review/portable/PreservationTraceabilityManifestValidationTest.cs:128-229",
+        "outcome": "PASS"
+      },
+      {
+        "number": 73,
+        "group": "G1",
+        "caseId": "Hexalith.Conversations.Conformance.Tests.ReleaseBaselineValidationTest.BaselineEnumeratedSuiteClassesShouldMatchTheActualSuiteClassesInTheAssembly",
+        "currentSource": "tests/review/portable/ReleaseBaselineValidationTest.cs:66-87",
+        "outcome": "PASS"
+      },
+      {
+        "number": 78,
+        "group": "G2",
+        "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.ActualRemovalsShouldBeDeadPlumbingAndNeverDeleteRowsShouldStillExist",
+        "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:187-231",
+        "outcome": "PASS"
+      },
+      {
+        "number": 79,
+        "group": "G1",
+        "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.ConformanceSuiteContinuityShouldMatchCurrentTreeAndStoryFiveOneEvidence",
+        "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:235-267",
+        "outcome": "PASS"
+      },
+      {
+        "number": 85,
+        "group": "G2",
+        "caseId": "Hexalith.Conversations.Conformance.Tests.RemovedTestJustificationLedgerReconciliationValidationTest.ProjectReferenceDispositionShouldMatchCurrentProjectAndServerUsingInventory",
+        "currentSource": "tests/review/portable/RemovedTestJustificationLedgerReconciliationValidationTest.cs:271-355",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  "faultProbes": {
+    "dec17UnapprovedInputs": {
+      "status": "FAIL",
+      "floorPassed": 306,
+      "missingCount": 109,
+      "expectedMissingCount": 109
+    },
+    "disposableMissingCoreFixtureLink": {
+      "status": "FAIL",
+      "floorPassed": 299,
+      "missingCount": 9,
+      "expectedMissingCount": 9,
+      "missingCompileSourceDetected": true,
+      "missingCaseIds": [
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.ConformanceRunResultShouldNotLeakPoisonSentinels",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.ConformanceRunResultShouldNotLeakProtectedIdentifiersOrInfrastructureTerms",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.ConformanceRunResultShouldPreserveClosedTraceabilityTokensContainingTenantAndPartySegments",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.CrossTenantDenialShouldNotCarryClientActionThatDistinguishesExistence",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.CrossTenantDenialShouldUseHiddenShapeAndNotRevealExistence",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.EveryTypedFailureFixtureScenarioShouldExposeOnlySafeStructuredFields",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.FixtureShouldBeMarkedSyntheticAndDeterministic",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.PoisonProjectionShouldCarrySentinelsThatNeverAppearInAuthorizedSurfaces",
+        "Hexalith.Conversations.Conformance.Tests.CoreFixtureContentSafetyTest.TypedFailureCasesShouldRemainContentSafeOnTheWire"
+      ],
+      "restoredStatus": "PASS",
+      "restoredFloorPassed": 308
+    },
+    "syntheticUnitFaultSuite": {
+      "command": "env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_conformance_membership.py",
+      "testsPassed": 19,
+      "testsFailed": 0,
+      "coveredFaults": [
+        "dec17-109-id-reproduction",
+        "missing-core-fixture-9-ids",
+        "row96-corroboration-no-portable-credit",
+        "duplicate-execution",
+        "unreviewed-tier-move",
+        "skipped-and-failed-cases",
+        "stale-and-altered-trx-and-assembly-digest",
+        "colliding-theory-labels-by-testId",
+        "reviewed-addition-no-baseline-offset",
+        "unreviewed-addition",
+        "malformed-stale-duplicate-orphaned-decisions",
+        "server-coupling-drift-and-portable-surface-breach"
+      ]
+    }
+  },
+  "maintainedReleaseVerification": {
+    "solutionBuildWarnings": 0,
+    "solutionBuildErrors": 0,
+    "dotnetProjects": {
+      "Hexalith.Conversations.Tests": {
+        "total": 189,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Contracts.Tests": {
+        "total": 695,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Client.Tests": {
+        "total": 213,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Server.Tests": {
+        "total": 2048,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.IntegrationTests": {
+        "total": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.TestSupport.Tests": {
+        "total": 45,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.DeletionConformance.Tests": {
+        "total": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Conformance.Tests": {
+        "total": 91,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Conformance.Portable.Tests (product)": {
+        "total": 312,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Conformance.Portable.Tests (ConformanceEvidenceReview=true)": {
+        "total": 422,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.Admin.Web.Tests": {
+        "total": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "Hexalith.Conversations.AppHost.Tests (boundary)": {
+        "total": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "pythonSuites": {
+      "uv run --frozen pytest": {
+        "passed": 56,
+        "subtestsPassed": 54,
+        "failed": 0
+      },
+      "uv run --frozen pytest -q tests/review": {
+        "status": "PASS"
+      }
+    }
+  }
+}

@@ -18,6 +18,12 @@ runs:
     - name: Package compatibility discovery script tests
       shell: bash
       run: env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_package_compatibility_discovery.py
+    - name: Conformance membership verifier tests
+      shell: bash
+      run: env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY python3 -m unittest discover -s tests/tooling -p test_conformance_membership.py
+    - name: Two-tier conformance product membership and execution check
+      shell: bash
+      run: python3 scripts/verify-conformance-membership.py --mode product --configuration Release
     - name: Five package payloads, symbols and isolated public/testing consumers
       shell: bash
       run: python3 scripts/validate-built-packages.py

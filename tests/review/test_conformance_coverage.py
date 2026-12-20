@@ -6,7 +6,9 @@ reopens each original TRX and test DLL. Only Quality / CI can grant credit.
 """
 
 import argparse
+from collections import Counter
 from copy import deepcopy
+import importlib.util
 import json
 import re
 import sys
@@ -19,9 +21,9 @@ from uuid import UUID
 import pytest
 
 from capture_conformance import (
-    ACCEPTED_REPORT, LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_accepted_report,
-    check_archived_paths, check_ignored_sdk_inputs, git, gitlinks, source_files, source_patch, verify_mapping,
-    verify_source_patch,
+    ACCEPTED_REPORT, ACCEPTED_REPORT_V2, ACCEPTED_REPORT_V2_SHA256, ACCEPTED_REPORTS, LANES, PORTABLE, REPORT, ROOT,
+    RUNS, candidate, capture, check_accepted_report, check_accepted_reports, check_archived_paths,
+    check_ignored_sdk_inputs, git, gitlinks, source_files, source_patch, verify_mapping, verify_source_patch,
 )
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
@@ -82,8 +84,9 @@ def assignments():
     check_decisions(successor["decisions"], inventory, request)
     assert canonical_digest(successor["decisions"][0]) == RENEWED_DECISION_SHA256
     check_corroboration(inventory["row96"])
-    cases = [row for row in inventory["cases"] if row["coverageStory"] == "9.7"]
-    assert len(cases) == len({row["caseId"] for row in cases}) == 104
+    cases = [row for row in inventory["cases"] if row["coverageStory"] in {"9.7", "9.8"}]
+    assert len(cases) == len({row["caseId"] for row in cases}) == 109
+    assert Counter(row["coverageStory"] for row in cases) == {"9.7": 104, "9.8": 5}
     return inventory["acceptedRevision"], cases
 
 
@@ -228,19 +231,30 @@ def signed_sources(revision):
     return sources
 
 
+def _load_membership_verifier():
+    script = ROOT / "scripts/verify-conformance-membership.py"
+    spec = importlib.util.spec_from_file_location("_verify_conformance_membership", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def evidence_instructions(capture_id, configuration):
     script = "uv run --frozen python tests/review/test_conformance_coverage.py"
     result = {"Debug": "$source_result", "Release": "$package_result"}[configuration]
     mapped = f'mapped "{result}"'
     return "\n".join([
         "Verify this submission without writing a new report. Keep the full capture directory.",
-        f"run-with-temp {script} --reconcile {capture_id}",
-        "run-with-temp uv run --frozen pytest -q tests/review",
+        'scratch=$(mktemp -d); trap \'rm -rf -- "$scratch"\' EXIT; export TMPDIR="$scratch" TMP="$scratch" TEMP="$scratch"',
+        f"{script} --reconcile {capture_id}",
+        "uv run --frozen pytest -q tests/review",
         f"For a fresh clone follow .artifacts/conformance-review/{capture_id}/replay.md.",
         "",
         f"Collect a new {configuration} measurement only in a separate checkout with the recorded gitlinks.",
         "Prepare the mapping and mapped function from docs/runbooks/current-change-validation.md.",
-        "Collection replaces the local v2 report and enables ConformanceEvidenceReview for portable tests.",
+        "Collection replaces the local v3 report (preserving accepted v1 and v2) and enables ConformanceEvidenceReview for portable tests.",
         *(f"{mapped} dotnet restore tests/Hexalith.Conversations.{lane} -m:1" for lane in LANES),
         f"{mapped} {script} --collect",
     ])
@@ -289,8 +303,21 @@ def reconcile(directory):
         row.update(outcome="PASS", credit=False, review="pending Quality / CI")
         rows.append(row)
     sources = signed_sources(revision)
+    verifier = _load_membership_verifier()
+    floor_check = verifier.verify_conformance_membership(
+        ROOT,
+        mode="full",
+        configuration=record["configuration"],
+        review_directory=directory,
+        revision=base,
+        skip_msbuild=True,
+        skip_surface=True,
+    )
+    assert floor_check["status"] == "PASS", f"Full 415-case floor verification failed: {floor_check['defects']}"
+    assert floor_check["floor"]["passedExactlyOnce"] == 415
+    assert floor_check["floor"]["requiredInMode"] == 415
     return {
-        "schemaVersion": "conformance-case-coverage-v2", "story": "9.7", "acceptedRevision": revision,
+        "schemaVersion": "conformance-case-coverage-v3", "story": "9.8", "acceptedRevision": revision,
         "baseLedger": relative(LEDGER), "baseInventorySha256": INVENTORY_SHA256, "baseDecisionSha256": DECISION_SHA256,
         "ledger": relative(SUCCESSOR), "inventorySha256": REFRESHED_SHA256, "decisionSha256": RENEWED_DECISION_SHA256,
         "candidateSha256": source_hash,
@@ -301,10 +328,18 @@ def reconcile(directory):
         "reconcilerSha256": digest(Path(__file__).read_bytes()), **record,
         "evidence": evidence_instructions(directory.name, record["configuration"]),
         "status": "pending Quality / CI review", "credit": 0, "A-1": "open",
-        "limits": "Review each mapping and change against FR-20 and SM-C1. Story 9.8 owns joint enforcement. No release authorization.",
+        "limits": "Review each mapping, addition, residual Server coupling, and change against FR-20 and SM-C1. A-1 remains open until Quality / CI records acceptance. No release authorization.",
         "row68": "One content-free accepted-route position barrier only. Partial replay restores Current detail and Rebuilding list. Story 16.4 still owes verified tenant-wide recovery with Current detail and list.",
         "relocationsAndSupersessions": sources,
         "unfilteredTotals": {lane: len(index[0]) for lane, index in indices.items()},
+        "floorVerification": {
+            "status": floor_check["status"],
+            "requiredInMode": floor_check["floor"]["requiredInMode"],
+            "passedExactlyOnce": floor_check["floor"]["passedExactlyOnce"],
+            "additionsObserved": floor_check["additions"]["observedTotal"],
+            "additionsExpected": floor_check["additions"]["expectedTotal"],
+            "suitesObserved": floor_check["suites"]["observedCount"],
+        },
         "assigned": len(rows), "cases": rows,
     }
 
@@ -319,17 +354,23 @@ def observed():
 
 
 def test_accepted_v1_report_is_unchanged(tmp_path):
-    check_accepted_report(ACCEPTED_REPORT)
-    edited = tmp_path / ACCEPTED_REPORT.name
-    edited.write_bytes(regular_bytes(ACCEPTED_REPORT) + b" ")
-    with pytest.raises(AssertionError, match="Accepted v1 coverage report changed"):
-        check_accepted_report(edited)
+    check_accepted_reports()
+    for path, expected_sha256, label in ACCEPTED_REPORTS:
+        check_accepted_report(path, expected_sha256, label)
+        edited = tmp_path / path.name
+        edited.write_bytes(regular_bytes(path) + b" ")
+        with pytest.raises(AssertionError, match=f"Accepted {label} coverage report changed"):
+            check_accepted_report(edited, expected_sha256, label)
 
 
 def test_reconcile_all_assigned_passes(observed):
     report, directory = observed
     verify_submission(directory, reconcile(directory))
-    assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {39, 46, 68, 103}
+    assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {
+        39, 46, 60, 68, 73, 78, 79, 85, 103
+    }
+    assert report["assigned"] == 109
+    assert report["floorVerification"]["passedExactlyOnce"] == 415
     assert all(r["exitCode"] == 0 for r in report["runs"].values()), "An unfiltered lane failed"
 
 
@@ -615,6 +656,7 @@ def test_evidence_verifies_before_separate_mapped_collection(configuration, vari
     capture_id = str(UUID(int=1))
     verify, collect = evidence_instructions(capture_id, configuration).split("\n\n")
     assert f"--reconcile {capture_id}" in verify and "--collect" not in verify
+    assert "run-with-temp" not in verify and "mktemp -d" in verify
     commands = [line for line in collect.splitlines() if line.startswith("mapped ")]
     assert commands[:-1] == [
         f'mapped "{variable}" dotnet restore tests/Hexalith.Conversations.{lane} -m:1' for lane in LANES
@@ -641,16 +683,19 @@ def patch_baseline(tmp_path):
 
 def test_source_patch_replays_measured_inputs_and_excludes_report(tmp_path, patch_baseline):
     git("-C", str(tmp_path), "config", "color.diff", "always")
+    git("-C", str(tmp_path), "config", "diff.context", "0")
+    git("-C", str(tmp_path), "config", "apply.whitespace", "error")
+    git("-C", str(tmp_path), "config", "core.autocrlf", "true")
     tests = tmp_path / "tests"
     (tests / "removed.py").unlink()
     (tests / "renamed.py").rename(tests / "moved.py")
     git("-C", str(tmp_path), "add", "-A", "tests")
-    (tests / "tracked.py").write_bytes(b"unstaged edit\n")
+    (tests / "tracked.py").write_bytes(b"unstaged edit   \n")
     (tests / "new input.bin").write_bytes(b"new\0input")
     output = tmp_path / REPORT.relative_to(ROOT)
     output.write_bytes(b"generated")
     expected = source_files(tmp_path)
-    assert expected["tests/tracked.py"] == digest(b"unstaged edit\n")
+    assert expected["tests/tracked.py"] == digest(b"unstaged edit   \n")
     assert expected["tests/new input.bin"] == digest(b"new\0input")
     assert expected["tests/moved.py"] == digest(b"original\n")
     assert {"tests/removed.py", "tests/renamed.py"}.isdisjoint(expected)
@@ -658,6 +703,33 @@ def test_source_patch_replays_measured_inputs_and_excludes_report(tmp_path, patc
     patch.write_bytes(source_patch(patch_baseline, tmp_path))
     assert output.name.encode() not in patch.read_bytes()
     verify_source_patch(patch_baseline, patch, canonical_digest(expected), tmp_path)
+
+
+def test_source_files_handles_unstaged_deletion_and_rename(tmp_path, patch_baseline):
+    tests = tmp_path / "tests"
+    (tests / "removed.py").unlink()
+    (tests / "renamed.py").rename(tests / "unstaged_moved.py")
+    expected = source_files(tmp_path)
+    assert "tests/removed.py" not in expected
+    assert "tests/renamed.py" not in expected
+    assert expected["tests/unstaged_moved.py"] == digest(b"original\n")
+    patch = tmp_path / "source.patch"
+    patch.write_bytes(source_patch(patch_baseline, tmp_path))
+    verify_source_patch(patch_baseline, patch, canonical_digest(expected), tmp_path)
+
+
+def test_verify_source_patch_rejects_relative_and_symlink_patch_paths(tmp_path, patch_baseline):
+    patch = tmp_path / "source.patch"
+    patch.write_bytes(b"")
+    expected = canonical_digest(source_files(tmp_path))
+    verify_source_patch(patch_baseline, patch, expected, tmp_path)
+    link = tmp_path / "linked.patch"
+    link.symlink_to(patch)
+    with pytest.raises(AssertionError, match="Invalid patch path"):
+        verify_source_patch(patch_baseline, link, expected, tmp_path)
+    relative_patch = Path("source.patch")
+    with pytest.raises(AssertionError, match="Invalid patch path"):
+        verify_source_patch(patch_baseline, relative_patch, expected, tmp_path)
 
 
 def test_source_patch_rejects_normalized_bytes(tmp_path, patch_baseline):
@@ -697,7 +769,9 @@ def test_reconcile_requires_exact_submitted_bytes_without_writing(tmp_path, monk
         f"{digest(original)}  submitted.json", f"{digest(b'')}  source.patch", f"{digest(recipe)}  replay.md",
     ]
     assert f"--reconcile {capture_id}".encode() in recipe
-    assert b'git apply --index "$archive/source.patch"' in recipe
+    assert b"run-with-temp" not in recipe
+    assert b"mktemp -d" in recipe
+    assert b'git -c core.autocrlf=false apply --index --whitespace=nowarn "$archive/source.patch"' in recipe
     main(args)
     for name in ("submitted.json", "replay.md", "SHA256SUMS"):
         path = directory / name
@@ -776,22 +850,25 @@ def report_bytes(measured):
 
 def replay_instructions(capture_id, baseline):
     assert re.fullmatch("[a-f0-9]{40}", baseline)
-    return f"""# Verify the saved Story 9.7 submission
+    return f"""# Verify the saved Story 9.8 submission
 
 Keep the entire capture directory, including the original receipts and assemblies.
 Compare submitted.json with the report under review. Run these commands from a
 repository with the baseline in its history. All changes stay in a disposable clone.
 
 ```bash
-run-with-temp bash <<'REPLAY'
+bash <<'REPLAY'
 set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+export TMPDIR="$scratch" TMP="$scratch" TEMP="$scratch"
 capture=.artifacts/conformance-review/{capture_id}
 archive="$PWD/$capture"
 (cd "$archive" && sha256sum --check SHA256SUMS)
 git clone --quiet --no-local --no-checkout "$PWD" "$TMPDIR/replay"
 cd "$TMPDIR/replay"
-git checkout --quiet --detach {baseline}
-if test -s "$archive/source.patch"; then git apply --index "$archive/source.patch"; fi
+git -c core.autocrlf=false checkout --quiet --detach {baseline}
+if test -s "$archive/source.patch"; then git -c core.autocrlf=false apply --index --whitespace=nowarn "$archive/source.patch"; fi
 mkdir -p .artifacts/conformance-review
 cp -R "$archive" "$capture"
 cp "$archive/submitted.json" {REPORT.relative_to(ROOT).as_posix()}
@@ -824,7 +901,7 @@ def main(argv=None):
         raise SystemExit("Review assertions must be active")
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--collect", action="store_true", help="Run four review projects and replace the v2 report")
+    action.add_argument("--collect", action="store_true", help="Run four review projects and replace the v3 report")
     action.add_argument("--reconcile", type=UUID, help="Re-open an existing local capture on this exact candidate")
     args = parser.parse_args(argv)
     assert REPORT.resolve() == REPORT and not REPORT.is_symlink()
