@@ -9,8 +9,19 @@
   "candidateSha256": "e0825530837e8e7befe908b84a4ce0545bcae70eceb72cff1e48debdc7c9e44f",
   "configuration": "Release",
   "mappingSha256": "9b96bc9464b546257530a12958230f278d66622b5b5f172eb40d176c8b57425e",
-  "ciRunLink": null,
-  "ciRunStatus": "pending-push",
+  "ciRunLink": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/50664170199",
+  "ciRunStatus": "passed",
+  "ciRunCommit": "58fe7d089908b520014fd1746f766628ebfd0476",
+  "ciRunEvidence": {
+    "runId": 50664170199,
+    "buildAndTestsJobId": 156333435920,
+    "windowsTestSupportJobId": 156339641775,
+    "conclusion": "success",
+    "afterUnitTestsHook": {
+      "unitTestsPassed": 19,
+      "membershipCheckOutput": "PASS (product): floor=308/308 (reviewLaneOnly=107), additions=95/95, suites=14/14, serverCouplingFiles=14"
+    }
+  },
   "limits": "Candidate closure evidence for Epic 9 action A-1. A-1 remains open until Quality / CI reviews conformance-membership-decisions-v1.json, conformance-case-coverage-v3.json, fault probes, and the post-push CI run link, then records explicit acceptance.",
   "artifacts": {
     "decisions": {
