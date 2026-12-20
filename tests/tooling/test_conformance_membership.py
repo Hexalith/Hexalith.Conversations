@@ -265,8 +265,9 @@ class ConformanceMembershipTests(unittest.TestCase):
         self.assertEqual(len(self.dec17_missing_ids), 109)
         self.assertEqual(len(self.bundle["ordinaryRestored"]), 2)
         self.assertEqual(len(self.review_lane_only), 107)
-        self.assertEqual(self.bundle["document"]["status"], "pending-quality-ci-review")
-        self.assertEqual(self.bundle["document"]["A-1"], "open")
+        self.assertEqual(self.bundle["document"]["status"], "approved")
+        self.assertEqual(self.bundle["document"]["A-1"], "closed")
+        self.assertEqual(len(self.bundle["document"]["decisions"]), 1)
         self.assertEqual(
             set(self.bundle["couplingAdditions"].keys()),
             {"tests/Hexalith.Conversations.Conformance.Tests/DerivedProjectionKeyConformanceTest.cs"},
@@ -721,19 +722,23 @@ class ConformanceMembershipTests(unittest.TestCase):
                 "expectedCaseCount": 1,
                 "rationale": "Illegal overlap with immutable floor",
             }), "INVALID_DECISIONS"),
-            ("premature-a1-closed", lambda d: d.update({"A-1": "closed"}), "INVALID_DECISIONS"),
+            ("premature-a1-closed", lambda d: d.update({"status": "pending-quality-ci-review", "A-1": "closed"}), "INVALID_DECISIONS"),
             ("approved-with-empty-decisions", lambda d: d.update({"status": "approved", "decisions": []}), "INVALID_DECISIONS"),
-            ("approved-with-unapproved-coupling", lambda d: d.update({
-                "status": "approved",
-                "decisions": [{
-                    "approvalId": "test-approval-1",
-                    "approvedOn": "2026-12-20",
-                    "owner": "Quality Owner",
-                    "role": "Quality / CI owner",
-                    "decision": "approve",
-                    "evidence": copy.deepcopy(d["immutableInputs"]["dispositionsV2Approval"]),
-                }],
-            }), "INVALID_DECISIONS"),
+            ("approved-with-unapproved-coupling", lambda d: (
+                d.update({
+                    "status": "approved",
+                    "decisions": [{
+                        "approvalId": "test-approval-1",
+                        "approvedOn": "2026-12-20",
+                        "owner": "Quality Owner",
+                        "role": "Quality / CI owner",
+                        "decision": "approve",
+                        "evidence": copy.deepcopy(d["immutableInputs"]["dispositionsV2Approval"]),
+                    }],
+                }),
+                d["residualServerCouplingAdditions"][0].update({"reviewStatus": "pending-quality-ci-review"}),
+            ), "INVALID_DECISIONS"),
+            ("approved-with-tampered-evidence", lambda d: d["decisions"][0]["evidence"].update({"sha256": "0" * 64}), "STALE_OR_TAMPERED_INPUT"),
             ("invalid-review-status", lambda d: d["residualServerCouplingAdditions"][0].update({"reviewStatus": "rejected"}), "INVALID_DECISIONS"),
             ("blank-top-level-story", lambda d: d.update({"story": "  "}), "INVALID_DECISIONS"),
             ("invalid-prepared-on", lambda d: d.update({"preparedOn": "not-a-date"}), "INVALID_DECISIONS"),

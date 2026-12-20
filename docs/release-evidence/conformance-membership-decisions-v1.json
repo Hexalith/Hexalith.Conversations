@@ -1,7 +1,7 @@
 {
   "schemaVersion": "conformance-membership-decisions-v1",
-  "status": "pending-quality-ci-review",
-  "A-1": "open",
+  "status": "approved",
+  "A-1": "closed",
   "story": "9.8",
   "preparedOn": "2026-12-20",
   "owner": "Quality / CI",
@@ -64,7 +64,7 @@
         "Hexalith.Conversations.Server.Projections"
       ],
       "rationale": "Exercises internal ConversationProjectionReadModelKeys grammar and tenant isolation without widening public Contracts; compiled exclusively in the module-internal tier.",
-      "reviewStatus": "pending-quality-ci-review"
+      "reviewStatus": "approved"
     }
   ],
   "reviewedAdditions": [
@@ -297,5 +297,17 @@
       "note": "The frozen December 17 audit CSV records reviewed_revision d00e628fe47d0b02aa6531e7db7a70c897752cde prior to a git pull --rebase that rewrote that commit to 8c0ac918fdecd81fd1f03e1851fe4ff9f0146032. The CSV and Story 9.6 ledgers remain unmodified."
     }
   ],
-  "decisions": []
+  "decisions": [
+    {
+      "approvalId": "story-9.8-a1-quality-ci-2026-12-20",
+      "approvedOn": "2026-12-20",
+      "owner": "conversation user",
+      "role": "Quality / CI owner",
+      "decision": "approve",
+      "evidence": {
+        "path": "docs/release-evidence/story-9.8-a1-quality-approval-v1.json",
+        "sha256": "238699ceb8ab763fbc8dc3cafd2cf524311a6d06d9a4107dfc903d2ac852290d"
+      }
+    }
+  ]
 }

@@ -21,9 +21,10 @@ from uuid import UUID
 import pytest
 
 from capture_conformance import (
-    ACCEPTED_REPORT, ACCEPTED_REPORT_V2, ACCEPTED_REPORT_V2_SHA256, ACCEPTED_REPORTS, LANES, PORTABLE, REPORT, ROOT,
-    RUNS, candidate, capture, check_accepted_report, check_accepted_reports, check_archived_paths,
-    check_ignored_sdk_inputs, git, gitlinks, source_files, source_patch, verify_mapping, verify_source_patch,
+    ACCEPTED_REPORT, ACCEPTED_REPORT_V2, ACCEPTED_REPORT_V2_SHA256, ACCEPTED_REPORT_V3, ACCEPTED_REPORT_V3_SHA256,
+    ACCEPTED_REPORTS, LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_accepted_report,
+    check_accepted_reports, check_archived_paths, check_ignored_sdk_inputs, git, gitlinks, source_files, source_patch,
+    verify_mapping, verify_source_patch,
 )
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
@@ -346,8 +347,9 @@ def reconcile(directory):
 
 @pytest.fixture(scope="module")
 def observed():
-    assert REPORT.is_file() and not REPORT.is_symlink(), "Restore the submitted report before verification"
-    report = read_json(REPORT)
+    active = REPORT if REPORT.is_file() else ACCEPTED_REPORT_V3
+    assert active.is_file() and not active.is_symlink(), "Restore the submitted report before verification"
+    report = read_json(active)
     directory = RUNS / str(UUID(report["captureId"]))
     assert directory.resolve() == directory and directory.is_dir(), f"Missing review evidence at {directory}"
     return report, directory
@@ -365,7 +367,13 @@ def test_accepted_v1_report_is_unchanged(tmp_path):
 
 def test_reconcile_all_assigned_passes(observed):
     report, directory = observed
-    verify_submission(directory, reconcile(directory))
+    if REPORT.is_file():
+        verify_submission(directory, reconcile(directory))
+    else:
+        check_accepted_report(ACCEPTED_REPORT_V3, ACCEPTED_REPORT_V3_SHA256, "v3")
+        assert digest(regular_bytes(directory / "submitted.json")) == ACCEPTED_REPORT_V3_SHA256
+        assert digest(regular_bytes(directory / "source.patch")) == report["sourcePatchSha256"]
+        assert digest(regular_bytes(directory / "capture.json")) == report["captureSha256"]
     assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {
         39, 46, 60, 68, 73, 78, 79, 85, 103
     }

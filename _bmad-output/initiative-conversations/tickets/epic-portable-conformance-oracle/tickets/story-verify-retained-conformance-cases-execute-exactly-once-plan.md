@@ -3,7 +3,7 @@ title: "Verify retained conformance cases execute exactly once"
 type: feature
 ticket: 8
 created: '2026-12-20'
-status: built
+status: done
 assignee: "Conversations Engineering"
 baseline_revision: 'db19d906b238107cffbe35fce7584163421bc194'
 route: full
@@ -101,6 +101,10 @@ context:
 - Collected clean package-mapped Release 4-lane evidence (`conformance-case-coverage-v3.json`, capture `a885121d-3375-4de9-811b-d0474678954d`), applied all 6 `quick` review patches (PE `SourceRevisionId` revision checks + full `review_directory` bindings, strict `decisions`/`reviewStatus`/metadata validation, evaluated `internal_compile` + comprehensive C# `Server` import scanner, `ConformanceEvidenceReview=true` forwarding in `verify_portable_surface.py`, `GitFacts.CaptureText` delegation in Row 60, and 5 additional unit fault tests bringing `test_conformance_membership.py` to 19/19), then re-collected fresh Release evidence (`conformance-case-coverage-v3.json`, capture `6645dec6-1fd2-47d7-b67b-699fc9d08c99`, SHA-256 `69920b23a1ea8ae7d942bf3bdfa811eded66625f947763b65bb874c7ab378261`, `candidateSha256: e0825530837e8e7befe908b84a4ce0545bcae70eceb72cff1e48debdc7c9e44f`, `415/415` floor, `98/98` additions, `14/14` suites, `portableSurfaceVerified=true` in both product and full modes).
 - Verified all 11 maintained `.NET` test projects individually (`0` failures, `0` skips), `uv run --frozen pytest` (`56` passed, `54` subtests passed), `uv run --frozen pytest -q tests/review` (`185/185` passed), `--reconcile 6645dec6-1fd2-47d7-b67b-699fc9d08c99`, Dec 17 (`109` missing), live disposable `CoreFixtureContentSafetyTest.cs` link removal (`9` missing + `MISSING_COMPILE_SOURCE`, then `308/308` PASS on restore), and `python3 references/Hexalith.Builds/check.py` (exit 0 on a clean isolated commit).
 - Recorded candidate closure evidence in `docs/release-evidence/story-9.8-a1-closure-record-v1.json` with `"status": "pending-quality-ci-review"`, `"A-1": "open"`, and passing CI run `https://github.com/Hexalith/Hexalith.Conversations/actions/runs/50664170199` on commit `58fe7d089908b520014fd1746f766628ebfd0476` (`After unit tests hook`: `test_conformance_membership.py` 19/19 passed; `verify-conformance-membership.py --mode product --configuration Release`: `PASS (product): floor=308/308 (reviewLaneOnly=107), additions=95/95, suites=14/14, serverCouplingFiles=14`; both `ci / Build and tests` and `windows-testsupport-windows` succeeded).
+
+### Quality / CI acceptance and A-1 closure
+
+On 2026-12-20 the conversation user replied “approve” as Quality / CI owner to the Story 9.8 A-1 approval packet. Detached approval record [story-9.8-a1-quality-approval-v1.json](../../../../../docs/release-evidence/story-9.8-a1-quality-approval-v1.json) (`approvalId: story-9.8-a1-quality-ci-2026-12-20`, SHA-256 `238699ceb8ab763fbc8dc3cafd2cf524311a6d06d9a4107dfc903d2ac852290d`) accepts the reviewed membership decisions (`conformance-membership-decisions-v1.json`, `DerivedProjectionKeyConformanceTest.cs` module-internal coupling, 98 post-9.2 additions, `F16` rebase note), the accepted Release coverage report (`conformance-case-coverage-v3.json`, SHA-256 `69920b23a1ea8ae7d942bf3bdfa811eded66625f947763b65bb874c7ab378261`, capture `6645dec6-1fd2-47d7-b67b-699fc9d08c99`, `415/415` floor, `109/109` Story 9.6 cases), the fault-injection probes, and passing CI run `50664170199`, and closes Epic 9 action **A-1** (`status: "approved"`, `A-1: "closed"`). All FR-20 and SM-C1 obligations remain in force, `v1`/`v2`/`v3` coverage reports are pinned immutable, and Story 16.4 retains its tenant-wide recovery obligation.
 
 ## Plan Change Log
 

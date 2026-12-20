@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "story-9.8-a1-quality-approval-v1",
+  "status": "approved",
+  "approvalId": "story-9.8-a1-quality-ci-2026-12-20",
+  "approvedOn": "2026-12-20",
+  "datePrecision": "day",
+  "approver": "conversation user",
+  "role": "Quality / CI owner",
+  "decision": "approve",
+  "statement": "approve",
+  "mechanism": "The conversation user replied 'approve' in direct response to the Story 9.8 A-1 approval packet (passing Release 415/415 and 308/308 evidence, fault probes, and GitHub Actions CI run 50664170199). The role is self-attested. No cryptographic signature or external identity verification is claimed.",
+  "A-1": "closed",
+  "reviewedCommits": {
+    "implementation": "58fe7d089908b520014fd1746f766628ebfd0476",
+    "ciLinkRecord": "515caf6712ba0dab5fd745b44b528efca605c8da"
+  },
+  "ciRun": {
+    "url": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/50664170199",
+    "runId": 50664170199,
+    "commit": "58fe7d089908b520014fd1746f766628ebfd0476",
+    "buildAndTestsJobId": 156333435920,
+    "windowsTestSupportJobId": 156339641775,
+    "conclusion": "success",
+    "afterUnitTestsHookOutput": "PASS (product): floor=308/308 (reviewLaneOnly=107), additions=95/95, suites=14/14, serverCouplingFiles=14"
+  },
+  "reviewedArtifacts": {
+    "decisionsPreApproval": {
+      "path": "docs/release-evidence/conformance-membership-decisions-v1.json",
+      "commit": "58fe7d089908b520014fd1746f766628ebfd0476",
+      "sha256": "f518e892c7549f5a2dca42269f3f3ec3de66ad0bbbf1ce0e025cb5471ef7e73e"
+    },
+    "coverageV3": {
+      "path": "docs/release-evidence/conformance-case-coverage-v3.json",
+      "captureId": "6645dec6-1fd2-47d7-b67b-699fc9d08c99",
+      "candidateSha256": "e0825530837e8e7befe908b84a4ce0545bcae70eceb72cff1e48debdc7c9e44f",
+      "sha256": "69920b23a1ea8ae7d942bf3bdfa811eded66625f947763b65bb874c7ab378261"
+    },
+    "closureRecordSubmitted": {
+      "path": "docs/release-evidence/story-9.8-a1-closure-record-v1.json",
+      "commit": "515caf6712ba0dab5fd745b44b528efca605c8da",
+      "sha256": "f6c69dffaf79a938e2555a082d678325200625fa4dbf0ce18fd62f33fe06f4db"
+    },
+    "verifier": {
+      "path": "scripts/verify-conformance-membership.py",
+      "sha256": "249c7c6976b6ab45c8d46c3fb3dc74f8ad5453711154f9777b954465bf76c47c"
+    },
+    "verifierTestsSubmitted": {
+      "path": "tests/tooling/test_conformance_membership.py",
+      "commit": "58fe7d089908b520014fd1746f766628ebfd0476",
+      "sha256": "4b2ed706998f3ab96268a0497935750d9ed4fc59263288a1724e95cab545bfd6"
+    },
+    "afterUnitTestsHook": {
+      "path": ".github/actions/after-unit-tests/action.yml",
+      "sha256": "1083ed79af9b33a0c6f1638afd950192a16fd203c3f0c28ad23890a7805b7416"
+    }
+  },
+  "scope": "Accept the Story 9.8 membership decisions (rows 74 and 77 in ordinary product portable tier, 107 review-lane-only cases from Story 9.6 v2, DerivedProjectionKeyConformanceTest.cs Server.Projections residual coupling in module-internal tier, 98 reviewed post-9.2 additions, and F16 CSV rebase note), the five restored G1-G2 cases (rows 60, 73, 78, 79, 85), clean Release 415/415 and 308/308 execution evidence, fault-injection proofs (Dec 17 109 IDs and disposable CoreFixtureContentSafetyTest.cs 9-ID probe), and passing CI run 50664170199. Close Epic 9 retrospective action A-1.",
+  "limits": "All FR-20 and SM-C1 preservation obligations remain unchanged. Historical Story 9.2 (af51d8f) evidence and accepted v1/v2/v3 coverage reports remain immutable. Story 16.4 still owes independent proof of tenant-wide recovery with Current detail and list. This approval grants no waiver or release authorization."
+}

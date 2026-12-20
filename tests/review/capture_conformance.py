@@ -13,17 +13,21 @@ from uuid import uuid4
 
 from test_conformance_dispositions import ROOT, EVIDENCE, canonical_digest, digest, git, regular_bytes, unique_keys
 
-# Preserve accepted v1 and v2 coverage reports. Only the v3 successor is generated here.
+# Preserve accepted v1, v2, and v3 coverage reports. Only a future v4 successor is generated here.
 ACCEPTED_REPORT = EVIDENCE / "conformance-case-coverage-v1.json"
 ACCEPTED_REPORT_SHA256 = "3ae293af4cbf892f00be9f7045a34fb436dbbd33444254eb65295f23035e17ec"
 ACCEPTED_REPORT_V2 = EVIDENCE / "conformance-case-coverage-v2.json"
 ACCEPTED_REPORT_V2_SHA256 = "a275264b60751c52180b3820ed2bbf0ff0a63da5ffb161cf9b0e3538da98ee03"
+ACCEPTED_REPORT_V3 = EVIDENCE / "conformance-case-coverage-v3.json"
+ACCEPTED_REPORT_V3_SHA256 = "69920b23a1ea8ae7d942bf3bdfa811eded66625f947763b65bb874c7ab378261"
 ACCEPTED_REPORTS = (
     (ACCEPTED_REPORT, ACCEPTED_REPORT_SHA256, "v1"),
     (ACCEPTED_REPORT_V2, ACCEPTED_REPORT_V2_SHA256, "v2"),
+    (ACCEPTED_REPORT_V3, ACCEPTED_REPORT_V3_SHA256, "v3"),
 )
-REPORT = EVIDENCE / "conformance-case-coverage-v3.json"
+REPORT = EVIDENCE / "conformance-case-coverage-v4.json"
 CLOSURE_RECORD = EVIDENCE / "story-9.8-a1-closure-record-v1.json"
+APPROVAL_RECORD = EVIDENCE / "story-9.8-a1-quality-approval-v1.json"
 RUNS = ROOT / ".artifacts" / "conformance-review"
 PORTABLE = "Conformance.Portable.Tests"
 LANES = ("Server.Tests", "IntegrationTests", "Conformance.Tests", PORTABLE)
@@ -37,6 +41,7 @@ SOURCE_PATHS = (
     ".gitignore", ".gitattributes", ".gitmodules",
     ":(exclude)" + REPORT.relative_to(ROOT).as_posix(),
     ":(exclude)" + CLOSURE_RECORD.relative_to(ROOT).as_posix(),
+    ":(exclude)" + APPROVAL_RECORD.relative_to(ROOT).as_posix(),
 )
 
 

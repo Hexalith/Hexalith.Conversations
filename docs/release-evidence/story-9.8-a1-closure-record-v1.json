@@ -1,8 +1,8 @@
 {
   "schemaVersion": "story-9.8-a1-closure-record-v1",
   "story": "9.8",
-  "status": "pending-quality-ci-review",
-  "A-1": "open",
+  "status": "approved",
+  "A-1": "closed",
   "preparedOn": "2026-12-20",
   "owner": "Quality / CI",
   "baselineRevision": "db19d906b238107cffbe35fce7584163421bc194",
@@ -22,11 +22,25 @@
       "membershipCheckOutput": "PASS (product): floor=308/308 (reviewLaneOnly=107), additions=95/95, suites=14/14, serverCouplingFiles=14"
     }
   },
-  "limits": "Candidate closure evidence for Epic 9 action A-1. A-1 remains open until Quality / CI reviews conformance-membership-decisions-v1.json, conformance-case-coverage-v3.json, fault probes, and the post-push CI run link, then records explicit acceptance.",
+  "limits": "Closure evidence for Epic 9 action A-1, approved by Quality / CI on 2026-12-20. FR-20 and SM-C1 obligations remain unchanged; Story 16.4 still owes tenant-wide recovery proof; no release authorization is granted.",
+  "approval": {
+    "approvalId": "story-9.8-a1-quality-ci-2026-12-20",
+    "approvedOn": "2026-12-20",
+    "role": "Quality / CI owner",
+    "decision": "approve",
+    "evidence": {
+      "path": "docs/release-evidence/story-9.8-a1-quality-approval-v1.json",
+      "sha256": "238699ceb8ab763fbc8dc3cafd2cf524311a6d06d9a4107dfc903d2ac852290d"
+    }
+  },
   "artifacts": {
     "decisions": {
       "path": "docs/release-evidence/conformance-membership-decisions-v1.json",
-      "sha256": "f518e892c7549f5a2dca42269f3f3ec3de66ad0bbbf1ce0e025cb5471ef7e73e"
+      "sha256": "c9f629a5b34a94d3516a7a365af861b0146bbfdd2330a10bc9a6e0485b9a3af9"
+    },
+    "qualityApproval": {
+      "path": "docs/release-evidence/story-9.8-a1-quality-approval-v1.json",
+      "sha256": "238699ceb8ab763fbc8dc3cafd2cf524311a6d06d9a4107dfc903d2ac852290d"
     },
     "coverageV3": {
       "path": "docs/release-evidence/conformance-case-coverage-v3.json",
@@ -49,7 +63,7 @@
     },
     "verifierTests": {
       "path": "tests/tooling/test_conformance_membership.py",
-      "sha256": "4b2ed706998f3ab96268a0497935750d9ed4fc59263288a1724e95cab545bfd6"
+      "sha256": "438752a65670480d9fcb4b02fa8f211dcdd3865c14cacca1e26ab960249fbfb3"
     },
     "afterUnitTestsHook": {
       "path": ".github/actions/after-unit-tests/action.yml",
