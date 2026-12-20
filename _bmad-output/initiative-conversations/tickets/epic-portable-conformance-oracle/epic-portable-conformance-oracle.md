@@ -12,7 +12,7 @@ companions:
   - "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md"
 after:
   - "epic-reliable-mechanical-completion-records"
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -60,3 +60,13 @@ Domain authors receive a structurally tiered conformance oracle, verified publis
 - Decision: (2026-12-17) Keep A-1, the current-tree conformance check, open. The [December 17 trace](../../../test-artifacts/trace/traceability-matrix-epic-conversations--e9.md#review-decision) and [case CSV](../../../test-artifacts/trace/missing-cases-epic-conversations--e9.csv) identify 109 missing portable cases. Run [9.6, case dispositions](tickets/story-decide-conformance-case-dispositions.md), first to settle 95 retirement proposals and one cross-project mapping. Then run [9.7, focused coverage](tickets/story-restore-focused-conformance-coverage.md), and [9.8, exact tier execution](tickets/story-verify-retained-conformance-cases-execute-exactly-once.md). Together the engineering stories cover the 13 known gaps plus any obligations Quality / CI retains. Quality / CI records the decisions and accepts the fresh passing evidence before closing A-1.
 - Source conflict: The trace proposes retiring or substituting some exact IDs protected by the [Owner-approved FR-20 preservation floor](../../../../docs/release-evidence/preservation-traceability-manifest-v3-owner-approval.json). The overlap includes 71 retirement proposals, the cross-project mapping, and seven of the test gaps.
 - Decision: (2026-12-17) Apply the existing FR-20 preservation rules to the audit proposals. Carry protected cases forward under their exact IDs and approved tiers. Record any proposed scope change with the preservation requirement owner while retaining the current obligation. Use the resulting coverage evidence for downstream preservation or release work through its existing acceptance rules.
+- Decision: (2026-12-20) Marked Stories 9.6 and 9.7 `done` alongside `done` Story 9.8 after Quality / CI approved A-1 closure in [`story-9.8-a1-closure-record-v1.json`](../../../../docs/release-evidence/story-9.8-a1-closure-record-v1.json) (`approvalId: story-9.8-a1-quality-ci-2026-12-20`, `A-1: "closed"`, passing CI run `50664170199`).
+
+## Product Owner closure decision — 2026-12-20
+
+Decision: Close Epic 9 (`status: done`) directly after independent Closure validation passed on all three **Done when** criteria, Requirements `R1`–`R2`, and Constraints; follow-up retrospective covering Stories 9.3–9.8 is waived by owner decision because Stories 9.6–9.8 completed independent code reviews, fault probes, clean Release/CI verification, and Quality / CI sign-off.
+
+- All 8 stories (`9.1`–`9.8`) are `done` with verified evidence (`story-9.1-final-record-v2.json`, `story-9.2-final-record-v2.json`, packaged client/error/discovery verification in `9.3`–`9.5`, approved v2 dispositions in `9.6`, immutable `v1`/`v2` coverage reports in `9.7`, and `conformance-case-coverage-v3.json` + `story-9.8-a1-closure-record-v1.json` + `story-9.8-a1-quality-approval-v1.json` in `9.8`).
+- All 9 artifact digests in `story-9.8-a1-closure-record-v1.json` match disk; `test_conformance_membership.py` (`19/19`) and `pytest -q tests/review` (`185/185`) pass live; `conformance-membership-decisions-v1.json` (`limits` prose) and `conformance-case-coverage-v3.json` (`status` prose) remain untouched to preserve their pinned digests.
+- Explicit carry-forwards (none silently dropped): Story 9.3 fresh-tenant `Current` list re-qualification runs after Story 16.4 before Epic 15 / Gate RG-15 (2026-12-07 Decision); Story 9.3 deployment boundaries (`DW-9`, published container images, production identity rollout), Story 9.7 `tests/review/` harness deferrals (`F2`, `F4`, `F7`–`F10`), minor Story 9.4/9.5 edge items, and historical retro `F-4`/`F-5` remain tracked in `deferred-work.md` and Epic 7 items 36–37.
+- This closure clears the Epic 9 dependency only; it grants no FR-20 manifest approval (Epic 14), SM-C2 sign-off (Epic 12), tenant-wide recovery proof (Story 16.4), or Gate RG-15 release authorization (Epic 15). The v7 `tickets/` tree is authoritative (`archive-v6/sprint-status.yaml` remains frozen historical archive).

@@ -3,7 +3,7 @@ title: "Restore focused conformance coverage"
 type: chore
 ticket: 7
 created: '2026-12-18'
-status: in-review
+status: done
 assignee: "Conversations Engineering"
 baseline_revision: '47607579840c580ee8bd5b09b1b5370748a45af7'
 route: full
