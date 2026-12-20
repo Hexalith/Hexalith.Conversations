@@ -8,15 +8,27 @@ import subprocess
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from test_conformance_dispositions import ROOT, EVIDENCE, canonical_digest, digest, git, regular_bytes, unique_keys
 
 # Preserve the report accepted before the rebase. Only the successor is generated here.
+ACCEPTED_REPORT = EVIDENCE / "conformance-case-coverage-v1.json"
+ACCEPTED_REPORT_SHA256 = "3ae293af4cbf892f00be9f7045a34fb436dbbd33444254eb65295f23035e17ec"
 REPORT = EVIDENCE / "conformance-case-coverage-v2.json"
 RUNS = ROOT / ".artifacts" / "conformance-review"
 PORTABLE = "Conformance.Portable.Tests"
 LANES = ("Server.Tests", "IntegrationTests", "Conformance.Tests", PORTABLE)
+SOURCE_PATHS = (
+    "src", "tests", "scripts", "docs/release-evidence", "docs/domain-module-authoring-template.md",
+    "_bmad-output/archive/conversations-product-contract-2026-05-31.md",
+    "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
+    "_bmad-output/test-artifacts/trace/*epic-conversations--e9*", "module/hexalith.module-manifest.v2.json",
+    "Directory.*", "global.json", "Hexalith.Conversations.slnx", ".config/dotnet-tools.json",
+    ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock",
+    ".gitignore", ".gitattributes", ".gitmodules", ":(exclude)" + REPORT.relative_to(ROOT).as_posix(),
+)
 
 
 def gitlinks(revision):
@@ -124,22 +136,52 @@ def check_ignored_sdk_inputs(root):
             assert parts[2] in {"bin", "obj"}, path
 
 
-def candidate():
-    check_archived_paths(ROOT)
-    paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-                "src", "tests", "scripts", "docs/release-evidence", "docs/domain-module-authoring-template.md",
-                "_bmad-output/archive/conversations-product-contract-2026-05-31.md",
-                "_bmad-output/initiative-conversations/architecture-conversations/architecture-conversations.md",
-                "_bmad-output/test-artifacts/trace/*epic-conversations--e9*", "module/hexalith.module-manifest.v2.json",
-                "Directory.*", "global.json", "Hexalith.Conversations.slnx", ".config/dotnet-tools.json",
-                ".github/hexalith-ci.json", "NuGet.config", "pyproject.toml", "uv.lock",
-                ".gitignore", ".gitattributes", ".gitmodules")
-    names = set(paths.decode().split("\0")) - {"", REPORT.relative_to(ROOT).as_posix()}
-    check_ignored_sdk_inputs(ROOT)
+def check_accepted_report(path):
+    assert digest(regular_bytes(path)) == ACCEPTED_REPORT_SHA256, "Accepted v1 coverage report changed"
+
+
+def source_patch(base, root=ROOT):
+    """Include measured tracked and new files without modifying the checkout or Git index."""
+    diff = ("-C", str(root), "diff", "--binary", "--no-color", "--no-ext-diff", "--no-textconv",
+            "--no-renames", "--src-prefix=a/", "--dst-prefix=b/")
+    patch = bytearray(git(*diff, base, "--", *SOURCE_PATHS))
+    new = git("-C", str(root), "ls-files", "-z", "--others", "--exclude-standard", "--", *SOURCE_PATHS)
+    for path in new.decode().split("\0")[:-1]:
+        # --no-index returns 1 for a successful comparison with differences.
+        try:
+            git(*diff, "--no-index", "--", "/dev/null", path)
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 1 or not error.output:
+                raise
+            patch.extend(error.output)
+    return bytes(patch)
+
+
+def source_files(root):
+    paths = git("-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *SOURCE_PATHS)
+    names = set(paths.decode().split("\0")) - {""}
+    check_ignored_sdk_inputs(root)
     # The additive review wildcard includes every direct .cs child, even if ignored.
-    for path in (ROOT / "tests/review/portable").glob("*.cs"):
-        assert path.relative_to(ROOT).as_posix() in names, path
-    files = {name: digest(regular_bytes(ROOT / name)) for name in sorted(names)}
+    for path in (root / "tests/review/portable").glob("*.cs"):
+        assert path.relative_to(root).as_posix() in names, path
+    return {name: digest(regular_bytes(root / name)) for name in sorted(names)}
+
+
+def verify_source_patch(base, patch, expected_digest, root=ROOT):
+    """Reject patches that Git cannot replay byte for byte, including normalized text."""
+    with TemporaryDirectory() as temp:
+        replay = Path(temp).resolve() / "replay"
+        git("clone", "--quiet", "--shared", "--no-checkout", str(root), str(replay))
+        git("-C", str(replay), "read-tree", "-m", "-u", base)
+        if patch.stat().st_size:
+            git("-C", str(replay), "apply", "--index", str(patch))
+        assert canonical_digest(source_files(replay)) == expected_digest, "Patch does not reproduce measured source bytes"
+
+
+def candidate():
+    check_accepted_report(ACCEPTED_REPORT)
+    check_archived_paths(ROOT)
+    files = source_files(ROOT)
     assert "tests/review/portable/ReviewEvidence.cs" in files
     return {"sourcesSha256": canonical_digest(files), "fileCount": len(files), "gitlinks": gitlinks("HEAD")}
 
@@ -167,6 +209,9 @@ def capture():
     directory = RUNS / str(uuid4())
     assert directory.resolve() == directory
     directory.mkdir(parents=True)
+    patch = directory / "source.patch"
+    patch.write_bytes(source_patch(base))
+    verify_source_patch(base, patch, source["sourcesSha256"])
     data = verify_mapping(mapping_path(), mapping, configuration, ROOT, source["gitlinks"])
     (directory / "mapping.json").write_bytes(data)
     print("Review evidence", directory, flush=True)

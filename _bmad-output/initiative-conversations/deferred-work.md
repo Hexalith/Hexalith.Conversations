@@ -1942,3 +1942,7 @@ A separate loopback-only Keycloak 26.6.4 issuer and protected local operator pro
 
 - F1 (high, blind-hunter) Ignored dependency sources escape candidate checks [tests/review/capture_conformance.py:126-132,148-154] — Source-mapped dependencies are checked with Git status. Ignored C# files can enter compilation while the recorded gitlinks and candidate hash stay unchanged. The pre-existing dependency status check is outside the module-only scan. Track ignored source inputs in mapped dependencies separately, including their actual build-output conventions.
 - F14 (unverified medium, blind-hunter+edge-case-hunter) First matching JSON graph wins [tests/review/portable/SmC2BaselineReconstructionValidationTest.cs:185-203] — The parser accepts a preceding Items.ProjectReference envelope and ignores a different second graph from the actual evaluation. Unverified medium. Record a supported invocation with two Items.ProjectReference JSON objects on stdout to show that a wrong graph can be selected.
+
+## Deferred from: code review of story-restore-focused-conformance-coverage-plan (2026-12-19, Group E1)
+
+- F1 (low, blind-hunter) Native receipt includes runner metadata [docs/release-evidence/conformance-case-dispositions-v2-row96.trx.xml:1] — Both row 96 receipts identify the workstation, account and temporary checkout. Use a neutral runner identity and workspace for future shared captures. Preserve the approved receipt bytes and their digest bindings.

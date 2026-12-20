@@ -1,7 +1,7 @@
-"""Story 9.7 release review only. Use --collect in an isolated mapped checkout.
+"""Story 9.7 release review only. Verify a submission with --reconcile CAPTURE_ID.
 
-Restore the four projects with the runbook mapping first. Keep the resulting
-.artifacts/conformance-review/<id> directory with the report. Verification
+For a new measurement, use --collect in a separate mapped checkout after restoring
+all four projects. Keep .artifacts/conformance-review/<id> with the report. Verification
 reopens each original TRX and test DLL. Only Quality / CI can grant credit.
 """
 
@@ -19,8 +19,9 @@ from uuid import UUID
 import pytest
 
 from capture_conformance import (
-    LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_archived_paths, check_ignored_sdk_inputs,
-    git, gitlinks, verify_mapping,
+    ACCEPTED_REPORT, LANES, PORTABLE, REPORT, ROOT, RUNS, candidate, capture, check_accepted_report,
+    check_archived_paths, check_ignored_sdk_inputs, git, gitlinks, source_files, source_patch, verify_mapping,
+    verify_source_patch,
 )
 from test_conformance_dispositions import (
     LEDGER, INVENTORY_SHA256, DECISION_SHA256, SUCCESSOR, REQUEST, REQUEST_SHA256, REFRESHED_SHA256,
@@ -227,6 +228,24 @@ def signed_sources(revision):
     return sources
 
 
+def evidence_instructions(capture_id, configuration):
+    script = "uv run --frozen python tests/review/test_conformance_coverage.py"
+    result = {"Debug": "$source_result", "Release": "$package_result"}[configuration]
+    mapped = f'mapped "{result}"'
+    return "\n".join([
+        "Verify this submission without writing a new report. Keep the full capture directory.",
+        f"run-with-temp {script} --reconcile {capture_id}",
+        "run-with-temp uv run --frozen pytest -q tests/review",
+        f"For a fresh clone follow .artifacts/conformance-review/{capture_id}/replay.md.",
+        "",
+        f"Collect a new {configuration} measurement only in a separate checkout with the recorded gitlinks.",
+        "Prepare the mapping and mapped function from docs/runbooks/current-change-validation.md.",
+        "Collection replaces the local v2 report and enables ConformanceEvidenceReview for portable tests.",
+        *(f"{mapped} dotnet restore tests/Hexalith.Conversations.{lane} -m:1" for lane in LANES),
+        f"{mapped} {script} --collect",
+    ])
+
+
 def reconcile(directory):
     revision, cases = assignments()
     assert directory.resolve() == directory and directory.parent == RUNS
@@ -277,12 +296,10 @@ def reconcile(directory):
         "candidateSha256": source_hash,
         "signedSourceRevision": SIGNED_SOURCE,
         "captureId": directory.name, "captureSha256": digest((directory / "capture.json").read_bytes()),
+        "sourcePatchSha256": digest(regular_bytes(directory / "source.patch")),
         "supportSha256": digest((directory / "support.json").read_bytes()),
         "reconcilerSha256": digest(Path(__file__).read_bytes()), **record,
-        "evidence": "Keep .artifacts/conformance-review/<captureId> with this report. "
-                    "Reproduce in a fresh exact-gitlink checkout after mapped restore with "
-                    "mapped \"$preparation_result\" uv run --frozen python tests/review/test_conformance_coverage.py --collect. "
-                    "Verify with run-with-temp uv run --frozen pytest -q tests/review.",
+        "evidence": evidence_instructions(directory.name, record["configuration"]),
         "status": "pending Quality / CI review", "credit": 0, "A-1": "open",
         "limits": "Review each mapping and change against FR-20 and SM-C1. Story 9.8 owns joint enforcement. No release authorization.",
         "row68": "One content-free accepted-route position barrier only. Partial replay restores Current detail and Rebuilding list. Story 16.4 still owes verified tenant-wide recovery with Current detail and list.",
@@ -294,16 +311,24 @@ def reconcile(directory):
 
 @pytest.fixture(scope="module")
 def observed():
-    assert REPORT.is_file() and not REPORT.is_symlink(), "Run the mapped release review with --collect"
+    assert REPORT.is_file() and not REPORT.is_symlink(), "Restore the submitted report before verification"
     report = read_json(REPORT)
     directory = RUNS / str(UUID(report["captureId"]))
     assert directory.resolve() == directory and directory.is_dir(), f"Missing review evidence at {directory}"
     return report, directory
 
 
+def test_accepted_v1_report_is_unchanged(tmp_path):
+    check_accepted_report(ACCEPTED_REPORT)
+    edited = tmp_path / ACCEPTED_REPORT.name
+    edited.write_bytes(regular_bytes(ACCEPTED_REPORT) + b" ")
+    with pytest.raises(AssertionError, match="Accepted v1 coverage report changed"):
+        check_accepted_report(edited)
+
+
 def test_reconcile_all_assigned_passes(observed):
     report, directory = observed
-    assert report_bytes(reconcile(directory)) == REPORT.read_bytes()
+    verify_submission(directory, reconcile(directory))
     assert {row["number"] for row in report["cases"] if "additionalRequirement" in row} == {39, 46, 68, 103}
     assert all(r["exitCode"] == 0 for r in report["runs"].values()), "An unfiltered lane failed"
 
@@ -585,27 +610,120 @@ def test_source_binding_retains_raw_and_normalized_spans():
             source_binding(row, revision, blobs)
 
 
+@pytest.mark.parametrize("configuration, variable", [("Debug", "$source_result"), ("Release", "$package_result")])
+def test_evidence_verifies_before_separate_mapped_collection(configuration, variable):
+    capture_id = str(UUID(int=1))
+    verify, collect = evidence_instructions(capture_id, configuration).split("\n\n")
+    assert f"--reconcile {capture_id}" in verify and "--collect" not in verify
+    commands = [line for line in collect.splitlines() if line.startswith("mapped ")]
+    assert commands[:-1] == [
+        f'mapped "{variable}" dotnet restore tests/Hexalith.Conversations.{lane} -m:1' for lane in LANES
+    ]
+    assert commands[-1] == f'mapped "{variable}" uv run --frozen python tests/review/test_conformance_coverage.py --collect'
+
+
+@pytest.fixture
+def patch_baseline(tmp_path):
+    git("init", "--quiet", str(tmp_path))
+    (tmp_path / ".gitattributes").write_bytes(b"tests/*.py text eol=lf\n")
+    output = tmp_path / REPORT.relative_to(ROOT)
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"original")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    for name in ("tracked.py", "removed.py", "renamed.py"):
+        (tests / name).write_bytes(b"original\n")
+    git("-C", str(tmp_path), "add", ".")
+    base = git("-C", str(tmp_path), "write-tree").decode().strip()
+    assert source_patch(base, tmp_path) == b""
+    return base
+
+
+def test_source_patch_replays_measured_inputs_and_excludes_report(tmp_path, patch_baseline):
+    git("-C", str(tmp_path), "config", "color.diff", "always")
+    tests = tmp_path / "tests"
+    (tests / "removed.py").unlink()
+    (tests / "renamed.py").rename(tests / "moved.py")
+    git("-C", str(tmp_path), "add", "-A", "tests")
+    (tests / "tracked.py").write_bytes(b"unstaged edit\n")
+    (tests / "new input.bin").write_bytes(b"new\0input")
+    output = tmp_path / REPORT.relative_to(ROOT)
+    output.write_bytes(b"generated")
+    expected = source_files(tmp_path)
+    assert expected["tests/tracked.py"] == digest(b"unstaged edit\n")
+    assert expected["tests/new input.bin"] == digest(b"new\0input")
+    assert expected["tests/moved.py"] == digest(b"original\n")
+    assert {"tests/removed.py", "tests/renamed.py"}.isdisjoint(expected)
+    patch = tmp_path / "source.patch"
+    patch.write_bytes(source_patch(patch_baseline, tmp_path))
+    assert output.name.encode() not in patch.read_bytes()
+    verify_source_patch(patch_baseline, patch, canonical_digest(expected), tmp_path)
+
+
+def test_source_patch_rejects_normalized_bytes(tmp_path, patch_baseline):
+    git("-C", str(tmp_path), "config", "core.safecrlf", "warn")
+    (tmp_path / "tests/tracked.py").write_bytes(b"original\r\n")
+    patch = tmp_path / "source.patch"
+    patch.write_bytes(source_patch(patch_baseline, tmp_path))
+    assert patch.read_bytes() == b""
+    with pytest.raises(AssertionError, match="Patch does not reproduce measured source bytes"):
+        verify_source_patch(patch_baseline, patch, canonical_digest(source_files(tmp_path)), tmp_path)
+
+
 def test_reconcile_requires_exact_submitted_bytes_without_writing(tmp_path, monkeypatch):
     report = tmp_path / "report.json"
+    capture_id = str(UUID(int=1))
+    directory = tmp_path / capture_id
+    directory.mkdir()
+    (directory / "source.patch").write_bytes(b"")
+
+    def measured(selected):
+        assert selected == directory
+        return {"baselineRevision": "a" * 40, "sourcePatchSha256": digest(b""), "credit": 0}
+
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    monkeypatch.setitem(globals(), "RUNS", tmp_path)
     monkeypatch.setitem(globals(), "REPORT", report)
-    monkeypatch.setitem(globals(), "capture", lambda: tmp_path)
-    monkeypatch.setitem(globals(), "reconcile", lambda _: {"credit": 0})
-    args = ["--reconcile", str(UUID(int=1))]
-    with pytest.raises(FileNotFoundError):
+    monkeypatch.setitem(globals(), "capture", lambda: directory)
+    monkeypatch.setitem(globals(), "reconcile", measured)
+    args = ["--reconcile", capture_id]
+    with pytest.raises(AssertionError, match="report.json"):
         main(args)
     main(["--collect"])
+    original = report.read_bytes()
+    assert (directory / "submitted.json").read_bytes() == original
+    recipe = (directory / "replay.md").read_bytes()
+    assert (directory / "SHA256SUMS").read_text().splitlines() == [
+        f"{digest(original)}  submitted.json", f"{digest(b'')}  source.patch", f"{digest(recipe)}  replay.md",
+    ]
+    assert f"--reconcile {capture_id}".encode() in recipe
+    assert b'git apply --index "$archive/source.patch"' in recipe
     main(args)
+    for name in ("submitted.json", "replay.md", "SHA256SUMS"):
+        path = directory / name
+        saved = path.read_bytes()
+        path.unlink()
+        with pytest.raises(AssertionError, match=re.escape(name)):
+            main(args)
+        assert not path.exists()
+        path.write_bytes(saved + b" ")
+        with pytest.raises(AssertionError, match=re.escape(name)):
+            main(args)
+        assert path.read_bytes() == saved + b" "
+        path.write_bytes(saved)
+    assert report.read_bytes() == original
     changed = report.read_bytes() + b" "
     report.write_bytes(changed)
     with pytest.raises(AssertionError, match="Submitted evidence"):
         main(args)
     assert report.read_bytes() == changed
+    assert (directory / "submitted.json").read_bytes() == original
 
 
 @pytest.mark.parametrize("fault", ["extra", "source", "revision", "gitlink", "duplicate-run", "support", "configuration"])
 def test_capture_metadata_faults(tmp_path, monkeypatch, fault):
     # Exercise checks that must reject the capture before any receipt can be credited.
-    report = read_json(REPORT.with_name("conformance-case-coverage-v1.json"))
+    report = read_json(ACCEPTED_REPORT)
     record = {key: report[key] for key in ("baselineRevision", "source", "configuration", "mappingSha256", "runs")}
     directory = tmp_path / "capture"
     directory.mkdir()
@@ -646,7 +764,7 @@ def test_signed_source_substitution_fails(monkeypatch):
 
 
 def test_windows_receipt_root():
-    run = read_json(REPORT.with_name("conformance-case-coverage-v1.json"))["runs"][PORTABLE]
+    run = read_json(ACCEPTED_REPORT)["runs"][PORTABLE]
     run["codeBase"] = "D:/checkout/tests/" + run["codeBase"].split("/tests/")[1]
     run["codeBase"] = run["codeBase"].replace("/", "\\")
     assert run_root(PORTABLE, run, "Debug") == PureWindowsPath("D:/checkout")
@@ -656,24 +774,72 @@ def report_bytes(measured):
     return (json.dumps(measured, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def replay_instructions(capture_id, baseline):
+    assert re.fullmatch("[a-f0-9]{40}", baseline)
+    return f"""# Verify the saved Story 9.7 submission
+
+Keep the entire capture directory, including the original receipts and assemblies.
+Compare submitted.json with the report under review. Run these commands from a
+repository with the baseline in its history. All changes stay in a disposable clone.
+
+```bash
+run-with-temp bash <<'REPLAY'
+set -euo pipefail
+capture=.artifacts/conformance-review/{capture_id}
+archive="$PWD/$capture"
+(cd "$archive" && sha256sum --check SHA256SUMS)
+git clone --quiet --no-local --no-checkout "$PWD" "$TMPDIR/replay"
+cd "$TMPDIR/replay"
+git checkout --quiet --detach {baseline}
+if test -s "$archive/source.patch"; then git apply --index "$archive/source.patch"; fi
+mkdir -p .artifacts/conformance-review
+cp -R "$archive" "$capture"
+cp "$archive/submitted.json" {REPORT.relative_to(ROOT).as_posix()}
+uv run --frozen python tests/review/test_conformance_coverage.py --reconcile {capture_id}
+uv run --frozen pytest -q tests/review
+REPLAY
+```
+""".encode("utf-8")
+
+
+def submission_files(directory, measured):
+    """Derive the same archive contents for collection and read-only verification."""
+    payload = report_bytes(measured)
+    recipe = replay_instructions(UUID(directory.name), measured["baselineRevision"])
+    checksums = (f"{digest(payload)}  submitted.json\n"
+                 f"{measured['sourcePatchSha256']}  source.patch\n"
+                 f"{digest(recipe)}  replay.md\n")
+    return {"submitted.json": payload, "replay.md": recipe, "SHA256SUMS": checksums.encode("ascii")}
+
+
+def verify_submission(directory, measured):
+    files = submission_files(directory, measured)
+    assert regular_bytes(REPORT) == files["submitted.json"], "Submitted evidence differs from the capture"
+    for name, expected in files.items():
+        assert regular_bytes(directory / name) == expected, f"Archived {name} differs from the capture"
+
+
 def main(argv=None):
     if sys.flags.optimize:
         raise SystemExit("Review assertions must be active")
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--collect", action="store_true", help="Build and execute the four unfiltered review lanes")
+    action.add_argument("--collect", action="store_true", help="Run four review projects and replace the v2 report")
     action.add_argument("--reconcile", type=UUID, help="Re-open an existing local capture on this exact candidate")
     args = parser.parse_args(argv)
     assert REPORT.resolve() == REPORT and not REPORT.is_symlink()
-    measured = reconcile(capture() if args.collect else RUNS / str(args.reconcile))
-    payload = report_bytes(measured)
+    directory = capture() if args.collect else RUNS / str(args.reconcile)
+    measured = reconcile(directory)
     if args.collect:
+        files = submission_files(directory, measured)
+        for name, data in files.items():
+            (directory / name).write_bytes(data)
         with TemporaryDirectory(dir=REPORT.parent) as temp:
             path = Path(temp) / REPORT.name
-            path.write_bytes(payload)
+            path.write_bytes(files["submitted.json"])
             path.replace(REPORT)
     else:
-        assert REPORT.read_bytes() == payload, "Submitted evidence differs from the capture"
+        verify_submission(directory, measured)
 
 
 if __name__ == "__main__":
