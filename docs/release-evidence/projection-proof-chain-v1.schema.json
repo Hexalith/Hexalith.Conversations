@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "projection-proof-chain-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "checkpoint",
+    "predecessors",
+    "currentHeads"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "projection-proof-chain-v1"
+    },
+    "checkpoint": {
+      "const": "A"
+    },
+    "predecessors": {
+      "$ref": "#/$defs/predecessors"
+    },
+    "currentHeads": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/successor"
+      },
+      "maxItems": 0
+    }
+  },
+  "$defs": {
+    "predecessors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.json",
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.md",
+        "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json",
+        "docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml",
+        "docs/release-evidence/projection-read-store-population-proof-v2-gateway.xunit.xml",
+        "docs/release-evidence/projection-read-store-population-proof-v2-population.xunit.xml",
+        "docs/release-evidence/projection-read-store-population-proof-v2.json",
+        "docs/release-evidence/projection-read-store-population-proof-v2.md",
+        "docs/release-evidence/story-7.4-final-record-v2.json",
+        "docs/release-evidence/story-7.4-final-record-v2.md",
+        "docs/release-evidence/story-9.2-final-record-v2.json",
+        "docs/release-evidence/story-9.2-final-record-v2.md",
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.json",
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.md",
+        "docs/release-evidence/success-metric-report-and-attestation-v1.json",
+        "docs/release-evidence/success-metric-report-and-attestation-v1.md",
+        "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md"
+      ],
+      "properties": {
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.json": {
+          "const": "06281924d9760f05f638c4a74661de9cd973f88c773d7ad3263ee25a830a3e06"
+        },
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.md": {
+          "const": "02e4d10f6ed18850870d7699c31bab633b25208feb75e0f49edd9ba52fcbcde1"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json": {
+          "const": "dec9b003f0ffb6550a15494c388548cb34adc3c25e4635e21651f50997638a0a"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml": {
+          "const": "c8cbdb09e25548652735535d1b55e86d0f2ccc1c424747c305b339f6068d8f0d"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2-gateway.xunit.xml": {
+          "const": "1286dfd3a70fc7e813ef691a64c066e2b86c14fbd730f6083253f235370d18cf"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2-population.xunit.xml": {
+          "const": "755faa6623fad04e0930662f143a9197abc58efd795a8a67e4f1db91b804df7f"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2.json": {
+          "const": "b4bcdb5b181be66780f251ad8a3b563b7554e34e0fb4d255d46a3a17addfaf7c"
+        },
+        "docs/release-evidence/projection-read-store-population-proof-v2.md": {
+          "const": "58a26b85d7812ad513e8260a40f012f8de8214364db1e2a2ab78ffa407348c40"
+        },
+        "docs/release-evidence/story-7.4-final-record-v2.json": {
+          "const": "1739a8daf93955fe31050b659151f1d45a8555ff58fe3a130b8a389c049d8290"
+        },
+        "docs/release-evidence/story-7.4-final-record-v2.md": {
+          "const": "9d848d6d5fd62841885f363e244fec86473469658bde2b7a6c96f189c3fc64ac"
+        },
+        "docs/release-evidence/story-9.2-final-record-v2.json": {
+          "const": "46d2e2df3ca74e1dad7eafa782ac1e294e1eafcd4e43b14177ddf8a411bf0453"
+        },
+        "docs/release-evidence/story-9.2-final-record-v2.md": {
+          "const": "a1eba0ad19441d21a92ee146dda7865768baeda2507ca9d98d5ea4ba20813169"
+        },
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.json": {
+          "const": "8091f6c26251420242a491cad100472dc1604a7163cc9d8df51bb1c742844856"
+        },
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.md": {
+          "const": "a73077c0b5416c5085796c2e808a45efe09f5eb6a4ddf852214ecc93a9209e0b"
+        },
+        "docs/release-evidence/success-metric-report-and-attestation-v1.json": {
+          "const": "062ca0c7bc94279007077bda59eae867d21c12da2ffc0b59a0f389b99067e0fe"
+        },
+        "docs/release-evidence/success-metric-report-and-attestation-v1.md": {
+          "const": "aa7e52c11ce36fc2c9ea953e275c654e7f312016c990cb20be16666d87f9a2cd"
+        },
+        "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md": {
+          "const": "1b87966f2b48d18c1f1d642e679febca26bbc591e8f270e6deb96393ea39034e"
+        }
+      }
+    },
+    "gitId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "oid"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "100644",
+            "100755",
+            "120000",
+            "160000"
+          ]
+        },
+        "oid": {
+          "$ref": "#/$defs/gitId"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "old",
+        "new",
+        "owner",
+        "rationale"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\x00-\\x1f]+$"
+        },
+        "old": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "successor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "predecessors",
+        "changedDependencies",
+        "evidenceSha256",
+        "approvalSha256"
+      ],
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/gitId"
+        },
+        "predecessors": {
+          "$ref": "#/$defs/predecessors"
+        },
+        "changedDependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "evidenceSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "approvalSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}

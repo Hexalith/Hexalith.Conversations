@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "projection-proof-history-validation-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "signablePayload",
+    "approval",
+    "markdownSha256"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hexalith.conversations.projection-proof-history-validation.v1"
+    },
+    "signablePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adrSha256",
+        "chainSchemaSha256",
+        "historySchemaSha256",
+        "chain",
+        "history"
+      ],
+      "properties": {
+        "adrSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "chainSchemaSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "historySchemaSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "chain": {
+          "$ref": "projection-proof-chain-v1.schema.json"
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "role",
+        "approver",
+        "decidedAtUtc",
+        "boundAdrSha256",
+        "boundChainSchemaSha256",
+        "boundSignablePayloadSha256"
+      ],
+      "properties": {
+        "decision": {
+          "const": "approved"
+        },
+        "role": {
+          "const": "release-owner"
+        },
+        "approver": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "decidedAtUtc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "boundAdrSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "boundChainSchemaSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "boundSignablePayloadSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "markdownSha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "gitId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "oid"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "100644",
+            "100755",
+            "120000",
+            "160000"
+          ]
+        },
+        "oid": {
+          "$ref": "#/$defs/gitId"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\x00-\\x1f]+$"
+        },
+        "old": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromRevision",
+        "toRevision",
+        "gitlinks",
+        "files"
+      ],
+      "properties": {
+        "fromRevision": {
+          "$ref": "#/$defs/gitId"
+        },
+        "toRevision": {
+          "$ref": "#/$defs/gitId"
+        },
+        "gitlinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "authorityEffect",
+        "currentReadiness",
+        "head",
+        "headTree",
+        "productionCandidate",
+        "finalizationRevision",
+        "eventStoreCommit",
+        "verified",
+        "runs",
+        "promotion",
+        "productionToClosure",
+        "candidateToClosure",
+        "closureToHead",
+        "inventory"
+      ],
+      "properties": {
+        "result": {
+          "const": "PASS"
+        },
+        "authorityEffect": {
+          "const": "none"
+        },
+        "currentReadiness": {
+          "const": "blocked"
+        },
+        "head": {
+          "$ref": "#/$defs/gitId"
+        },
+        "headTree": {
+          "$ref": "#/$defs/gitId"
+        },
+        "productionCandidate": {
+          "$ref": "#/$defs/gitId"
+        },
+        "finalizationRevision": {
+          "$ref": "#/$defs/gitId"
+        },
+        "eventStoreCommit": {
+          "$ref": "#/$defs/gitId"
+        },
+        "verified": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boundBlobs",
+            "evidenceIdentities",
+            "production",
+            "testsAtProduction",
+            "testsAtFinalization",
+            "eventStore",
+            "removed",
+            "signedV1"
+          ],
+          "properties": {
+            "boundBlobs": {
+              "const": 114
+            },
+            "evidenceIdentities": {
+              "const": 67
+            },
+            "production": {
+              "const": 24
+            },
+            "testsAtProduction": {
+              "const": 16
+            },
+            "testsAtFinalization": {
+              "const": 1
+            },
+            "eventStore": {
+              "const": 8
+            },
+            "removed": {
+              "const": 5
+            },
+            "signedV1": {
+              "const": 4
+            }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "passed",
+              "failed",
+              "skipped",
+              "sha256"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "deterministic-dispatch",
+                  "gateway-boundary",
+                  "population-boundary"
+                ]
+              },
+              "passed": {
+                "enum": [
+                  27,
+                  2
+                ]
+              },
+              "failed": {
+                "const": 0
+              },
+              "skipped": {
+                "const": 0
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "promotion": {
+          "$ref": "#/$defs/movement"
+        },
+        "productionToClosure": {
+          "$ref": "#/$defs/movement"
+        },
+        "candidateToClosure": {
+          "$ref": "#/$defs/movement"
+        },
+        "closureToHead": {
+          "$ref": "#/$defs/movement"
+        },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "identity"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\x00-\\x1f]+$"
+              },
+              "identity": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/identity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

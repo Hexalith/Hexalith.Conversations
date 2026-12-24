@@ -1,0 +1,2367 @@
+{
+  "approval": {
+    "approver": "Jérôme Piquot",
+    "boundAdrSha256": "a88ab0ceb9799a920924adaaea2c9e44e19b846b4dc156fe24b059759f1c6ba6",
+    "boundChainSchemaSha256": "a97a5576275446cc60d55cad46b9dc6627f09aa8438f39d86c7bf88a02b3bdbe",
+    "boundSignablePayloadSha256": "51656f05f29485657da1f8bb15001a703a6cc64fe487baf87c821a7b8e6995ef",
+    "decidedAtUtc": "2026-12-24T16:27:56Z",
+    "decision": "approved",
+    "role": "release-owner"
+  },
+  "markdownSha256": "c2a0d42729fbd9af8100f83fd1c2fbe5dd701e659a72256b7fc283c06e5e6f58",
+  "schemaVersion": "hexalith.conversations.projection-proof-history-validation.v1",
+  "signablePayload": {
+    "adrSha256": "a88ab0ceb9799a920924adaaea2c9e44e19b846b4dc156fe24b059759f1c6ba6",
+    "chain": {
+      "checkpoint": "A",
+      "currentHeads": [],
+      "predecessors": {
+        "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md": "1b87966f2b48d18c1f1d642e679febca26bbc591e8f270e6deb96393ea39034e",
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.json": "06281924d9760f05f638c4a74661de9cd973f88c773d7ad3263ee25a830a3e06",
+        "docs/release-evidence/oq-2-target-interpretation-decision-v1.md": "02e4d10f6ed18850870d7699c31bab633b25208feb75e0f49edd9ba52fcbcde1",
+        "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json": "dec9b003f0ffb6550a15494c388548cb34adc3c25e4635e21651f50997638a0a",
+        "docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml": "c8cbdb09e25548652735535d1b55e86d0f2ccc1c424747c305b339f6068d8f0d",
+        "docs/release-evidence/projection-read-store-population-proof-v2-gateway.xunit.xml": "1286dfd3a70fc7e813ef691a64c066e2b86c14fbd730f6083253f235370d18cf",
+        "docs/release-evidence/projection-read-store-population-proof-v2-population.xunit.xml": "755faa6623fad04e0930662f143a9197abc58efd795a8a67e4f1db91b804df7f",
+        "docs/release-evidence/projection-read-store-population-proof-v2.json": "b4bcdb5b181be66780f251ad8a3b563b7554e34e0fb4d255d46a3a17addfaf7c",
+        "docs/release-evidence/projection-read-store-population-proof-v2.md": "58a26b85d7812ad513e8260a40f012f8de8214364db1e2a2ab78ffa407348c40",
+        "docs/release-evidence/story-7.4-final-record-v2.json": "1739a8daf93955fe31050b659151f1d45a8555ff58fe3a130b8a389c049d8290",
+        "docs/release-evidence/story-7.4-final-record-v2.md": "9d848d6d5fd62841885f363e244fec86473469658bde2b7a6c96f189c3fc64ac",
+        "docs/release-evidence/story-9.2-final-record-v2.json": "46d2e2df3ca74e1dad7eafa782ac1e294e1eafcd4e43b14177ddf8a411bf0453",
+        "docs/release-evidence/story-9.2-final-record-v2.md": "a1eba0ad19441d21a92ee146dda7865768baeda2507ca9d98d5ea4ba20813169",
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.json": "8091f6c26251420242a491cad100472dc1604a7163cc9d8df51bb1c742844856",
+        "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.md": "a73077c0b5416c5085796c2e808a45efe09f5eb6a4ddf852214ecc93a9209e0b",
+        "docs/release-evidence/success-metric-report-and-attestation-v1.json": "062ca0c7bc94279007077bda59eae867d21c12da2ffc0b59a0f389b99067e0fe",
+        "docs/release-evidence/success-metric-report-and-attestation-v1.md": "aa7e52c11ce36fc2c9ea953e275c654e7f312016c990cb20be16666d87f9a2cd"
+      },
+      "schemaVersion": "projection-proof-chain-v1"
+    },
+    "chainSchemaSha256": "a97a5576275446cc60d55cad46b9dc6627f09aa8438f39d86c7bf88a02b3bdbe",
+    "history": {
+      "authorityEffect": "none",
+      "candidateToClosure": {
+        "files": [
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "c2ec3f3442d49dd38ba2cb88d605bab989e2f963"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "247376355413b63c13e5e64cd6b6521e6b1480f4"
+            },
+            "path": "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "1642503929a9ff40b2d049e02dbf34d98e66588b"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "835f7a136442032fb11738ba9af8eb79755aa0f6"
+            },
+            "path": "_bmad-output/implementation-artifacts/sprint-status.yaml"
+          }
+        ],
+        "fromRevision": "2971ab79efcf3ef11d4fba7b9139d7cae457a3f9",
+        "gitlinks": [
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "0e51a2115581028c8d9ab9395a93dd186ee51071"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "e85a319ecd80f82c3090c49979d4580f07697742"
+            },
+            "path": "references/Hexalith.Builds"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "4843b492dff7c16a4bc74db67509263f969c78c6"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "e645901928eed9759e28e1086f23dc96875c3ac3"
+            },
+            "path": "references/Hexalith.EventStore"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "c413f12f158356598ce153e295a3b54e21a9d982"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b6efcad5b293017f9805e4fc7dc982b92abff678"
+            },
+            "path": "references/Hexalith.FrontComposer"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "fd78b0211e8dd42127890e34d4268c783e0e7d83"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "a1f64d552f843ed299cb95ef4ffa18b81516a2fb"
+            },
+            "path": "references/Hexalith.Memories"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "3f80b002dc1928abed1f1e97c0c50ac2212b73cd"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b316dab5cf27d9f80a662b5b3cd6c5e2569adfd7"
+            },
+            "path": "references/Hexalith.Parties"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "d15d83e87ea4b46b87a47b9b2e72b7f47a85eb20"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "2cbc54d04f3151a63fa5fde6fe04688fc898bab9"
+            },
+            "path": "references/Hexalith.Projects"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "2cd7edf5088c54bbeced37d2f8164c36889b7cac"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "625061bd4858d34263c2deef6a705742ac68ed37"
+            },
+            "path": "references/Hexalith.Tenants"
+          }
+        ],
+        "toRevision": "e480c3f3176cdc3d911baf91eb3e7a8cd38874aa"
+      },
+      "closureToHead": {
+        "files": [
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "cd734716f6fca32e3b17693eaf567d8fe896c43a"
+            },
+            "path": ".agents/skills/bmad-code-review/steps/step-04-present.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "cfcd124b3a594d0c3d98f466814f566833e68ddd"
+            },
+            "path": ".agents/skills/bmad-dev-story/SKILL.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "d50791fc637acdfbc6c98a1d34ebf7cc28add05e"
+            },
+            "path": ".agents/skills/bmad-quick-dev/render.py"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "8bd08e2d7b967f8cad6e59e9e980db614511506e"
+            },
+            "path": ".agents/skills/bmad-quick-dev/step-05-present.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "c0e1399ad3bbbd7782129d8f7be8f0e508bb6386"
+            },
+            "path": ".agents/skills/bmad-quick-dev/step-oneshot.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "cd734716f6fca32e3b17693eaf567d8fe896c43a"
+            },
+            "path": ".claude/skills/bmad-code-review/steps/step-04-present.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "cfcd124b3a594d0c3d98f466814f566833e68ddd"
+            },
+            "path": ".claude/skills/bmad-dev-story/SKILL.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "d50791fc637acdfbc6c98a1d34ebf7cc28add05e"
+            },
+            "path": ".claude/skills/bmad-quick-dev/render.py"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "8bd08e2d7b967f8cad6e59e9e980db614511506e"
+            },
+            "path": ".claude/skills/bmad-quick-dev/step-05-present.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "c0e1399ad3bbbd7782129d8f7be8f0e508bb6386"
+            },
+            "path": ".claude/skills/bmad-quick-dev/step-oneshot.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "8a873695a8ac4dc5b5df573cb8c52d2172ef2283"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "247c9eaef7e0aea7b2dd4da929d8225b28196324"
+            },
+            "path": "Hexalith.Conversations.slnx"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "ae56a16466bff788427658f7eac923a1cbbc833c"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "e7cc776f1477b634e8f23aa0f246fb63ca2f80d3"
+            },
+            "path": "README.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "c2ec3f3442d49dd38ba2cb88d605bab989e2f963"
+            },
+            "path": "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "ca9d551851af2e28d086654200baf04815e3c7e1"
+            },
+            "path": "_bmad-output/implementation-artifacts/6-8-generate-the-final-story-record-mechanically-from-measured-state.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "a52eaa5f786afb59886ad5ca660674ba37ee59e6"
+            },
+            "path": "_bmad-output/implementation-artifacts/deferred-work.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "5bd653994eaaf9c2054aa78f1995d808c5f234b2"
+            },
+            "path": "_bmad-output/implementation-artifacts/epic-6-context.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "d14412197a15132b18486b8b9fa2a05903dbb0f4"
+            },
+            "path": "_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "c7518a9b77bcf4420bc74c00db944c07befc8fe6"
+            },
+            "path": "_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "1642503929a9ff40b2d049e02dbf34d98e66588b"
+            },
+            "path": "_bmad-output/implementation-artifacts/sprint-status.yaml"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "a4b38dae94accf7e2939e6390cb50fc6689ec2fd"
+            },
+            "path": "_bmad-output/planning-artifacts/architecture.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "c5468650c541877eac29df87014f4888a6a613cd"
+            },
+            "path": "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "783fdde2e1c793b31e9c595c0e5c29a460bc2d28"
+            },
+            "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "104d739736e28098d08fb1a5c15205aa15e6d2d2"
+            },
+            "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "50d1818ceaf24525cc6722a4c356de4b05b1f640"
+            },
+            "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-release-owner-decision-ledger-closure.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "4b9ea5a4911454a024beae3c9ccfe01a6f238a21"
+            },
+            "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "d80849d39f7ea93064170fc99c3d1c1b06fd6e2b"
+            },
+            "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100755",
+              "oid": "dc7b1ff198a5cafb0884ccb52282fc05a44d010d"
+            },
+            "path": "_bmad/scripts/generate_story_record.py"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "923c0e820d8f9832e4caeef59c0018e963fbffd6"
+            },
+            "path": "_bmad/scripts/tests/test_generate_story_record.py"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "a345663d21e1daa17ab30c7f819a8bd2b3c577a1"
+            },
+            "path": "_bmad/scripts/tests/test_verify_submodule_promotion.py"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "6418d7a9a9eedc0bedde229ee8d363446cbfd332"
+            },
+            "old": null,
+            "path": "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "568205f9374ae587e30643a1d2cbb20c726e2335"
+            },
+            "old": null,
+            "path": "docs/release-evidence/story-7.4-final-record-v2.json"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "da490df3c1ac22c347860133c0900d2933071f68"
+            },
+            "old": null,
+            "path": "docs/release-evidence/story-7.4-final-record-v2.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "fdf2eee2dec36df9c1c7e398b91caeac79482be5"
+            },
+            "old": null,
+            "path": "docs/release-evidence/story-9.2-final-record-v2.json"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cfc98fdadc9fb51860ef1f5de8ff6f2738c997ec"
+            },
+            "old": null,
+            "path": "docs/release-evidence/story-9.2-final-record-v2.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "6529d46dabd49419000fdf5871566aeb920d0a31"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "3b49e70dbe568e024eeedf41d6190442ded5ad6b"
+            },
+            "path": "docs/runbooks/story-final-record-generation.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "de7da7427c566de20a61eadce71ccbeabdeb86f7"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "06bc091bb6db265c90854e9d892347f5af3f096e"
+            },
+            "path": "src/Hexalith.Conversations.AppHost/ConversationsAppHostTopology.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "27e2c03e510488a31c06255eb77294f4c8236203"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d0ed4d73ebdd702833cc095f94addc7ceb6a49f1"
+            },
+            "path": "src/Hexalith.Conversations.AppHost/Hexalith.Conversations.AppHost.csproj"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "0082d08b2f2cf77dfeaec5322c2eab5c8a8f3bf6"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "8cb7c07f3231c3a8426b9c9d9233d205f7b373ee"
+            },
+            "path": "src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "7b2ab11d429a69e54299f411219a7c1899af185b"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "9ce023f5abe49ae4be993fea3cc62e84df153fc4"
+            },
+            "path": "src/Hexalith.Conversations.Server/Program.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "3cb4a4e77335bf17cb118fdba48ae14dc6efa9b2"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "7cbde36098b4f5317b179f6fe6386810bdea71a1"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationAsyncProjectionHandler.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "8d1413c97eee70a1190a97c7eb77ec51332be495"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "ddb1668cb8f4fd9c187a88056bcf694292d75a27"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectedReadModels.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "3789c494a68208299ab0aff87ccf0c2cf0527c63"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "034e923baefe891685d69773b0d125cef4978d74"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionDispatchLedger.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "a199396ec3819f5fc487287af25b3ece07be568a"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "5b86744801e2c033ae45ce030d0ee6cf0c851b9c"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionEventDecoder.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "2bf99d8bd18d55ef9938da3d0fee394e7463ed17"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "024772b8eeb50ef595c15d8d31ecf24fb9db21bd"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "234889836d6db98134ca14b5e030af07d189feee"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "00a7780fff67392565bcfd8ec7d57d6c6bfa375b"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexReadModel.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "8286b6b25250bfd60041f381ce1c94de7ac66945"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "eaa98e9817f6ef3df3ebeed94559700fdeeaacfc"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexSnapshot.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "7e4eb60021a8f8f8ca07858d11806cd437d250cf"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "6ec9fdb2e1cbcb090f0f820a6fc89f914b9293a8"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionMaterializer.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "d3e0a2f0b469261feaf43714fe5950896fb1ae9e"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "97a581bec979926e27b1c0edeb4bd6f4d41c0d5e"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionPositionOnlyEvent.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cd58b209e7c6fed60fc48c3abeed952e23efc39c"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "2c385eb1e52dce9f300334fcba123756e96a3a62"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelKeys.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "344daa61e62fa56eb1c2bcf880fb20a5b70f5a0a"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "5d937b0e5569164041aa8ec1e8d2163ade8e5656"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "e4d2f5fb7629a196963ae233cfab3741cb28abc9"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "6c974c1c67bbf8c3b5be919629702eb1c8dedbbc"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadService.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "78cff6faa1df2803ae9bf6b64a8e5feffeeeacfd"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "aaad8380c45a95e993800f52cf5fc701c334b681"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "1eb6de6818107e5f61361cef3c03e99eb54900ea"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d170c9122141b6b120adf26ec6f3e7917e890d71"
+            },
+            "path": "src/Hexalith.Conversations.Server/Projections/IConversationProjectionReadStore.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "26063f83dd195063aafebfab4d0b85cd51eb5908"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "6ae61e17e3ded3506106cfeb7442c5a68a1ab830"
+            },
+            "path": "src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "dc67c19a950ba58370914c78ba4da648ff7bae40"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "f6c4e76666b56f5e7e52fb28935b8d1936b3caef"
+            },
+            "path": "tests/Hexalith.Conversations.AppHost.Tests/ConversationsAppHostRuntimeBoundaryTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "818feb72e72ec130c875d471aa30175c789d9cda"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d6839d2906b976cbfe34422ed26fc11f7d2711bc"
+            },
+            "path": "tests/Hexalith.Conversations.AppHost.Tests/ConversationsAppHostTopologyTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "0cc1f0b2c5cafc2dc1122b8c0f5f49475bb92f5d"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "0681031386d891c9496745568308a315fd544fc1"
+            },
+            "path": "tests/Hexalith.Conversations.AppHost.Tests/Hexalith.Conversations.AppHost.Tests.csproj"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "d9ff665fc7ba2eefc5c894dcd4103869d7c988d3"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/ArchitecturePlanningAuthorityValidationTest.cs"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "2a519b461895a38aff51a389e0b73ae6688ab0ef"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "afb8d3c3125a7921529b6e5d64f716f3df3c60db"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "e10933670a926aa2bdc1a0318a61efdd305cb55f"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/SmC2BaselineReconstructionValidationTest.cs"
+          },
+          {
+            "new": null,
+            "old": {
+              "mode": "100644",
+              "oid": "502aaa6a27863985afb099b307136104aaa0a3ce"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/StoryFinalRecordGenerationValidationTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "2a3e7bd427bfff5391d3e91486a2108ad4813cbe"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d8cd9a675beffc1556b13410b4d0b83fa77fe211"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "4fc8c0be3a16a817fcbee5c7d3bafaf600fd7a84"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "662b45f1bc2f929f01f6eedc2e58e763af182f4c"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/Performance/SmC2HotPathBenchmark.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "77379f381133ab788bd3fd95ca65935587e482de"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "1985dedba73adc5073295ea5f9fd0738786c9aaa"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationGatewayLiveFixture.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "0483166a1561c99206a8d2390ea5eb934bd38dd6"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "455258a703944f57e859335496a59e798de085b1"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationProjectionGatewayDispatchLiveTests.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "7ba1750f853caaf611bd3b78a257c97d33d92d0a"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "637ca0bacde2bbc9bb75e54dcff2341517397440"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationProjectionReadStorePopulationLiveTests.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "5d5aee4aab288446a25573f725f90f398a013791"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "f4a9b736ce06a1953cde8e9df0e58b6b8ed5154f"
+            },
+            "path": "tests/Hexalith.Conversations.IntegrationTests/ScaffoldSmokeTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "a902811946d1bf4d0407842f5596251fa5022596"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "c575f21fa920dc2a8f9f66ae5dbcda961a9561a1"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Api/ConversationReadApiTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "4fb5437bf687297b2932a4e39ffc00b1e155e295"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "1bafee2c572064bc6e6ccc00172c56b961da8e6f"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/HostComposition/ConversationsDomainServiceHostCompositionTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "b1272686c954c5062a95e8790e6436d57812236f"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "a3f7bca1b230ea5c7feb26e73a391073db114953"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationAsyncProjectionHandlerTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "822d5d2c4fe2beb93c36dd418e71470913029cfc"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "c61f0e12d780878a4428462e75d5b6b48f212970"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionDurableEventCoverageTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "458a12b23f19d5eb4dc0e7b4f4f760d7bd1d4743"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "ba62fb7dc1a43fed684017b98d94428e52a2e2cf"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionHandlerTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "c4d33737df9f63eae40e5ee9b9737df952ca6e9c"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "cd78063afaf043415843de1b25374d5b8686a0d5"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadModelPersistenceTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "f895f13646776ff03fbf0a1c21fd280a649dcaca"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "df363c87caf83003306f32b7600ce9a13d5eed3b"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadStoreFailClosedTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "e4c4bf3cfef1bb0dec4cac7ce5a9988a85bdba34"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "a94d5bfb72b549ed6c7ed08e827a371ded490f7a"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationDomainQueryDispatchTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "69d1f5d516387640787dc4528573cd78c3c2fc58"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "73ef7b2bff5cdf6346fab74c369dcb194c4ee238"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationQueryHandlerTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "1878780ea28108e025f2fdd0050a4e435fea0f86"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "09eb39bff9d16e6224686d07af9e309567e3e874"
+            },
+            "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationQueryRegistrationTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "5f163c2a69b72642e2bced5b2649ef50c13cab81"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "f0aeb48a0cba32dbcd47e4161c5f3bf71765448b"
+            },
+            "path": "tests/README.md"
+          }
+        ],
+        "fromRevision": "e480c3f3176cdc3d911baf91eb3e7a8cd38874aa",
+        "gitlinks": [
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "7a3614d04561da0da044d9b26eff6011333880e7"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "859d53b792e1db9562b0ff66dbc335f418a688be"
+            },
+            "path": "references/Hexalith.AI.Tools"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "0e51a2115581028c8d9ab9395a93dd186ee51071"
+            },
+            "path": "references/Hexalith.Builds"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "43c6a4dbf274f9ac2e7e1a292eeb3e01a3775716"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "f2b5f1b12b478dce902756876138a60cde4fde65"
+            },
+            "path": "references/Hexalith.Commons"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "a4790079368b969986f846cf5bb7742aa775b676"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "4843b492dff7c16a4bc74db67509263f969c78c6"
+            },
+            "path": "references/Hexalith.EventStore"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "931da9dc81dcc30dfc5eb0e83ce29d01208d3b46"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "6d392d71dad3344b82ec6c1c93dd64a05347e1f5"
+            },
+            "path": "references/Hexalith.Folders"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "bd07c121e3f8e97a8a600ddbd600132ed340a5a2"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "c413f12f158356598ce153e295a3b54e21a9d982"
+            },
+            "path": "references/Hexalith.FrontComposer"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "881daa6fd9e1a5262f64569c3cf18f0b8aa475bd"
+            },
+            "old": null,
+            "path": "references/Hexalith.McpCli"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "ec5e505b574b55356d3a66bf34e29c38ab5a8ee9"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "fd78b0211e8dd42127890e34d4268c783e0e7d83"
+            },
+            "path": "references/Hexalith.Memories"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "4bc70be73b57ff629cdcb706697cf618de2bfba5"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "3f80b002dc1928abed1f1e97c0c50ac2212b73cd"
+            },
+            "path": "references/Hexalith.Parties"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "a07e8cbd6801ba292c0e06a4460bd7b8218421d7"
+            },
+            "old": null,
+            "path": "references/Hexalith.Platform"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "fa955a4591973150a86a8727ed65249548a4a2cb"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "d15d83e87ea4b46b87a47b9b2e72b7f47a85eb20"
+            },
+            "path": "references/Hexalith.Projects"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "2869dcfea89010304ff77849d8c0820fed9d552e"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "2cd7edf5088c54bbeced37d2f8164c36889b7cac"
+            },
+            "path": "references/Hexalith.Tenants"
+          }
+        ],
+        "toRevision": "aa7c33f433d776c3c856e2b8e1b4474f59ddd55b"
+      },
+      "currentReadiness": "blocked",
+      "eventStoreCommit": "e645901928eed9759e28e1086f23dc96875c3ac3",
+      "finalizationRevision": "850228fcbd99ea35005fb329100e930d83b222c1",
+      "head": "aa7c33f433d776c3c856e2b8e1b4474f59ddd55b",
+      "headTree": "284cf12c92d69f4ba81e785e174a0e7d9fdc76bb",
+      "inventory": [
+        {
+          "identity": null,
+          "path": ".agents/skills/bmad-code-review/steps/step-04-present.md"
+        },
+        {
+          "identity": null,
+          "path": ".agents/skills/bmad-dev-story/SKILL.md"
+        },
+        {
+          "identity": null,
+          "path": ".agents/skills/bmad-quick-dev/render.py"
+        },
+        {
+          "identity": null,
+          "path": ".agents/skills/bmad-quick-dev/step-05-present.md"
+        },
+        {
+          "identity": null,
+          "path": ".agents/skills/bmad-quick-dev/step-oneshot.md"
+        },
+        {
+          "identity": null,
+          "path": ".claude/skills/bmad-code-review/steps/step-04-present.md"
+        },
+        {
+          "identity": null,
+          "path": ".claude/skills/bmad-dev-story/SKILL.md"
+        },
+        {
+          "identity": null,
+          "path": ".claude/skills/bmad-quick-dev/render.py"
+        },
+        {
+          "identity": null,
+          "path": ".claude/skills/bmad-quick-dev/step-05-present.md"
+        },
+        {
+          "identity": null,
+          "path": ".claude/skills/bmad-quick-dev/step-oneshot.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "8a873695a8ac4dc5b5df573cb8c52d2172ef2283"
+          },
+          "path": "Hexalith.Conversations.slnx"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "ae56a16466bff788427658f7eac923a1cbbc833c"
+          },
+          "path": "README.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/6-8-generate-the-final-story-record-mechanically-from-measured-state.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/deferred-work.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/epic-6-context.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting-2.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/spec-6-2-migrate-conversations-to-platform-owned-hosting.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "ff7e40216363c9e82d3d52b647297fc0c32be7bf"
+          },
+          "path": "_bmad-output/implementation-artifacts/spec-gh-actions-30291329462-90061623240.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/implementation-artifacts/sprint-status.yaml"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/architecture.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/prds/prd-Conversations-2026-06-02/epics.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-conformance-oracle-tiering.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-evidence-boundary-validation-pattern.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28-release-owner-decision-ledger-closure.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-28.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-31-sm-c2-threshold-and-v4-restoration.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "793476be327dd9393a2cd53562bd9c426faa5a22"
+          },
+          "path": "_bmad/render/bmad-quick-dev/spec-template.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "eedc467fd2b36a3e02e2608e6c9d6812d1332f3d"
+          },
+          "path": "_bmad/render/bmad-quick-dev/step-02-plan.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "a82c2811a41fc2e43b2522532ae94fb10c8f4725"
+          },
+          "path": "_bmad/render/bmad-quick-dev/step-04-review.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "51cc95ca21b7860857eccad4d0580207b0188e3f"
+          },
+          "path": "_bmad/render/bmad-quick-dev/step-05-present.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "e0e555498bd618c407acde8da00d8e358b599ad0"
+          },
+          "path": "_bmad/render/bmad-quick-dev/step-oneshot.md"
+        },
+        {
+          "identity": null,
+          "path": "_bmad/scripts/generate_story_record.py"
+        },
+        {
+          "identity": null,
+          "path": "_bmad/scripts/tests/test_generate_story_record.py"
+        },
+        {
+          "identity": null,
+          "path": "_bmad/scripts/tests/test_verify_submodule_promotion.py"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "622ce56a440a2b70b9f569f98eb10657226434a5"
+          },
+          "path": "docs/release-evidence/conformance-oracle-tiering-decision-v2.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "58504ea3b7e7f2c9f1467495440eafb17bc62ed9"
+          },
+          "path": "docs/release-evidence/conformance-oracle-tiering-decision-v2.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "ed557faa073195a61162fe9011367aa7c0676990"
+          },
+          "path": "docs/release-evidence/consume-promote-keep-story-6-2-disposition-v1.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "bf297321a31f648209d013b7b1379483248d6fed"
+          },
+          "path": "docs/release-evidence/oq-2-target-interpretation-decision-v1.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "19a6e70ce30b7bf9c05ac3c1df123f44bfa34432"
+          },
+          "path": "docs/release-evidence/oq-2-target-interpretation-decision-v1.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "6418d7a9a9eedc0bedde229ee8d363446cbfd332"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2-binding-resolution.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "8d717cbe53193eecdf122f702214d2f5a4ead0d5"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2-deterministic.xunit.xml"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "a943a3790266a6506778c366c5444796a85fdeff"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2-gateway.xunit.xml"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "7cf01c33058ad1a10712f41945bfb10e883de060"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2-population.xunit.xml"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "61039ef2afc84f9c9429f4c0c021260b01ad58ef"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "4c2dadf8f1f6bc2244f80b58b5cea7e8b727a5d3"
+          },
+          "path": "docs/release-evidence/projection-read-store-population-proof-v2.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "f24a83e6c6468aed367c40039acc813513ffa402"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-baseline-v1.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "c0261c497c145c42d75f05f893b8f982f269c384"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-baseline-v1.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "4e17e227643c518bcd87be26b40a40652c1a63b2"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-baseline-v1.xunit.xml"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0c172f7e6f10baaa9caae38ed449e40df05d4509"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-post-v1.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "f0d00965e71408376156236fe581db60c4f3c4ea"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-post-v1.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "a581494a40e26fa0525fa4fa62a5a476e9146bcd"
+          },
+          "path": "docs/release-evidence/sm-c2-hot-path-post-v1.xunit.xml"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "568205f9374ae587e30643a1d2cbb20c726e2335"
+          },
+          "path": "docs/release-evidence/story-7.4-final-record-v2.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "da490df3c1ac22c347860133c0900d2933071f68"
+          },
+          "path": "docs/release-evidence/story-7.4-final-record-v2.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "fdf2eee2dec36df9c1c7e398b91caeac79482be5"
+          },
+          "path": "docs/release-evidence/story-9.2-final-record-v2.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "cfc98fdadc9fb51860ef1f5de8ff6f2738c997ec"
+          },
+          "path": "docs/release-evidence/story-9.2-final-record-v2.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "43e882d76a45130644f54626d1a4a5307e2fd84c"
+          },
+          "path": "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "5be3c18a61fc3a8bcb7d22f9c79b87d78d41a229"
+          },
+          "path": "docs/release-evidence/success-metric-report-and-attestation-v1-release-owner-decision.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "7667df99ad4c6d32b9cc6715e4ba70dbf47558f8"
+          },
+          "path": "docs/release-evidence/success-metric-report-and-attestation-v1.json"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "d784a5ca67b703c858400f379936a30b1753f890"
+          },
+          "path": "docs/release-evidence/success-metric-report-and-attestation-v1.md"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "6529d46dabd49419000fdf5871566aeb920d0a31"
+          },
+          "path": "docs/runbooks/story-final-record-generation.md"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "7a3614d04561da0da044d9b26eff6011333880e7"
+          },
+          "path": "references/Hexalith.AI.Tools"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+          },
+          "path": "references/Hexalith.Builds"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "43c6a4dbf274f9ac2e7e1a292eeb3e01a3775716"
+          },
+          "path": "references/Hexalith.Commons"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "a4790079368b969986f846cf5bb7742aa775b676"
+          },
+          "path": "references/Hexalith.EventStore"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "931da9dc81dcc30dfc5eb0e83ce29d01208d3b46"
+          },
+          "path": "references/Hexalith.Folders"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "bd07c121e3f8e97a8a600ddbd600132ed340a5a2"
+          },
+          "path": "references/Hexalith.FrontComposer"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "881daa6fd9e1a5262f64569c3cf18f0b8aa475bd"
+          },
+          "path": "references/Hexalith.McpCli"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "ec5e505b574b55356d3a66bf34e29c38ab5a8ee9"
+          },
+          "path": "references/Hexalith.Memories"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "4bc70be73b57ff629cdcb706697cf618de2bfba5"
+          },
+          "path": "references/Hexalith.Parties"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "a07e8cbd6801ba292c0e06a4460bd7b8218421d7"
+          },
+          "path": "references/Hexalith.Platform"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "fa955a4591973150a86a8727ed65249548a4a2cb"
+          },
+          "path": "references/Hexalith.Projects"
+        },
+        {
+          "identity": {
+            "mode": "160000",
+            "oid": "2869dcfea89010304ff77849d8c0820fed9d552e"
+          },
+          "path": "references/Hexalith.Tenants"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "de7da7427c566de20a61eadce71ccbeabdeb86f7"
+          },
+          "path": "src/Hexalith.Conversations.AppHost/ConversationsAppHostTopology.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "27e2c03e510488a31c06255eb77294f4c8236203"
+          },
+          "path": "src/Hexalith.Conversations.AppHost/Hexalith.Conversations.AppHost.csproj"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "840c685476b23e9291fa5164c6535ecfd9673085"
+          },
+          "path": "src/Hexalith.Conversations.Server/Governance/ConversationGovernanceVerificationService.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "ce1dc669a36404f4d657d2dff7c5b226cb82982c"
+          },
+          "path": "src/Hexalith.Conversations.Server/Governance/ConversationPrivilegedOperationalJustificationService.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0082d08b2f2cf77dfeaec5322c2eab5c8a8f3bf6"
+          },
+          "path": "src/Hexalith.Conversations.Server/Hexalith.Conversations.Server.csproj"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "7b2ab11d429a69e54299f411219a7c1899af185b"
+          },
+          "path": "src/Hexalith.Conversations.Server/Program.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "3cb4a4e77335bf17cb118fdba48ae14dc6efa9b2"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationAsyncProjectionHandler.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "8d1413c97eee70a1190a97c7eb77ec51332be495"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectedReadModels.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "2861a904ce00effab1d670d235bf685ba01e5a95"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionConsistencyException.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "3789c494a68208299ab0aff87ccf0c2cf0527c63"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionDispatchLedger.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "e0e670e54c9a271abf137d8ce97931638743372b"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionDispatchReference.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "d15fa017478aba96641ed68e1289178d5f9cc44a"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionDispatchStatus.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "a199396ec3819f5fc487287af25b3ece07be568a"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionEventDecoder.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "2bf99d8bd18d55ef9938da3d0fee394e7463ed17"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionHandler.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "234889836d6db98134ca14b5e030af07d189feee"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexReadModel.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "8286b6b25250bfd60041f381ce1c94de7ac66945"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionIndexSnapshot.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "7e4eb60021a8f8f8ca07858d11806cd437d250cf"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionMaterializer.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "d3e0a2f0b469261feaf43714fe5950896fb1ae9e"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionPositionOnlyEvent.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "cd58b209e7c6fed60fc48c3abeed952e23efc39c"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelKeys.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "344daa61e62fa56eb1c2bcf880fb20a5b70f5a0a"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadModelWriter.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "e4d2f5fb7629a196963ae233cfab3741cb28abc9"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadService.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "78cff6faa1df2803ae9bf6b64a8e5feffeeeacfd"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/ConversationProjectionReadStore.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "1eb6de6818107e5f61361cef3c03e99eb54900ea"
+          },
+          "path": "src/Hexalith.Conversations.Server/Projections/IConversationProjectionReadStore.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "26063f83dd195063aafebfab4d0b85cd51eb5908"
+          },
+          "path": "src/Hexalith.Conversations.Server/Queries/ConversationQueryHandler.cs"
+        },
+        {
+          "identity": null,
+          "path": "src/Hexalith.Conversations.ServiceDefaults/ConversationsServiceDefaults.cs"
+        },
+        {
+          "identity": null,
+          "path": "src/Hexalith.Conversations.ServiceDefaults/Hexalith.Conversations.ServiceDefaults.csproj"
+        },
+        {
+          "identity": null,
+          "path": "src/Hexalith.Conversations.ServiceDefaults/ServiceDefaultsAssemblyMarker.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "dc67c19a950ba58370914c78ba4da648ff7bae40"
+          },
+          "path": "tests/Hexalith.Conversations.AppHost.Tests/ConversationsAppHostRuntimeBoundaryTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "818feb72e72ec130c875d471aa30175c789d9cda"
+          },
+          "path": "tests/Hexalith.Conversations.AppHost.Tests/ConversationsAppHostTopologyTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0cc1f0b2c5cafc2dc1122b8c0f5f49475bb92f5d"
+          },
+          "path": "tests/Hexalith.Conversations.AppHost.Tests/Hexalith.Conversations.AppHost.Tests.csproj"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/ArchitecturePlanningAuthorityValidationTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/ConsumePromoteKeepInventoryValidationTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "349041960bca6df3c24798f5ecb3ec2d87d1dfb8"
+          },
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/ConversationProjectionReadSurfaceConformanceTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/ProjectionReadStorePopulationProofValidationTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/SmC2BaselineReconstructionValidationTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.Conformance.Tests/StoryFinalRecordGenerationValidationTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "2a3e7bd427bfff5391d3e91486a2108ad4813cbe"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/Hexalith.Conversations.IntegrationTests.csproj"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "4fc8c0be3a16a817fcbee5c7d3bafaf600fd7a84"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/Performance/SmC2HotPathBenchmark.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "77379f381133ab788bd3fd95ca65935587e482de"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationGatewayLiveFixture.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0483166a1561c99206a8d2390ea5eb934bd38dd6"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationProjectionGatewayDispatchLiveTests.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "7ba1750f853caaf611bd3b78a257c97d33d92d0a"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/Projections/ConversationProjectionReadStorePopulationLiveTests.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "5d5aee4aab288446a25573f725f90f398a013791"
+          },
+          "path": "tests/Hexalith.Conversations.IntegrationTests/ScaffoldSmokeTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "a902811946d1bf4d0407842f5596251fa5022596"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Api/ConversationReadApiTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "87ed5fe5051143b4698f9fa8517d13d70796af73"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Governance/ConversationBuyerAcceptanceDemoServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "22bb29d68f2a5401c1c17d31fa62ba3ac22683b8"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Governance/ConversationGovernanceVerificationServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "9920cec1395f7b19baa3a32307e676aacf38f578"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Governance/ConversationPrivilegedOperationalJustificationServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "616e59a2ca31be9140551c1a5fdb3918905f0389"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/HostComposition/ConversationsDomainDiscoveryHostCompositionTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "4fb5437bf687297b2932a4e39ffc00b1e155e295"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/HostComposition/ConversationsDomainServiceHostCompositionTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "b1272686c954c5062a95e8790e6436d57812236f"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationAsyncProjectionHandlerTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "822d5d2c4fe2beb93c36dd418e71470913029cfc"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionDurableEventCoverageTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "458a12b23f19d5eb4dc0e7b4f4f760d7bd1d4743"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionHandlerTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "c4d33737df9f63eae40e5ee9b9737df952ca6e9c"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadModelPersistenceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "04332db006fcaffb603a4a42ee117c4a624cc85a"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "f895f13646776ff03fbf0a1c21fd280a649dcaca"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ConversationProjectionReadStoreFailClosedTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "af9fb5c9bc1f33c7aaf5c73c31cc0efbb88d4d03"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Projections/ProjectionIndexSnapshotTestExtensions.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "360d81957d3ac31e6cf83e3cc86e1b17ba98456f"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationAuditRecordAccessServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "e4c4bf3cfef1bb0dec4cac7ce5a9988a85bdba34"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationDomainQueryDispatchTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "69d1f5d516387640787dc4528573cd78c3c2fc58"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationQueryHandlerTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "1878780ea28108e025f2fdd0050a4e435fea0f86"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationQueryRegistrationTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0da553102f727990250b2dab3b6904432a31d9aa"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/Queries/ConversationTemporalReconstructionServiceTest.cs"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "0758f24251a673ba4a985bb4b658e4e2b385a67b"
+          },
+          "path": "tests/Hexalith.Conversations.Server.Tests/ServerBoundaryTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.ServiceDefaults.Tests/ConversationsServiceDefaultsTest.cs"
+        },
+        {
+          "identity": null,
+          "path": "tests/Hexalith.Conversations.ServiceDefaults.Tests/Hexalith.Conversations.ServiceDefaults.Tests.csproj"
+        },
+        {
+          "identity": {
+            "mode": "100644",
+            "oid": "5f163c2a69b72642e2bced5b2649ef50c13cab81"
+          },
+          "path": "tests/README.md"
+        }
+      ],
+      "productionCandidate": "856ee997cd35eb1d432fcb288a75a7b5bf3c5b58",
+      "productionToClosure": {
+        "files": [
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cd734716f6fca32e3b17693eaf567d8fe896c43a"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "9d5622ac3be6e8cd759f97a5bb2c4475f2002098"
+            },
+            "path": ".agents/skills/bmad-code-review/steps/step-04-present.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cfcd124b3a594d0c3d98f466814f566833e68ddd"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "7e09aaf60c8d54e817c0146a1e94031b240f9e69"
+            },
+            "path": ".agents/skills/bmad-dev-story/SKILL.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "d50791fc637acdfbc6c98a1d34ebf7cc28add05e"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "480defbfeb2363652443f419eac262f47167a00d"
+            },
+            "path": ".agents/skills/bmad-quick-dev/render.py"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "8bd08e2d7b967f8cad6e59e9e980db614511506e"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "b8536b09b3706a89c0b35720dc158ed9111352a1"
+            },
+            "path": ".agents/skills/bmad-quick-dev/step-05-present.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "c0e1399ad3bbbd7782129d8f7be8f0e508bb6386"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "8ce0bcf0696e81b885e02f9c3f33e82dd1ec1364"
+            },
+            "path": ".agents/skills/bmad-quick-dev/step-oneshot.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cd734716f6fca32e3b17693eaf567d8fe896c43a"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "9d5622ac3be6e8cd759f97a5bb2c4475f2002098"
+            },
+            "path": ".claude/skills/bmad-code-review/steps/step-04-present.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "cfcd124b3a594d0c3d98f466814f566833e68ddd"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "7e09aaf60c8d54e817c0146a1e94031b240f9e69"
+            },
+            "path": ".claude/skills/bmad-dev-story/SKILL.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "d50791fc637acdfbc6c98a1d34ebf7cc28add05e"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "480defbfeb2363652443f419eac262f47167a00d"
+            },
+            "path": ".claude/skills/bmad-quick-dev/render.py"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "8bd08e2d7b967f8cad6e59e9e980db614511506e"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "b8536b09b3706a89c0b35720dc158ed9111352a1"
+            },
+            "path": ".claude/skills/bmad-quick-dev/step-05-present.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "c0e1399ad3bbbd7782129d8f7be8f0e508bb6386"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "8ce0bcf0696e81b885e02f9c3f33e82dd1ec1364"
+            },
+            "path": ".claude/skills/bmad-quick-dev/step-oneshot.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "c2ec3f3442d49dd38ba2cb88d605bab989e2f963"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d844c8a873a5f10836db37ed8939f3df82f206b2"
+            },
+            "path": "_bmad-output/implementation-artifacts/6-2-migrate-conversations-to-platform-owned-hosting.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "a52eaa5f786afb59886ad5ca660674ba37ee59e6"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "652bfcda1504c302530911e3d9f35e77ce8da41e"
+            },
+            "path": "_bmad-output/implementation-artifacts/deferred-work.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "1642503929a9ff40b2d049e02dbf34d98e66588b"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "340421b0ed443740d501206601e7954d82b70b6a"
+            },
+            "path": "_bmad-output/implementation-artifacts/sprint-status.yaml"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "51cc95ca21b7860857eccad4d0580207b0188e3f"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "fcab17ec90e955a7aa165e709deba4c54d20408c"
+            },
+            "path": "_bmad/render/bmad-quick-dev/step-05-present.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "e0e555498bd618c407acde8da00d8e358b599ad0"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "ee52441cb523de6f7240bae530df485e7f322399"
+            },
+            "path": "_bmad/render/bmad-quick-dev/step-oneshot.md"
+          },
+          {
+            "new": {
+              "mode": "100755",
+              "oid": "dc7b1ff198a5cafb0884ccb52282fc05a44d010d"
+            },
+            "old": {
+              "mode": "100755",
+              "oid": "1ca1b96f23986243e7e57af58cfbfd1c0d21e363"
+            },
+            "path": "_bmad/scripts/generate_story_record.py"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "923c0e820d8f9832e4caeef59c0018e963fbffd6"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "efc828b6c156a599f3d0b3bfadc319ee62cbaf95"
+            },
+            "path": "_bmad/scripts/tests/test_generate_story_record.py"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "61039ef2afc84f9c9429f4c0c021260b01ad58ef"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "d83052128b7e1a0dd6d4070d6c30a6b7def8a316"
+            },
+            "path": "docs/release-evidence/projection-read-store-population-proof-v2.json"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "4c2dadf8f1f6bc2244f80b58b5cea7e8b727a5d3"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "b8c618cc77b9501edfc48e601d948f2446458e22"
+            },
+            "path": "docs/release-evidence/projection-read-store-population-proof-v2.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "0c172f7e6f10baaa9caae38ed449e40df05d4509"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "38312cc0e848a7de77805e8664a19f9d591b236a"
+            },
+            "path": "docs/release-evidence/sm-c2-hot-path-post-v1.json"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "f0d00965e71408376156236fe581db60c4f3c4ea"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "ebc565ffe2b1d32f8e23a4ec2158692ae2a0e5a8"
+            },
+            "path": "docs/release-evidence/sm-c2-hot-path-post-v1.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "3b49e70dbe568e024eeedf41d6190442ded5ad6b"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "2c088d3bc734996504d2c1a90da7d16e17de2802"
+            },
+            "path": "docs/runbooks/story-final-record-generation.md"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "f6c4e76666b56f5e7e52fb28935b8d1936b3caef"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "67ff3c7f4c5e7e12d67980f64ce04969d92eab33"
+            },
+            "path": "tests/Hexalith.Conversations.AppHost.Tests/ConversationsAppHostRuntimeBoundaryTest.cs"
+          },
+          {
+            "new": {
+              "mode": "100644",
+              "oid": "502aaa6a27863985afb099b307136104aaa0a3ce"
+            },
+            "old": {
+              "mode": "100644",
+              "oid": "1aed0de94ab7fb9dde46a6f3fd87cc13b1311b60"
+            },
+            "path": "tests/Hexalith.Conversations.Conformance.Tests/StoryFinalRecordGenerationValidationTest.cs"
+          }
+        ],
+        "fromRevision": "856ee997cd35eb1d432fcb288a75a7b5bf3c5b58",
+        "gitlinks": [
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "0e51a2115581028c8d9ab9395a93dd186ee51071"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "e85a319ecd80f82c3090c49979d4580f07697742"
+            },
+            "path": "references/Hexalith.Builds"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "4843b492dff7c16a4bc74db67509263f969c78c6"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "e645901928eed9759e28e1086f23dc96875c3ac3"
+            },
+            "path": "references/Hexalith.EventStore"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "c413f12f158356598ce153e295a3b54e21a9d982"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b6efcad5b293017f9805e4fc7dc982b92abff678"
+            },
+            "path": "references/Hexalith.FrontComposer"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "fd78b0211e8dd42127890e34d4268c783e0e7d83"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "a1f64d552f843ed299cb95ef4ffa18b81516a2fb"
+            },
+            "path": "references/Hexalith.Memories"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "3f80b002dc1928abed1f1e97c0c50ac2212b73cd"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b316dab5cf27d9f80a662b5b3cd6c5e2569adfd7"
+            },
+            "path": "references/Hexalith.Parties"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "d15d83e87ea4b46b87a47b9b2e72b7f47a85eb20"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "2cbc54d04f3151a63fa5fde6fe04688fc898bab9"
+            },
+            "path": "references/Hexalith.Projects"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "2cd7edf5088c54bbeced37d2f8164c36889b7cac"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "625061bd4858d34263c2deef6a705742ac68ed37"
+            },
+            "path": "references/Hexalith.Tenants"
+          }
+        ],
+        "toRevision": "e480c3f3176cdc3d911baf91eb3e7a8cd38874aa"
+      },
+      "promotion": {
+        "files": [],
+        "fromRevision": "29def441408becfbbbdc5c59b9af14a7717cb21f",
+        "gitlinks": [
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "859d53b792e1db9562b0ff66dbc335f418a688be"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "991e8ea1b39bfb8170aea9a6857c25c7c69176c1"
+            },
+            "path": "references/Hexalith.AI.Tools"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "e85a319ecd80f82c3090c49979d4580f07697742"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "0b8f0c83263b7150c98341ceca8cd3cd8404a375"
+            },
+            "path": "references/Hexalith.Builds"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "f2b5f1b12b478dce902756876138a60cde4fde65"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "427530e27eab40b12e85832698da6962fd0c5a48"
+            },
+            "path": "references/Hexalith.Commons"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "e645901928eed9759e28e1086f23dc96875c3ac3"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b2d3402552fbadf529c220fcc739da9d06d285fe"
+            },
+            "path": "references/Hexalith.EventStore"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "b6efcad5b293017f9805e4fc7dc982b92abff678"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "7870526090a8596082e3df034ecacf4c07881a04"
+            },
+            "path": "references/Hexalith.FrontComposer"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "a1f64d552f843ed299cb95ef4ffa18b81516a2fb"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "b073aa577ad3006300a5d7192392bb0ca656944b"
+            },
+            "path": "references/Hexalith.Memories"
+          },
+          {
+            "new": {
+              "mode": "160000",
+              "oid": "625061bd4858d34263c2deef6a705742ac68ed37"
+            },
+            "old": {
+              "mode": "160000",
+              "oid": "4a9124ec174179652d9480ea56e70f97f8a45a37"
+            },
+            "path": "references/Hexalith.Tenants"
+          }
+        ],
+        "toRevision": "856ee997cd35eb1d432fcb288a75a7b5bf3c5b58"
+      },
+      "result": "PASS",
+      "runs": [
+        {
+          "failed": 0,
+          "id": "deterministic-dispatch",
+          "passed": 27,
+          "sha256": "c8cbdb09e25548652735535d1b55e86d0f2ccc1c424747c305b339f6068d8f0d",
+          "skipped": 0
+        },
+        {
+          "failed": 0,
+          "id": "gateway-boundary",
+          "passed": 2,
+          "sha256": "1286dfd3a70fc7e813ef691a64c066e2b86c14fbd730f6083253f235370d18cf",
+          "skipped": 0
+        },
+        {
+          "failed": 0,
+          "id": "population-boundary",
+          "passed": 2,
+          "sha256": "755faa6623fad04e0930662f143a9197abc58efd795a8a67e4f1db91b804df7f",
+          "skipped": 0
+        }
+      ],
+      "verified": {
+        "boundBlobs": 114,
+        "eventStore": 8,
+        "evidenceIdentities": 67,
+        "production": 24,
+        "removed": 5,
+        "signedV1": 4,
+        "testsAtFinalization": 1,
+        "testsAtProduction": 16
+      }
+    },
+    "historySchemaSha256": "d6b7b4685ac31164b338c948f0940d964e8376860b73ecf64d9e3f79340e468c"
+  }
+}
