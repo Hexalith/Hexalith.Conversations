@@ -162,29 +162,50 @@ public sealed class ConversationDeletionWorkerAdmissionTests
         (await f.Source.ReplayAsync()).DeletionSource.DeliveryRevision.ShouldBe(0);
     }
 
+    // Signal entry before blocking. A synchronous Task wait lets the pool compensate for the
+    // blocked worker, while the other case returns an incomplete task to the caller.
+    private static Task BlockDependency(TaskCompletionSource entered, Task release, bool invocation)
+    {
+        entered.TrySetResult();
+        if (invocation)
+        {
+            release.GetAwaiter().GetResult();
+        }
+
+        return release;
+    }
+
     /// <summary>Both standalone operations bound invocation and returned tasks with cancellation and uncancelled deadline expiry.</summary>
     [Theory]
     [InlineData(false, false, false)][InlineData(false, false, true)][InlineData(false, true, false)][InlineData(false, true, true)]
     [InlineData(true, false, false)][InlineData(true, false, true)][InlineData(true, true, false)][InlineData(true, true, true)]
     public async Task StandaloneWorkerHasOneBoundedAuthorityAcquisition(bool delivery, bool invocation, bool expires)
     {
-        var f = await Approved(); var clock = new PumpClock(); using var caller = new CancellationTokenSource(); using var release = new ManualResetEventSlim();
+        var f = await Approved(); var clock = new PumpClock(); using var caller = new CancellationTokenSource();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); int calls = 0;
-        f.OperationHook = _ => { Interlocked.Increment(ref calls); entered.TrySetResult(); if (invocation) { release.Wait(); return Task.CompletedTask; } return released.Task; };
+        f.OperationHook = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return BlockDependency(entered, released.Task, invocation);
+        };
         f.OperationFinished = _ => finished.TrySetResult();
         var worker = new ConfiguredConversationDeletionWorker(new(F.Tenant, "conversations-worker", ConversationDeletionDeliveryPumpTests.ServiceParty), f, clock);
         var pending = delivery ? worker.AuthorizeDeliveryAsync(F.Tenant, F.Conversation, expires ? CancellationToken.None : caller.Token)
             : worker.AuthorizeAsync(F.Tenant, F.Conversation, expires ? CancellationToken.None : caller.Token);
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
         try
         {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             if (expires) { clock.Advance(TimeSpan.FromSeconds(30)); (await pending.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken)).ShouldBeNull(); }
             else { caller.Cancel(); var error = await Should.ThrowAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken)); error.CancellationToken.ShouldBe(caller.Token); }
             calls.ShouldBe(1);
+            finished.Task.IsCompleted.ShouldBeFalse("the deadline or cancellation must win while the dependency is blocked");
         }
-        finally { release.Set(); released.TrySetResult(); }
+        finally
+        {
+            released.TrySetResult();
+        }
         await finished.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
         calls.ShouldBe(1); f.Submissions.ShouldBe(0); f.AttemptCommands.ShouldBeEmpty();
     }
@@ -206,7 +227,7 @@ public sealed class ConversationDeletionWorkerAdmissionTests
             signal, acknowledge ? ConversationDeletionDeliveryAction.Acknowledge : ConversationDeletionDeliveryAction.Attempt, "original-attempt", f.Target, acknowledge ? 1 : 0, acknowledge ? receipt : null);
         var envelope = f.Source.Envelope(new RecordConversationDeletionDelivery(command, "original-event"), "conversations-worker");
         byte[] original = JsonSerializer.SerializeToUtf8Bytes(f.Source.PersistedEvents, F.Options);
-        var clock = new PumpClock(); using var caller = new CancellationTokenSource(); using var release = new ManualResetEventSlim();
+        var clock = new PumpClock(); using var caller = new CancellationTokenSource();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); int authorities = 0; int calls = 0;
         string stopped = phase is "initial" or "final" ? "authority" : phase;
@@ -214,7 +235,7 @@ public sealed class ConversationDeletionWorkerAdmissionTests
         {
             Interlocked.Increment(ref calls); int authority = label == "authority" ? Interlocked.Increment(ref authorities) : 0;
             if (label != stopped || phase == "initial" && authority != 1 || phase == "final" && authority != 2) { return Task.CompletedTask; }
-            entered.TrySetResult(); if (invocation) { release.Wait(); return Task.CompletedTask; } return released.Task;
+            return BlockDependency(entered, released.Task, invocation);
         };
         f.OperationFinished = label => { if (label == stopped && entered.Task.IsCompleted) { finished.TrySetResult(); } };
         var worker = new ConfiguredConversationDeletionWorker(new(F.Tenant, "conversations-worker", ConversationDeletionDeliveryPumpTests.ServiceParty), f, clock);
@@ -227,15 +248,20 @@ public sealed class ConversationDeletionWorkerAdmissionTests
             var result = await stage.EvaluateAsync(new DomainServiceAdmissionContext(new(envelope, await f.Source.CurrentStateAsync())), token);
             return result.IsAccepted ? ConversationAgentsOutcome.Available : ConversationAgentsOutcome.Unavailable;
         }
-        var pending = Run(); await entered.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        var pending = Run();
         int atTermination;
         try
         {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             if (expires) { clock.Advance(TimeSpan.FromSeconds(30)); (await pending.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken)).ShouldBe(ConversationAgentsOutcome.Unavailable); }
             else { caller.Cancel(); var error = await Should.ThrowAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken)); error.CancellationToken.ShouldBe(caller.Token); }
             atTermination = Volatile.Read(ref calls);
+            finished.Task.IsCompleted.ShouldBeFalse("the deadline or cancellation must win while the dependency is blocked");
         }
-        finally { release.Set(); released.TrySetResult(); }
+        finally
+        {
+            released.TrySetResult();
+        }
         await finished.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
         Volatile.Read(ref calls).ShouldBe(atTermination); f.Submissions.ShouldBe(0); f.AttemptCommands.ShouldBeEmpty();
         (await f.Source.ReplayAsync()).DeletionSource.DeliveryRevision.ShouldBe(0);
