@@ -113,3 +113,54 @@ Share checks across the three commands. Resolve 24 production and 16 test paths 
 - `run-with-temp uv run --frozen pytest -q tests/review/test_projection_proof_history.py` must pass.
 - `python3 scripts/generate_projection_proof_history_validation.py --repository . --approval "$approval"` requires the reviewed decision. Compare repeated outputs and before/after SHA-256 and Git diffs.
 - Before done, record the mapped solution build and all individual test projects per the current-change runbook.
+
+## Code Review
+
+### 2026-12-24
+
+**Code review complete.** 2 decision-needed, 16 patch, 0 defer, 8 rejected. The thorough review found 4 high, 12 medium and 2 low issues.
+
+Reviewed the 22 story files and 16 supporting paths from `aa7c33f4`, including dependency corrections through `a0c58b6b`. The two schemas validated. Both approved outputs reproduced byte for byte twice at the reviewed revision. Reusing the decision on a later revision failed as expected. All 16 protected files matched before and after the probes with an empty diff. History verified 114 blobs, 67 identities and the 27/2/2 runs. Seven gitlinks moved at closure and twelve between closure and `a0c58b6b`. The chain has 17 predecessors and zero current heads. This review grants no release authority.
+
+With the dependency files from `a0c58b6b`, the root submodule check, 46 proof tests and seven overlay tests passed. Builds 6.23.2 prepared both mappings. Source AppHost restore passed. Package restore and `dotnet build Hexalith.Conversations.slnx --no-restore -m:1` passed with zero warnings or errors in an isolated copy of `6181ddf5` with the ten updated files verified against `a0c58b6b`. Both AppHost graphs resolved YamlDotNet 18.1.2 with auditing enabled for all dependencies. The locked MinimalModule restore preserved four external hashes, its Release build and seven assertions passed, and the mapped fixture and overlay checks passed nine tests and two subtests. The 11-project native run remains unverified for the new pins.
+
+#### Decisions
+
+- [ ] [Review][Decision] **Medium** — Preserve access to the approved revision [docs/release-evidence/projection-proof-history-validation-v1.json:1044]. A branch-only clone returned `HISTORICAL_OBJECT_UNRESOLVABLE` (exit 2). Fetching the local evidence tag restored PASS. At review time `git ls-remote --exit-code origin 'refs/tags/evidence/projection-proof-checkpoint-a*'` returned 2.
+  - Option 1 is to retain and distribute the original evidence tag through the authorized publication process.
+  - Option 2 is to request a new owner decision on an available candidate and retain the original as history.
+  - Prefer option 1 because it preserves the approved bytes and their exact Git objects.
+- [ ] [Review][Decision] **Medium** — Decide how to enforce run identities [docs/release-evidence/projection-proof-history-validation-v1.schema.json:271-310]. Draft 2020-12 validation accepted two deterministic runs with different counts. Full replay enforces the correct IDs and totals.
+  - Option 1 is to keep the approved schema and require verifier checks with regression tests.
+  - Option 2 is to tighten the schema and obtain a fresh decision for the changed payload.
+  - Prefer option 1 to preserve existing approval and keep the verifier authoritative.
+
+#### Patches
+
+- [ ] [Review][Patch] **High** — Reject removal of both tracked publication files while allowing genuine pre-publication checks [scripts/verify_projection_proof_chain.py:146-159]
+- [ ] [Review][Patch] **High** — Include staged successors in the zero-head scan. An index-only v3 proof currently passes [scripts/verify_projection_proof_chain.py:140-145]
+- [ ] [Review][Patch] **High** — Check published ADR, schemas and pair against Git and the index. Staged substitutions currently pass with restored working files [scripts/verify_projection_proof_chain.py:104-159]
+- [ ] [Review][Patch] **High** — Recheck reviewed inputs before reporting successful publication and roll back newly written files on drift. An ADR edit during the first write went undetected [scripts/generate_projection_proof_history_validation.py:51-64]
+- [ ] [Review][Patch] **Medium** — Record mapped solution and individual project results for the updated pins. The 3,729-test result used Builds 6.23.0 [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:87-93]
+- [ ] [Review][Patch] **Medium** — Classify an unsupported xUnit encoding as `HISTORICAL_PROOF_MUTATED` instead of leaking a `LookupError` traceback [scripts/verify_projection_proof_history.py:292-301]
+- [ ] [Review][Patch] **Medium** — Keep an unrelated non-UTF-8 Git filename outside the disclosure scope from breaking historical verification [scripts/verify_projection_proof_history.py:77-84]
+- [ ] [Review][Patch] **Medium** — Distinguish a negative ancestry test for existing commits from missing Git objects [scripts/verify_projection_proof_history.py:59-69]
+- [ ] [Review][Patch] **Medium** — Escape table delimiters in dependency paths so both object identities remain visible in Markdown [scripts/verify_projection_proof_chain.py:99-100]
+- [ ] [Review][Patch] **Medium** — Exercise the checked-in pair after HEAD advances. The synthetic fixture removes the published decision before testing [tests/review/test_projection_proof_history.py:55-73]
+- [ ] [Review][Patch] **Medium** — Assert candidate, closure and HEAD endpoints independently of the reported movement ranges [tests/review/test_projection_proof_history.py:89-105]
+- [ ] [Review][Patch] **Medium** — Assert the actual modes on both sides when a gitlink becomes a file or symlink [tests/review/test_projection_proof_history.py:101-105]
+- [ ] [Review][Patch] **Medium** — Exercise historical mode, substituted blob and individual missing blob failures beyond the working-file checks [tests/review/test_projection_proof_history.py:114-159]
+- [ ] [Review][Patch] **Medium** — Validate good and bad chain instances against the admitted schema independently of the byte pin [tests/review/test_projection_proof_history.py:172-193]
+- [ ] [Review][Patch] **Low** — Explain in additive guidance why the recorded EventStore gitlink `e6459019` governs despite the frozen narrative naming `defb426f` [scripts/verify_projection_proof_history.py:214-221]
+- [ ] [Review][Patch] **Low** — Document Git and offline object prerequisites outside the approved ADR (D-PREREQUISITES) [docs/adrs/0004-projection-proof-supersession-lifecycle.md:62-74]
+
+#### Rejected
+
+- False at the updated revision — The CLI mismatch was corrected in `a0c58b6b`. Both mappings prepared with 6.23.2.
+- False at the updated revision — The compatibility overlay now selects the Builds catalog's EventStore 7.5.1.
+- False — Requiring the reviewed commit to be a main ancestor would exclude the deliberately tagged approved revision.
+- False at the updated revision — The independent producer mismatch report was superseded by the matching 6.23.2 CLI and Builds commit.
+- False at the updated revision — The independent stale-lock report was superseded by a locked restore preserving all four hashes.
+- False — ADR 0004 assigns human authentication to the trusted channel. The embedded decision matches the local receipt.
+- False — The lifecycle calls for endpoint comparisons, so intervening changes that cancel out are outside the report.
+- False — The CI-owned edits came from upstream commits before the story implementation.
