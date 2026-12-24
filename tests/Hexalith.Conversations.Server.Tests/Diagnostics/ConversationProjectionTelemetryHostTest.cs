@@ -36,6 +36,7 @@ namespace Hexalith.Conversations.Server.Tests.Diagnostics;
 /// Verifies end-to-end projection freshness, rebuild, and publication-failure telemetry export and non-disclosure
 /// through the production <see cref="Program"/> host composition and OpenTelemetry pipeline.
 /// </summary>
+[Collection<ConversationTelemetryHostCollection>]
 public sealed class ConversationProjectionTelemetryHostTest
 {
     private const string SentinelTenant = "tenant-sentinel-9f4a";
