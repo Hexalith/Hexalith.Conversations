@@ -5,13 +5,17 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(MinimalModuleCompatibilityMode)' == 'package'">
     <!-- Qualified dependency selection for this external compatibility graph, independent of product imports. -->
-    <MinimalModuleCompatibilityEventStoreVersion>7.4.0</MinimalModuleCompatibilityEventStoreVersion>
+    <MinimalModuleCompatibilityEventStoreVersion>7.5.1</MinimalModuleCompatibilityEventStoreVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MinimalModuleCompatibilityMode)' == 'package' and '$(MSBuildProjectName)' == 'Hexalith.Conversations.MinimalModule.AppHost'">
     <!-- EventStore's Dapr extension currently requires the Aspire ProjectResource produced by AddProject. -->
     <NoWarn>$(NoWarn);CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup Condition="'$(MinimalModuleCompatibilityMode)' == 'package'">
+    <!-- The isolated graph imports Builds directly. Match the product's GHSA-r5w3-c3gf-w53h floor. -->
+    <PackageVersion Update="YamlDotNet">
+      <Version Condition="$([MSBuild]::VersionLessThan('%(Version)', '18.1.2'))">18.1.2</Version>
+    </PackageVersion>
     <!-- Remove source edges during evaluation, before MSBuild or NuGet can walk the graph. -->
     <_CompatibilityEventStoreProject Include="
       @(ProjectReference->WithMetadataValue('Filename', 'Hexalith.EventStore.Aspire'));

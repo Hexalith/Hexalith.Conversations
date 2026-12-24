@@ -115,9 +115,9 @@
       },
       "Hexalith.EventStore.Aspire": {
         "type": "Direct",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "949PFlEtnCakCeXtwC4IFY+rQznl8+KoZYCIgwmw1mTS6XdBCKu3RpHyv9/AIXcXFqft7VmfUDglj8HMx7KBSQ==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "U/MHob9ABf72j/C/6gc1NNbswEdsr6MmXeE/3vTxwaJe5w1mOTIqt6rWM9S3kf3/3TIM0ppTGFfazylNdLYODA==",
         "dependencies": {
           "Aspire.Hosting": "17.0.1",
           "Aspire.Hosting.Keycloak": "17.0.1-preview.1.26602.2",
@@ -127,9 +127,9 @@
           "Dapr.Client": "1.19.1",
           "Grpc.Net.ClientFactory": "2.85.0",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Client": "7.4.0",
-          "Hexalith.EventStore.Contracts": "7.4.0",
-          "Hexalith.EventStore.ServiceDefaults": "7.4.0",
+          "Hexalith.EventStore.Client": "7.5.1",
+          "Hexalith.EventStore.Contracts": "7.5.1",
+          "Hexalith.EventStore.ServiceDefaults": "7.5.1",
           "MessagePack": "3.1.12",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.AspNetCore.DataProtection.Abstractions": "11.0.0",
@@ -753,14 +753,14 @@
       },
       "Hexalith.EventStore.Client": {
         "type": "CentralTransitive",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "SivS0lH2wE9ndzypJkW8+YRfCAhglypOC73YP7nH9RI5SFO+aEp4olZyPvoOfV2t66erABO+2KrOR8tohymprA==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "ky2ZBpH4fdTDppSudm0yb5TP1LPanOMbBvti7pmvS9wAmW1FJMpr5aZJaXaxgWqF98wLA25UOTjuNi0kaH0pxg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Dapr.Client": "1.19.1",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Contracts": "7.4.0",
+          "Hexalith.EventStore.Contracts": "7.5.1",
           "Microsoft.AspNetCore.DataProtection.Abstractions": "11.0.0",
           "Microsoft.Extensions.Configuration": "11.0.0",
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
@@ -771,9 +771,9 @@
       },
       "Hexalith.EventStore.Contracts": {
         "type": "CentralTransitive",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "Ucu99zk8hMZB0CjzB5I1zi8lD/JvgGrIf1a5tHyFw109/ePG/TKSHC7ZhQJ7EV5JGH/8gvTE2kU+pOTfIxL0mg==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "DMtCDoJrgGJk1LC1aXDucmpM4qznjwovCp51nIiJu821CEtD9/U65aLOpuOG95DpCJvwHbTB+KusIGw0n/5Gqw==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.9"
@@ -781,13 +781,13 @@
       },
       "Hexalith.EventStore.ServiceDefaults": {
         "type": "CentralTransitive",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "mg8hsfUGU/kX7s4cW04ePa0WQulC7n7ZJG/ziu3f6tRalexjnlT3nxfq7e6PXT8VBo3x2OULy1nVrvaoosM2sA==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "Ntjq1hT+76UtzYHPJj8kZYr/RDMW8I8QazbPLi4nW6vshFTrqJYlc3GofFrlVYhU4SAbFRbSjkSsrECns04Vkg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Contracts": "7.4.0",
+          "Hexalith.EventStore.Contracts": "7.5.1",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Http.Resilience": "11.0.1",
@@ -1091,9 +1091,9 @@
       },
       "YamlDotNet": {
         "type": "CentralTransitive",
-        "requested": "[18.1.1, )",
-        "resolved": "18.1.1",
-        "contentHash": "K/mJp2XLo+4WXQqCIQmY1wBg5rUOq/sNcVUqF5jukMswYKVVzOPMVMDTBfTCOvyLIk9CXSVemJBaIMu2aDHQIg=="
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }

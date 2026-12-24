@@ -56,6 +56,12 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
 
+  <!-- Apply the central security floors to Aspire's transitive dependencies. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Conversations.AppHost'
+                         Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.AppHost.Tests'">
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
   <!-- Select the patched version over the transitive IdentityModel minimum. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Conversations.AppHost'
                      Or '$(MSBuildProjectName)' == 'Hexalith.Conversations.Server'

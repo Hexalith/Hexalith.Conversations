@@ -4,14 +4,14 @@
     "net11.0": {
       "Hexalith.EventStore.Client": {
         "type": "Direct",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "SivS0lH2wE9ndzypJkW8+YRfCAhglypOC73YP7nH9RI5SFO+aEp4olZyPvoOfV2t66erABO+2KrOR8tohymprA==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "ky2ZBpH4fdTDppSudm0yb5TP1LPanOMbBvti7pmvS9wAmW1FJMpr5aZJaXaxgWqF98wLA25UOTjuNi0kaH0pxg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Dapr.Client": "1.19.1",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Contracts": "7.4.0",
+          "Hexalith.EventStore.Contracts": "7.5.1",
           "Microsoft.AspNetCore.DataProtection.Abstractions": "11.0.0",
           "Microsoft.Extensions.Configuration": "11.0.0",
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
@@ -22,9 +22,9 @@
       },
       "Hexalith.EventStore.DomainService": {
         "type": "Direct",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "/Yiit8AQMAmRDp8x4XSTOZLZbf9IpulC7zlVssXXetEwCegHKO/PRlx9DaiLUVJsOadoS3lMbLWGwSUjBMKDyw==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "xn0Q736rIOWROVgOpf1K+Xj3UrU/jcelIsOzwDk7ZZh5jBZbWxpTEtSV/wF+K3ZeCL188cdubH2mYMx9df+VkA==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Dapr.Actors": "1.19.1",
@@ -32,8 +32,8 @@
           "Dapr.AspNetCore": "1.19.1",
           "Dapr.Client": "1.19.1",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Client": "7.4.0",
-          "Hexalith.EventStore.ServiceDefaults": "7.4.0",
+          "Hexalith.EventStore.Client": "7.5.1",
+          "Hexalith.EventStore.ServiceDefaults": "7.5.1",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Http.Resilience": "11.0.1",
@@ -320,7 +320,7 @@
       "hexalith.conversations.minimalmodule.contracts": {
         "type": "Project",
         "dependencies": {
-          "Hexalith.EventStore.Contracts": "[7.4.0, )"
+          "Hexalith.EventStore.Contracts": "[7.5.1, )"
         }
       },
       "ByteAether.Ulid": {
@@ -404,9 +404,9 @@
       },
       "Hexalith.EventStore.Contracts": {
         "type": "CentralTransitive",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "Ucu99zk8hMZB0CjzB5I1zi8lD/JvgGrIf1a5tHyFw109/ePG/TKSHC7ZhQJ7EV5JGH/8gvTE2kU+pOTfIxL0mg==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "DMtCDoJrgGJk1LC1aXDucmpM4qznjwovCp51nIiJu821CEtD9/U65aLOpuOG95DpCJvwHbTB+KusIGw0n/5Gqw==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.9"
@@ -414,13 +414,13 @@
       },
       "Hexalith.EventStore.ServiceDefaults": {
         "type": "CentralTransitive",
-        "requested": "[7.4.0, )",
-        "resolved": "7.4.0",
-        "contentHash": "mg8hsfUGU/kX7s4cW04ePa0WQulC7n7ZJG/ziu3f6tRalexjnlT3nxfq7e6PXT8VBo3x2OULy1nVrvaoosM2sA==",
+        "requested": "[7.5.1, )",
+        "resolved": "7.5.1",
+        "contentHash": "Ntjq1hT+76UtzYHPJj8kZYr/RDMW8I8QazbPLi4nW6vshFTrqJYlc3GofFrlVYhU4SAbFRbSjkSsrECns04Vkg==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.9",
-          "Hexalith.EventStore.Contracts": "7.4.0",
+          "Hexalith.EventStore.Contracts": "7.5.1",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.0",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Http.Resilience": "11.0.1",

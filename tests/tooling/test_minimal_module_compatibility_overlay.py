@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "tests/compatibility/MinimalModule/RegisteredCommand.targets"
 FIXTURE = ROOT / "tests/fixtures/Hexalith.Conversations.MinimalModule"
 FRAMEWORK = "net11.0"
-EVENTSTORE_VERSION = "7.4.0"
+EVENTSTORE_VERSION = "7.5.1"
 BUILDS_ROOT = ROOT / "references/Hexalith.Builds"
 
 
@@ -131,6 +131,9 @@ class MinimalModuleCompatibilityOverlayTests(unittest.TestCase):
             dependencies = json.loads(lock.read_text())["dependencies"]
             self.assertEqual([FRAMEWORK], list(dependencies))
             graph = dependencies[FRAMEWORK]
+            if project.stem.endswith(".AppHost"):
+                self.assertEqual(versions["YamlDotNet"], graph["YamlDotNet"]["resolved"])
+                self.assertGreaterEqual(tuple(map(int, versions["YamlDotNet"].split("."))), (18, 1, 2))
             selected = output["Items"]["PackageReference"]
             self.assertCountEqual(project_packages[project.stem.rsplit(".", 1)[1]], [row["Identity"] for row in selected])
             for reference in selected:

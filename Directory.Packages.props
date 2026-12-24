@@ -4,6 +4,10 @@
   </PropertyGroup>
   <Import Project="$(HexalithBuildsRoot)/Props/Directory.Packages.props" Condition="'$(HexalithVersionsLoaded)' != 'true'" />
   <ItemGroup>
+    <!-- GHSA-r5w3-c3gf-w53h. Keep a newer Builds selection when the catalog advances. -->
+    <PackageVersion Update="YamlDotNet">
+      <Version Condition="$([MSBuild]::VersionLessThan('%(Version)', '18.1.2'))">18.1.2</Version>
+    </PackageVersion>
     <!-- The pinned Platform catalog can predate the patched Cryptography package. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1"
                     Condition="'@(PackageVersion->WithMetadataValue('Identity', 'Microsoft.Bcl.Cryptography'))' == ''" />
