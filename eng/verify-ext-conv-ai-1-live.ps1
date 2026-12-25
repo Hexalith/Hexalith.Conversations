@@ -109,7 +109,7 @@ $evidence.TargetCommit = $head
 $clean = & git -C $repository status --porcelain
 if ($LASTEXITCODE -ne 0 -or $clean) { Block 'TARGET_NOT_CLEAN' 'The exact source target has uncommitted changes.' }
 $agents = Join-Path (Split-Path -Parent $repository) 'agents'
-$registerLines = & git -C $agents show 'HEAD:_bmad-output/planning-artifacts/external-dependency-register.md' 2> $null
+$registerLines = & git -C $agents show 'HEAD:_bmad-output/initiative-agents/external-dependency-register.md' 2> $null
 if ($LASTEXITCODE -ne 0 -or -not $registerLines) {
     Block 'OWNER_RECORD_UNAVAILABLE' 'The committed Agents owner acceptance record cannot be read.'
 }
