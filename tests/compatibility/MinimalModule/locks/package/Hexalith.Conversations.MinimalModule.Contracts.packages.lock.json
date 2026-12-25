@@ -4,9 +4,9 @@
     "net11.0": {
       "Hexalith.EventStore.Contracts": {
         "type": "Direct",
-        "requested": "[7.5.1, )",
-        "resolved": "7.5.1",
-        "contentHash": "DMtCDoJrgGJk1LC1aXDucmpM4qznjwovCp51nIiJu821CEtD9/U65aLOpuOG95DpCJvwHbTB+KusIGw0n/5Gqw==",
+        "requested": "[7.6.0, )",
+        "resolved": "7.6.0",
+        "contentHash": "jjSXDNmLLioBpTpn6UwkGG080recO3MD+gTc52i3kNpXkldLCA0gxfCGBydlsOhs6+Hi1/x/DTnt8iXrds06YA==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2",
           "Hexalith.Commons.UniqueIds": "3.0.9"
