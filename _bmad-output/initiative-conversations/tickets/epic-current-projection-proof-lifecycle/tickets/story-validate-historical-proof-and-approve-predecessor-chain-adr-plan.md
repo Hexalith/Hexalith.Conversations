@@ -241,3 +241,23 @@ Medium-depth sharded review of the 13 Story 13.1 files (`427bc1fc` → `f266fb4b
 #### Rejected
 
 - None (all 8 prior-rejected items from `2026-12-24` remained respected and were not re-raised).
+
+### 2026-12-25 (post-patch re-review)
+
+**Code review complete.** 0 `decision-needed`, 7 `patch`, 0 `defer`, 1 rejected.
+
+Medium-depth sharded review of the 14 Story 13.1 files (`427bc1fc` → `fbaea432` `HEAD`, `cleanroom: false`) across four parallel fresh-context lenses (`two-pass-scripts`, `two-pass-evidence-docs`, `two-pass-tests`, `two-pass-seam`). Live checks at `fbaea432` passed: `python3 scripts/check-root-submodules.py --repository .` (`PASS`), `python3 scripts/verify_projection_proof_history.py --repository .` (`PASS`), `python3 scripts/verify_projection_proof_chain.py --repository . --no-current-head` (`PASS`), `uv run --frozen pytest -q tests/review/test_projection_proof_history.py` (`80 passed`), and `git ls-remote --exit-code origin refs/tags/evidence/projection-proof-checkpoint-a` (`aa7c33f433d776c3c856e2b8e1b4474f59ddd55b`). All approved Checkpoint A artifacts remain byte-identical and all 16 frozen historical files have zero diff.
+
+#### Patches
+
+- [ ] [Review][Patch] Require `ADR`, `SCHEMA`, and `RECORD_SCHEMA` in `HEAD` and index whenever the publication pair is staged or committed, and add an untracked-input regression test [scripts/verify_projection_proof_chain.py:138-148]
+- [ ] [Review][Patch] Scan `docs/release-evidence/` recursively in the zero-head guard and restrict `v2` exemptions to the exact six frozen predecessor paths [scripts/verify_projection_proof_chain.py:131-136]
+- [ ] [Review][Patch] Exercise pre-existing identical outputs, `samestat` inode replacement, and exact `Failure.code` assertions in `test_publication_rechecks_inputs_and_rolls_back_its_own_writes` [tests/review/test_projection_proof_history.py:620-655]
+- [ ] [Review][Patch] Validate concrete valid and invalid `#/$defs/successor` and `#/$defs/change` sub-instances against `projection-proof-chain-v1.schema.json` [tests/review/test_projection_proof_history.py:546-570]
+- [ ] [Review][Patch] Use `.as_posix()`, `re.escape()`, and byte-level Git index input instead of OS-native `str(Path)` and lone-surrogate argv in the proof review tests [tests/review/test_projection_proof_history.py:217]
+- [ ] [Review][Patch] Populate EventStore working-tree files during `test_unavailable_historical_objects_block_instead_of_using_current_files` so working-tree fallback resistance is falsifiable [tests/review/test_projection_proof_history.py:151-159]
+- [ ] [Review][Patch] Replace unreachable commit reference `f266fb4b` with reachable `main` commit `82e6788e` [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:206]
+
+#### Rejected
+
+- Refuted — `scripts/generate_projection_proof_history_validation.py:20-23` intentionally calls `verify_chain(root, predecessors)` with `history=None`: `scripts/verify_projection_proof_chain.py:169-182,187` separates fresh payload computation (`--print-payload`) from full stored-record replay, `scripts/generate_projection_proof_history_validation.py:57-72` already verifies conflicting outputs before writing and rechecks every output byte, approval, payload digest, and `HEAD` after writing, and `tests/review/test_projection_proof_history.py:343-345` explicitly asserts the distinct `PROOF_HISTORY_VALIDATION_INVALID` vs `PROOF_CHAIN_SCHEMA_INVALID` error codes.
