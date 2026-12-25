@@ -2,7 +2,9 @@
 """Publish a reproducible Checkpoint A record only after explicit release-owner review."""
 
 import json
+import os
 import sys
+from contextlib import ExitStack, suppress
 from pathlib import Path
 
 from verify_projection_proof_chain import (
@@ -21,8 +23,8 @@ def payload(root):
     schema = read(root / RECORD_SCHEMA, INVALID)
     require(sha(schema) == RECORD_SHA256, RECORD_SCHEMA, INVALID)
     return {
-        "adrSha256": sha(read(root / ADR)),
-        "chainSchemaSha256": sha(read(root / SCHEMA)),
+        "adrSha256": sha(read(root / ADR, INVALID)),
+        "chainSchemaSha256": sha(read(root / SCHEMA, INVALID)),
         "historySchemaSha256": sha(schema),
         "chain": chain,
         "history": history,
@@ -32,12 +34,21 @@ def payload(root):
 def decision(root, path):
     require(path is not None, "supply the reviewed decision with --approval FILE", MISSING)
     try:
-        return validate_decision(root, strict_json(read(path, MISSING)), MISSING)
+        # Check the literal components before normalizing parent traversals.
+        require(path.is_file() and not any(parent.is_symlink() for parent in path.parents), path, MISSING)
+        return validate_decision(root, strict_json(read(Path(os.path.abspath(path)), MISSING)), MISSING)
     except ValueError as exc:
         raise Failure(MISSING, "invalid decision") from exc
 
 
-def publish(root, reviewed, approval):
+def remove_created(path, original):
+    """Keep replacements and tolerate another writer already removing this file."""
+    with suppress(FileNotFoundError):
+        if os.path.samestat(original, path.lstat()):
+            path.unlink(missing_ok=True)
+
+
+def publish(root, reviewed, approval, approval_path=None):
     md = markdown(reviewed, approval)
     record = {"schemaVersion": VERSION, "signablePayload": reviewed, "approval": approval, "markdownSha256": sha(md)}
     outputs = {
@@ -49,19 +60,19 @@ def publish(root, reviewed, approval):
         if path.exists():
             require(read(path, INVALID) == data, f"conflicting output {path}", INVALID)
     require(revision(root, "HEAD") == reviewed["history"]["head"], "HEAD changed", MISSING)
-    created = []
-    try:
+    with ExitStack() as rollback:
         for path, data in outputs.items():
             if not path.exists():
                 with path.open("xb") as stream:
-                    created.append(path)
+                    rollback.callback(remove_created, path, os.fstat(stream.fileno()))
                     stream.write(data)
+        require(digest(payload(root)) == digest(reviewed), "review inputs changed", MISSING)
+        if approval_path is not None:
+            require(decision(root, approval_path) == approval, "decision changed", MISSING)
         for path, data in outputs.items():
             require(read(path, INVALID) == data, path, INVALID)
-    except (Failure, OSError):
-        for path in created:
-            path.unlink()
-        raise
+        require(revision(root, "HEAD") == reviewed["history"]["head"], "HEAD changed", MISSING)
+        rollback.pop_all()
     return {path.name: sha(data) for path, data in outputs.items()}
 
 
@@ -82,8 +93,8 @@ def run(args):
             and approval["boundAdrSha256"] == reviewed["adrSha256"]
             and approval["boundChainSchemaSha256"] == reviewed["chainSchemaSha256"],
             "stale review payload", MISSING)
-    return publish(args.repository, reviewed, approval)
+    return publish(args.repository, reviewed, approval, args.approval)
 
 
 if __name__ == "__main__":
-    sys.exit(command(run, configure))
+    sys.exit(command(run, configure, INVALID))

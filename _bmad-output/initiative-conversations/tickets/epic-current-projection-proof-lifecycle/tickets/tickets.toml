@@ -24,7 +24,7 @@ after = [1, "16.4"]
 hitl = false
 risk = "high"
 v6_key = "13-2-generate-the-current-successor-proof-and-enforce-drift-current-head-guards"
-notes = ["For Checkpoint B, bind the approved projection-proof-history-validation-v1.json, ADR 0004 and projection-proof-chain-v1.schema.json. Keep the zero-head Checkpoint A schema immutable and retain the Story 16.4 prerequisite."]
+notes = ["For Checkpoint B, bind the approved projection-proof-history-validation-v1.json, ADR 0004 and projection-proof-chain-v1.schema.json. Keep the zero-head Checkpoint A schema immutable and retain the Story 16.4 prerequisite.", "For Checkpoint B, tighten the path regex to reject empty segments and trailing separators. Require non-vacuous changes, uniqueItems and absolute $id values in the successor schemas. Keep both approved Checkpoint A schemas unchanged."]
 
 [[entry]]
 id = 3

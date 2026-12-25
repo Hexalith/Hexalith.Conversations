@@ -197,6 +197,47 @@ contain four packages. Later releases also include EventStoreExtensions.
 A missing or mismatched symbol produces a nonzero exit. If indexing is still in progress, repeat the
 check after NuGet.org reports the symbols available.
 
+## Replay the approved projection proof
+
+Use Python 3.12 or later and Git with `--no-replace-objects` and
+`--no-lazy-fetch` support (tested with Git 2.53). You need read access to
+Conversations and EventStore during setup. Start from a full Conversations
+clone with the root-declared EventStore submodule populated. A branch-only
+clone can lack the approved revision. Fetch its evidence tag explicitly
+before going offline.
+
+```bash
+git fetch --no-recurse-submodules origin tag evidence/projection-proof-checkpoint-a
+git rev-parse 'refs/tags/evidence/projection-proof-checkpoint-a^{commit}'
+git -C references/Hexalith.EventStore --no-lazy-fetch cat-file -t e645901928eed9759e28e1086f23dc96875c3ac3
+```
+
+The tag must resolve to `aa7c33f433d776c3c856e2b8e1b4474f59ddd55b`.
+The last command must print `commit`. Keep the complete histories, trees and
+blobs available locally. The verifier can also use EventStore's retained Git
+objects after deinitialization. It never needs a checkout at the old pin.
+
+Run both checks from the Conversations root with the approved files intact.
+
+```bash
+python3 scripts/verify_projection_proof_history.py --repository .
+python3 scripts/verify_projection_proof_chain.py --repository . --no-current-head
+```
+
+Expect historical `PASS`, 17 predecessors and zero current heads. Exit 2 with
+`HISTORICAL_OBJECT_UNRESOLVABLE` means you need to restore missing history
+before retrying. The chain check replays the [approved record](../release-evidence/projection-proof-history-validation-v1.md)
+at its own revision. The history check reports subsequent movement through
+your committed HEAD. Neither check grants current release readiness.
+
+The frozen narrative calls `defb426f0bd9e3bd1247bc7149605b4bb6ef70d0`
+the final EventStore pointer. That commit is an ancestor of the actual
+gitlink. At production revision `856ee997cd35eb1d432fcb288a75a7b5bf3c5b58`,
+the mode-`160000` tree entry, promotion gate and
+[binding resolution](../release-evidence/projection-read-store-population-proof-v2-binding-resolution.json)
+all identify `e645901928eed9759e28e1086f23dc96875c3ac3`. Those recorded
+identities govern the eight EventStore files under [ADR 0004](../adrs/0004-projection-proof-supersession-lifecycle.md).
+
 ## Historical boundary
 
 The V19–V21 successor-authority tooling and the V23–V29 publishers, resolver,

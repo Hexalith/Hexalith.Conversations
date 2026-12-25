@@ -65,6 +65,8 @@ def git(root, *args, data=None):
         ["git", "--no-replace-objects", "--no-lazy-fetch", *location, *args],
         input=data, capture_output=True,
     )
+    if result.returncode == 1 and args[:2] == ("merge-base", "--is-ancestor"):
+        raise Failure(MISMATCH, f"{args[2]} is not an ancestor of {args[3]}")
     if result.returncode:
         raise Failure(MISSING, f"{root} {args}: {result.stderr.decode(errors='replace').strip()}")
     return result.stdout
@@ -74,11 +76,11 @@ def revision(root, name):
     return git(root, "rev-parse", "--verify", name).decode().strip()
 
 
-def tree(root, commit):
+def tree(root, commit, *paths):
     entries = {}
-    for line in git(root, "ls-tree", "-rz", commit).split(b"\0"):
+    for line in git(root, "ls-tree", "-rz", commit, "--", *paths).split(b"\0"):
         if line:
-            header, path = line.decode().split("\t", 1)
+            header, path = line.decode(errors="surrogateescape").split("\t", 1)
             mode, kind, oid = header.split()
             require(kind == ("commit" if mode == "160000" else "blob"), path)
             entries[path] = {"mode": mode, "oid": oid}
@@ -108,7 +110,7 @@ def links(entries):
 
 
 def disclosed_path(path):
-    require(not path.startswith("/") and not re.search(r"[\\:\x00-\x1f]", path)
+    require(not path.startswith("/") and not re.search(r"[\\:\x00-\x1f\udc80-\udcff]", path)
             and all(part not in ("", ".", "..") for part in path.split("/")), f"unsafe path {path!r}")
     return path
 
@@ -284,6 +286,8 @@ def difference(path, original, changed):
     try:
         if path.endswith(".json"):
             expected, actual = json.loads(original), json.loads(changed)
+            if expected.keys().isdisjoint(actual.keys()):
+                return MUTATED  # Replacement by a different kind of document.
             for key in ("runArtifacts", "bindingRevisionSets", "eventStorePromotion", "sourceBoundary",
                         "dispatchEvidence", "gatewayBoundaryEvidence", "historicalVerification",
                         "productionCandidate", "evidenceFinalizationRevision", "baselineRevision", "candidate"):
@@ -296,24 +300,31 @@ def difference(path, original, changed):
 
             if run_identity(original) != run_identity(changed):
                 return MISMATCH
-    except (ValueError, AttributeError, ET.ParseError):
+    except (ValueError, AttributeError, ET.ParseError, LookupError):
         pass
     return MUTATED
 
 
-def verify_frozen(root, head, frozen):
+def index_entries(root, paths, code=MISMATCH):
     index = {}
-    for entry in git(root, "ls-files", "--stage", "-z", "--", *frozen).split(b"\0"):
+    for entry in git(root, "ls-files", "--stage", "-z", "--", *paths).split(b"\0"):
         if entry:
-            header, path = entry.decode().split("\t", 1)
+            header, path = entry.decode(errors="surrogateescape").split("\t", 1)
             mode, oid, stage = header.split()
-            require(stage == "0" and path not in index, path)
+            require(stage == "0" and path not in index, path, code)
             index[path] = {"mode": mode, "oid": oid}
+    return index
+
+
+def verify_frozen(root, head, frozen):
+    index = index_entries(root, frozen)
     require(index.keys() == frozen.keys(), "missing frozen index entry")
     committed = blobs(root, head, frozen)
     for path, original in frozen.items():
         require(index[path]["mode"] == head[path]["mode"] == "100644", path)
-        require(index[path]["oid"] == head[path]["oid"], f"staged changes to {path}", MUTATED)
+        if index[path]["oid"] != head[path]["oid"]:
+            staged = git(root, "cat-file", "blob", index[path]["oid"])
+            raise Failure(difference(path, original, staged), f"staged changes to {path}")
         local = read(root / path)
         require(not (root / path).stat().st_mode & 0o111, path)
         for data in (committed[path], local):
@@ -393,21 +404,21 @@ def verify_history(root, head=None):
     return history, predecessors
 
 
-def command(run, configure=None):
+def command(run, configure=None, error_code=MISMATCH):
     parser = argparse.ArgumentParser(description=run.__doc__)
     parser.add_argument("--repository", type=Path, default=Path("."))
     if configure:
         configure(parser)
     args = parser.parse_args()
-    args.repository = args.repository.resolve()
     try:
+        args.repository = args.repository.resolve()
         print(json.dumps(run(args), indent=2, sort_keys=True, ensure_ascii=False))
         return 0
     except Failure as exc:
         print(exc, file=sys.stderr)
         return 2 if exc.code == MISSING else 1
     except (OSError, KeyError, ValueError, ET.ParseError) as exc:
-        print(f"{MISMATCH}: {exc}", file=sys.stderr)
+        print(f"{error_code}: {exc}", file=sys.stderr)
         return 1
 
 

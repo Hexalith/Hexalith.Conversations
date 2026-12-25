@@ -88,6 +88,14 @@ Final verification on 2026-12-24 supersedes the earlier blocked Release results.
 
 The separate Debug source restore still reports NU1903 for the EventStore Aspire project on Builds 6.23.0. The identical restore passed with the CI-owned Builds 6.23.2 pin from origin/main in a disposable checkout. No Git history or submodule changes were made. See `TestResults/story-13-1/patched/` for the local results.
 
+2026-12-25 — Replayed the decision from `aa7c33f433d776c3c856e2b8e1b4474f59ddd55b` in a separate pre-publication checkout. The published fixture retains both original files. The successor note records the four schema constraints for Checkpoint B. The scoped historical checks for this story are the two proof verifiers. The retired V9 evidence-boundary route is not applicable.
+
+The 80 focused tests passed. The two proof commands verified 114 blobs and 67 identities, seven gitlink changes at closure and twelve through committed HEAD, 17 predecessors and zero current heads. The real decision regenerated both files byte for byte twice. All 16 protected files matched their hashes before and after the tests with an empty diff.
+
+The release owner authorized the evidence tag alone. The shared pre-push check passed in a clean standalone copy of the committed module. A branch-only clone returned `HISTORICAL_OBJECT_UNRESOLVABLE` with exit 2. Fetching `refs/tags/evidence/projection-proof-checkpoint-a` from origin restored the exact passing chain output. Remote main did not move. See the [replay prerequisites](../../../../../docs/runbooks/current-change-validation.md#replay-the-approved-projection-proof).
+
+At committed HEAD `8f027a94ac34416a101fa7f47c2769f22021fd37`, Builds 6.23.2 prepared the Release package mapping. The restored assets used EventStore 7.5.1, Tenants 8.2.4 and AppHost YamlDotNet 18.1.2. The solution built with zero warnings and errors. The 56 tooling tests passed. Each of the 11 native projects ran individually with the live AppHost check enabled. All 3,729 tests passed with no skips, including 60 integration, 26 AppHost and 14 browser tests. Local logs are in `TestResults/story-13-1/resume/`. The proof tests ran against the patched working tree, outside module CI.
+
 ## Plan Change Log
 
 2026-12-24 — The owner additionally requested the YamlDotNet audit fix. Require at least 18.1.2 in both AppHost graphs. Regenerate only the external compatibility locks after aligning the overlay to the pinned Builds catalog's EventStore 7.5.0. Preserve the historical fixture, signed inputs and dependency audits.
@@ -101,6 +109,32 @@ Quick review — 1 high, 3 medium, 0 low, 1 false, 0 uncertain.
 - Medium, patch. Comparing only HEAD and working files misses staged mutations. Match the protected stage-zero entries too.
 - Medium, patch. The EventStore worktree check missed retained submodule objects. Resolve them offline if the checkout is absent.
 - Medium, patch. Git accepts names the validation schema excludes. Check all disclosed paths before producing the payload.
+
+### Resumed quick review, 2026-12-25
+
+These are the fixes selected in the December 25 review, plus the staged identity diagnostic. Keep the approved artifacts unchanged.
+
+- High, patch. Removing both published outputs skips the stored decision because the absence check consults only disk.
+- High, patch. The head scan misses successors held only in the index or hidden by Git filename quoting.
+- High, patch. The five published inputs and outputs sit outside the frozen index check, so a staged substitution can pass.
+- High, patch. Publication checks only output bytes after writing. Changed inputs can pass and one missing output can interrupt rollback.
+- Medium, patch. Staged identity changes bypass the classifier that distinguishes an identity mismatch from a byte mutation.
+- Medium, patch. Strict decoding of the whole tree rejects unrelated non-UTF-8 paths before scope selection.
+- Medium, patch. Git reports a negative ancestry test with exit 1, which the wrapper treats as unavailable history.
+- Medium, patch. An unknown xUnit encoding escapes the XML classifier as a lookup error.
+- Medium, patch. Literal parent components in an ordinary approval path fail the symlink check.
+- Medium, patch. ADR rereads and publication I/O can report unrelated historical failure codes.
+- Medium, patch. A pipe in a dependency name splits the rendered identities across extra table columns.
+- Medium, patch. Branch-only clones lack the approved commit. The remote tag lookup returned 2 and the prerequisites omit offline Git and EventStore objects.
+- Low, patch. The frozen narrative mentions an earlier EventStore pointer. Explain why the candidate and binding resolution govern.
+- Medium, patch. The shared fixture discards the real decision before exercising the cross-commit replay.
+- Medium, patch. The movement oracle trusts reported endpoints and assumes both modes are gitlinks.
+- Medium, patch. Removing all EventStore objects cannot demonstrate individual historical mode, substitution and missing-blob checks.
+- Medium, patch. Pin tests miss schema semantics, run pairings, duplicate JSON keys, orphan Markdown and the closure predecessor.
+- Medium, patch. Preflight failure and deleting both outputs between attempts leave rollback and idempotence untested.
+- Low, patch. Live globs, leaked source files and interrupted config cleanup can contaminate the shared fixture.
+- Medium, patch. The successor note omitted the four agreed schema constraints.
+- Medium, patch. The last full run used older pins. Revalidate the committed solution and all individual projects.
 
 ## Design Notes
 
@@ -120,43 +154,43 @@ Share checks across the three commands. Resolve 24 production and 16 test paths 
 
 **Code review complete.** 2 decision-needed, 16 patch, 0 defer, 8 rejected. The thorough review found 4 high, 12 medium and 2 low issues.
 
-Reviewed the 22 story files and 16 supporting paths from `aa7c33f4`, including dependency corrections through `a0c58b6b`. The two schemas validated. Both approved outputs reproduced byte for byte twice at the reviewed revision. Reusing the decision on a later revision failed as expected. All 16 protected files matched before and after the probes with an empty diff. History verified 114 blobs, 67 identities and the 27/2/2 runs. Seven gitlinks moved at closure and twelve between closure and `a0c58b6b`. The chain has 17 predecessors and zero current heads. This review grants no release authority.
+The original review covered 22 story files and 16 supporting paths. Both schemas validated and the approved pair regenerated identically twice at the reviewed revision. A later revision rejected the same decision. All 16 protected files matched with an empty diff. History verified 114 blobs, 67 identities and the 27/2/2 runs. Seven gitlinks moved at closure and twelve through the review checkout. The chain had 17 predecessors and zero current heads.
 
-With the dependency files from `a0c58b6b`, the root submodule check, 46 proof tests and seven overlay tests passed. Builds 6.23.2 prepared both mappings. Source AppHost restore passed. Package restore and `dotnet build Hexalith.Conversations.slnx --no-restore -m:1` passed with zero warnings or errors in an isolated copy of `6181ddf5` with the ten updated files verified against `a0c58b6b`. Both AppHost graphs resolved YamlDotNet 18.1.2 with auditing enabled for all dependencies. The locked MinimalModule restore preserved four external hashes, its Release build and seven assertions passed, and the mapped fixture and overlay checks passed nine tests and two subtests. The 11-project native run remains unverified for the new pins.
+The ten dependency files used in that review match `31449ab3f3ca59e868dbe7277e2ab50c64672e34` on main. Its isolated checkout used the gitlinks now recorded at `bc7f53266b9d7fe83e931a96f7d3a8de798d7a4d`. The root submodule check, 46 proof tests and seven overlay tests passed. Builds 6.23.2 prepared both mappings. Source AppHost restore and the mapped Release build passed. Both AppHost graphs resolved YamlDotNet 18.1.2 with auditing enabled. The locked MinimalModule restore preserved four external hashes, its Release build and seven assertions passed, and the fixture and overlay checks passed nine tests and two subtests. The 11-project run remained open at that review.
 
 #### Decisions
 
-- [ ] [Review][Decision] **Medium** — Preserve access to the approved revision [docs/release-evidence/projection-proof-history-validation-v1.json:1044]. A branch-only clone returned `HISTORICAL_OBJECT_UNRESOLVABLE` (exit 2). Fetching the local evidence tag restored PASS. At review time `git ls-remote --exit-code origin 'refs/tags/evidence/projection-proof-checkpoint-a*'` returned 2.
+- [x] [Review][Decision] **Medium** — Preserve access to the approved revision [docs/release-evidence/projection-proof-history-validation-v1.json:1044]. A branch-only clone returned `HISTORICAL_OBJECT_UNRESOLVABLE` (exit 2). Fetching the local evidence tag restored PASS. At review time `git ls-remote --exit-code origin 'refs/tags/evidence/projection-proof-checkpoint-a*'` returned 2.
   - Option 1 is to retain and distribute the original evidence tag through the authorized publication process.
   - Option 2 is to request a new owner decision on an available candidate and retain the original as history.
   - Prefer option 1 because it preserves the approved bytes and their exact Git objects.
-- [ ] [Review][Decision] **Medium** — Decide how to enforce run identities [docs/release-evidence/projection-proof-history-validation-v1.schema.json:271-310]. Draft 2020-12 validation accepted two deterministic runs with different counts. Full replay enforces the correct IDs and totals.
+- [x] [Review][Decision] **Medium** — Decide how to enforce run identities [docs/release-evidence/projection-proof-history-validation-v1.schema.json:271-310]. Draft 2020-12 validation accepted two deterministic runs with different counts. Full replay enforces the correct IDs and totals.
   - Option 1 is to keep the approved schema and require verifier checks with regression tests.
   - Option 2 is to tighten the schema and obtain a fresh decision for the changed payload.
   - Prefer option 1 to preserve existing approval and keep the verifier authoritative.
 
 #### Patches
 
-- [ ] [Review][Patch] **High** — Reject removal of both tracked publication files while allowing genuine pre-publication checks [scripts/verify_projection_proof_chain.py:146-159]
-- [ ] [Review][Patch] **High** — Include staged successors in the zero-head scan. An index-only v3 proof currently passes [scripts/verify_projection_proof_chain.py:140-145]
-- [ ] [Review][Patch] **High** — Check published ADR, schemas and pair against Git and the index. Staged substitutions currently pass with restored working files [scripts/verify_projection_proof_chain.py:104-159]
-- [ ] [Review][Patch] **High** — Recheck reviewed inputs before reporting successful publication and roll back newly written files on drift. An ADR edit during the first write went undetected [scripts/generate_projection_proof_history_validation.py:51-64]
-- [ ] [Review][Patch] **Medium** — Record mapped solution and individual project results for the updated pins. The 3,729-test result used Builds 6.23.0 [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:87-93]
-- [ ] [Review][Patch] **Medium** — Classify an unsupported xUnit encoding as `HISTORICAL_PROOF_MUTATED` instead of leaking a `LookupError` traceback [scripts/verify_projection_proof_history.py:292-301]
-- [ ] [Review][Patch] **Medium** — Keep an unrelated non-UTF-8 Git filename outside the disclosure scope from breaking historical verification [scripts/verify_projection_proof_history.py:77-84]
-- [ ] [Review][Patch] **Medium** — Distinguish a negative ancestry test for existing commits from missing Git objects [scripts/verify_projection_proof_history.py:59-69]
-- [ ] [Review][Patch] **Medium** — Escape table delimiters in dependency paths so both object identities remain visible in Markdown [scripts/verify_projection_proof_chain.py:99-100]
-- [ ] [Review][Patch] **Medium** — Exercise the checked-in pair after HEAD advances. The synthetic fixture removes the published decision before testing [tests/review/test_projection_proof_history.py:55-73]
-- [ ] [Review][Patch] **Medium** — Assert candidate, closure and HEAD endpoints independently of the reported movement ranges [tests/review/test_projection_proof_history.py:89-105]
-- [ ] [Review][Patch] **Medium** — Assert the actual modes on both sides when a gitlink becomes a file or symlink [tests/review/test_projection_proof_history.py:101-105]
-- [ ] [Review][Patch] **Medium** — Exercise historical mode, substituted blob and individual missing blob failures beyond the working-file checks [tests/review/test_projection_proof_history.py:114-159]
-- [ ] [Review][Patch] **Medium** — Validate good and bad chain instances against the admitted schema independently of the byte pin [tests/review/test_projection_proof_history.py:172-193]
-- [ ] [Review][Patch] **Low** — Explain in additive guidance why the recorded EventStore gitlink `e6459019` governs despite the frozen narrative naming `defb426f` [scripts/verify_projection_proof_history.py:214-221]
-- [ ] [Review][Patch] **Low** — Document Git and offline object prerequisites outside the approved ADR (D-PREREQUISITES) [docs/adrs/0004-projection-proof-supersession-lifecycle.md:62-74]
+- [x] [Review][Patch] **High** — Reject removal of both tracked publication files while allowing genuine pre-publication checks [scripts/verify_projection_proof_chain.py:146-159]
+- [x] [Review][Patch] **High** — Include staged successors in the zero-head scan. An index-only v3 proof currently passes [scripts/verify_projection_proof_chain.py:140-145]
+- [x] [Review][Patch] **High** — Check published ADR, schemas and pair against Git and the index. Staged substitutions currently pass with restored working files [scripts/verify_projection_proof_chain.py:104-159]
+- [x] [Review][Patch] **High** — Recheck reviewed inputs before reporting successful publication and roll back newly written files on drift. An ADR edit during the first write went undetected [scripts/generate_projection_proof_history_validation.py:51-64]
+- [x] [Review][Patch] **Medium** — Record mapped solution and individual project results for the updated pins. The 3,729-test result used Builds 6.23.0 [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:87-93]
+- [x] [Review][Patch] **Medium** — Classify an unsupported xUnit encoding as `HISTORICAL_PROOF_MUTATED` instead of leaking a `LookupError` traceback [scripts/verify_projection_proof_history.py:292-301]
+- [x] [Review][Patch] **Medium** — Keep an unrelated non-UTF-8 Git filename outside the disclosure scope from breaking historical verification [scripts/verify_projection_proof_history.py:77-84]
+- [x] [Review][Patch] **Medium** — Distinguish a negative ancestry test for existing commits from missing Git objects [scripts/verify_projection_proof_history.py:59-69]
+- [x] [Review][Patch] **Medium** — Escape table delimiters in dependency paths so both object identities remain visible in Markdown [scripts/verify_projection_proof_chain.py:99-100]
+- [x] [Review][Patch] **Medium** — Exercise the checked-in pair after HEAD advances. The synthetic fixture removes the published decision before testing [tests/review/test_projection_proof_history.py:55-73]
+- [x] [Review][Patch] **Medium** — Assert candidate, closure and HEAD endpoints independently of the reported movement ranges [tests/review/test_projection_proof_history.py:89-105]
+- [x] [Review][Patch] **Medium** — Assert the actual modes on both sides when a gitlink becomes a file or symlink [tests/review/test_projection_proof_history.py:101-105]
+- [x] [Review][Patch] **Medium** — Exercise historical mode, substituted blob and individual missing blob failures beyond the working-file checks [tests/review/test_projection_proof_history.py:114-159]
+- [x] [Review][Patch] **Medium** — Validate good and bad chain instances against the admitted schema independently of the byte pin [tests/review/test_projection_proof_history.py:172-193]
+- [x] [Review][Patch] **Low** — Explain in additive guidance why the recorded EventStore gitlink `e6459019` governs despite the frozen narrative naming `defb426f` [scripts/verify_projection_proof_history.py:214-221]
+- [x] [Review][Patch] **Low** — Document Git and offline object prerequisites outside the approved ADR (D-PREREQUISITES) [docs/adrs/0004-projection-proof-supersession-lifecycle.md:62-74]
 
 #### Rejected
 
-- False at the updated revision — The CLI mismatch was corrected in `a0c58b6b`. Both mappings prepared with 6.23.2.
+- False at the updated revision — The dependency correction aligned the CLI with Builds. Both mappings prepared with 6.23.2.
 - False at the updated revision — The compatibility overlay now selects the Builds catalog's EventStore 7.5.1.
 - False — Requiring the reviewed commit to be a main ancestor would exclude the deliberately tagged approved revision.
 - False at the updated revision — The independent producer mismatch report was superseded by the matching 6.23.2 CLI and Builds commit.
@@ -179,30 +213,30 @@ Medium-depth sharded review of the 13 Story 13.1 files (`427bc1fc` → `f266fb4b
 
 #### Patches
 
-- [ ] [Review][Patch] Publish `refs/tags/evidence/projection-proof-checkpoint-a` via authorized push and document its fetch prerequisite outside ADR 0004 [docs/release-evidence/projection-proof-history-validation-v1.json:1039-1044]
-- [ ] [Review][Patch] Add regression tests confirming `verify_projection_proof_chain.py` rejects duplicate run IDs and mismatched `(id, passed)` pairings while keeping the approved validation schema unchanged [tests/review/test_projection_proof_history.py:281-317]
-- [ ] [Review][Patch] Record Story 13.2 handoff note in `tickets.toml` to tighten path regex, non-vacuous change, `uniqueItems`, and absolute `$id` in Checkpoint B's schema [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/tickets.toml:27]
-- [ ] [Review][Patch] Reject deletion of both tracked publication files while allowing pre-publication checks [scripts/verify_projection_proof_chain.py:146-159]
-- [ ] [Review][Patch] Scan Git index and use `ls-tree -z` in zero-head guard [scripts/verify_projection_proof_chain.py:140-145]
-- [ ] [Review][Patch] Verify published ADR, schemas, and validation pair against Git `HEAD` and stage-0 index [scripts/verify_projection_proof_chain.py:104-159]
-- [ ] [Review][Patch] Recheck reviewed inputs after writes and roll back safely (`missing_ok=True`) on drift [scripts/generate_projection_proof_history_validation.py:51-64]
-- [ ] [Review][Patch] Accept valid relative `--approval` paths such as `../approval.json` without weakening symlink rejection [scripts/generate_projection_proof_history_validation.py:32-35]
-- [ ] [Review][Patch] Record mapped solution build and 11-project native test results for current `HEAD` pins (`6a661e25`/`a9bbaccc`) and replace dangling commit references (`a0c58b6b`, `6181ddf5`) [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:87-93]
-- [ ] [Review][Patch] Classify unsupported xUnit XML encodings as `HISTORICAL_PROOF_MUTATED` instead of leaking `LookupError` [scripts/verify_projection_proof_history.py:292-301]
-- [ ] [Review][Patch] Keep unrelated non-UTF-8 paths in `HEAD` from breaking historical verification [scripts/verify_projection_proof_history.py:77-84]
-- [ ] [Review][Patch] Distinguish negative `git merge-base --is-ancestor` (exit 1) from missing Git objects (exit 128) [scripts/verify_projection_proof_history.py:59-69]
-- [ ] [Review][Patch] Escape Markdown table delimiters (`|`) in disclosed dependency paths [scripts/verify_projection_proof_chain.py:99-100]
-- [ ] [Review][Patch] Exercise the checked-in Checkpoint A pair and cross-commit replay after `HEAD` advances [tests/review/test_projection_proof_history.py:55-73]
-- [ ] [Review][Patch] Assert historical movement endpoints independently of verifier output [tests/review/test_projection_proof_history.py:89-105]
-- [ ] [Review][Patch] Assert actual Git modes on both sides of gitlink-to-file/symlink transitions [tests/review/test_projection_proof_history.py:101-105]
-- [ ] [Review][Patch] Exercise historical mode, substituted blob, and single missing blob failures beyond working-tree checks [tests/review/test_projection_proof_history.py:114-169]
-- [ ] [Review][Patch] Validate good and bad chain and validation instances against the JSON Schemas independently of the SHA-256 byte pin [tests/review/test_projection_proof_history.py:172-193]
-- [ ] [Review][Patch] Exercise generator partial-write rollback and idempotent re-run instead of failing only at pre-flight [tests/review/test_projection_proof_history.py:250-278]
-- [ ] [Review][Patch] Add negative tests for `validate_decision()`, `strict_json()` duplicate keys, orphan Markdown, and the 17th predecessor [tests/review/test_projection_proof_history.py:196-206]
-- [ ] [Review][Patch] Explain in additive guidance why recorded EventStore gitlink `e6459019` governs over frozen narrative `defb426f` [scripts/verify_projection_proof_history.py:214-221]
-- [ ] [Review][Patch] Document Git and offline object/tag prerequisites outside approved ADR 0004 [docs/adrs/0004-projection-proof-supersession-lifecycle.md:62-74]
-- [ ] [Review][Patch] Pass `code=INVALID` for `ADR`/`SCHEMA` reads in `payload()` and avoid mislabeling chain/generator runtime errors as `HISTORICAL_IDENTITY_MISMATCH` [scripts/generate_projection_proof_history_validation.py:24-25]
-- [ ] [Review][Patch] Harden module-scoped `clone` fixture against stray globs, leaked source writes, and `git config --unset` teardown aborts [tests/review/test_projection_proof_history.py:24-30]
+- [x] [Review][Patch] Publish `refs/tags/evidence/projection-proof-checkpoint-a` via authorized push and document its fetch prerequisite outside ADR 0004 [docs/release-evidence/projection-proof-history-validation-v1.json:1039-1044]
+- [x] [Review][Patch] Add regression tests confirming `verify_projection_proof_chain.py` rejects duplicate run IDs and mismatched `(id, passed)` pairings while keeping the approved validation schema unchanged [tests/review/test_projection_proof_history.py:281-317]
+- [x] [Review][Patch] Record Story 13.2 handoff note in `tickets.toml` to tighten path regex, non-vacuous change, `uniqueItems`, and absolute `$id` in Checkpoint B's schema [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/tickets.toml:27]
+- [x] [Review][Patch] Reject deletion of both tracked publication files while allowing pre-publication checks [scripts/verify_projection_proof_chain.py:146-159]
+- [x] [Review][Patch] Scan Git index and use `ls-tree -z` in zero-head guard [scripts/verify_projection_proof_chain.py:140-145]
+- [x] [Review][Patch] Verify published ADR, schemas, and validation pair against Git `HEAD` and stage-0 index [scripts/verify_projection_proof_chain.py:104-159]
+- [x] [Review][Patch] Recheck reviewed inputs after writes and roll back safely (`missing_ok=True`) on drift [scripts/generate_projection_proof_history_validation.py:51-64]
+- [x] [Review][Patch] Accept valid relative `--approval` paths such as `../approval.json` without weakening symlink rejection [scripts/generate_projection_proof_history_validation.py:32-35]
+- [x] [Review][Patch] Record mapped solution build and 11-project native test results for the current committed pins and replace dangling commit references [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:87-93]
+- [x] [Review][Patch] Classify unsupported xUnit XML encodings as `HISTORICAL_PROOF_MUTATED` instead of leaking `LookupError` [scripts/verify_projection_proof_history.py:292-301]
+- [x] [Review][Patch] Keep unrelated non-UTF-8 paths in `HEAD` from breaking historical verification [scripts/verify_projection_proof_history.py:77-84]
+- [x] [Review][Patch] Distinguish negative `git merge-base --is-ancestor` (exit 1) from missing Git objects (exit 128) [scripts/verify_projection_proof_history.py:59-69]
+- [x] [Review][Patch] Escape Markdown table delimiters (`|`) in disclosed dependency paths [scripts/verify_projection_proof_chain.py:99-100]
+- [x] [Review][Patch] Exercise the checked-in Checkpoint A pair and cross-commit replay after `HEAD` advances [tests/review/test_projection_proof_history.py:55-73]
+- [x] [Review][Patch] Assert historical movement endpoints independently of verifier output [tests/review/test_projection_proof_history.py:89-105]
+- [x] [Review][Patch] Assert actual Git modes on both sides of gitlink-to-file/symlink transitions [tests/review/test_projection_proof_history.py:101-105]
+- [x] [Review][Patch] Exercise historical mode, substituted blob, and single missing blob failures beyond working-tree checks [tests/review/test_projection_proof_history.py:114-169]
+- [x] [Review][Patch] Validate good and bad chain and validation instances against the JSON Schemas independently of the SHA-256 byte pin [tests/review/test_projection_proof_history.py:172-193]
+- [x] [Review][Patch] Exercise generator partial-write rollback and idempotent re-run instead of failing only at pre-flight [tests/review/test_projection_proof_history.py:250-278]
+- [x] [Review][Patch] Add negative tests for `validate_decision()`, `strict_json()` duplicate keys, orphan Markdown, and the 17th predecessor [tests/review/test_projection_proof_history.py:196-206]
+- [x] [Review][Patch] Explain in additive guidance why recorded EventStore gitlink `e6459019` governs over frozen narrative `defb426f` [scripts/verify_projection_proof_history.py:214-221]
+- [x] [Review][Patch] Document Git and offline object/tag prerequisites outside approved ADR 0004 [docs/adrs/0004-projection-proof-supersession-lifecycle.md:62-74]
+- [x] [Review][Patch] Pass `code=INVALID` for `ADR`/`SCHEMA` reads in `payload()` and avoid mislabeling chain/generator runtime errors as `HISTORICAL_IDENTITY_MISMATCH` [scripts/generate_projection_proof_history_validation.py:24-25]
+- [x] [Review][Patch] Harden module-scoped `clone` fixture against stray globs, leaked source writes, and `git config --unset` teardown aborts [tests/review/test_projection_proof_history.py:24-30]
 
 #### Rejected
 

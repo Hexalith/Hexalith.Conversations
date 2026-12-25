@@ -6,7 +6,9 @@ import re
 import sys
 from datetime import datetime, timezone
 
-from verify_projection_proof_history import EVIDENCE, Failure, command, git, read, require, sha, verify_history
+from verify_projection_proof_history import (
+    EVIDENCE, Failure, command, git, index_entries, read, require, sha, tree, verify_history,
+)
 
 ADR = "docs/adrs/0004-projection-proof-supersession-lifecycle.md"
 SCHEMA = EVIDENCE + "projection-proof-chain-v1.schema.json"
@@ -97,7 +99,8 @@ def markdown(reviewed, approval):
         lines += ["", "## " + title, "", f"{delta['fromRevision']} → {delta['toRevision']}", "",
                   "| Path | Old mode and object | New mode and object |", "| --- | --- | --- |"]
         for item in delta["gitlinks"] + delta["files"]:
-            lines.append(f"| {item['path']} | {identity(item['old'])} | {identity(item['new'])} |")
+            path = item["path"].replace("|", r"\|")
+            lines.append(f"| {path} | {identity(item['old'])} | {identity(item['new'])} |")
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -120,6 +123,31 @@ def verify_stored(root, stored, history):
             "stored Markdown", INVALID)
 
 
+def check_publication(root):
+    """Include committed and staged names even when the working file is gone."""
+    paths = (ADR, EVIDENCE)
+    head = tree(root, "HEAD", *paths)
+    index = index_entries(root, paths, INVALID)
+    names = {path.name for path in (root / EVIDENCE).iterdir()}
+    names.update(path.removeprefix(EVIDENCE).split("/", 1)[0]
+                 for path in head.keys() | index.keys() if path.startswith(EVIDENCE))
+    for name in sorted(names):
+        if re.match(r"projection-read-store-population-proof-v(?!2[.-])\d+|projection-proof-(?:chain|head|current)", name):
+            require(EVIDENCE + name == SCHEMA, name, INVALID)
+
+    pair = {OUTPUT + ".json", OUTPUT + ".md"}
+    for entries in (head, index):
+        if pair.intersection(entries):
+            require(pair.issubset(entries), "incomplete publication", INVALID)
+    for path in (ADR, SCHEMA, RECORD_SCHEMA, *sorted(pair)):
+        if path in head:
+            require(index.get(path) == head[path], f"staged changes to {path}", INVALID)
+        if path in index:
+            local = read(root / path, INVALID)
+            require(index[path]["mode"] == "100644" and not (root / path).stat().st_mode & 0o111
+                    and git(root, "cat-file", "blob", index[path]["oid"]) == local, path, INVALID)
+
+
 def verify_chain(root, predecessors, history=None):
     # Check every keyword, including nested definitions. Only the reviewed closed
     # schema is admitted. No general JSON Schema interpreter or network resolver.
@@ -137,12 +165,7 @@ def verify_chain(root, predecessors, history=None):
     require(b"ADR 0004" in adr and b"zero current heads" in adr and SCHEMA.split("/")[-1].encode() in adr,
             ADR, INVALID)
 
-    directory = root / EVIDENCE
-    names = {path.name for path in directory.iterdir()}
-    names.update(git(root, "ls-tree", "--name-only", "HEAD:" + EVIDENCE.rstrip("/")).decode().splitlines())
-    for name in sorted(names):
-        if re.match(r"projection-read-store-population-proof-v(?!2[.-])\d+|projection-proof-(?:chain|head|current)", name):
-            require(EVIDENCE + name == SCHEMA, name, INVALID)
+    check_publication(root)
     record = root / (OUTPUT + ".json")
     if history is not None and not record.exists():
         md = root / (OUTPUT + ".md")
@@ -169,4 +192,4 @@ def run(args):
 
 
 if __name__ == "__main__":
-    sys.exit(command(run, lambda p: p.add_argument("--no-current-head", required=True, action="store_true")))
+    sys.exit(command(run, lambda p: p.add_argument("--no-current-head", required=True, action="store_true"), INVALID))
