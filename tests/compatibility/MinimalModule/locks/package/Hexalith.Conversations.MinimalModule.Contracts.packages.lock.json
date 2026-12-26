@@ -14,15 +14,15 @@
       },
       "ByteAether.Ulid": {
         "type": "CentralTransitive",
-        "requested": "[1.4.2, )",
-        "resolved": "1.4.2",
-        "contentHash": "LCOjm7QFSdM2X779Db2K+i3pPei4f8PJEcY1wGehkdgYNmpQaP5uF7U8aZMMBWeYe+zV2Ues9j/nFpW4Pw10wQ=="
+        "requested": "[1.4.3, )",
+        "resolved": "1.4.3",
+        "contentHash": "mhlskJJQWXUwu6dHjAyOFnRQc+E+8e5MNlPyRjcKQRq/xd8QtuHSFgV0vNdCkiUXXXZRNIs7iB0tirD7jAi1MA=="
       },
       "Hexalith.Commons.UniqueIds": {
         "type": "CentralTransitive",
-        "requested": "[3.0.9, )",
-        "resolved": "3.0.9",
-        "contentHash": "gEGeooQrkXglgSNLldKQ2CE/u5LFEbeOpmfCL6OHhGtYwXRzeXXSprhcgyBTTH5gHexb2XcxZYQOxQXYsg1/QA==",
+        "requested": "[3.0.10, )",
+        "resolved": "3.0.10",
+        "contentHash": "SnfDfc2QU8Wk9JQGt4QkRJ6GoYAtQPv6UvGdEtJhpFkuMvaBbO4yo1DbIE5bbYHnVdFOsFQTFGyQ+17VK4glBw==",
         "dependencies": {
           "ByteAether.Ulid": "1.4.2"
         }
