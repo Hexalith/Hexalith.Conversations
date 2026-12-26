@@ -30,8 +30,8 @@ using Microsoft.Extensions.Options;
 namespace Hexalith.Conversations.Server.Tests.Queries;
 
 /// <summary>
-/// Story 16.2 / AD-7: the list query maps every tenant-index lifecycle state truthfully, and no query path (list,
-/// detail, advisory) writes in any state.
+/// AD-7 list, detail and advisory probes cover authorization and read-only behavior,
+/// including the unsafe Ready shape that requires an external list fence.
 /// </summary>
 public sealed class ConversationTenantIndexReadMatrixTest
 {
@@ -47,6 +47,7 @@ public sealed class ConversationTenantIndexReadMatrixTest
     public static TheoryData<string> States => new()
     {
         "ready-empty",
+        "suspect-ready-empty",
         "ready-one",
         "v1",
         "rebuilding",
@@ -66,6 +67,8 @@ public sealed class ConversationTenantIndexReadMatrixTest
     /// <returns>A task.</returns>
     [Theory]
     [InlineData("ready-empty", "Current", "current", 0, "No accessible matches.")]
+    // Private hazard control. The reader cannot distinguish an old writer's empty index from a legitimate one.
+    [InlineData("suspect-ready-empty", "Current", "current", 0, "No accessible matches.")]
     [InlineData("ready-one", "Current", "current", 1, "Accessible results are complete for the supplied filters.")]
     [InlineData("v1", "Rebuilding", "rebuilding", 1, "Retry after the read model finishes rebuilding.")]
     [InlineData("rebuilding", "Rebuilding", "rebuilding", 1, "Retry after the read model finishes rebuilding.")]
@@ -87,6 +90,48 @@ public sealed class ConversationTenantIndexReadMatrixTest
         result.Conversations.Count.ShouldBe(rows);
         result.SafeNextAction.ShouldBe(nextAction);
         result.Page.ContinuationCursor.ShouldBeNull();
+        store.Writes.ShouldBeEmpty();
+    }
+
+    /// <summary>A withheld row must not be skipped by a cursor, even when a later row exists.</summary>
+    /// <param name="legacy">Whether to use a v1 index or a partially rebuilt v2 index.</param>
+    /// <returns>A task.</returns>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PartialPageShouldReturnOnlyVerifiedRowsWithoutUnsafeContinuation(bool legacy)
+    {
+        InMemoryReadModelStore inner = new();
+        ConversationProjectedReadModels[] rows =
+        [
+            Models("dispatch-a", new ConversationId("row-a")),
+            Models("dispatch-b", new ConversationId("row-b")),
+            Models("dispatch-c", new ConversationId("row-c")),
+        ];
+        // All timestamps tie. The first page in ordinal order contains a valid row and one missing its detail.
+        foreach (ConversationProjectedReadModels row in new[] { rows[0], rows[2] })
+        {
+            inner.SeedRaw(StoreName, ConversationProjectionReadModelKeys.ConversationKey(Tenant, row.Summary.ConversationId), row);
+        }
+
+        inner.SeedRaw(StoreName, IndexKey, new ConversationProjectionIndexReadModel
+        {
+            SchemaVersion = legacy ? 1 : ConversationProjectionIndexReadModel.LifecycleSchemaVersion,
+            Lifecycle = legacy ? null : ConversationProjectionIndexLifecycle.Rebuilding,
+            Summaries = rows.Select(row => row.Summary).ToArray(),
+            Dispatches = rows.ToDictionary(row => row.Summary.ConversationId.Value,
+                row => new ConversationProjectionDispatchReference(row.DispatchId, 1), StringComparer.Ordinal),
+            Watermarks = legacy ? null : rows.ToDictionary(row => row.Summary.ConversationId.Value, _ => 1L, StringComparer.Ordinal),
+        });
+        WriteLedgerStore store = new(inner);
+        ConversationListResult page = await Handler(store, new ResolutionMetadataAccess()).ListAsync(
+            new ListConversationsQuery(SchemaVersion.Current, Tenant, "actor", "partial-page", Page: new ConversationPageRequest(2)),
+            TestContext.Current.CancellationToken);
+
+        page.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+        page.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Rebuilding);
+        page.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(rows[0].Summary.ConversationId);
+        page.Page.ContinuationCursor.ShouldBeNull();
         store.Writes.ShouldBeEmpty();
     }
 
@@ -121,22 +166,31 @@ public sealed class ConversationTenantIndexReadMatrixTest
         _ = await handler.ListAsync(
             new ListConversationsQuery(SchemaVersion.Current, Tenant, "actor", "correlation-matrix"),
             TestContext.Current.CancellationToken);
-        _ = await handler.GetAsync(
+        ConversationDetailResult detail = await handler.GetAsync(
             new GetConversationQuery(SchemaVersion.Current, Tenant, "actor", "correlation-matrix", Conversation),
             TestContext.Current.CancellationToken);
         _ = await DispatchAdvisoryAsync(store, access);
+
+        if (state is "missing" or "suspect-ready-empty")
+        {
+            detail.FreshnessState.ShouldBe(ProjectionTrustState.Rebuilding);
+            detail.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.MixedGeneration);
+            detail.Details.ShouldBeNull();
+        }
 
         store.Reads.ShouldBeGreaterThan(0);
         store.Writes.ShouldBeEmpty();
     }
 
-    /// <summary>AC 2, forbidden row: a denied caller is refused on list, detail and advisory with no index read and no write.</summary>
+    /// <summary>A caller from another tenant cannot inspect or repair any projection state.</summary>
+    /// <param name="state">The persisted index state.</param>
     /// <returns>A task.</returns>
-    [Fact]
-    public async Task ForbiddenQueryPathsShouldNeverReadTheIndexOrWrite()
+    [Theory]
+    [MemberData(nameof(States))]
+    public async Task ForbiddenQueryPathsShouldNeverReadTheIndexOrWrite(string state)
     {
-        WriteLedgerStore store = await SeedAsync("ready-one");
-        ResolutionMetadataAccess access = new() { Denied = true };
+        WriteLedgerStore store = await SeedAsync(state);
+        ResolutionMetadataAccess access = new() { AllowedTenant = "peer-tenant" };
         ConversationQueryHandler handler = Handler(store, access);
 
         ConversationListResult list = await handler.ListAsync(
@@ -148,9 +202,15 @@ public sealed class ConversationTenantIndexReadMatrixTest
         QueryResult advisory = await DispatchAdvisoryAsync(store, access);
 
         list.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+        list.Conversations.ShouldBeEmpty();
+        list.Page.ContinuationCursor.ShouldBeNull();
         detail.FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+        detail.Details.ShouldBeNull();
         advisory.Success.ShouldBeFalse();
-        store.ReadKeys.ShouldNotContain(IndexKey);
+        advisory.ErrorMessage.ShouldBe("safe-denial");
+        advisory.PayloadBytes.ShouldBeNull();
+        access.Checks.ShouldBe(3);
+        store.ReadKeys.ShouldBeEmpty();
         store.Writes.ShouldBeEmpty();
     }
 
@@ -193,6 +253,13 @@ public sealed class ConversationTenantIndexReadMatrixTest
                 inner.SeedRaw(StoreName, IndexKey, V2(ConversationProjectionIndexLifecycle.Ready, [models.Summary], dispatch, watermark: 3));
                 break;
             case "missing":
+            case "suspect-ready-empty":
+                inner.SeedRaw(StoreName, ConversationProjectionReadModelKeys.ConversationKey(Tenant, Conversation), models);
+                if (state == "suspect-ready-empty")
+                {
+                    SeedReadyEmpty(inner);
+                }
+
                 break;
             case "duplicate":
                 inner.SeedRaw(StoreName, IndexKey, V2(ConversationProjectionIndexLifecycle.Ready, [models.Summary, models.Summary], dispatch, watermark: 1));
@@ -221,17 +288,17 @@ public sealed class ConversationTenantIndexReadMatrixTest
             Dispatches = dispatches,
         };
 
-    private static ConversationProjectedReadModels Models(string dispatchId)
+    private static ConversationProjectedReadModels Models(string dispatchId, ConversationId? conversation = null)
         => new ConversationProjectionMaterializer().Project(
             Tenant,
-            Conversation,
+            conversation ?? Conversation,
             [new ConversationProjectionEventRecord(1, new ConversationCreated(
                 new ConversationEventMetadata(
                     SchemaVersion.Current,
                     "event-created-matrix",
                     ConversationEventType.ConversationCreated,
                     Tenant,
-                    Conversation,
+                    conversation ?? Conversation,
                     "correlation-matrix",
                     Started,
                     Actor),

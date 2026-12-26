@@ -2,12 +2,14 @@
 """Check the closed predecessor contract without creating a chain head."""
 
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from verify_projection_proof_history import (
-    EVIDENCE, Failure, command, git, index_entries, read, require, sha, tree, verify_history,
+    EVIDENCE, PROOF, SIDECAR, Failure, command, git, index_entries, read, require, sha, tree, verify_history,
 )
 
 ADR = "docs/adrs/0004-projection-proof-supersession-lifecycle.md"
@@ -18,6 +20,10 @@ RECORD_SCHEMA = OUTPUT + ".schema.json"
 RECORD_SHA256 = "d6b7b4685ac31164b338c948f0940d964e8376860b73ecf64d9e3f79340e468c"
 VERSION = "hexalith.conversations.projection-proof-history-validation.v1"
 INVALID = "PROOF_CHAIN_SCHEMA_INVALID"
+FROZEN_V2 = {
+    PROOF + ".json", PROOF + ".md", SIDECAR,
+    PROOF + "-deterministic.xunit.xml", PROOF + "-gateway.xunit.xml", PROOF + "-population.xunit.xml",
+}
 
 
 def strict_json(data):
@@ -128,18 +134,33 @@ def check_publication(root):
     paths = (ADR, EVIDENCE)
     head = tree(root, "HEAD", *paths)
     index = index_entries(root, paths, INVALID)
-    names = {path.name for path in (root / EVIDENCE).iterdir()}
-    names.update(path.removeprefix(EVIDENCE).split("/", 1)[0]
-                 for path in head.keys() | index.keys() if path.startswith(EVIDENCE))
-    for name in sorted(names):
-        if re.match(r"projection-read-store-population-proof-v(?!2[.-])\d+|projection-proof-(?:chain|head|current)", name):
-            require(EVIDENCE + name == SCHEMA, name, INVALID)
+
+    def unreadable(error):
+        raise Failure(INVALID, error)
+
+    names = head.keys() | index.keys()
+    for folder, directories, files in os.walk(root / EVIDENCE, onerror=unreadable):
+        prefix = Path(folder).relative_to(root).as_posix()
+        names.update(f"{prefix}/{name}" for name in directories + files)
+    for path in sorted(names):
+        if path.startswith(EVIDENCE) and re.search(
+            r"/projection-(?:read-store-population-proof-v\d+|proof-(?:chain|head|current))", path
+        ):
+            require(path == SCHEMA or path in FROZEN_V2, path.removeprefix(EVIDENCE), INVALID)
 
     pair = {OUTPUT + ".json", OUTPUT + ".md"}
+    inputs = (ADR, SCHEMA, RECORD_SCHEMA)
+    if not pair.intersection(head):
+        # A committed deletion must not reopen the pre-publication workflow.
+        require(not git(root, "rev-list", "-1", "HEAD", "--", *sorted(pair)),
+                "previously published validation missing", INVALID)
     for entries in (head, index):
         if pair.intersection(entries):
             require(pair.issubset(entries), "incomplete publication", INVALID)
-    for path in (ADR, SCHEMA, RECORD_SCHEMA, *sorted(pair)):
+    if pair.intersection(head) or pair.intersection(index):
+        for path in inputs:
+            require(path in head and path in index, f"untracked publication input {path}", INVALID)
+    for path in (*inputs, *sorted(pair)):
         if path in head:
             require(index.get(path) == head[path], f"staged changes to {path}", INVALID)
         if path in index:

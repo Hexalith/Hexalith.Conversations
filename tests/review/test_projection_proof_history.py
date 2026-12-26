@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,8 @@ INVALID = "PROOF_CHAIN_SCHEMA_INVALID"
 
 
 def git(root, *args):
-    return subprocess.check_output(["git", "-C", root, *args], text=True).strip()
+    arguments = [arg.as_posix() if isinstance(arg, Path) else arg for arg in args]
+    return subprocess.check_output(["git", "-C", root, *arguments], text=True).strip()
 
 
 def run(root, script, *args, error=None):
@@ -66,10 +68,10 @@ def hashes(root):
 
 def checkout(tmp_path_factory, revision):
     root = tmp_path_factory.mktemp("proof")
-    git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(root))
+    git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", ROOT, root)
     git(root, "sparse-checkout", "set", EVIDENCE, ADR.parent)
     git(root, "checkout", "--quiet", "--detach", revision)
-    git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", str(ROOT / PLATFORM), str(root / PLATFORM))
+    git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", ROOT / PLATFORM, root / PLATFORM)
     return root
 
 
@@ -151,11 +153,29 @@ def test_reconstructs_historical_inventory_independently_of_current_sources(clon
 def test_unavailable_historical_objects_block_instead_of_using_current_files(clone):
     alternate = clone / PLATFORM / ".git/objects/info/alternates"
     previous = alternate.read_bytes()
+    proof = json.loads((clone / PROOF).read_bytes())
+    bindings = proof["sourceBoundary"]["platformBindings"]
+    assert len(bindings) == 8
+    revision = proof["eventStorePromotion"]["commit"]
+    created = []
     try:
+        # A fallback to disk would find every expected byte, even without the object store.
+        for binding in bindings:
+            path = Path(binding["path"])
+            spec = revision + ":" + path.relative_to(PLATFORM).as_posix()
+            data = subprocess.check_output(["git", "-C", clone / PLATFORM, "cat-file", "blob", spec])
+            target = clone / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as stream:
+                created.append(target)
+                stream.write(data)
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == binding["sha256"]
         alternate.write_bytes(b"")
         run(clone, HISTORY, error="HISTORICAL_OBJECT_UNRESOLVABLE")
     finally:
         alternate.write_bytes(previous)
+        for target in created:
+            target.unlink(missing_ok=True)
     assert run(clone, HISTORY)["result"] == "PASS"
 
 
@@ -214,7 +234,7 @@ def test_schema_must_be_closed_and_complete(clone, mutation):
     if mutation == "open":
         schema["$defs"]["change"]["additionalProperties"] = True
     if mutation == "hash":
-        schema["$defs"]["predecessors"]["properties"][str(PROOF)] = {"type": "string"}
+        schema["$defs"]["predecessors"]["properties"][PROOF.as_posix()] = {"type": "string"}
     if mutation == "required":
         schema["$defs"]["predecessors"]["required"].pop()
     if mutation == "owner":
@@ -230,12 +250,22 @@ def test_schema_must_be_closed_and_complete(clone, mutation):
         path.write_bytes(original)
 
 
-@pytest.mark.parametrize("name", ["projection-read-store-population-proof-v3.json", "projection-proof-chain-v1.json"])
+@pytest.mark.parametrize("name", [
+    "projection-read-store-population-proof-v3.json",
+    "projection-proof-chain-v1.json",
+    "projection-read-store-population-proof-v2-current.json",
+    "projection-read-store-population-proof-v2.json.bak",
+    "archive/nested/projection-read-store-population-proof-v3.md",
+    "archive/projection-proof-chain-v1.schema.json",
+    "archive/" + PROOF.name,
+])
 def test_fake_head_removed(clone, name):
     target = clone / EVIDENCE / name
+    target.parent.mkdir(parents=True, exist_ok=True)
     try:
         target.write_text('{"currentHeads":["fake"]}')
-        run(clone, CHAIN, error="PROOF_CHAIN_SCHEMA_INVALID")
+        run(clone, CHAIN, error=INVALID)
+        run(clone, GENERATOR, "--print-payload", error=INVALID)
     finally:
         target.unlink()
     chain = run(clone, CHAIN)["chain"]
@@ -362,7 +392,7 @@ def test_index_only_change_is_rejected(clone, monkeypatch, tmp_path, change):
     if change == "missing":
         git(clone, "update-index", "--force-remove", "--", PROOF)
     else:
-        oid = git(clone, "rev-parse", "HEAD:" + str(SIDECAR if change == "blob" else PROOF))
+        oid = git(clone, "rev-parse", "HEAD:" + (SIDECAR if change == "blob" else PROOF).as_posix())
         git(clone, "update-index", "--cacheinfo", "100755" if change == "mode" else "100644", oid, PROOF)
     run(clone, HISTORY, error="HISTORICAL_PROOF_MUTATED" if change == "blob" else "HISTORICAL_IDENTITY_MISMATCH")
 
@@ -375,7 +405,7 @@ def test_retained_eventstore_objects_without_checkout(clone, tmp_path):
     saved = tmp_path / "checkout/.git"
     saved.rename(store)
     try:
-        git(clone, "--git-dir", store, "config", "core.worktree", str(platform))
+        git(clone, "--git-dir", store, "config", "core.worktree", platform)
         assert run(clone, HISTORY)["result"] == "PASS"
         assert not platform.exists()
     finally:
@@ -436,6 +466,67 @@ def test_published_pair_cannot_both_disappear(published):
             file.write_bytes(data)
 
 
+def use_index_as_head(published, chain, monkeypatch):
+    """Model the next committed tree without changing the branch or its publication history."""
+    snapshot = git(published, "write-tree")
+    read_tree = chain.tree
+    monkeypatch.setattr(chain, "tree", lambda root, _, *paths: read_tree(root, snapshot, *paths))
+
+
+def test_committed_removal_cannot_reopen_prepublication(published, tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import verify_projection_proof_chain as chain
+
+    monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
+    git(published, "read-tree", "HEAD")
+    git(published, "update-index", "--force-remove", "--", *outputs(published))
+    use_index_as_head(published, chain, monkeypatch)
+    original = {file: file.read_bytes() for file in outputs(published)}
+    try:
+        for file in original:
+            file.unlink()
+        history, predecessors = chain.verify_history(published)
+        with pytest.raises(chain.Failure) as failure:
+            chain.verify_chain(published, predecessors, history)
+        assert failure.value.code == INVALID
+    finally:
+        for file, data in original.items():
+            file.write_bytes(data)
+
+
+def test_staging_publication_requires_committed_inputs(clone, published, tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
+    git(clone, "read-tree", "HEAD")
+    try:
+        for source, target in zip(outputs(published), outputs(clone), strict=True):
+            shutil.copyfile(source, target)
+        assert run(clone, CHAIN)["result"] == "PASS"
+        git(clone, "add", "--", *outputs(clone))
+        run(clone, CHAIN, error=INVALID)
+        run(clone, GENERATOR, "--print-payload", error=INVALID)
+        # Staging the inputs alongside the pair still leaves them absent from HEAD.
+        git(clone, "add", "--", ADR, SCHEMA, RECORD_SCHEMA)
+        run(clone, CHAIN, error=INVALID)
+    finally:
+        for target in outputs(clone):
+            target.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("file", [ADR, SCHEMA, RECORD_SCHEMA])
+def test_committed_publication_rejects_untracked_input(published, tmp_path, monkeypatch, file):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import verify_projection_proof_chain as chain
+
+    monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
+    git(published, "read-tree", "HEAD")
+    git(published, "update-index", "--force-remove", "--", file)
+    use_index_as_head(published, chain, monkeypatch)
+    assert (published / file).is_file()
+    with pytest.raises(chain.Failure) as failure:
+        chain.check_publication(published)
+    assert failure.value.code == INVALID
+
+
 @pytest.mark.parametrize("file", [ADR, SCHEMA, RECORD_SCHEMA, OUTPUT.with_suffix(".json"), OUTPUT.with_suffix(".md")])
 @pytest.mark.parametrize("operation", ["remove", "replace"])
 def test_staged_publication_drift(published, tmp_path, monkeypatch, file, operation):
@@ -444,18 +535,23 @@ def test_staged_publication_drift(published, tmp_path, monkeypatch, file, operat
     if operation == "remove":
         git(published, "update-index", "--force-remove", "--", file)
     else:
-        oid = git(published, "rev-parse", "HEAD:" + str(PROOF))
+        oid = git(published, "rev-parse", "HEAD:" + PROOF.as_posix())
         git(published, "update-index", "--cacheinfo", "100644", oid, file)
     run(published, CHAIN, error=INVALID)
 
 
-def test_index_only_successor(clone, monkeypatch, tmp_path):
+@pytest.mark.parametrize("name", [
+    "projection-read-store-population-proof-v3.json",
+    "archive/nested/projection-proof-head.json",
+    "archive/projection-read-store-population-proof-v2-alias.json",
+])
+def test_index_only_successor(clone, monkeypatch, tmp_path, name):
     monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
     git(clone, "read-tree", "HEAD")
-    oid = git(clone, "rev-parse", "HEAD:" + str(PROOF))
-    git(clone, "update-index", "--add", "--cacheinfo", "100644", oid,
-        EVIDENCE / "projection-read-store-population-proof-v3.json")
+    oid = git(clone, "rev-parse", "HEAD:" + PROOF.as_posix())
+    git(clone, "update-index", "--add", "--cacheinfo", "100644", oid, EVIDENCE / name)
     run(clone, CHAIN, error=INVALID)
+    run(clone, GENERATOR, "--print-payload", error=INVALID)
 
 
 def test_staged_identity_diagnostic(clone, monkeypatch, tmp_path):
@@ -503,17 +599,17 @@ def test_one_historical_blob_fault(clone, monkeypatch, fault, code):
     def changed(root, commit, *paths):
         entries = original(root, commit, *paths)
         if commit == CANDIDATE:
-            item = entries[str(PROOF)]
+            item = entries[PROOF.as_posix()]
             if fault == "mode":
                 item["mode"] = "100755"
             elif fault == "substitute":
-                item["oid"] = entries[str(PROOF.with_suffix(".md"))]["oid"]
+                item["oid"] = entries[PROOF.with_suffix(".md").as_posix()]["oid"]
             else:
                 item["oid"] = "0" * 40
         return entries
 
     monkeypatch.setattr(history, "tree", changed)
-    with pytest.raises(history.Failure, match=code + ": " + str(PROOF)):
+    with pytest.raises(history.Failure, match=re.escape(code + ": " + PROOF.as_posix())):
         history.verify_history(clone)
 
 
@@ -526,9 +622,10 @@ def test_actual_modes_and_escaped_paths_in_movement(published, monkeypatch, tmp_
     monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
     git(published, "read-tree", "HEAD")
     path = "references/Hexalith.Builds"
-    oid = git(published, "rev-parse", "HEAD:" + str(PROOF))
+    oid = git(published, "rev-parse", "HEAD:" + PROOF.as_posix())
     git(published, "update-index", "--cacheinfo", mode, oid, path)
-    git(published, "update-index", "--add", "--cacheinfo", "100644", oid, "unrelated-\udcff")
+    subprocess.run(["git", "-C", published, "update-index", "-z", "--index-info"],
+                   input=b"100644 " + oid.encode("ascii") + b"\tunrelated-\xff\0", check=True)
     git(published, "update-index", "--add", "--cacheinfo", "160000", BASE, "references/a|b")
     tree = git(published, "write-tree")
     trees = {CLOSURE: history.tree(published, CLOSURE), tree: history.tree(published, tree)}
@@ -567,6 +664,57 @@ def test_chain_and_validation_schemas_admit_only_closed_instances(published):
     assert not validate_record.is_valid({**record, "extra": True})
     assert not validate_record.is_valid({**record, "approval": {**record["approval"], "role": "developer"}})
     assert not validate_record.is_valid({**record, "markdownSha256": "short"})
+
+
+def test_successor_and_change_definitions_validate_concrete_instances(published):
+    schema = json.loads((published / SCHEMA).read_bytes())
+    registry = Registry().with_resource(schema["$id"], Resource.from_contents(schema))
+
+    def definition(name):
+        return Draft202012Validator({"$ref": schema["$id"] + "#/$defs/" + name}, registry=registry)
+
+    validate_change = definition("change")
+    validate_successor = definition("successor")
+    change = {
+        "path": PLATFORM.as_posix(),
+        "old": {"mode": "160000", "oid": "a" * 40},
+        "new": {"mode": "160000", "oid": "b" * 40},
+        "owner": "Test Owner",
+        "rationale": "Refresh the projection dispatcher.",
+    }
+    record = json.loads(outputs(published)[0].read_bytes())
+    chain = record["signablePayload"]["chain"]
+    successor = {
+        "candidate": CANDIDATE,
+        "predecessors": chain["predecessors"],
+        "changedDependencies": [change],
+        "evidenceSha256": "c" * 64,
+        "approvalSha256": "d" * 64,
+    }
+    validate_change.validate(change)
+    validate_change.validate({**change, "old": None})
+    validate_change.validate({**change, "new": None})
+    validate_successor.validate(successor)
+    # A well-formed successor is still forbidden as a current head at Checkpoint A.
+    assert not Draft202012Validator(schema).is_valid({**chain, "currentHeads": [successor]})
+    for validator, instance in ((validate_change, change), (validate_successor, successor)):
+        for field in instance:
+            assert not validator.is_valid({k: v for k, v in instance.items() if k != field}), field
+        assert not validator.is_valid({**instance, "extra": True})
+    for fault in (
+        {"path": "../outside"}, {"path": "/absolute"}, {"owner": " "}, {"rationale": ""},
+        {"old": {**change["old"], "mode": "040000"}}, {"new": {**change["new"], "oid": "short"}},
+        {"new": {**change["new"], "extra": True}},
+    ):
+        broken = {**change, **fault}
+        assert not validate_change.is_valid(broken), fault
+        assert not validate_successor.is_valid({**successor, "changedDependencies": [broken]}), fault
+    for fault in (
+        {"candidate": "A" * 40}, {"predecessors": hashes(published)},
+        {"changedDependencies": []}, {"changedDependencies": [change, change]},
+        {"evidenceSha256": "c" * 63}, {"approvalSha256": "g" * 64},
+    ):
+        assert not validate_successor.is_valid({**successor, **fault}), fault
 
 
 @pytest.mark.parametrize("fault", ["duplicate", "count", "closure"])
@@ -617,8 +765,16 @@ def test_decision_validation_duplicate_keys_and_orphan_markdown(clone, published
         human.unlink(missing_ok=True)
 
 
-@pytest.mark.parametrize("fault", ["partial", "adr", "missing", "decision"])
-def test_publication_rechecks_inputs_and_rolls_back_its_own_writes(clone, tmp_path, monkeypatch, fault):
+@pytest.mark.parametrize(("fault", "code"), [
+    ("partial", None),
+    ("adr", "PROOF_LIFECYCLE_APPROVAL_MISSING"),
+    ("missing", "PROOF_HISTORY_VALIDATION_INVALID"),
+    ("decision", "PROOF_LIFECYCLE_APPROVAL_MISSING"),
+    ("existing", "PROOF_LIFECYCLE_APPROVAL_MISSING"),
+    ("existing-pair", "PROOF_LIFECYCLE_APPROVAL_MISSING"),
+    ("replacement", "PROOF_HISTORY_VALIDATION_INVALID"),
+])
+def test_publication_rechecks_inputs_and_rolls_back_its_own_writes(clone, tmp_path, monkeypatch, fault, code):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     import generate_projection_proof_history_validation as generator
 
@@ -630,6 +786,7 @@ def test_publication_rechecks_inputs_and_rolls_back_its_own_writes(clone, tmp_pa
     adr = clone / ADR
     original = adr.read_bytes()
     open_file = Path.open
+    survivors = {}
 
     def intervene(path, mode="r", *args, **kwargs):
         if path == human and mode == "xb":
@@ -640,17 +797,45 @@ def test_publication_rechecks_inputs_and_rolls_back_its_own_writes(clone, tmp_pa
                 adr.write_bytes(original + b"\n")
             if fault == "missing":
                 machine.unlink()
-            if fault == "decision":
+            if fault in ("decision", "existing"):
                 decision.unlink()
+            if fault == "replacement":
+                # Keep the JSON valid so the final byte check detects the replacement.
+                other = machine.with_suffix(".other")
+                other.write_bytes(machine.read_bytes() + b"\n")
+                assert not os.path.samestat(machine.stat(), other.stat())
+                survivors[machine] = other.stat(), other.read_bytes()
+                other.replace(machine)
         return open_file(path, mode, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "open", intervene)
     try:
-        with pytest.raises(OSError if fault == "partial" else generator.Failure):
+        if fault in ("existing", "existing-pair"):
             generator.publish(clone, reviewed, approval, decision)
-        assert not machine.exists() and not human.exists()
+            survivors[machine] = machine.stat(), machine.read_bytes()
+            if fault == "existing":
+                human.unlink()
+            else:
+                survivors[human] = human.stat(), human.read_bytes()
+                decision.unlink()
+        monkeypatch.setattr(Path, "open", intervene)
+        with pytest.raises(OSError if fault == "partial" else generator.Failure) as failure:
+            generator.publish(clone, reviewed, approval, decision)
+        if fault == "partial":
+            assert str(failure.value) == "second write failed"
+        else:
+            assert failure.value.code == code
+        if fault == "replacement":
+            assert machine in survivors
+        for path in (machine, human):
+            if path in survivors:
+                stat, data = survivors[path]
+                assert os.path.samestat(stat, path.stat())
+                assert path.read_bytes() == data
+            else:
+                assert not path.exists()
     finally:
         adr.write_bytes(original)
+        machine.with_suffix(".other").unlink(missing_ok=True)
         machine.unlink(missing_ok=True)
         human.unlink(missing_ok=True)
 
@@ -665,7 +850,12 @@ def test_relative_approval_must_not_traverse_symlink(clone, monkeypatch, tmp_pat
     run(clone, GENERATOR, "--approval", "link/../decision.json", error="PROOF_LIFECYCLE_APPROVAL_MISSING")
 
 
-def test_quoted_committed_successor_with_no_disk_or_index_entry(published, tmp_path, monkeypatch):
+@pytest.mark.parametrize("name", [
+    'projection-read-store-population-proof-v3-"test".json',
+    "archive/nested/projection-proof-current.json",
+    "archive/" + SIDECAR.name,
+])
+def test_quoted_committed_successor_with_no_disk_or_index_entry(published, tmp_path, monkeypatch, name):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     import verify_projection_proof_chain as chain
 
@@ -673,13 +863,10 @@ def test_quoted_committed_successor_with_no_disk_or_index_entry(published, tmp_p
     with monkeypatch.context() as private:
         private.setenv("GIT_INDEX_FILE", str(tmp_path / "index"))
         git(published, "read-tree", "HEAD")
-        name = EVIDENCE / 'projection-read-store-population-proof-v3-"test".json'
         git(published, "update-index", "--add", "--cacheinfo", "100644",
-            git(published, "rev-parse", "HEAD:" + str(PROOF)), name)
-        snapshot = git(published, "write-tree")
-    read_tree = chain.tree
-    monkeypatch.setattr(chain, "tree", lambda root, _, *paths: read_tree(root, snapshot, *paths))
-    with pytest.raises(chain.Failure, match=INVALID + ": " + name.name):
+            git(published, "rev-parse", "HEAD:" + PROOF.as_posix()), EVIDENCE / name)
+        use_index_as_head(published, chain, monkeypatch)
+    with pytest.raises(chain.Failure, match=re.escape(INVALID + ": " + name)):
         chain.check_publication(published)
 
 

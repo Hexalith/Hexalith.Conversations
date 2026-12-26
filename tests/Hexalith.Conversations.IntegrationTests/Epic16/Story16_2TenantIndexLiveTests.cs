@@ -42,7 +42,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Hexalith.Conversations.IntegrationTests.Epic16;
 
 /// <summary>
-/// Exercises truthful tenant index recovery (AD-7) over the production Dapr read-model store and Redis.
+/// Exercises tenant index containment and rollback hazards (AD-7) over the production Dapr read-model store and Redis.
 /// </summary>
 /// <remarks>
 /// Tenant events enter through the production consumer processor, the conversation through the production named
@@ -55,7 +55,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
     private static readonly Type Keys = typeof(ConversationProjectionReadModelWriter).Assembly
         .GetType("Hexalith.Conversations.Server.Projections.ConversationProjectionReadModelKeys", throwOnError: true)!;
 
-    /// <summary>Tenant creation and authorization alone do not prove an empty index; a separate Ready fixture does.</summary>
+    /// <summary>Tenant creation leaves the index absent. A separate Ready fixture tests the reader only.</summary>
     /// <returns>A task.</returns>
     [Fact]
     public async Task UnprovedTenantShouldStayUnavailableAndEstablishedReadyEmptyShouldBeCurrent()
@@ -87,21 +87,10 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
     public async Task DelayedTenantCreationShouldNotCertifyAlreadyProjectedHistory()
     {
         string tenant = NewTenant();
-        TenantId id = new(tenant);
         ConversationId conversation = new("conversation-before-tenant-delivery");
         string dispatchId = $"dispatch-delayed-{Guid.NewGuid():N}";
         Track(tenant, conversation, dispatchId);
-        CancellationToken token = TestContext.Current.CancellationToken;
-        AggregateIdentity stream = new(tenant, ConversationProjectionHandler.ConversationDomain, conversation.Value);
-        InMemoryStateManager actorState = new();
-        EventStreamReader reader = new(actorState, NullLogger<EventStreamReader>.Instance);
-        ConversationCreatedDomainEvent created = new(
-            new ConversationEventMetadata(SchemaVersion.Current, "event-delayed", ConversationEventType.ConversationCreated,
-                id, conversation, "correlation-index-live", DateTimeOffset.UtcNow, new PartyId("party-index-live")),
-            Label: "Already committed conversation");
-        await ProjectionSourceHistoryFixture.PersistFirstAsync(actorState, stream, created, Caller, "v1", token);
-        ProjectionRequest request = await ProjectionSourceHistoryFixture.ReadProjectionRequestAsync(reader, stream, token);
-        request.Events.ShouldHaveSingleItem().SequenceNumber.ShouldBe(1);
+        ProjectionRequest request = await CommitConversationAsync(tenant, conversation);
 
         using LiveReplica replica = new(fixture);
         (await replica.ProjectAsync(request, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
@@ -158,6 +147,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
             laterRequest = original.CreateRequest(tenant, later);
         }
 
+        await fixture.ReplicaA.StartAsync();
         using (LiveReplica restarted = new(fixture))
         {
             var (lost, unverifiedBeforeRedelivery) = await QueryWithoutWritesAsync(restarted);
@@ -167,7 +157,7 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
             var (missing, unverified) = await QueryWithoutWritesAsync(restarted);
             AssertUnavailable(missing);
             (await restarted.ReadIndexAsync(tenant)).Value.ShouldBeNull();
-            (await restarted.ReadDetailStateAsync(tenant, conversation)).ETag.ShouldBe(originalDetail.ETag);
+            AssertSame(originalDetail, await restarted.ReadDetailStateAsync(tenant, conversation));
             AssertUnverifiedDetail(unverified);
 
             (await restarted.ProjectAsync(laterRequest, laterDispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
@@ -218,17 +208,120 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
                 (await replica.ReadDetailStateAsync(peer, conversation)).Value.ShouldBeNull();
                 (await replica.ReadDetailStateAsync(peer, later)).Value.ShouldBeNull();
             }
+        }
+    }
 
-            static void AssertSame(ReadModelEntry<JsonObject> before, ReadModelEntry<JsonObject> after)
+    /// <summary>The parent initializer can hide retained history behind a v2 Ready index even after roll-forward.</summary>
+    /// <remarks>Private negative control in the fixture's isolated Redis namespace. Source actor state is in memory.
+    /// No Platform traffic, subscription hold or deployed writer fence is exercised here.</remarks>
+    /// <param name="delayedFirstDelivery">Deliver TenantCreated for the first time on rollback, or redeliver the exact envelope.</param>
+    /// <returns>A task.</returns>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ImmediateParentShouldExposeFalseCurrentAfterRollForward(bool delayedFirstDelivery)
+    {
+        const string ParentOfContainment = "a84aa527367058d23d962061913a357bdf79d9ae";
+        string tenant = NewTenant();
+        string peer = NewTenant();
+        ConversationId conversation = new("conversation-hidden-by-rollback");
+        string dispatchId = $"dispatch-rollback-v2-{Guid.NewGuid():N}";
+        Track(tenant, conversation, dispatchId);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        EventStoreDomainEventEnvelope? created = null;
+        ReadModelEntry<JsonObject> detail;
+        ReadModelEntry<JsonObject> peerIndex;
+        string peerPage;
+        using (LiveReplica current = new(fixture))
+        {
+            _ = await current.AdmitMemberTenantAsync(peer);
+            await current.SeedReadyAsync(peer);
+            ConversationId peerConversation = new("conversation-unaffected-by-rollback");
+            string peerDispatch = $"dispatch-peer-{Guid.NewGuid():N}";
+            Track(peer, peerConversation, peerDispatch);
+            (await current.ProjectAsync(current.CreateRequest(peer, peerConversation), peerDispatch))
+                .Status.ShouldBe(ProjectionDispatchStatus.Completed);
+            peerIndex = await current.ReadIndexAsync(peer);
+            ConversationListResult peerList = await current.ListAsync(peer);
+            peerList.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            peerList.Conversations.ShouldHaveSingleItem().ConversationId.ShouldBe(peerConversation);
+            peerPage = JsonSerializer.Serialize(peerList);
+
+            if (!delayedFirstDelivery)
             {
-                if (before.Value is not null)
-                {
-                    before.ETag.ShouldNotBeNullOrWhiteSpace();
-                }
-
-                after.ETag.ShouldBe(before.ETag);
-                JsonNode.DeepEquals(after.Value, before.Value).ShouldBeTrue();
+                created = await current.AdmitMemberTenantAsync(tenant);
             }
+
+            ProjectionRequest request = await CommitConversationAsync(tenant, conversation);
+            (await current.ProjectAsync(request, dispatchId)).Status.ShouldBe(ProjectionDispatchStatus.Completed);
+            AssertStoredRebuilding(await current.ReadIndexAsync(tenant), conversation);
+            detail = await current.ReadDetailStateAsync(tenant, conversation);
+            detail.Value.ShouldNotBeNull();
+            await current.DeleteAsync(TenantIndexKey(tenant));
+            (await current.ReadIndexAsync(tenant)).Value.ShouldBeNull();
+            if (delayedFirstDelivery)
+            {
+                (await current.ListAsync(tenant)).FreshnessState.ShouldBe(ProjectionTrustState.Forbidden);
+            }
+            else
+            {
+                AssertUnavailable(await current.ListAsync(tenant));
+            }
+        }
+
+        ReadModelEntry<JsonObject> suspect;
+        using (DerivedKeyPriorBinaryRollbackHarness prior = DerivedKeyPriorBinaryRollbackHarness.LoadPriorBinary(ParentOfContainment))
+        using (DaprClient client = fixture.ReplicaA.CreateClient())
+        using (LiveReplica probe = new(fixture))
+        {
+            await using WebApplication parent = prior.ComposePriorHost(
+                new DaprReadModelStore(client), fixture.Configuration, fixture.StateStoreName, TimeProvider.System,
+                dataProtectionProvider: null, tenantHistory: fixture.History.Client);
+            using IServiceScope scope = parent.Services.CreateScope();
+            IServiceProvider services = scope.ServiceProvider;
+            services.GetServices<IEventStoreDomainEventHandler<TenantCreated>>().ShouldContain(
+                handler => handler.GetType().Assembly == prior.ServerAssembly && handler.GetType().Name == "ConversationTenantIndexInitializer");
+            EventStoreDomainEventProcessor processor = services.GetRequiredService<EventStoreDomainEventProcessor>();
+            if (created is null)
+            {
+                created = await probe.AdmitMemberTenantAsync(tenant, processor);
+            }
+            else
+            {
+                await probe.ProcessAsync(created, processor);
+            }
+
+            suspect = await probe.ReadIndexAsync(tenant);
+            JsonObject index = suspect.Value.ShouldNotBeNull();
+            index["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+            index["lifecycle"]!.GetValue<int>().ShouldBe((int)ConversationIndexLifecycleWire.Ready);
+            index["watermarks"]!.AsObject().Count.ShouldBe(0);
+            index["summaries"]!.AsArray().Count.ShouldBe(0);
+            index["dispatches"]!.AsObject().Count.ShouldBe(0);
+            AssertFalseCurrent(await prior.ListAsync(services,
+                new ListConversationsQuery(SchemaVersion.Current, new TenantId(tenant), Caller, "rollback-v2-list"), token));
+            (await processor.ProcessAsync(created, token)).ShouldBe(EventStoreDomainEventProcessingResult.Duplicate);
+            AssertSame(suspect, await probe.ReadIndexAsync(tenant));
+            AssertSame(detail, await probe.ReadDetailStateAsync(tenant, conversation));
+        }
+
+        await fixture.ReplicaA.StartAsync();
+        using LiveReplica rolledForward = new(fixture);
+        AssertFalseCurrent(await rolledForward.ListAsync(tenant));
+        await rolledForward.ProcessAsync(created);
+        AssertFalseCurrent(await rolledForward.ListAsync(tenant));
+        AssertUnverifiedDetail(await rolledForward.DetailAsync(tenant, conversation));
+        AssertSame(suspect, await rolledForward.ReadIndexAsync(tenant));
+        AssertSame(detail, await rolledForward.ReadDetailStateAsync(tenant, conversation));
+        JsonSerializer.Serialize(await rolledForward.ListAsync(peer)).ShouldBe(peerPage);
+        AssertSame(peerIndex, await rolledForward.ReadIndexAsync(peer));
+
+        static void AssertFalseCurrent(ConversationListResult list)
+        {
+            list.FreshnessState.ShouldBe(ProjectionTrustState.Current);
+            list.ReasonCode.ShouldBe(ProjectionFreshnessReasonCode.Current);
+            list.Conversations.ShouldBeEmpty();
+            list.Page.ContinuationCursor.ShouldBeNull();
         }
     }
 
@@ -315,6 +408,33 @@ public sealed class Story16_2TenantIndexLiveTests(Story16_1LiveFixture fixture)
         peerList.FreshnessState.ShouldBe(ProjectionTrustState.Current);
         peerList.Conversations.ShouldBeEmpty();
         (await rolledForward.ReadIndexAsync(peer)).ETag.ShouldBe(peerETag);
+    }
+
+    private static async Task<ProjectionRequest> CommitConversationAsync(string tenant, ConversationId conversation)
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        AggregateIdentity stream = new(tenant, ConversationProjectionHandler.ConversationDomain, conversation.Value);
+        InMemoryStateManager actorState = new();
+        EventStreamReader reader = new(actorState, NullLogger<EventStreamReader>.Instance);
+        ConversationCreatedDomainEvent created = new(
+            new ConversationEventMetadata(SchemaVersion.Current, "event-delayed", ConversationEventType.ConversationCreated,
+                new TenantId(tenant), conversation, "correlation-index-live", DateTimeOffset.UtcNow, new PartyId("party-index-live")),
+            Label: "Already committed conversation");
+        await ProjectionSourceHistoryFixture.PersistFirstAsync(actorState, stream, created, Caller, "v1", token);
+        ProjectionRequest request = await ProjectionSourceHistoryFixture.ReadProjectionRequestAsync(reader, stream, token);
+        request.Events.ShouldHaveSingleItem().SequenceNumber.ShouldBe(1);
+        return request;
+    }
+
+    private static void AssertSame(ReadModelEntry<JsonObject> before, ReadModelEntry<JsonObject> after)
+    {
+        if (before.Value is not null)
+        {
+            before.ETag.ShouldNotBeNullOrWhiteSpace();
+        }
+
+        after.ETag.ShouldBe(before.ETag);
+        JsonNode.DeepEquals(after.Value, before.Value).ShouldBeTrue();
     }
 
     private static void AssertUnavailable(ConversationListResult list)

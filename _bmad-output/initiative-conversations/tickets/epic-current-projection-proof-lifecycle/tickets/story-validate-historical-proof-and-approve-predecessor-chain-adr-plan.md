@@ -8,9 +8,10 @@ baseline_revision: 'aa7c33f433d776c3c856e2b8e1b4474f59ddd55b'
 route: full
 route_source: auto
 risk: high
-review: quick
-review_source: pinned
-lenses_ran: [quick]
+interactive: true
+review: medium
+review_source: auto
+lenses_ran: [quick, two-pass-scripts-tests, two-pass-evidence-docs]
 review_loop_iteration: 0
 context:
   - docs/adrs/0003-projection-read-store-population-proof.md
@@ -203,7 +204,7 @@ The ten dependency files used in that review match `31449ab3f3ca59e868dbe7277e2a
 
 **Code review complete.** 3 `decision-needed`, 21 `patch`, 0 `defer`, 0 rejected.
 
-Medium-depth sharded review of the 13 Story 13.1 files (`427bc1fc` → `f266fb4b` `HEAD`, `cleanroom: false`) across four parallel lenses (`two-pass-scripts`, `two-pass-evidence-docs`, `two-pass-tests`, `two-pass-seam`). Live checks at `HEAD` passed: `scripts/check-root-submodules.py` (`PASS`), `scripts/verify_projection_proof_history.py` (`PASS`), `scripts/verify_projection_proof_chain.py --no-current-head` (`PASS`), and `pytest -q tests/review/test_projection_proof_history.py` (`46 passed`). All 16 open patches and 2 open decisions from `2026-12-24` remain open (`0` resolved because no Story 13.1 code, schema, or test file changed after `87e79abf`), plus 1 new `decision-needed` and 5 new `patch` findings.
+Medium-depth sharded review of the 13 Story 13.1 files (`427bc1fc` → equivalent story files at `82e6788e` on `main`, `cleanroom: false`) across four parallel lenses (`two-pass-scripts`, `two-pass-evidence-docs`, `two-pass-tests`, `two-pass-seam`). Live checks at `HEAD` passed: `scripts/check-root-submodules.py` (`PASS`), `scripts/verify_projection_proof_history.py` (`PASS`), `scripts/verify_projection_proof_chain.py --no-current-head` (`PASS`), and `pytest -q tests/review/test_projection_proof_history.py` (`46 passed`). All 16 open patches and 2 open decisions from `2026-12-24` remain open (`0` resolved because no Story 13.1 code, schema, or test file changed after `87e79abf`), plus 1 new `decision-needed` and 5 new `patch` findings.
 
 #### Decisions
 
@@ -250,14 +251,52 @@ Medium-depth sharded review of the 14 Story 13.1 files (`427bc1fc` → `fbaea432
 
 #### Patches
 
-- [ ] [Review][Patch] Require `ADR`, `SCHEMA`, and `RECORD_SCHEMA` in `HEAD` and index whenever the publication pair is staged or committed, and add an untracked-input regression test [scripts/verify_projection_proof_chain.py:138-148]
-- [ ] [Review][Patch] Scan `docs/release-evidence/` recursively in the zero-head guard and restrict `v2` exemptions to the exact six frozen predecessor paths [scripts/verify_projection_proof_chain.py:131-136]
-- [ ] [Review][Patch] Exercise pre-existing identical outputs, `samestat` inode replacement, and exact `Failure.code` assertions in `test_publication_rechecks_inputs_and_rolls_back_its_own_writes` [tests/review/test_projection_proof_history.py:620-655]
-- [ ] [Review][Patch] Validate concrete valid and invalid `#/$defs/successor` and `#/$defs/change` sub-instances against `projection-proof-chain-v1.schema.json` [tests/review/test_projection_proof_history.py:546-570]
-- [ ] [Review][Patch] Use `.as_posix()`, `re.escape()`, and byte-level Git index input instead of OS-native `str(Path)` and lone-surrogate argv in the proof review tests [tests/review/test_projection_proof_history.py:217]
-- [ ] [Review][Patch] Populate EventStore working-tree files during `test_unavailable_historical_objects_block_instead_of_using_current_files` so working-tree fallback resistance is falsifiable [tests/review/test_projection_proof_history.py:151-159]
-- [ ] [Review][Patch] Replace unreachable commit reference `f266fb4b` with reachable `main` commit `82e6788e` [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:206]
+- [x] [Review][Patch] Require `ADR`, `SCHEMA`, and `RECORD_SCHEMA` in `HEAD` and index whenever the publication pair is staged or committed, and add an untracked-input regression test [scripts/verify_projection_proof_chain.py:138-148]
+- [x] [Review][Patch] Scan `docs/release-evidence/` recursively in the zero-head guard and restrict `v2` exemptions to the exact six frozen predecessor paths [scripts/verify_projection_proof_chain.py:131-136]
+- [x] [Review][Patch] Exercise pre-existing identical outputs, `samestat` inode replacement, and exact `Failure.code` assertions in `test_publication_rechecks_inputs_and_rolls_back_its_own_writes` [tests/review/test_projection_proof_history.py:620-655]
+- [x] [Review][Patch] Validate concrete valid and invalid `#/$defs/successor` and `#/$defs/change` sub-instances against `projection-proof-chain-v1.schema.json` [tests/review/test_projection_proof_history.py:546-570]
+- [x] [Review][Patch] Use `.as_posix()`, `re.escape()`, and byte-level Git index input instead of OS-native `str(Path)` and lone-surrogate argv in the proof review tests [tests/review/test_projection_proof_history.py:217]
+- [x] [Review][Patch] Populate EventStore working-tree files during `test_unavailable_historical_objects_block_instead_of_using_current_files` so working-tree fallback resistance is falsifiable [tests/review/test_projection_proof_history.py:151-159]
+- [x] [Review][Patch] Replace the unreachable review reference with reachable `main` commit `82e6788e` [_bmad-output/initiative-conversations/tickets/epic-current-projection-proof-lifecycle/tickets/story-validate-historical-proof-and-approve-predecessor-chain-adr-plan.md:206]
 
 #### Rejected
 
 - Refuted — `scripts/generate_projection_proof_history_validation.py:20-23` intentionally calls `verify_chain(root, predecessors)` with `history=None`: `scripts/verify_projection_proof_chain.py:169-182,187` separates fresh payload computation (`--print-payload`) from full stored-record replay, `scripts/generate_projection_proof_history_validation.py:57-72` already verifies conflicting outputs before writing and rechecks every output byte, approval, payload digest, and `HEAD` after writing, and `tests/review/test_projection_proof_history.py:343-345` explicitly asserts the distinct `PROOF_HISTORY_VALIDATION_INVALID` vs `PROOF_CHAIN_SCHEMA_INVALID` error codes.
+
+## Verification & AC Proof
+
+### 2026-12-25 post-patch fixes
+
+The seven patches apply to the working tree at `efd30e1041c3e1850b3fa26d3dadd0b9405fd4af`. The owner approved the payload for the original baseline `aa7c33f4`. The remote evidence tag still resolves to that revision. The earlier review's story files match `82e6788e` on `main`.
+
+Before the verifier change, 13 regression cases reproduced the publication and recursive scan gaps. Afterward, `run-with-temp uv run --frozen pytest -q tests/review/test_projection_proof_history.py` passed all 98 tests. The same suite passed under Python 3.14.4. Both proof commands and the root submodule check under [Verification](#verification) exited 0. Local results are in `TestResults/story-13-1/re-review-efd30e10/`.
+
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| R1 — Recorded history verification | `scripts/verify_projection_proof_history.py:335` | Historical verifier | 114 blobs, 67 identities and runs of 27, 2 and 2 passes |
+| R1 — Current-worktree independence | `scripts/verify_projection_proof_history.py:203` | `test_reconstructs_historical_inventory_independently_of_current_sources` | Changed local sources preserved PASS |
+| R1 — Post-candidate movement disclosure | `scripts/verify_projection_proof_history.py:118` | Historical verifier and `test_actual_modes_and_escaped_paths_in_movement` | Seven gitlinks moved at closure and twelve from closure to HEAD. An unrelated non-UTF-8 filename stayed outside the disclosure. |
+| R1 — Missing-object failure | `tests/review/test_projection_proof_history.py:153` | `test_unavailable_historical_objects_block_instead_of_using_current_files` | Exit 2 with `HISTORICAL_OBJECT_UNRESOLVABLE` despite all eight matching EventStore files on disk. Restoring object access returned PASS. |
+| R1 — Tampered-history failure | `scripts/verify_projection_proof_history.py:319` | One-byte mutation in a disposable clone and `test_one_historical_blob_fault` | `HISTORICAL_PROOF_MUTATED` for a byte change and `HISTORICAL_IDENTITY_MISMATCH` for mode or blob substitution |
+| R1 — Closed predecessor-chain schema | `scripts/verify_projection_proof_chain.py:172` | Chain verifier and `test_successor_and_change_definitions_validate_concrete_instances` | 17 predecessors and zero heads. Both definitions admitted valid instances and rejected invalid ones independently. |
+| R1 — Invalid schema rejection | `scripts/verify_projection_proof_chain.py:132` | Fake `currentHead`, nested proofs, v2 aliases, staged and committed pairs with untracked inputs | `PROOF_CHAIN_SCHEMA_INVALID` across disk, index and committed trees. Restoring the schema returned PASS. |
+| R1 — Owner approval binding | `scripts/generate_projection_proof_history_validation.py:85` | `--print-payload` and two `--approval` runs in a disposable checkout of `aa7c33f4` | Jérôme Piquot's embedded decision matched the ADR, schemas and reviewed payload. Both generated pairs matched the approved bytes. |
+| R1 — Missing approval rejection | `scripts/generate_projection_proof_history_validation.py:34` | Generator without approval and replay of the old approval at current HEAD | Both exited 1 with `PROOF_LIFECYCLE_APPROVAL_MISSING` |
+| R1 — Historical immutability · FR-20 / SM-C1 | `tests/review/test_projection_proof_history.py:777` | Publication rollback faults, `sha256sum --check` and `git diff --exit-code HEAD` | Rollback preserved pre-existing files and another writer's replacement. All 16 frozen files and five Checkpoint A artifacts retained their bytes with an empty diff. |
+| Historical boundary | `scripts/verify_projection_proof_history.py:335` | Historical verifier and chain replay | Readiness stays blocked with no authority effect. Story 13.2 still requires Story 16.4. |
+
+## Review
+
+Two independent reviewers completed both passes at medium depth over the 14 story files and their callers. Both identified the same additional defect. Removing both published outputs in a later commit let the verifier skip replay. A regression test reproduced the false PASS with a private Git tree and index. The verifier now checks prior publication history when both paths are absent from HEAD. The deletion test and the original pre-publication replay both pass. No coverage gaps or rejected findings remain from these passes.
+
+The review leaves the release owner's decision and both approved schemas intact. No current head, readiness decision or release authority was created.
+
+### Mapped verification
+
+The disposable checkout used the committed product and gitlinks at `efd30e10`. The focused checks used the patched Python files in the working tree. The runbook's `dotnet tool run hexalith-module -- prepare-build --manifest module/hexalith.module-manifest.v2.json --mode "$mode" --workspace "$TMPDIR/$mode-mapping" --output json` returned `HXW009` in both source and package mode. `.config/dotnet-tools.json` selects CLI 6.23.2. Running the same arguments with the installed Builds CLI 6.23.4 matched the committed producer `82ffd849` and prepared both mappings without changing project dependencies.
+
+The isolated AppHost started, reported its resource state and stopped. The Debug source build and `PublicQueryCompatibilityTests` passed. The package mapping resolved EventStore 7.6.0, Tenants 8.2.6 and YamlDotNet 18.1.2. `dotnet restore Hexalith.Conversations.slnx -m:1` and `dotnet build Hexalith.Conversations.slnx --no-restore -m:1` passed in Release with zero warnings and errors. `uv run --frozen pytest` passed all 56 tooling tests.
+
+With `HEXALITH_RUN_APPHOST_BOUNDARY_TESTS=true`, each of the 11 mapped projects passed `dotnet test --project <project.csproj> --no-build --no-restore`. All 3,729 native tests passed with zero skips, including 60 integration tests, 26 AppHost tests and 14 browser tests. See `TestResults/story-13-1/re-review-efd30e10/mapped.log` and the individual project logs.
+
+Story 13.1 is built for independent re-review. Story 13.2 stays blocked by Story 16.4.

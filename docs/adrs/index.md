@@ -16,6 +16,7 @@ This tracker lists decisions required before dependent Conversations behavior is
 | Projection read-store population proof | [ADR 0003](0003-projection-read-store-population-proof.md) | Accepted |
 | Projection proof supersession lifecycle | [ADR 0004](0004-projection-proof-supersession-lifecycle.md) | Accepted on 2026-12-24 for [Checkpoint A](../release-evidence/projection-proof-history-validation-v1.md) with zero current heads |
 | Conversation derived-key ownership, lifecycle, and rollback | [ADR 0005](0005-conversation-derived-key-lifecycle.md) | Accepted (2026-11-16; owner approval bound to its digest in `docs/release-evidence/derived-key-lifecycle-decision-v1.json`) |
+| Tenant index recovery, shared epoch keys and HP-LIST measurement | [ADR 0005 addendum](0005-shared-epoch-addendum.md) | [Accepted by both owners on 2026-12-25](#adr-0005-addendum-approval) |
 | Tenant projection freshness | Readiness gate decision plus ADR required for production durability | Proposed |
 | Governance audit pairing | ADR required before governance commands | Proposed |
 | Event schema evolution | ADR required before versioned events | Proposed |
@@ -27,6 +28,21 @@ This tracker lists decisions required before dependent Conversations behavior is
 | Command availability metadata | Readiness gate decision exists | Decided externally |
 | Temporal evidence anchor | Readiness gate decision exists | Decided externally |
 | Projection freshness blocking semantics | Readiness gate decision exists | Decided externally |
+
+## ADR 0005 addendum approval
+
+On 2026-12-25 the requester, acting as the Conversations projection owner
+and release owner, approved the exact [shared epoch addendum](0005-shared-epoch-addendum.md)
+with the decision “I approve this exact addendum as both owners”.
+
+| Approved subject | SHA-256 of the reviewed file |
+| --- | --- |
+| `conversations-derived-keys-v3` lifecycle and matched two-page HP-LIST design | `77dd46009275a5f6017f2221a55cd927ae840558c23f5e7d4374ae29afd7bb03` |
+
+The reviewed text retains its original proposal heading to preserve its
+digest. This decision covers the design only. Measurement, deployed source
+coverage, the signed Platform rehearsal and reopening still require their
+own evidence.
 
 ## Template
 
