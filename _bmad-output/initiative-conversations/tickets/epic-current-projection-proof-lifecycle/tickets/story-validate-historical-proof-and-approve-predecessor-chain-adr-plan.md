@@ -263,6 +263,25 @@ Medium-depth sharded review of the 14 Story 13.1 files (`427bc1fc` → `fbaea432
 
 - Refuted — `scripts/generate_projection_proof_history_validation.py:20-23` intentionally calls `verify_chain(root, predecessors)` with `history=None`: `scripts/verify_projection_proof_chain.py:169-182,187` separates fresh payload computation (`--print-payload`) from full stored-record replay, `scripts/generate_projection_proof_history_validation.py:57-72` already verifies conflicting outputs before writing and rechecks every output byte, approval, payload digest, and `HEAD` after writing, and `tests/review/test_projection_proof_history.py:343-345` explicitly asserts the distinct `PROOF_HISTORY_VALIDATION_INVALID` vs `PROOF_CHAIN_SCHEMA_INVALID` error codes.
 
+### 2026-12-26
+
+**Code review complete.** 0 `decision-needed`, 2 `patch`, 1 `defer`, 0 rejected.
+
+Medium-depth incremental re-review of the 4 changed Story 13.1 files (`fbaea432` → `fc0b6e18` `HEAD`, `cleanroom: false`, `scale_tier: focused` scaled to two parallel fresh-context lenses `two-pass-scripts-tests` and `two-pass-docs-seam`). Live checks at `fc0b6e18` passed: `python3 scripts/check-root-submodules.py --repository .` (`PASS`), `python3 scripts/verify_projection_proof_history.py --repository .` (`PASS`), `python3 scripts/verify_projection_proof_chain.py --repository . --no-current-head` (`PASS`), `uv run --frozen pytest -q tests/review/test_projection_proof_history.py` (`98 passed`), and `git ls-remote --exit-code origin refs/tags/evidence/projection-proof-checkpoint-a` (`aa7c33f433d776c3c856e2b8e1b4474f59ddd55b`). All 7 post-patch findings from `2026-12-25` are verified fixed, all 16 frozen v2/historical evidence files have zero diff since `aa7c33f4`, and all 5 approved Checkpoint A artifacts remain byte-identical since `87e79abf`. Two defects remain in the new prior-publication deletion guard and its regression test.
+
+#### Patches
+
+- [ ] [Review][Patch] Pass `--full-history` to `git rev-list` in `check_publication` so TREESAME merge-pruning cannot bypass the prior-publication deletion guard [scripts/verify_projection_proof_chain.py:153-156]
+- [ ] [Review][Patch] Exercise genuine linear and merge deletion commits on detached `HEAD` (plus failure detail and CLI checks) in `test_committed_removal_cannot_reopen_prepublication` [tests/review/test_projection_proof_history.py:469-494]
+
+#### Deferred
+
+- [x] [Review][Defer] Add `docs/adrs/0005-shared-epoch-addendum.md text eol=lf` to `.gitattributes` so its pinned SHA-256 survives `core.autocrlf=true` checkouts [docs/adrs/index.md:38-43] — deferred: out of scope for Story 13.1 (Epic 13 owns ADR 0004, already pinned at `.gitattributes:174`; ADR 0005 addendum and its approval table at `docs/adrs/index.md:19,32-45` belong to sibling Epic 16 / Stories 16.2–16.4 bundled into commit `4dfbf902`)
+
+#### Rejected
+
+- None.
+
 ## Verification & AC Proof
 
 ### 2026-12-25 post-patch fixes
